@@ -1893,10 +1893,37 @@
         "docs/validation/p19-06/historical/summary.json"
       ],
       "validation": "Original Git objects readable; original and current file versions written and byte-compared in exclusive local archive before removal. Saved qualified graph edges and tracked executable search show no current fixed-directory consumer. No runtime or assertion changes."
+    },
+    {
+      "project": "p18-runtime-measurement-evidence",
+      "research_commit": "a56ca8eebaf36dd672b5a6d6d1a2c02213e59fd1",
+      "public_removed": [
+        "docs/validation/p18-02/REPORT.md",
+        "docs/validation/p18-02/active-host-recovery.json",
+        "docs/validation/p18-02/actual-fleet-admission.json",
+        "docs/validation/p18-02/baseline-measurement.json",
+        "docs/validation/p18-02/combined-backup-qualification.json",
+        "docs/validation/p18-02/distinct-runtime-measurement.json",
+        "docs/validation/p18-02/early-full-fallback.json",
+        "docs/validation/p18-02/final-describe-fleet-admission.json",
+        "docs/validation/p18-02/final-describe-increment.json",
+        "docs/validation/p18-02/fleet-package-pairs.json",
+        "docs/validation/p18-02/fleet-qualification-mutations.json",
+        "docs/validation/p18-02/funding-package-qualification.json",
+        "docs/validation/p18-02/legacy-reopen.json",
+        "docs/validation/p18-02/linux-platform-lock-execution.json",
+        "docs/validation/p18-02/linux-publication-platform-execution.json",
+        "docs/validation/p18-02/local-package-update.json",
+        "docs/validation/p18-02/official-host-boundary.json",
+        "docs/validation/p18-02/p18-01-source-differences.json",
+        "docs/validation/p18-02/sealed-measurement.json",
+        "docs/validation/p18-02/timeout-backup-qualification.json"
+      ],
+      "validation": "Full narrative and recursive JSON schemas/string values inspected: timings/resources, package and source identities, rejection/mutation outcomes and test receipts only. No observation rows or account state. Both actual-fleet results declare production_state_used=false. Qualified consumer graph and tracked executable search reviewed; no runtime or assertion change."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 580,
+    "removed_paths": 600,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

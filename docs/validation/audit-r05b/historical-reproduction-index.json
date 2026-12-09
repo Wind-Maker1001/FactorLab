@@ -17489,6 +17489,134 @@
         }
       ],
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    {
+      "project": "archives/engineering/p18-02",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_REQUIRED",
+      "research_commit": "a56ca8eebaf36dd672b5a6d6d1a2c02213e59fd1",
+      "assets": [
+        {
+          "source": "docs/validation/p18-02/REPORT.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "419593d70c3b501009f7ef7ef7d1d6ddd03fc349",
+          "destination": "archives/engineering/p18-02/snapshot/docs/validation/p18-02/REPORT.md"
+        },
+        {
+          "source": "docs/validation/p18-02/active-host-recovery.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "9017a11ab83472d1538a006be91b2e28d0ef1400",
+          "destination": "archives/engineering/p18-02/snapshot/docs/validation/p18-02/active-host-recovery.json"
+        },
+        {
+          "source": "docs/validation/p18-02/actual-fleet-admission.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "c011d1c41412c28685b939f9a72c266f0c1c0e1c",
+          "destination": "archives/engineering/p18-02/snapshot/docs/validation/p18-02/actual-fleet-admission.json"
+        },
+        {
+          "source": "docs/validation/p18-02/baseline-measurement.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "a3551460f99e9a3b1192c9441e8525143079d5c3",
+          "destination": "archives/engineering/p18-02/snapshot/docs/validation/p18-02/baseline-measurement.json"
+        },
+        {
+          "source": "docs/validation/p18-02/combined-backup-qualification.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "dad65e64733d1d88efbe40a11d78667f66621f86",
+          "destination": "archives/engineering/p18-02/snapshot/docs/validation/p18-02/combined-backup-qualification.json"
+        },
+        {
+          "source": "docs/validation/p18-02/distinct-runtime-measurement.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "e6c273157ee4a536ac695d3a9f37af40ec46dd02",
+          "destination": "archives/engineering/p18-02/snapshot/docs/validation/p18-02/distinct-runtime-measurement.json"
+        },
+        {
+          "source": "docs/validation/p18-02/early-full-fallback.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "d0f6d44a580a181b173827e33a5e34c2b2600800",
+          "destination": "archives/engineering/p18-02/snapshot/docs/validation/p18-02/early-full-fallback.json"
+        },
+        {
+          "source": "docs/validation/p18-02/final-describe-fleet-admission.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "b575bcd557663d4a6f63bc862307822e168fe2c2",
+          "destination": "archives/engineering/p18-02/snapshot/docs/validation/p18-02/final-describe-fleet-admission.json"
+        },
+        {
+          "source": "docs/validation/p18-02/final-describe-increment.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "50a33d05a6bb6b44fca55212f44347fc962d418f",
+          "destination": "archives/engineering/p18-02/snapshot/docs/validation/p18-02/final-describe-increment.json"
+        },
+        {
+          "source": "docs/validation/p18-02/fleet-package-pairs.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "c03071838ada001bfaa64c2afcdc93d7475f42e9",
+          "destination": "archives/engineering/p18-02/snapshot/docs/validation/p18-02/fleet-package-pairs.json"
+        },
+        {
+          "source": "docs/validation/p18-02/fleet-qualification-mutations.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "41f6b63b36fe58774c24bea39a87a1b235b4f90b",
+          "destination": "archives/engineering/p18-02/snapshot/docs/validation/p18-02/fleet-qualification-mutations.json"
+        },
+        {
+          "source": "docs/validation/p18-02/funding-package-qualification.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "4af0e1a779b4e1a40a585b0eaede8c5673046c56",
+          "destination": "archives/engineering/p18-02/snapshot/docs/validation/p18-02/funding-package-qualification.json"
+        },
+        {
+          "source": "docs/validation/p18-02/legacy-reopen.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "4e835643de04c470df6136799bfa3fc3d921c262",
+          "destination": "archives/engineering/p18-02/snapshot/docs/validation/p18-02/legacy-reopen.json"
+        },
+        {
+          "source": "docs/validation/p18-02/linux-platform-lock-execution.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "81f4895ad41dd5efbea213fe08c6ad8df6a73117",
+          "destination": "archives/engineering/p18-02/snapshot/docs/validation/p18-02/linux-platform-lock-execution.json"
+        },
+        {
+          "source": "docs/validation/p18-02/linux-publication-platform-execution.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "e8f5b0ec81ac4cfdb336899cc39e76ea0cb0f3d6",
+          "destination": "archives/engineering/p18-02/snapshot/docs/validation/p18-02/linux-publication-platform-execution.json"
+        },
+        {
+          "source": "docs/validation/p18-02/local-package-update.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "3b735b126e39dacb44cb5cd5744dcae0484180ab",
+          "destination": "archives/engineering/p18-02/snapshot/docs/validation/p18-02/local-package-update.json"
+        },
+        {
+          "source": "docs/validation/p18-02/official-host-boundary.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "bf2208ca9b7a57d7ff6f8eb2521a72290007f381",
+          "destination": "archives/engineering/p18-02/snapshot/docs/validation/p18-02/official-host-boundary.json"
+        },
+        {
+          "source": "docs/validation/p18-02/p18-01-source-differences.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "9e3dc96a9a541f331af2b851c50ec5832ba729ed",
+          "destination": "archives/engineering/p18-02/snapshot/docs/validation/p18-02/p18-01-source-differences.json"
+        },
+        {
+          "source": "docs/validation/p18-02/sealed-measurement.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "d5abcd059c4682d44168b039b213633dbdde455d",
+          "destination": "archives/engineering/p18-02/snapshot/docs/validation/p18-02/sealed-measurement.json"
+        },
+        {
+          "source": "docs/validation/p18-02/timeout-backup-qualification.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "2743d8b3194fadf54e3f348a74741ea525d1406e",
+          "destination": "archives/engineering/p18-02/snapshot/docs/validation/p18-02/timeout-backup-qualification.json"
+        }
+      ],
+      "reproduction": "Original runtime/source/environment and disposable-state qualification identities from the report; original frozen dependencies and separately authorized external packages are required."
     }
   ]
 }

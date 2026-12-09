@@ -139,3 +139,5 @@ P13-02/P13-03 两份完整历史工程报告按原 Git blob 保全推送至 `040
 GET-only recovery tooling remains a current bounded Preview capability; offline consumers retain account-freshness, write-refusal, resource-release and credential-redaction contracts.
 
 P19-06 固定结果族 113 项按受限本地归档和原 Git 对象保全后迁出；原版及当前文档版本均保留。科研仓库仅接收保全元数据，不上传原始行情锚点。当前 regime 注册能力和合成断言不变。
+
+P18-02 historical runtime measurement and exact-package qualification evidence archived after research push at `a56ca8eebaf36dd672b5a6d6d1a2c02213e59fd1`; original refusals, failed attempts and frozen-source limits retained. Current operational tools and runtime safety tests remain public.

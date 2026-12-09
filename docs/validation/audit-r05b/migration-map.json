@@ -5403,8 +5403,11 @@
       "reason": "Completed engineering acceptance/performance dossier, retained as historical evidence rather than current acceptance.",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "419593d70c3b501009f7ef7ef7d1d6ddd03fc349",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "a56ca8eebaf36dd672b5a6d6d1a2c02213e59fd1",
+      "redistribution_review": "REVIEWED_AUTHORED_ENGINEERING_NARRATIVE_AGGREGATE_METRICS",
+      "consumer_closure": "No tracked executable consumes this fixed evidence directory. Saved qualified external edges are only historical P18-01 report references. Generic output basenames are unrelated; current runtime measurement tools and safety regressions remain public."
     },
     {
       "source": "docs/validation/p18-02/active-host-recovery.json",
@@ -5417,8 +5420,11 @@
       "reason": "Completed engineering acceptance/performance dossier, retained as historical evidence rather than current acceptance.",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "9017a11ab83472d1538a006be91b2e28d0ef1400",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "a56ca8eebaf36dd672b5a6d6d1a2c02213e59fd1",
+      "redistribution_review": "REVIEWED_AUTHORED_ENGINEERING_NARRATIVE_AGGREGATE_METRICS",
+      "consumer_closure": "No tracked executable consumes this fixed evidence directory. Saved qualified external edges are only historical P18-01 report references. Generic output basenames are unrelated; current runtime measurement tools and safety regressions remain public."
     },
     {
       "source": "docs/validation/p18-02/actual-fleet-admission.json",
@@ -5431,8 +5437,11 @@
       "reason": "Completed engineering acceptance/performance dossier, retained as historical evidence rather than current acceptance.",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "c011d1c41412c28685b939f9a72c266f0c1c0e1c",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "a56ca8eebaf36dd672b5a6d6d1a2c02213e59fd1",
+      "redistribution_review": "REVIEWED_AUTHORED_ENGINEERING_NARRATIVE_AGGREGATE_METRICS",
+      "consumer_closure": "No tracked executable consumes this fixed evidence directory. Saved qualified external edges are only historical P18-01 report references. Generic output basenames are unrelated; current runtime measurement tools and safety regressions remain public."
     },
     {
       "source": "docs/validation/p18-02/baseline-measurement.json",
@@ -5445,8 +5454,11 @@
       "reason": "Completed engineering acceptance/performance dossier, retained as historical evidence rather than current acceptance.",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "a3551460f99e9a3b1192c9441e8525143079d5c3",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "a56ca8eebaf36dd672b5a6d6d1a2c02213e59fd1",
+      "redistribution_review": "REVIEWED_AUTHORED_ENGINEERING_NARRATIVE_AGGREGATE_METRICS",
+      "consumer_closure": "No tracked executable consumes this fixed evidence directory. Saved qualified external edges are only historical P18-01 report references. Generic output basenames are unrelated; current runtime measurement tools and safety regressions remain public."
     },
     {
       "source": "docs/validation/p18-02/combined-backup-qualification.json",
@@ -5459,8 +5471,11 @@
       "reason": "Completed engineering acceptance/performance dossier, retained as historical evidence rather than current acceptance.",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "dad65e64733d1d88efbe40a11d78667f66621f86",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "a56ca8eebaf36dd672b5a6d6d1a2c02213e59fd1",
+      "redistribution_review": "REVIEWED_AUTHORED_ENGINEERING_NARRATIVE_AGGREGATE_METRICS",
+      "consumer_closure": "No tracked executable consumes this fixed evidence directory. Saved qualified external edges are only historical P18-01 report references. Generic output basenames are unrelated; current runtime measurement tools and safety regressions remain public."
     },
     {
       "source": "docs/validation/p18-02/distinct-runtime-measurement.json",
@@ -5473,8 +5488,11 @@
       "reason": "Completed engineering acceptance/performance dossier, retained as historical evidence rather than current acceptance.",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "e6c273157ee4a536ac695d3a9f37af40ec46dd02",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "a56ca8eebaf36dd672b5a6d6d1a2c02213e59fd1",
+      "redistribution_review": "REVIEWED_AUTHORED_ENGINEERING_NARRATIVE_AGGREGATE_METRICS",
+      "consumer_closure": "No tracked executable consumes this fixed evidence directory. Saved qualified external edges are only historical P18-01 report references. Generic output basenames are unrelated; current runtime measurement tools and safety regressions remain public."
     },
     {
       "source": "docs/validation/p18-02/early-full-fallback.json",
@@ -5487,8 +5505,11 @@
       "reason": "Completed engineering acceptance/performance dossier, retained as historical evidence rather than current acceptance.",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "d0f6d44a580a181b173827e33a5e34c2b2600800",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "a56ca8eebaf36dd672b5a6d6d1a2c02213e59fd1",
+      "redistribution_review": "REVIEWED_AUTHORED_ENGINEERING_NARRATIVE_AGGREGATE_METRICS",
+      "consumer_closure": "No tracked executable consumes this fixed evidence directory. Saved qualified external edges are only historical P18-01 report references. Generic output basenames are unrelated; current runtime measurement tools and safety regressions remain public."
     },
     {
       "source": "docs/validation/p18-02/final-describe-fleet-admission.json",
@@ -5501,8 +5522,11 @@
       "reason": "Completed engineering acceptance/performance dossier, retained as historical evidence rather than current acceptance.",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "b575bcd557663d4a6f63bc862307822e168fe2c2",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "a56ca8eebaf36dd672b5a6d6d1a2c02213e59fd1",
+      "redistribution_review": "REVIEWED_AUTHORED_ENGINEERING_NARRATIVE_AGGREGATE_METRICS",
+      "consumer_closure": "No tracked executable consumes this fixed evidence directory. Saved qualified external edges are only historical P18-01 report references. Generic output basenames are unrelated; current runtime measurement tools and safety regressions remain public."
     },
     {
       "source": "docs/validation/p18-02/final-describe-increment.json",
@@ -5515,8 +5539,11 @@
       "reason": "Completed engineering acceptance/performance dossier, retained as historical evidence rather than current acceptance.",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "50a33d05a6bb6b44fca55212f44347fc962d418f",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "a56ca8eebaf36dd672b5a6d6d1a2c02213e59fd1",
+      "redistribution_review": "REVIEWED_AUTHORED_ENGINEERING_NARRATIVE_AGGREGATE_METRICS",
+      "consumer_closure": "No tracked executable consumes this fixed evidence directory. Saved qualified external edges are only historical P18-01 report references. Generic output basenames are unrelated; current runtime measurement tools and safety regressions remain public."
     },
     {
       "source": "docs/validation/p18-02/fleet-package-pairs.json",
@@ -5529,8 +5556,11 @@
       "reason": "Completed engineering acceptance/performance dossier, retained as historical evidence rather than current acceptance.",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "c03071838ada001bfaa64c2afcdc93d7475f42e9",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "a56ca8eebaf36dd672b5a6d6d1a2c02213e59fd1",
+      "redistribution_review": "REVIEWED_AUTHORED_ENGINEERING_NARRATIVE_AGGREGATE_METRICS",
+      "consumer_closure": "No tracked executable consumes this fixed evidence directory. Saved qualified external edges are only historical P18-01 report references. Generic output basenames are unrelated; current runtime measurement tools and safety regressions remain public."
     },
     {
       "source": "docs/validation/p18-02/fleet-qualification-mutations.json",
@@ -5543,8 +5573,11 @@
       "reason": "Completed engineering acceptance/performance dossier, retained as historical evidence rather than current acceptance.",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "41f6b63b36fe58774c24bea39a87a1b235b4f90b",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "a56ca8eebaf36dd672b5a6d6d1a2c02213e59fd1",
+      "redistribution_review": "REVIEWED_AUTHORED_ENGINEERING_NARRATIVE_AGGREGATE_METRICS",
+      "consumer_closure": "No tracked executable consumes this fixed evidence directory. Saved qualified external edges are only historical P18-01 report references. Generic output basenames are unrelated; current runtime measurement tools and safety regressions remain public."
     },
     {
       "source": "docs/validation/p18-02/funding-package-qualification.json",
@@ -5557,8 +5590,11 @@
       "reason": "Completed engineering acceptance/performance dossier, retained as historical evidence rather than current acceptance.",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "4af0e1a779b4e1a40a585b0eaede8c5673046c56",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "a56ca8eebaf36dd672b5a6d6d1a2c02213e59fd1",
+      "redistribution_review": "REVIEWED_AUTHORED_ENGINEERING_NARRATIVE_AGGREGATE_METRICS",
+      "consumer_closure": "No tracked executable consumes this fixed evidence directory. Saved qualified external edges are only historical P18-01 report references. Generic output basenames are unrelated; current runtime measurement tools and safety regressions remain public."
     },
     {
       "source": "docs/validation/p18-02/legacy-reopen.json",
@@ -5571,8 +5607,11 @@
       "reason": "Completed engineering acceptance/performance dossier, retained as historical evidence rather than current acceptance.",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "4e835643de04c470df6136799bfa3fc3d921c262",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "a56ca8eebaf36dd672b5a6d6d1a2c02213e59fd1",
+      "redistribution_review": "REVIEWED_AUTHORED_ENGINEERING_NARRATIVE_AGGREGATE_METRICS",
+      "consumer_closure": "No tracked executable consumes this fixed evidence directory. Saved qualified external edges are only historical P18-01 report references. Generic output basenames are unrelated; current runtime measurement tools and safety regressions remain public."
     },
     {
       "source": "docs/validation/p18-02/linux-platform-lock-execution.json",
@@ -5585,8 +5624,11 @@
       "reason": "Completed engineering acceptance/performance dossier, retained as historical evidence rather than current acceptance.",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "81f4895ad41dd5efbea213fe08c6ad8df6a73117",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "a56ca8eebaf36dd672b5a6d6d1a2c02213e59fd1",
+      "redistribution_review": "REVIEWED_AUTHORED_ENGINEERING_NARRATIVE_AGGREGATE_METRICS",
+      "consumer_closure": "No tracked executable consumes this fixed evidence directory. Saved qualified external edges are only historical P18-01 report references. Generic output basenames are unrelated; current runtime measurement tools and safety regressions remain public."
     },
     {
       "source": "docs/validation/p18-02/linux-publication-platform-execution.json",
@@ -5599,8 +5641,11 @@
       "reason": "Completed engineering acceptance/performance dossier, retained as historical evidence rather than current acceptance.",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "e8f5b0ec81ac4cfdb336899cc39e76ea0cb0f3d6",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "a56ca8eebaf36dd672b5a6d6d1a2c02213e59fd1",
+      "redistribution_review": "REVIEWED_AUTHORED_ENGINEERING_NARRATIVE_AGGREGATE_METRICS",
+      "consumer_closure": "No tracked executable consumes this fixed evidence directory. Saved qualified external edges are only historical P18-01 report references. Generic output basenames are unrelated; current runtime measurement tools and safety regressions remain public."
     },
     {
       "source": "docs/validation/p18-02/local-package-update.json",
@@ -5613,8 +5658,11 @@
       "reason": "Completed engineering acceptance/performance dossier, retained as historical evidence rather than current acceptance.",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "3b735b126e39dacb44cb5cd5744dcae0484180ab",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "a56ca8eebaf36dd672b5a6d6d1a2c02213e59fd1",
+      "redistribution_review": "REVIEWED_AUTHORED_ENGINEERING_NARRATIVE_AGGREGATE_METRICS",
+      "consumer_closure": "No tracked executable consumes this fixed evidence directory. Saved qualified external edges are only historical P18-01 report references. Generic output basenames are unrelated; current runtime measurement tools and safety regressions remain public."
     },
     {
       "source": "docs/validation/p18-02/official-host-boundary.json",
@@ -5627,8 +5675,11 @@
       "reason": "Completed engineering acceptance/performance dossier, retained as historical evidence rather than current acceptance.",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "bf2208ca9b7a57d7ff6f8eb2521a72290007f381",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "a56ca8eebaf36dd672b5a6d6d1a2c02213e59fd1",
+      "redistribution_review": "REVIEWED_AUTHORED_ENGINEERING_NARRATIVE_AGGREGATE_METRICS",
+      "consumer_closure": "No tracked executable consumes this fixed evidence directory. Saved qualified external edges are only historical P18-01 report references. Generic output basenames are unrelated; current runtime measurement tools and safety regressions remain public."
     },
     {
       "source": "docs/validation/p18-02/p18-01-source-differences.json",
@@ -5641,8 +5692,11 @@
       "reason": "Completed engineering acceptance/performance dossier, retained as historical evidence rather than current acceptance.",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "9e3dc96a9a541f331af2b851c50ec5832ba729ed",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "a56ca8eebaf36dd672b5a6d6d1a2c02213e59fd1",
+      "redistribution_review": "REVIEWED_AUTHORED_ENGINEERING_NARRATIVE_AGGREGATE_METRICS",
+      "consumer_closure": "No tracked executable consumes this fixed evidence directory. Saved qualified external edges are only historical P18-01 report references. Generic output basenames are unrelated; current runtime measurement tools and safety regressions remain public."
     },
     {
       "source": "docs/validation/p18-02/sealed-measurement.json",
@@ -5655,8 +5709,11 @@
       "reason": "Completed engineering acceptance/performance dossier, retained as historical evidence rather than current acceptance.",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "d5abcd059c4682d44168b039b213633dbdde455d",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "a56ca8eebaf36dd672b5a6d6d1a2c02213e59fd1",
+      "redistribution_review": "REVIEWED_AUTHORED_ENGINEERING_NARRATIVE_AGGREGATE_METRICS",
+      "consumer_closure": "No tracked executable consumes this fixed evidence directory. Saved qualified external edges are only historical P18-01 report references. Generic output basenames are unrelated; current runtime measurement tools and safety regressions remain public."
     },
     {
       "source": "docs/validation/p18-02/timeout-backup-qualification.json",
@@ -5669,8 +5726,11 @@
       "reason": "Completed engineering acceptance/performance dossier, retained as historical evidence rather than current acceptance.",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "2743d8b3194fadf54e3f348a74741ea525d1406e",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "a56ca8eebaf36dd672b5a6d6d1a2c02213e59fd1",
+      "redistribution_review": "REVIEWED_AUTHORED_ENGINEERING_NARRATIVE_AGGREGATE_METRICS",
+      "consumer_closure": "No tracked executable consumes this fixed evidence directory. Saved qualified external edges are only historical P18-01 report references. Generic output basenames are unrelated; current runtime measurement tools and safety regressions remain public."
     },
     {
       "source": "docs/validation/p18-03/REPORT.md",

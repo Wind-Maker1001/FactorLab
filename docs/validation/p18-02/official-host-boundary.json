@@ -1,7 +1,0 @@
-{
-  "package_id": "8e0d5f755d8c6698e7869c9f510756a40af21d777efcbbb1d27a965e8bb011e1",
-  "configuration": "actual installed manifest",
-  "numpy": "2.3.4",
-  "pandas": "2.3.3",
-  "full_serialized_events_decisions_checkpoint_equal": true
-}

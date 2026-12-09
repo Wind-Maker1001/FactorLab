@@ -471000,6 +471000,106 @@
       "research_commit": "c47f1b2e49e8909b05443dd05edb37c253d9ec34",
       "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
+    "docs/validation/p18-02/REPORT.md": {
+      "destination": "archives/engineering/p18-02/snapshot/docs/validation/p18-02/REPORT.md",
+      "research_commit": "a56ca8eebaf36dd672b5a6d6d1a2c02213e59fd1",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "docs/validation/p18-02/active-host-recovery.json": {
+      "destination": "archives/engineering/p18-02/snapshot/docs/validation/p18-02/active-host-recovery.json",
+      "research_commit": "a56ca8eebaf36dd672b5a6d6d1a2c02213e59fd1",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "docs/validation/p18-02/actual-fleet-admission.json": {
+      "destination": "archives/engineering/p18-02/snapshot/docs/validation/p18-02/actual-fleet-admission.json",
+      "research_commit": "a56ca8eebaf36dd672b5a6d6d1a2c02213e59fd1",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "docs/validation/p18-02/baseline-measurement.json": {
+      "destination": "archives/engineering/p18-02/snapshot/docs/validation/p18-02/baseline-measurement.json",
+      "research_commit": "a56ca8eebaf36dd672b5a6d6d1a2c02213e59fd1",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "docs/validation/p18-02/combined-backup-qualification.json": {
+      "destination": "archives/engineering/p18-02/snapshot/docs/validation/p18-02/combined-backup-qualification.json",
+      "research_commit": "a56ca8eebaf36dd672b5a6d6d1a2c02213e59fd1",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "docs/validation/p18-02/distinct-runtime-measurement.json": {
+      "destination": "archives/engineering/p18-02/snapshot/docs/validation/p18-02/distinct-runtime-measurement.json",
+      "research_commit": "a56ca8eebaf36dd672b5a6d6d1a2c02213e59fd1",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "docs/validation/p18-02/early-full-fallback.json": {
+      "destination": "archives/engineering/p18-02/snapshot/docs/validation/p18-02/early-full-fallback.json",
+      "research_commit": "a56ca8eebaf36dd672b5a6d6d1a2c02213e59fd1",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "docs/validation/p18-02/final-describe-fleet-admission.json": {
+      "destination": "archives/engineering/p18-02/snapshot/docs/validation/p18-02/final-describe-fleet-admission.json",
+      "research_commit": "a56ca8eebaf36dd672b5a6d6d1a2c02213e59fd1",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "docs/validation/p18-02/final-describe-increment.json": {
+      "destination": "archives/engineering/p18-02/snapshot/docs/validation/p18-02/final-describe-increment.json",
+      "research_commit": "a56ca8eebaf36dd672b5a6d6d1a2c02213e59fd1",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "docs/validation/p18-02/fleet-package-pairs.json": {
+      "destination": "archives/engineering/p18-02/snapshot/docs/validation/p18-02/fleet-package-pairs.json",
+      "research_commit": "a56ca8eebaf36dd672b5a6d6d1a2c02213e59fd1",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "docs/validation/p18-02/fleet-qualification-mutations.json": {
+      "destination": "archives/engineering/p18-02/snapshot/docs/validation/p18-02/fleet-qualification-mutations.json",
+      "research_commit": "a56ca8eebaf36dd672b5a6d6d1a2c02213e59fd1",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "docs/validation/p18-02/funding-package-qualification.json": {
+      "destination": "archives/engineering/p18-02/snapshot/docs/validation/p18-02/funding-package-qualification.json",
+      "research_commit": "a56ca8eebaf36dd672b5a6d6d1a2c02213e59fd1",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "docs/validation/p18-02/legacy-reopen.json": {
+      "destination": "archives/engineering/p18-02/snapshot/docs/validation/p18-02/legacy-reopen.json",
+      "research_commit": "a56ca8eebaf36dd672b5a6d6d1a2c02213e59fd1",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "docs/validation/p18-02/linux-platform-lock-execution.json": {
+      "destination": "archives/engineering/p18-02/snapshot/docs/validation/p18-02/linux-platform-lock-execution.json",
+      "research_commit": "a56ca8eebaf36dd672b5a6d6d1a2c02213e59fd1",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "docs/validation/p18-02/linux-publication-platform-execution.json": {
+      "destination": "archives/engineering/p18-02/snapshot/docs/validation/p18-02/linux-publication-platform-execution.json",
+      "research_commit": "a56ca8eebaf36dd672b5a6d6d1a2c02213e59fd1",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "docs/validation/p18-02/local-package-update.json": {
+      "destination": "archives/engineering/p18-02/snapshot/docs/validation/p18-02/local-package-update.json",
+      "research_commit": "a56ca8eebaf36dd672b5a6d6d1a2c02213e59fd1",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "docs/validation/p18-02/official-host-boundary.json": {
+      "destination": "archives/engineering/p18-02/snapshot/docs/validation/p18-02/official-host-boundary.json",
+      "research_commit": "a56ca8eebaf36dd672b5a6d6d1a2c02213e59fd1",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "docs/validation/p18-02/p18-01-source-differences.json": {
+      "destination": "archives/engineering/p18-02/snapshot/docs/validation/p18-02/p18-01-source-differences.json",
+      "research_commit": "a56ca8eebaf36dd672b5a6d6d1a2c02213e59fd1",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "docs/validation/p18-02/sealed-measurement.json": {
+      "destination": "archives/engineering/p18-02/snapshot/docs/validation/p18-02/sealed-measurement.json",
+      "research_commit": "a56ca8eebaf36dd672b5a6d6d1a2c02213e59fd1",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "docs/validation/p18-02/timeout-backup-qualification.json": {
+      "destination": "archives/engineering/p18-02/snapshot/docs/validation/p18-02/timeout-backup-qualification.json",
+      "research_commit": "a56ca8eebaf36dd672b5a6d6d1a2c02213e59fd1",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
     "docs/validation/p19-06/REPORT.md": {
       "destination": null,
       "research_commit": null,
