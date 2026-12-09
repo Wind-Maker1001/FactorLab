@@ -2018,10 +2018,18 @@
         "configs/research/mc_colab_03.json"
       ],
       "validation": "All three configurations read completely: authored resource/path/seed declarations and frozen source identity only. No qualified graph consumer or tracked Python path consumer. Registered benchmark profiles unchanged; no executable or assertion change and no redundant test rerun."
+    },
+    {
+      "project": "historical-benchmark-pilot-configuration",
+      "research_commit": "3b9f3f8a4ca9cdeb60e061001daac458dfed059c",
+      "public_removed": [
+        "configs/research/mc_colab_02.json"
+      ],
+      "validation": "Pilot configuration read completely; authored synthetic workload parameters only. All benchmark financial/storage/statistical/resource assertions retained with independent fixture. Initial checkout run: 14 passed and 3 subprocess import failures. Only the 3 failed subprocess cases rerun with explicit checkout PYTHONPATH: 3 passed in 18.78 seconds. All 17 cases passed across these runs; not wheel-install evidence."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 627,
+    "removed_paths": 628,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

@@ -340,8 +340,11 @@
       "source_blob": "15d04c82b092f06777964bf0d433be1d00b84203",
       "bytes": 798,
       "physical_lines": 19,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "3b9f3f8a4ca9cdeb60e061001daac458dfed059c",
+      "redistribution_review": "REVIEWED_AUTHORED_FIXED_CONFIGURATION_NO_INPUT_PAYLOAD",
+      "consumer_closure": "Current benchmark regression constructs its minimal synthetic configuration directly without historical file access. Public Colab command uses registered reliability profile; original pilot command belongs to frozen archive. Registered reliability/scale workloads unchanged."
     },
     {
       "source": "configs/research/mc_colab_02_crossover.json",

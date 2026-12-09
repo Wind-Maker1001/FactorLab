@@ -1,6 +1,5 @@
 """MC-COLAB-02 contracts, exact storage, and actual backend probes."""
 import json
-from pathlib import Path
 
 import numpy as np
 import pytest
@@ -14,16 +13,14 @@ from factorlab.research.monte_carlo import MonteCarloConfig, MonteCarloInput, Mo
 from factorlab.research.monte_carlo.storage import allocate_outputs, disk_summary
 
 
-ROOT=Path(__file__).resolve().parents[2]
-
-
 def configuration():
-    c=json.loads((ROOT/'configs/research/mc_colab_02.json').read_text())
-    c['cells']=c['cells'][:1]
-    c['cells'][0].update(n_paths=257,n_steps=7,batch_size=31)
-    c['timing_repeats']=1
-    c['bootstrap_resamples']=9
-    return c
+    return dict(
+        protocol='MC-COLAB-02-v1',
+        seeds=[104729, 130363, 155921, 181081, 205019],
+        timing_repeats=1, bootstrap_resamples=9, input_seed=1729,
+        host_memory_budget_mb=8192, budget_seconds=600, blas_threads=1,
+        cells=[dict(name='gbm-pilot', model='gbm', n_paths=257, n_steps=7,
+                    assets=1, batch_size=31, gpu_memory_limit_mb=1024)])
 
 
 @pytest.mark.parametrize('key,value',[

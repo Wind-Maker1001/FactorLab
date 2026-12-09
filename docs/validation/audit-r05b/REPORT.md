@@ -165,3 +165,5 @@ Historical P19-08 fixed configuration preserved and pushed at `eb6baa3d748041757
 Historical P19-09 fixed stress configuration preserved at `d7fdcc4f8192c82733a5618828f40266c2cc255b` before public removal. Its historical controller was already separated; current stress implementations and financial assertions remain unchanged.
 
 Three retired heterogeneous benchmark configurations preserved at `b1c5045a4d2b71217029d5f532883d2ba59cee3f` before public removal. Registered reliability/scale benchmark profiles and current launcher remain public; no executable consumers of these three fixed configurations remain.
+
+Three historical benchmark pilot configuration preserved at `3b9f3f8a4ca9cdeb60e061001daac458dfed059c` before public removal. Regression fixture is independent; current documentation uses registered reliability profile. Original pilot parameters remain in frozen archive.
