@@ -24,7 +24,7 @@ def start_task(task, manifest, manifest_path, output, identities, *, remote=Fals
         task_id=task['id'], research=execution_parameters(task),
         resource_request={key: task[key] for key in ('device', 'memory_budget_mb', 'gpu_memory_limit_mb', 'timeout_seconds')},
         source_commit=manifest['commit'],
-        definition_sources={name: input_path(manifest_path.parent, task['inputs'][name]).read_text(encoding='utf-8')
+        definition_sources={name: input_path(manifest_path.parent, task['inputs'][name]).read_bytes().decode('utf-8')
                             for name in ('definition', 'config', 'study') if name in task['inputs']}),
         factors=[], dataset=dict(inputs=inputs),
         label=dict(protocol=task['entry']), windows=dict(train=None, validation=None, test=None),
@@ -192,6 +192,7 @@ def start_task(task, manifest, manifest_path, output, identities, *, remote=Fals
                         environment=dict(python=sys.version, platform=platform.platform(), parent_executable=sys.executable)),
         command=command, qualification=qualification,
         validation=dict(research_entry=task['entry'], input_identity=inputs,
+            strict_reuse=dict(supported=False, reason='RUNNER_EXECUTION_PROOF_UNAVAILABLE'),
             results_directory=str(directory.resolve()),
             recovery_identity=recovery_identity, declared_outputs=list(task['outputs']),
             task_id=task['id'], attempt_id=attempt_id,

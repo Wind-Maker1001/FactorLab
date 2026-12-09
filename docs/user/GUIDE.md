@@ -11,27 +11,31 @@ FactorLab 是离线因子研究、四模型比较、统计诊断与日线回测�
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python -m pip install -r requirements/py314-win64.lock.txt
-.\.venv\Scripts\python -m pip install .
+.\.venv\Scripts\python -m pip install '.[research]'
 .\.venv\Scripts\python -m pip check
 .\.venv\Scripts\factorlab --help
 .\.venv\Scripts\factorlab demo --output results/synthetic-first-run
 ```
 
 已有目录不能作为新的 Demo 输出目录，防止把旧文件误计入本轮证据。
-也可以从 wheel 安装：`python -m pip install factorlab-0.1.0.dev0-py3-none-any.whl`。
+也可以从 wheel 安装：`python -m pip install 'factorlab-0.1.0.dev0-py3-none-any.whl[research]'`。
+基础安装提供核心协议与帮助；四模型 Demo 和研究流程需要 `research` extra。
+跨市场执行另需 `cross-market` extra：`python -m pip install '.[research,cross-market]'`。
 无需 Qbot 源目录、交易 SDK、数据库、GUI 或原项目 PYTHONPATH。
 
 ## Linux 安装
 
 ```bash
 python3.14 -m venv .venv
-.venv/bin/python -m pip install .
+.venv/bin/python -m pip install '.[research]'
 .venv/bin/python -m pip check
 .venv/bin/factorlab demo --output results/synthetic-first-run
 ```
 
-源码中的依赖上下界与独立 CI 候选同时约束安装；Windows 锁文件记录本轮实际环境。
-Linux CI 必须在实际运行后才能宣称通过，生成 workflow 本身不代表执行成功。
+源码中的依赖上下界约束安装；Windows 锁文件记录本轮实际环境。
+GitHub 自动 CI 与强制 CI 状态检查已退役；验收在本地隔离环境执行，测试域由
+`pyproject.toml` 的 pytest `testpaths` 定义。Linux 结果须来自实际运行；缺失历史保留
+`BLOCKED` 或 `NOT_RUN`，不从当前运行回填。
 LightGBM 的 Linux wheel 可能需要系统 OpenMP 运行库；不要从不明来源复制 DLL。
 
 ## 快速开始和四模型流程
@@ -124,7 +128,13 @@ Python 3.9 仅作固定旧源行为基线。Python 3.14 使用 NumPy2/Pandas2.3/
 
 ## 已知限制与贡献
 
-本候选尚有独立信任根、上游文档许可证范围、历史私有产物与跨平台远端 CI 的发布阻塞。
+本候选尚有独立信任根、上游文档许可证范围、历史私有产物与跨平台实际验收的发布阻塞。
+
+Research Runner 尚不支持严格复用证明；`reuse` 保留全部 `evidence_gaps`，
+历史 `UNPROVABLE` / `NOT_IDENTICAL` 不因新版本而升级。
+跨 Run 比较仅有条件支持已完成 credit PD temporal holdout 和全部方法已完成的
+cross_strategy；两者仍须真实样本及评价身份一致。其余24个已注册入口明确不支持比较，
+未知入口拒绝；缺失身份不能用虚构哈希补齐，也不能自动排名。
 真实数据来源不完整时继续保留 UNKNOWN/null/原始“-”，不能从当前事实回填历史证据。
 贡献前创建隔离环境，运行独立测试脚本，提交小范围变更并记录源码/依赖身份。
 不要提交供应商原件、真实派生证券明细、账户配置、环境密钥、旧签发收据替代版本。

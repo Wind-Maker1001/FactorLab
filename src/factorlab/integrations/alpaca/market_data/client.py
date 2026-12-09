@@ -7,7 +7,9 @@ import os
 import time
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
-from urllib.request import Request, urlopen
+from urllib.request import Request, build_opener
+
+from ..http import _NoRedirect
 
 
 class MarketDataError(RuntimeError):
@@ -26,7 +28,7 @@ class Response:
 def transport(url, headers, timeout):
     request = Request(url, headers=headers, method='GET')
     try:
-        with urlopen(request, timeout=timeout) as response:
+        with build_opener(_NoRedirect()).open(request, timeout=timeout) as response:
             return Response(response.status, dict(response.headers), json.load(response))
     except HTTPError as exc:
         body = exc.read()
@@ -55,12 +57,22 @@ class Credentials:
                    "$c=New-Object System.Net.NetworkCredential('', $s); "
                    "[Console]::Out.Write($c.Password)")
         environment = dict(os.environ, FACTORLAB_CREDENTIAL_FILE=os.fspath(path))
-        result = subprocess.run(['powershell.exe', '-NoProfile', '-Command', command],
-                                env=environment, capture_output=True, text=True, timeout=15)
-        if result.returncode:
+        credentials = None
+        try:
+            result = subprocess.run(['powershell.exe', '-NoProfile', '-Command', command],
+                                    env=environment, capture_output=True, text=True, timeout=15)
+            if result.returncode == 0:
+                payload = json.loads(result.stdout)
+                if (isinstance(payload, dict) and
+                        all(isinstance(payload.get(name), str) and payload[name] and
+                            not any(ord(char) < 32 or ord(char) == 127 for char in payload[name])
+                            for name in ('key', 'secret'))):
+                    credentials = cls(payload['key'], payload['secret'])
+        except (OSError, subprocess.SubprocessError, ValueError):
+            pass
+        if credentials is None:
             raise MarketDataError(None, 'cannot decrypt selected local credentials')
-        payload = json.loads(result.stdout)
-        return cls(payload['key'], payload['secret'])
+        return credentials
 
 
 class MarketDataClient:

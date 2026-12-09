@@ -101,7 +101,7 @@ class DemoCredentialStore:
         if blob is None:
             return None
         try:
-            key, secret = blob.decode('utf-8').split('\0', 1)
+            key, secret = blob.decode('utf-8').split('\0')
             return Credentials(key, secret, Environment.DEMO)
         except ValueError:
             raise DemoCredentialStoreError('Stored Demo credential is invalid') from None
@@ -109,6 +109,8 @@ class DemoCredentialStore:
     def write(self, credentials):
         if credentials.environment is not Environment.DEMO:
             raise DemoCredentialStoreError('Demo credential storage requires explicitly Demo credentials')
+        if '\0' in credentials.key or '\0' in credentials.secret:
+            raise DemoCredentialStoreError('Demo credentials cannot contain NUL')
         blob = f'{credentials.key}\0{credentials.secret}'.encode('utf-8')
         self._write(self.reference, blob)
 

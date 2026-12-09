@@ -104,20 +104,25 @@ class RuntimeStore:
     def __init__(self, root):
         self.root = root
         self.db = sqlite3.connect(root / 'runtime.sqlite3')
-        version = self.db.execute('PRAGMA user_version').fetchone()[0]
-        if version not in (0, 1):
-            raise ValueError('runtime schema incompatible with this release')
-        self.db.execute('PRAGMA user_version=1')
-        self.db.executescript('''
-            CREATE TABLE IF NOT EXISTS metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL);
-            CREATE TABLE IF NOT EXISTS daily_reports (
-                day TEXT PRIMARY KEY, observed_at TEXT NOT NULL, payload TEXT NOT NULL);
-            CREATE TABLE IF NOT EXISTS recovery (
-                id INTEGER PRIMARY KEY, observed_at TEXT NOT NULL, kind TEXT NOT NULL,
-                payload TEXT NOT NULL);
-        ''')
-        self.starts = int(self.get('starts', 0)) + 1
-        self.put('starts', self.starts)
+        try:
+            with self.db:
+                self.db.execute('BEGIN IMMEDIATE')
+                version = self.db.execute('PRAGMA user_version').fetchone()[0]
+                if version not in (0, 1):
+                    raise ValueError('runtime schema incompatible with this release')
+                self.db.execute('CREATE TABLE IF NOT EXISTS metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL)')
+                self.db.execute('CREATE TABLE IF NOT EXISTS daily_reports ('
+                                'day TEXT PRIMARY KEY, observed_at TEXT NOT NULL, payload TEXT NOT NULL)')
+                self.db.execute('CREATE TABLE IF NOT EXISTS recovery ('
+                                'id INTEGER PRIMARY KEY, observed_at TEXT NOT NULL, kind TEXT NOT NULL, '
+                                'payload TEXT NOT NULL)')
+                self.db.execute('PRAGMA user_version=1')
+                self.starts = int(self.get('starts', 0)) + 1
+                self.db.execute('INSERT OR REPLACE INTO metadata VALUES (?,?)',
+                                ('starts', json.dumps(self.starts)))
+        except BaseException:
+            self.db.close()
+            raise
 
     def get(self, key, default=None):
         row = self.db.execute('SELECT value FROM metadata WHERE key=?', (key,)).fetchone()

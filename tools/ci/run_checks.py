@@ -12,6 +12,7 @@ import platform
 import subprocess
 import sys
 import time
+import tomllib
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -40,9 +41,6 @@ PUBLISHED_HISTORY = {
     'tests/research/test_exploratory_statistical_delivery.py':'unredistributed real-derived upstream audit',
     'tests/research/test_factor_discovery_delivery.py':'upstream historical publication including private-input lineage',
 }
-TEST_ROOTS = ['tests/research','tests/model_readiness','tests/market_structure',
-              'tests/market_admission','tests/minute_data','tests/evidence','tests/migration', 'tests/security',
-              'tests/cross_market']
 ARCHIVE_UNIT_FUNCTIONS = [
     'test_real_objects_validate_only_recorded_scope',
     'test_synthetic_repository_is_independent',
@@ -61,9 +59,26 @@ ARCHIVE_UNIT_FUNCTIONS = [
 ]
 
 
+def current_targets():
+    """Expand pytest's authoritative testpaths without relying on shell globbing."""
+    with (ROOT/'pyproject.toml').open('rb') as source:
+        testpaths = tomllib.load(source)['tool']['pytest']['ini_options']['testpaths']
+    targets = set()
+    for pattern in testpaths:
+        matches = sorted(ROOT.glob(pattern))
+        if not matches:
+            raise FileNotFoundError('declared pytest testpath missing: '+pattern)
+        targets.update(path.relative_to(ROOT).as_posix() for path in matches)
+    return sorted(targets)
+
+
 def runtime_targets():
-    files=sorted({p.relative_to(ROOT).as_posix() for folder in TEST_ROOTS
-                  for p in (ROOT/folder).rglob('test_*.py')})
+    files = set()
+    for name in current_targets():
+        path = ROOT/name
+        candidates = path.rglob('test_*.py') if path.is_dir() else [path]
+        files.update(p.relative_to(ROOT).as_posix() for p in candidates)
+    files = sorted(files)
     result=[name for name in files if name not in UPSTREAM_BOUND and name not in PUBLISHED_HISTORY]
     result += [
         'tests/market_admission/test_p1_review.py::test_mid_calendar_listing_and_pit_change_reach_financial_gate_without_fabricated_rows',
@@ -94,7 +109,7 @@ def main():
     output=args.output.resolve()
     output.mkdir(parents=True,exist_ok=False)
     software = args.suite in ('software', 'runtime')
-    targets = runtime_targets() if software else TEST_ROOTS
+    targets = runtime_targets() if software else current_targets()
     for name in targets:
         if not (ROOT/name.split('::',1)[0]).exists():
             raise FileNotFoundError('declared CI target missing: '+name)

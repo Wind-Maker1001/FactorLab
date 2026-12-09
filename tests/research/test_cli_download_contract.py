@@ -427,10 +427,11 @@ def test_public_research_commands_stop_before_dispatch_when_prior_fatal_exists(
         dispatched.append((args, kwargs))
         pytest.fail("Research command ran with an unresolved download contract")
 
-    owner = (cli.dataset_workflow if command in {'build-dataset', 'evaluate-factors'}
-             else cli.model_training if command == 'walk-forward'
-             else cli.model_comparison if command == 'compare-models'
-             else cli.forward_workflow)
+    from factorlab.application import dataset_workflow, model_training, model_comparison, forward_workflow
+    owner = (dataset_workflow if command in {'build-dataset', 'evaluate-factors'}
+             else model_training if command == 'walk-forward'
+             else model_comparison if command == 'compare-models'
+             else forward_workflow)
     monkeypatch.setattr(owner, handler, forbidden_dispatch)
 
     assert cli.main([command, "--config", "unused.yaml"] + extra_arguments) == 1

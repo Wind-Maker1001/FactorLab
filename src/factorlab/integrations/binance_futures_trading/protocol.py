@@ -129,8 +129,10 @@ class Credentials:
     environment: Environment | None = None
 
     def __post_init__(self):
-        if not self.key or not self.secret:
+        if not all(isinstance(value, str) and value for value in (self.key, self.secret)):
             raise ValueError('both API key and secret required')
+        if any(ord(char) < 32 or ord(char) == 127 for value in (self.key, self.secret) for char in value):
+            raise ValueError('API credentials contain invalid control characters')
 
     @classmethod
     def from_env(cls, environment=None):

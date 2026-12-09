@@ -17,10 +17,15 @@ no approval mechanism. Its exact-byte integrity result can be PASS while its
 authorization result remains BLOCKED. See `docs/security/CONTROL_MAPPING.md`
 for the separate software, historical archive and independent review contracts.
 
-The public demo generates data locally and forbids network connections. No order
-gateway or Legacy trading code is distributed. Optional data adapters require
-explicit use and cannot certify user-supplied files. Source-only Git diagnostics
-must not substitute a different clone for the actually executing installed code.
+`factorlab demo` is the synthetic offline research demo: it generates data locally
+and forbids network connections. The separately invoked `factorlab-demo` entrypoint
+ships Binance futures network integration, including gateway/order code; it is not
+the offline demo. Network integration requires separate explicit authorization,
+configuration and credentials for its intended environment. Installing an extra or
+passing software tests does not authorize network trading or live-money use.
+Optional data adapters require explicit use and cannot certify user-supplied files.
+Source-only Git diagnostics must not substitute a different clone for the actually
+executing installed code.
 
 Report a vulnerability privately to the future maintainer through a separately
 verified contact. No reporting email or account is invented by this candidate.

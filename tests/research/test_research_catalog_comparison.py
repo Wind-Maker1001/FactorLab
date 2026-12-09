@@ -51,6 +51,48 @@ def test_shared_report_matches_local_and_legacy_compare(tracker_entries):
         assert {key: row[key] for key in legacy_row} == legacy_row
 
 
+def test_research_capability_covers_registered_entries():
+    from factorlab.experiments.research_tasks import ENTRIES, COMPARISON_CAPABILITIES, comparison_capability
+    assert set(COMPARISON_CAPABILITIES) == set(ENTRIES)
+    assert sum(comparison_capability(entry) == 'UNSUPPORTED' for entry in ENTRIES) == 24
+
+
+@pytest.mark.parametrize('entry', ['gbm', 'strategy_package_replay', 'fixed_income'])
+def test_unsupported_research_rejects_even_supplied_identities(tracker_entries, entry):
+    _, entries = tracker_entries
+    for _, record, _ in entries:
+        record['payload']['run']['validation']['research_entry'] = entry
+    report = comparison_report_records(entries)
+    assert not report['comparable']
+    assert sum(issue['code'] == 'UNSUPPORTED_RESEARCH_COMPARISON' for issue in report['issues']) == 2
+
+
+def test_unknown_research_entry_rejected(tracker_entries):
+    _, entries = tracker_entries
+    entries[0][1]['payload']['run']['validation']['research_entry'] = 'unknown'
+    report = comparison_report_records(entries)
+    assert not report['comparable']
+    assert any(issue['code'] == 'UNKNOWN_RESEARCH_ENTRY' and issue['actual'] == 'unknown'
+               for issue in report['issues'])
+
+
+@pytest.mark.parametrize('entry', ['credit_risk', 'cross_strategy'])
+def test_supported_research_requires_real_evaluation_identity(tracker_entries, entry):
+    _, entries = tracker_entries
+    for _, record, _ in entries:
+        validation = record['payload']['run']['validation']
+        validation['research_entry'] = entry
+        validation['evaluation']['protocol'] = 'CREDIT_PD_TEMPORAL_HOLDOUT'
+    assert comparison_report_records(entries)['comparable']
+    entries[1][1]['payload']['run']['validation']['sample_hash'] = None
+    assert not comparison_report_records(entries)['comparable']
+    if entry == 'credit_risk':
+        for _, record, _ in entries:
+            record['payload']['run']['validation']['sample_hash'] = 'sample'
+            record['payload']['run']['validation']['evaluation']['protocol'] = 'survival'
+        assert not comparison_report_records(entries)['comparable']
+
+
 def test_tracker_delegates_records(monkeypatch, tracker_entries):
     tracker, entries = tracker_entries
     captured = []

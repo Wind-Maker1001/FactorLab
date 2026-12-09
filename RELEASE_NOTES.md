@@ -10,6 +10,13 @@
 14 因子、DatasetBuilder、RankIC、统计推断、FactorScore / Ridge / LightGBM /
 XGBoost 四模型、Fast / Execution 两级回测、CLI、报告及完全本地合成 Demo。
 支持标准 64 位 Python 3.13 / 3.14；依赖范围见 pyproject.toml。
+当前源码还包含交易、预测市场与网络集成模块及可选依赖。`factorlab demo` 是离线合成研究入口；
+`factorlab-demo` 是独立调用的 Binance futures 网络集成入口，包含 gateway/order 代码，
+必须另行明确授权、配置和提供对应环境凭据，不属于离线 Demo 的无网络承诺。
+
+历史发布操作说明和许可收据仅描述各自记录的版本、命令及制品，不是当前制品已获许可放行的证明。
+当前 wheel/sdist 的范围与逐成员待核验项见 [R03 许可增补](docs/validation/audit-r03/LICENSE_SCOPE_ADDENDUM.md)。
+GitHub 自动 CI 已退役；当前使用必要的本地回归、代码审查与实际集成验收。
 
 ## 本次修复
 
@@ -27,4 +34,4 @@ PIT / SOURCE_BINDING / FORMAL 检查及额外正式准入拒绝保持启用。
 
 历史 Qbot 仓库重放与当前独立软件回归为不同验收合同；不能把缺少旧历史对象
 解释成新软件已经通过旧金融认证，也不能用软件 PASS 签发正式准入。
-本轮不推送 GitHub、不创建远端 Release、不上传 PyPI。
+此文档不表示 GitHub Release 或 PyPI 制品已发布；源码 PR 与制品发行是不同操作。

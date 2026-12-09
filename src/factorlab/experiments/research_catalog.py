@@ -70,8 +70,8 @@ class Catalog:
         self.path = Path(path).resolve()
         if create:
             self.path.parent.mkdir(parents=True, exist_ok=True)
-            with sqlite3.connect(self.path) as db:
-                db.executescript('''
+            with self._db(write=True) as db:
+                schema = '''
                     CREATE TABLE IF NOT EXISTS meta(version INTEGER, identity TEXT, generation INTEGER);
                     CREATE TABLE IF NOT EXISTS sources(
                       id TEXT PRIMARY KEY, kind TEXT NOT NULL, path TEXT NOT NULL UNIQUE,
@@ -87,7 +87,10 @@ class Catalog:
                     CREATE INDEX IF NOT EXISTS entries_status ON entries(status,store_id,record_id);
                     CREATE INDEX IF NOT EXISTS entries_qualification ON entries(qualification,store_id,record_id);
                     CREATE INDEX IF NOT EXISTS entries_entry ON entries(entry,store_id,record_id);
-                ''')
+                '''
+                for statement in schema.split(';'):
+                    if statement.strip():
+                        db.execute(statement)
                 if not db.execute('SELECT 1 FROM meta').fetchone():
                     db.execute('INSERT INTO meta VALUES(?,?,0)', (VERSION, uuid.uuid4().hex))
         with self._db() as db:
@@ -552,6 +555,8 @@ class Catalog:
 
         for ref, (_, record, definition) in zip(refs, resolved):
             run, value = record['payload']['run'], definition['payload']
+            if run['validation'].get('strict_reuse', {}).get('supported') is False:
+                gap(ref, 'validation.strict_reuse', 'RUNNER_STRICT_REUSE_UNSUPPORTED')
             required = {
                 'status': run['status'] == 'SUCCEEDED',
                 'code.commit': bool(run['code'].get('commit')),

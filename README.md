@@ -61,4 +61,6 @@ Ridge、LightGBM、XGBoost，输出 Fast/Execution 回测、统计、图表、�
 软件按 [LICENSE](LICENSE) 中的 MIT 许可证发布，保留上游版权声明
 Copyright (c) 2022 UFund-Me；研究代码的贡献与迁移来源见 [NOTICE](NOTICE)。
 上游原文档存在 GPLv3/CC BY-NC-SA 声明差异，这些原文档未进入本候选的 wheel/sdist；
-本候选的具体代码与许可证复核未发现该差异导致的软件许可冲突。外部依赖保留各自许可证。
+历史许可证复核结论仅适用于报告中列明哈希的 wheel/sdist，不自动覆盖当前新增源码、fixture 或新制品。
+当前分发范围与待构建制品的许可核验见 [R03 许可增补](docs/validation/audit-r03/LICENSE_SCOPE_ADDENDUM.md)。
+外部依赖保留各自许可证；单独安装依赖不等同将其源码、原生库或工具链打包分发。

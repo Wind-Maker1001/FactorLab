@@ -1,4 +1,5 @@
 """Composition boundary for historical research and causal online inputs."""
+from contextlib import closing
 from dataclasses import dataclass, replace
 import json
 import sqlite3
@@ -100,7 +101,7 @@ class MarketDataService:
                                 latest = after
                                 path = getattr(self, 'stream_path', None)
                                 if adjustment == 'raw' and path is not None and path.exists():
-                                    with sqlite3.connect(f'file:{path.as_posix()}?mode=ro', uri=True) as db:
+                                    with closing(sqlite3.connect(path.resolve().as_uri() + '?mode=ro', uri=True)) as db:
                                         for received, payload in db.execute(
                                                 'SELECT received_at,payload FROM events WHERE symbol=? '
                                                 'AND channel IN (\'bars\',\'updatedBars\',\'rest-bars\') '

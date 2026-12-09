@@ -6,12 +6,7 @@ import logging
 from pathlib import Path
 import sys
 from typing import Any, Dict, List, Optional
-import factorlab.config as config_api
-import factorlab.data.download_status as data_download_status_api
 import factorlab.errors as errors_api
-import factorlab.forward as forward_api
-import factorlab.reproducibility as reproducibility_api
-from factorlab.application import data_ingestion, dataset_workflow, forward_workflow, market_inputs, model_comparison, model_training
 
 LOGGER = logging.getLogger("factorlab")
 
@@ -128,6 +123,12 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(result["warning"])
         print(Path(arguments.output) / "manifest.json")
         return 0
+    import factorlab.config as config_api
+    import factorlab.data.download_status as data_download_status_api
+    import factorlab.forward as forward_api
+    import factorlab.reproducibility as reproducibility_api
+    from factorlab.application import data_ingestion, dataset_workflow, forward_workflow, market_inputs, model_comparison, model_training
+
     logging.basicConfig(
         level=getattr(logging, arguments.log_level),
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
