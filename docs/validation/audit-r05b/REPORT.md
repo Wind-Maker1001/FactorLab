@@ -89,3 +89,5 @@ Regime campaign：353 份派生回放、统计及合成诊断结果已保全推�
 默认收集（base Python）：14457/14465 项、8 deselected、4 errors。修正保留测量工具对已迁出捕获脚本的地址常量依赖，复用现有 Environment.DEMO.host；另三个错误来自 base 环境缺少 baostock，改用已具备该依赖的现有 factorlab-py313 环境进行定向验证和收集。
 
 Regime 派生结果公共闭包：科研提交 `b78563dff4b9184717a3376b0a017cfafbcc7227` 保全后移除 351 份历史结果；保留仍被历史 benchmark 使用的 A-schedule.csv 及旧审计引用的 protocol.json，继续处理其消费者。112 份许可待确认原件保持不动。
+
+P20 混合测试已物理拆分：原测试完整保全于科研提交 `552a15e4b2147bff4aa7da7e59fd022f7aa41a2a` 后迁出；共享预处理、状态传递及 reload 断言留在 test_neural_models.py，复用此前两个参数用例通过结果。历史固定矩阵与 P20 dispatcher 断言原样保留。
