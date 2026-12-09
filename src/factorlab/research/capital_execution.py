@@ -1,4 +1,5 @@
 """Continuous research orchestration over the public portfolio execution journal."""
+from factorlab.integrations.alpaca import models as alpaca_maintenance
 from dataclasses import replace
 from decimal import Decimal as D, ROUND_DOWN
 from hashlib import sha256
@@ -41,6 +42,9 @@ def converted_delta(current, delta, *, mode, fractionable, day):
 
 
 class _PaperAdapter:
+    maintenance_rate = staticmethod(alpaca_maintenance.maintenance_rate)
+    opening_maintenance_per_share = staticmethod(alpaca_maintenance.opening_maintenance_per_share)
+
     def __init__(self, controller):
         self.controller = controller
 
@@ -121,7 +125,7 @@ class ContinuousPortfolio:
                 shortable=self.asset_facts[symbol]['shortable'],
                 maintenance_requirement=self.asset_facts[symbol]['maintenance_margin_requirement'] / D(100))
                 for symbol in symbols), {'USD': budget},
-            fee_rate=fee_rate, equity_margin=margin_policy)
+            fee_rate=fee_rate, equity_margin=margin_policy, equity_maintenance=alpaca_maintenance)
         self.paper_store = PaperStore(output / 'continuous-paper.sqlite', continuous_capacity=True)
         self.controller = TradingController(broker, self.paper_store, clock=lambda: self.now)
         self.adapter = _PaperAdapter(self.controller)

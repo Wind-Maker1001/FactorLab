@@ -12,6 +12,20 @@ SAFETY_LABELS = ("NO LIVE MONEY", "PIT_UNVERIFIED", "HFQ_UNVERIFIED", "FORMAL_AD
 ZERO = Decimal("0")
 
 
+class EquityMaintenance(Protocol):
+    """Broker calculations; asset_requirement is a percentage, not a fraction.
+
+    Opening maintenance includes the worst executable-price requirement for a
+    pending limit order, unlike maintenance on confirmed marked inventory.
+    """
+
+    def maintenance_rate(self, price: Decimal, *, short: bool,
+                         asset_requirement: Decimal) -> Decimal: ...
+
+    def opening_maintenance_per_share(self, price: Decimal, *, short: bool,
+                                      asset_requirement: Decimal) -> Decimal: ...
+
+
 class Market(StrEnum):
     BINANCE_USDM = "BINANCE_USDM"
     BINANCE_SPOT = "BINANCE_SPOT"

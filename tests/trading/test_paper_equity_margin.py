@@ -1,3 +1,4 @@
+from factorlab.integrations.alpaca import models as alpaca_maintenance
 from dataclasses import replace
 from datetime import datetime, timezone
 from decimal import Decimal as D
@@ -17,9 +18,37 @@ POLICY = EquityMarginPolicy(D(100000), D(100000), D(100000), D('.5'), D('1.5'),
                             D('.25'), D('.3'), allow_short=True)
 
 
+def test_margin_requires_explicit_broker_calculations():
+    with pytest.raises(ValueError, match='explicit broker maintenance'):
+        PaperBroker(Market.ALPACA_US_EQUITY, 'test', (Instrument('TEST', 'USD'),),
+                    {'USD': D(1000)}, equity_margin=POLICY)
+
+
+def test_paper_uses_injected_maintenance_without_alpaca_price_floors():
+    class Maintenance:
+        @staticmethod
+        def maintenance_rate(price, *, short, asset_requirement):
+            return D('.4')
+
+        @staticmethod
+        def opening_maintenance_per_share(price, *, short, asset_requirement):
+            return price * D('.6')
+
+    b = PaperBroker(Market.ALPACA_US_EQUITY, 'test', (Instrument('TEST', 'USD'),),
+                    {'USD': D(1000)}, fee_rate=D(0), equity_margin=POLICY,
+                    equity_maintenance=Maintenance())
+    b.clock = lambda: NOW
+    b.record_event = lambda event: True
+    b.set_quote(Quote('TEST', D(2), NOW))
+    b.submit_order(OrderIntent(Market.ALPACA_US_EQUITY, 'TEST', Side.BUY,
+                              OrderType.MARKET, D(10), None, 'custom', time_in_force='DAY'))
+    b.fill('custom', D(10))
+    assert b.read_account().maintenance_margin == D(8)
+
+
 def broker(*, policy=POLICY, fee='0'):
     b = PaperBroker(Market.ALPACA_US_EQUITY, 'test', (Instrument('TEST', 'USD'),),
-                    {'USD': D(1000)}, fee_rate=D(fee), equity_margin=policy)
+                    {'USD': D(1000)}, fee_rate=D(fee), equity_maintenance=alpaca_maintenance, equity_margin=policy)
     b.clock = lambda: NOW
     b.record_event = lambda event: True
     b.set_quote(Quote('TEST', D(100), NOW))

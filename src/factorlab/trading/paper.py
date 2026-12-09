@@ -9,7 +9,7 @@ from typing import Callable
 from factorlab.errors import DataQualityError
 
 from .contracts import (
-    AccountSnapshot, AssetBalance, FundingEvent, Market, OrderEvent, OrderIntent, OrderSnapshot,
+    AccountSnapshot, AssetBalance, EquityMaintenance, FundingEvent, Market, OrderEvent, OrderIntent, OrderSnapshot,
     OrderStatus as S, OrderType, Position, Side, TERMINAL, ZERO, decimal_value,
     funding_identity_key, signed_decimal_value, utc,
 )
@@ -82,7 +82,8 @@ class PaperBroker:
     """
     def __init__(self, market: Market, account_id: str, instruments: tuple[Instrument, ...],
                  balances: dict[str, Decimal], *, fee_rate: Decimal = Decimal("0.001"),
-                 equity_margin: EquityMarginPolicy | None = None):
+                 equity_margin: EquityMarginPolicy | None = None,
+                 equity_maintenance: EquityMaintenance | None = None):
         if not isinstance(market, Market) or not account_id or not instruments:
             raise ValueError("market, account and instruments required")
         if len({i.instrument_id for i in instruments}) != len(instruments):
@@ -96,6 +97,9 @@ class PaperBroker:
             decimal_value(balance, "balance")
         if any(i.quote_currency not in balances for i in instruments):
             raise ValueError("each instrument needs its own quote-currency balance")
+        if equity_margin is not None and equity_maintenance is None:
+            raise ValueError('equity margin requires explicit broker maintenance calculations')
+        self.equity_maintenance = equity_maintenance
         self.state = PaperState(market, account_id, {i.instrument_id: i for i in instruments}, dict(balances), fee_rate)
         if equity_margin is not None:
             from .portfolio_risk import EquityMarginPolicy
@@ -346,7 +350,8 @@ class PaperBroker:
 
     def margin_policy_reason(self, candidate=None, price=None):
         """Project confirmed holdings and non-netted pending opening legs."""
-        from factorlab.integrations.alpaca.models import maintenance_rate, opening_maintenance_per_share
+        maintenance_rate = self.equity_maintenance.maintenance_rate
+        opening_maintenance_per_share = self.equity_maintenance.opening_maintenance_per_share
 
         policy = self.state.equity_margin
         account = self.read_account()
@@ -425,7 +430,8 @@ class PaperBroker:
         return None
 
     def _margin_account(self, exclude_order_id):
-        from factorlab.integrations.alpaca.models import maintenance_rate, opening_maintenance_per_share
+        maintenance_rate = self.equity_maintenance.maintenance_rate
+        opening_maintenance_per_share = self.equity_maintenance.opening_maintenance_per_share
 
         policy = self.state.equity_margin
         positions = tuple(self.state.positions[k] for k in sorted(self.state.positions))

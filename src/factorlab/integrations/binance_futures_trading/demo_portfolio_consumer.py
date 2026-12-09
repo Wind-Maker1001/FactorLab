@@ -211,7 +211,7 @@ class DemoPortfolioConsumer:
             'SELECT client_id FROM demo_order_owners WHERE instance_id=? AND allocation_id=?',
             (instance_id, portfolio.allocation_id))}
         status['orders'] = {k:v for k,v in status['orders'].items() if k in owned_ids}
-        from .demo_fill_acceptance import receipt_mapping
+        from .receipts import receipt_mapping
         mapping = [m for m in receipt_mapping(self.session.adapter)
                    if m['client_order_id'] in owned_ids]
         actual_fees = sum((m['actual_fee'] for m in mapping),D(0))

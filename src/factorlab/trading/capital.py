@@ -919,7 +919,7 @@ class CapitalPolicy:
                         for symbol, quantity in inventory.items() if quantity), ZERO)
                     occupied = initial
                     if equity_policy.initial_margin_basis == 'broker_equity':
-                        from factorlab.integrations.alpaca.models import maintenance_rate
+                        maintenance_rate = executor.adapter.maintenance_rate
                         requirements = account.maintenance_requirements or {}
                         complete = all(symbol in requirements for symbol, quantity in inventory.items() if quantity)
                         maintenance = None if not complete else sum((abs(quantity) * marks[symbol] * max(

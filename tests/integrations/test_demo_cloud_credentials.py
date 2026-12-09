@@ -137,7 +137,9 @@ if sys.platform == 'linux':
 
         # Patch only the credential module's OS reference so fdopen and pytest see real metadata.
         credential_os = SimpleNamespace(**{**vars(os), 'fstat': credential_fstat, 'getxattr': credential_getxattr})
+        from factorlab.security import protected_files
         monkeypatch.setattr(demo_file_credentials, 'os', credential_os)
+        monkeypatch.setattr(protected_files, 'os', credential_os)
         assert store.read() == Credentials('synthetic-demo-key', 'synthetic-secret', Environment.DEMO)
 
         # Extra user or group permission in ACL must be rejected.

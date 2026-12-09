@@ -4,7 +4,7 @@ from decimal import Decimal as D
 from hashlib import sha256
 
 from factorlab.trading.contracts import OrderEvent, OrderExecution, OrderStatus, Side
-from .models import instant
+from .models import instant, maintenance_rate, opening_maintenance_per_share
 from factorlab.trading.control import RiskRejected
 from factorlab.trading.portfolio_execution import (
     ExecutionQuote, OrderAbsent, PortfolioExecutor, SubmissionNotAttempted,
@@ -29,6 +29,9 @@ class AlpacaPortfolioAdapter:
     injected so offline tests use the same boundary without a second HTTP client.
     PortfolioStore owns the consumed cumulative notional across process restarts.
     """
+
+    maintenance_rate = staticmethod(maintenance_rate)
+    opening_maintenance_per_share = staticmethod(opening_maintenance_per_share)
 
     def __init__(self, adapter, store, *, order_not_found, rejection_error=(),
                  clock=lambda: datetime.now(timezone.utc)):

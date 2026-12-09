@@ -160,7 +160,7 @@ class DemoStrategyContext:
             account=account, allocation=allocation), spec)
 
     def funding_estimate(self, symbol, *, at, policy):
-        from factorlab.experiments.grid_funding_adaptive import causal_funding_rate_bps_h
+        from factorlab.strategies.grid_adaptive import causal_funding_rate_bps_h
         rows = self.store.db.execute('''SELECT payload FROM demo_strategy_observations
             WHERE symbol=? AND kind='funding_settlement' AND observed_at<=?
             ORDER BY observed_at,rowid''', (symbol, at.isoformat())).fetchall()
@@ -175,7 +175,7 @@ class DemoStrategyContext:
                                          conservative=policy.conservative)
 
     def volatility(self, symbol, *, at, policy):
-        from factorlab.experiments.grid_funding_adaptive import causal_realized_vol_1h, adaptive_half_width
+        from factorlab.strategies.grid_adaptive import causal_realized_vol_1h, adaptive_half_width
         rows = self.store.db.execute('''SELECT payload FROM demo_strategy_observations
             WHERE symbol=? AND kind='closed_bar' AND observed_at<=?
             ORDER BY observed_at DESC,rowid DESC LIMIT ?''',

@@ -18,7 +18,13 @@ from factorlab.trading.portfolio_risk import EquityMarginPolicy, PortfolioRiskLi
 NOW = datetime(2026, 11, 24, 15, tzinfo=timezone.utc)
 
 
+from factorlab.integrations.alpaca.models import maintenance_rate, opening_maintenance_per_share
+
+
 class OfflineMarginBroker:
+    maintenance_rate = staticmethod(maintenance_rate)
+    opening_maintenance_per_share = staticmethod(opening_maintenance_per_share)
+
     def __init__(self):
         self.cash, self.positions, self.orders, self.events = D(10000), {}, {}, {}
         self.posts, self.mode = [], 'fill'

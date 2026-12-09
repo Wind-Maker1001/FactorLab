@@ -65,7 +65,7 @@ class VolAdaptiveGridCandidate:
         }
 
     def to_vol_policy(self, *, reference_vol_1h: float):
-        from factorlab.experiments.grid_funding_adaptive import VolatilityPolicy
+        from factorlab.strategies.grid_adaptive import VolatilityPolicy
         return VolatilityPolicy(
             candidate_id=self.profile_id,
             vol_window_hours=self.vol_window_hours,

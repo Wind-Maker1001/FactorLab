@@ -19,6 +19,7 @@ def test_fractional_long_sale_does_not_open_fractional_short():
 def test_research_broker_rejects_cash_overcommit_before_fill(tmp_path):
     from datetime import datetime, timezone
     from factorlab.research.capital_execution import _PaperAdapter
+    from factorlab.integrations.alpaca import models as alpaca_maintenance
     from factorlab.trading.contracts import Market, OrderIntent, OrderType, OrderStatus, Side
     from factorlab.trading.control import TradingController
     from factorlab.trading.paper import Instrument, PaperBroker, Quote
@@ -29,7 +30,8 @@ def test_research_broker_rejects_cash_overcommit_before_fill(tmp_path):
     policy = EquityMarginPolicy(D(100000), D(100000), D(100000), D('.5'), D('1.5'),
         D('.25'), D('.3'), allow_short=True, initial_margin_basis='broker_equity')
     broker = PaperBroker(Market.ALPACA_US_EQUITY, 'test', (Instrument('TEST', 'USD'),),
-        {'USD': D(1000)}, fee_rate=D('.001'), equity_margin=policy)
+        {'USD': D(1000)}, fee_rate=D('.001'), equity_margin=policy,
+        equity_maintenance=alpaca_maintenance)
     store = PaperStore(tmp_path / 'cash.sqlite')
     controller = TradingController(broker, store, clock=lambda: now)
     controller.quote(Quote('TEST', D(100), now))

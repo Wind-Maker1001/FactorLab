@@ -13,7 +13,7 @@ def restore_grid(deployment):
     kind = values.pop('r10_strategy', None)
     if kind is None:
         return GridExecution(**values)
-    from factorlab.experiments.grid_funding_adaptive import (
+    from factorlab.strategies.grid_adaptive import (
         FundingSensitiveGrid, FundingPolicy, VolatilityAdaptiveGrid, VolatilityPolicy,
     )
     if kind == 'B_FUNDING_SENSITIVE_GRID':

@@ -14,7 +14,7 @@ from factorlab.trading.control import RiskLimits, RiskRejected
 from factorlab.trading.contracts import RiskDecision
 
 from .http import AlpacaError, OutcomeUnknown
-from .models import AlpacaAccount, instant, order_parameters, maintenance_rate
+from .models import AlpacaAccount, instant, order_parameters, maintenance_rate, opening_maintenance_per_share
 from .storage import AlpacaStore
 
 D = Decimal
@@ -54,6 +54,9 @@ def intent_from_order(row):
 
 
 class AlpacaAdapter:
+    maintenance_rate = staticmethod(maintenance_rate)
+    opening_maintenance_per_share = staticmethod(opening_maintenance_per_share)
+
     def __init__(self, http, store, *, limits=RiskLimits(), calendar=None,
                  clock=lambda: datetime.now(timezone.utc)):
         self.http = http
