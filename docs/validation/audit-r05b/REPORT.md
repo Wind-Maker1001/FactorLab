@@ -135,3 +135,5 @@ Runtime migration 与单包更新测量工具归属修正为当前离线运维�
 只读 demo SQLite snapshot 工具移至 `tools/capture_demo_ro_snapshot.py`，当前 shell quoting 与 tar escape 五种安全断言通过。原始工具已在既有科研提交保全，历史命令仍用原 checkout；未执行远端采集、未迁移任何快照或账户输入。
 
 P13-02/P13-03 两份完整历史工程报告按原 Git blob 保全推送至 `0406fa2f5bb7d2e5b9facf82f920cb6a25efe8ee` 后迁出；原性能限定、输入缺口、失败及旧删除/复现映射保持原样，不冒充本轮验证。无当前可执行消费者，不变更金融实现或测试。
+
+GET-only recovery tooling remains a current bounded Preview capability; offline consumers retain account-freshness, write-refusal, resource-release and credential-redaction contracts.

@@ -1883,6 +1883,12 @@
         "tools/ci/p18_package_update_measure.py"
       ],
       "validation": "Complete source review of both tools and tracked executable consumer search. Real installed strategy-package/deployment measurement remains current capability, not a fixed campaign. No implementation or assertion changed; no measurement rerun."
+    },
+    {
+      "current_tools": [
+        "tools/measure_demo_get_recovery.py"
+      ],
+      "validation": "Complete operational source and current offline consumer review. No implementation or assertion changed; no remote observation performed."
     }
   ]
 }
