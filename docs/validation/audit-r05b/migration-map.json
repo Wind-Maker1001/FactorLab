@@ -57265,7 +57265,7 @@
       "lifecycle": "CORE",
       "reason": "Reusable public capability, active operation, formal algorithm or general example; research location is not migration grounds.",
       "suggested_minimal_adaptations": "Preserve public API and algorithm; update imports to extracted public callables where listed.",
-      "module_header": "Train-only Engle閳ユ弸ranger selection and causal spread statistics.",
+      "module_header": "Train-only Engle闁炽儲寮竢anger selection and causal spread statistics.",
       "callables": [
         {
           "name": "_StatisticalRejection",
@@ -69427,37 +69427,46 @@
       "source": "docs/README.md",
       "source_commit": "32ec677f6ae02249ab8a3a2ae6121451b9a33d6b",
       "source_blob": "16b5aa6827a410139b06ceb6eea2987263cbc060",
-      "action": "SPLIT",
+      "action": "KEEP",
       "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
       "preservation_record_commit": "bef90f103733da691ed8e38902a25cd1b9376e85",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-non-src-final-preservation",
       "redistribution_review": "EXCLUDED",
-      "consumer_closure": "Historical fixed P3 data diagnostics, window plans and financial gap tables, dated dual-MA status and validation reports, and original v69 migration comparison artifacts retire after bounded current-reader closure. Current document links bind exact original Git blobs without rewriting historical facts or repinning experiment identities. Current installation, deployment, CI, legal, security trust and source evidence, migration/PIT inputs and public execution safety capabilities remain retained."
+      "consumer_closure": "Current public data/provider, architecture, execution, strategy, installation or user interface contract. Keep reusable behavior and admission boundaries; historical references do not make the whole guide historical-only.",
+      "category": "CURRENT_PUBLIC_DOCUMENTATION",
+      "reason": "Current public data/provider, architecture, execution, strategy, installation or user interface contract. Keep reusable behavior and admission boundaries; historical references do not make the whole guide historical-only.",
+      "lifecycle": "CURRENT_PUBLIC_DOCUMENTATION"
     },
     {
       "source": "docs/RESEARCH_WORKFLOW.md",
       "source_commit": "32ec677f6ae02249ab8a3a2ae6121451b9a33d6b",
       "source_blob": "e842af7a6af552d01d14c8cb330c735b81d76b73",
-      "action": "SPLIT",
+      "action": "KEEP",
       "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
       "preservation_record_commit": "bef90f103733da691ed8e38902a25cd1b9376e85",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-non-src-final-preservation",
       "redistribution_review": "EXCLUDED",
-      "consumer_closure": "Historical fixed P3 data diagnostics, window plans and financial gap tables, dated dual-MA status and validation reports, and original v69 migration comparison artifacts retire after bounded current-reader closure. Current document links bind exact original Git blobs without rewriting historical facts or repinning experiment identities. Current installation, deployment, CI, legal, security trust and source evidence, migration/PIT inputs and public execution safety capabilities remain retained."
+      "consumer_closure": "Current public data/provider, architecture, execution, strategy, installation or user interface contract. Keep reusable behavior and admission boundaries; historical references do not make the whole guide historical-only.",
+      "category": "CURRENT_PUBLIC_DOCUMENTATION",
+      "reason": "Current public data/provider, architecture, execution, strategy, installation or user interface contract. Keep reusable behavior and admission boundaries; historical references do not make the whole guide historical-only.",
+      "lifecycle": "CURRENT_PUBLIC_DOCUMENTATION"
     },
     {
       "source": "docs/architecture/gpu_model_acceleration.md",
       "source_commit": "32ec677f6ae02249ab8a3a2ae6121451b9a33d6b",
       "source_blob": "7cae4b8d8ce259d68476d783a72b8ff38c2cba91",
-      "action": "SPLIT",
+      "action": "KEEP",
       "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
       "preservation_record_commit": "6c7f8c746d9f0a8fd7101bd8f6bb75285cd7592c",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-historical-docs-final-preservation",
       "redistribution_review": "EXCLUDED",
-      "consumer_closure": "Historical research originals and prediction history-anchor input retire with the exclusive retained-evidence regression for the historical 54-account, 18-hypothesis family. Current documentation links resolve to exact original Git blobs without repinning experiments or changing historical facts. Current algorithms and financial safety remain public; historical reproduction requires original source and identity-bound authorized inputs."
+      "consumer_closure": "Current public data/provider, architecture, execution, strategy, installation or user interface contract. Keep reusable behavior and admission boundaries; historical references do not make the whole guide historical-only.",
+      "category": "CURRENT_PUBLIC_DOCUMENTATION",
+      "reason": "Current public data/provider, architecture, execution, strategy, installation or user interface contract. Keep reusable behavior and admission boundaries; historical references do not make the whole guide historical-only.",
+      "lifecycle": "CURRENT_PUBLIC_DOCUMENTATION"
     },
     {
       "source": "docs/data/DATA_ASSET_INVENTORY.md",
@@ -69703,13 +69712,16 @@
       "source": "docs/strategies/DUAL_MA.md",
       "source_commit": "59d2c316346e5b56ba6d083a0a30782ace6075eb",
       "source_blob": "29df6177c62940e3c28d764715e53798f8a4afd6",
-      "action": "SPLIT",
+      "action": "KEEP",
       "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
       "preservation_record_commit": "bef90f103733da691ed8e38902a25cd1b9376e85",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-non-src-final-preservation",
       "redistribution_review": "EXCLUDED",
-      "consumer_closure": "Historical fixed P3 data diagnostics, window plans and financial gap tables, dated dual-MA status and validation reports, and original v69 migration comparison artifacts retire after bounded current-reader closure. Current document links bind exact original Git blobs without rewriting historical facts or repinning experiment identities. Current installation, deployment, CI, legal, security trust and source evidence, migration/PIT inputs and public execution safety capabilities remain retained."
+      "consumer_closure": "Current public data/provider, architecture, execution, strategy, installation or user interface contract. Keep reusable behavior and admission boundaries; historical references do not make the whole guide historical-only.",
+      "category": "CURRENT_PUBLIC_DOCUMENTATION",
+      "reason": "Current public data/provider, architecture, execution, strategy, installation or user interface contract. Keep reusable behavior and admission boundaries; historical references do not make the whole guide historical-only.",
+      "lifecycle": "CURRENT_PUBLIC_DOCUMENTATION"
     }
   ],
   "mixed_registration_closures": {

@@ -4708,6 +4708,257 @@
         "src/factorlab/exploratory/statistical_audit/statistics.py"
       ],
       "evidence": "Current explicit-input and already-extracted exploratory ownership resolved from established consumer closures; BH summary now reports the caller gross already used by execution."
+    },
+    {
+      "paths": [
+        ".gitattributes",
+        ".github/scripts/ci/c01_preservation.py",
+        ".github/scripts/ci/frozen_engineering_migration.py",
+        ".github/scripts/ci/research_checks.py",
+        ".github/scripts/ci/security_admission_revision.py",
+        ".github/scripts/ci/validate_fixture_equivalence.py",
+        ".gitignore",
+        "CONTRIBUTING.md",
+        "DEPENDENCY_LICENSE_REPORT.md",
+        "LICENSE",
+        "LICENSE_FINAL_AUDIT.md",
+        "LICENSE_ISSUES.json",
+        "MANIFEST.in",
+        "NOTICE",
+        "README.md",
+        "RELEASE_GITHUB_STEPS.md",
+        "RELEASE_LICENSE_DECISION.md",
+        "RELEASE_NOTES.md",
+        "SECURITY.md",
+        "SOFTWARE_RELEASE_ACCEPTANCE.md",
+        "THIRD_PARTY_CODE_INVENTORY.csv",
+        "deploy/azure/app-health-watch/diagnostic.py",
+        "deploy/azure/app-health-watch/email_acceptance.py",
+        "deploy/azure/app-health-watch/function_app.py",
+        "deploy/azure/app-health-watch/host.json",
+        "deploy/azure/app-health-watch/requirements.txt",
+        "deploy/azure/factorlab-function-host-container-write.role.json",
+        "deploy/azure/factorlab-health-authsettings.json",
+        "deploy/azure/factorlab-health-email.role.json",
+        "deploy/azure/factorlab-health-outbox.role.json",
+        "deploy/azure/factorlab-health-publisher.role.json",
+        "deploy/azure/factorlab-vm-metrics-read.role.json",
+        "deploy/azure/health_package.py",
+        "deploy/systemd/30-factorlab-journal-only.rsyslog.conf",
+        "deploy/systemd/alert-config.example.json",
+        "deploy/systemd/app-health-demo-trigger.conf",
+        "deploy/systemd/app-health-publisher.example.env",
+        "deploy/systemd/app-health-source-paths.example.conf",
+        "deploy/systemd/factorlab-alpaca-backup.service",
+        "deploy/systemd/factorlab-alpaca-backup.timer",
+        "deploy/systemd/factorlab-alpaca-paper-health.service",
+        "deploy/systemd/factorlab-alpaca-paper-health.timer",
+        "deploy/systemd/factorlab-alpaca-paper.service",
+        "deploy/systemd/factorlab-app-health-publish.service",
+        "deploy/systemd/factorlab-app-health-publish.timer",
+        "deploy/systemd/factorlab-demo-backup-task-mailbox.conf",
+        "deploy/systemd/factorlab-demo-backup.service",
+        "deploy/systemd/factorlab-demo-backup.timer",
+        "deploy/systemd/factorlab-demo-daily-report.service",
+        "deploy/systemd/factorlab-demo-daily-report.timer",
+        "deploy/systemd/factorlab-demo-execute-task-mailbox.conf",
+        "deploy/systemd/factorlab-demo-execute.service",
+        "deploy/systemd/factorlab-demo-health.service",
+        "deploy/systemd/factorlab-demo-health.timer",
+        "deploy/systemd/factorlab-demo-strategy-deploy.service",
+        "deploy/systemd/factorlab-demo-strategy-deploy.timer",
+        "deploy/systemd/factorlab-demo-tradfi-health.service",
+        "deploy/systemd/factorlab-demo-tradfi-health.timer",
+        "deploy/systemd/factorlab-demo-tradfi-observer.service",
+        "deploy/systemd/factorlab-demo.service",
+        "deploy/systemd/factorlab-dr-failure@.service",
+        "deploy/systemd/factorlab-journal-only.conf",
+        "deploy/systemd/factorlab-offsite@.service",
+        "deploy/systemd/factorlab-offsite@.timer",
+        "deploy/systemd/journald-factorlab-demo.conf",
+        "dev/requirements-evidence-ci.txt",
+        "dev/requirements-research-ci.txt",
+        "dev/requirements-research.txt",
+        "dev/requirements-source-review.txt",
+        "docs/LICENSE",
+        "docs/README.md",
+        "docs/RESEARCH_WORKFLOW.md",
+        "docs/alp-e03-portfolio-execution.md",
+        "docs/alpaca-paper-cloud-runtime.md",
+        "docs/alpaca-paper-execution.md",
+        "docs/application-health-publication.md",
+        "docs/architecture/compute_backend_v1.md",
+        "docs/architecture/factor_registry_v2.md",
+        "docs/architecture/gpu_model_acceleration.md",
+        "docs/architecture/model_factory_v2.md",
+        "docs/architecture/scalable_factor_computation.md",
+        "docs/binance-demo-cloud-runtime.md",
+        "docs/binance-demo-disaster-recovery.md",
+        "docs/binance-demo-execution.md",
+        "docs/binance-demo-grid-bridge.md",
+        "docs/binance-demo-grid-supervisor.md",
+        "docs/binance-demo-strategy-deployment.md",
+        "docs/binance-demo-strategy-supervisor.md",
+        "docs/binance-futures-trading.md",
+        "docs/binance-rule-observations.md",
+        "docs/binance-tradfi-cloud.md",
+        "docs/ci/INTEGRATION.md",
+        "docs/ci/LICENSE_SCOPE_REVIEW.md",
+        "docs/ci/VALIDATION_LAYERS.md",
+        "docs/data/ALPACA_MARKET_DATA.md",
+        "docs/data/ASSET_DISCOVERY.md",
+        "docs/data/BINANCE_EQUITY.md",
+        "docs/data/CSMAR_LOCAL_RESEARCH.md",
+        "docs/data/DATAHUB.md",
+        "docs/data/DATA_GOVERNANCE.md",
+        "docs/deployment-state-storage.md",
+        "docs/execution-lightweight-install.md",
+        "docs/experiment-tracker.md",
+        "docs/migration/EXTRACTION_FILE_MANIFEST.json",
+        "docs/migration/evidence/full-failure-review.json",
+        "docs/migration/evidence/upstream-verifiers/verify_migration.py",
+        "docs/portfolio_optimizer.md",
+        "docs/research-pipeline.md",
+        "docs/runtime-log-alert-governance.md",
+        "docs/security/CONTROL_MAPPING.md",
+        "docs/security/HISTORICAL_REPLAY.md",
+        "docs/security/REVIEW.md",
+        "docs/security/evidence/archive-acceptance.json",
+        "docs/security/evidence/baseline-freeze.json",
+        "docs/security/evidence/compatibility-input-binding.json",
+        "docs/security/evidence/core-execution-binding.json",
+        "docs/security/evidence/distribution-integrity.json",
+        "docs/security/evidence/distribution-scan.json",
+        "docs/security/evidence/failure-disposition-186.csv",
+        "docs/security/evidence/failure-disposition-186.json",
+        "docs/security/evidence/final-source-test-identity.json",
+        "docs/security/evidence/historical-blocker.json",
+        "docs/security/evidence/historical-scope-inventory.json",
+        "docs/security/evidence/integrity313.json",
+        "docs/security/evidence/integrity314.json",
+        "docs/security/evidence/new-attack-evidence.json",
+        "docs/security/evidence/numerical-and-test-preservation.json",
+        "docs/security/evidence/preserved-attempts.json",
+        "docs/security/evidence/protected-preservation.json",
+        "docs/security/evidence/reporting-compatibility.json",
+        "docs/security/evidence/software-selection-comparison.json",
+        "docs/security/evidence/test-results.json",
+        "docs/security/v1/trust-anchor.json",
+        "docs/strategies/CUSTOM.md",
+        "docs/strategies/DUAL_MA.md",
+        "docs/strategies/EXPLORATORY_REAL_DATA.md",
+        "docs/strategies/EXTERNAL_V2.md",
+        "docs/strategies/PAIRS_TRADING.md",
+        "docs/strategies/PRIVATE_SIGNALS.md",
+        "docs/strategies/TECHNICAL.md",
+        "docs/strategies/shadow-portfolio-validation.md",
+        "docs/strategies/signal-import-validation.md",
+        "docs/strategy-management-v2.md",
+        "docs/trading-core.md",
+        "docs/user/GUIDE.md",
+        "docs/user/dual-market-paper.md",
+        "docs/user/research-console.md",
+        "docs/v69-f03-portfolio-execution.md",
+        "pyproject.toml",
+        "requirements/README.md",
+        "requirements/alpaca-paper-linux-py313.lock.txt",
+        "requirements/ci-baostock.txt",
+        "requirements/ci-build.txt",
+        "requirements/ci-config.txt",
+        "requirements/ci-current.txt",
+        "requirements/ci-fast.txt",
+        "requirements/ci-grid.txt",
+        "requirements/ci-locking.txt",
+        "requirements/ci-numeric.txt",
+        "requirements/ci-package-discovery.txt",
+        "requirements/ci-package-smoke.txt",
+        "requirements/ci-package.txt",
+        "requirements/ci-parallel-test.txt",
+        "requirements/ci-research-tools.txt",
+        "requirements/ci-research.txt",
+        "requirements/ci-runtime-alpaca.txt",
+        "requirements/ci-runtime-binance.txt",
+        "requirements/ci-runtime-cloud.txt",
+        "requirements/ci-runtime-dr.txt",
+        "requirements/ci-statistical.txt",
+        "requirements/ci-test.txt",
+        "requirements/cross-market.txt",
+        "requirements/dev.txt",
+        "requirements/execution-binance.txt",
+        "requirements/execution-dual-linux-py313.lock.txt",
+        "requirements/execution-tradfi.txt",
+        "requirements/py313-win64-full.lock.txt",
+        "requirements/py314-core.txt",
+        "requirements/py314-win64-full.lock.txt",
+        "requirements/py314-win64.lock.txt",
+        "requirements/scalable-compute.txt",
+        "requirements/suppliers.txt"
+      ],
+      "evidence": {
+        "CURRENT_RELEASE_LEGAL_BUILD": {
+          "reason": "Current licensing, attribution, redistribution review, release/install guidance, packaging and repository checkout policy. Dated audit conclusions retain their release/legal role; not financial research dossiers.",
+          "evidence": [
+            "tools/security/fixed_validator.py:16-19 explicitly covers top-level release files; current packaging and distribution obligations remain."
+          ]
+        },
+        "CURRENT_CI_CONTROLS": {
+          "reason": "Retained fixed preservation/revision and fixture-equivalence controls, not historical study orchestration. Keep real baseline and exact-source/RNG/numerical contracts.",
+          "evidence": [
+            ".github/scripts/ci/validate_fixture_equivalence.py:62-85 binds original Git source hashes and exact arrays plus fixture isolation.",
+            "docs/security/CONTROL_MAPPING.md:28-60 distinguishes current refusal controls and genuine-archive preservation."
+          ]
+        },
+        "CURRENT_DEPLOYMENT": {
+          "reason": "Operational systemd, cloud health publication, backup/recovery, durable execution and permission templates; preserve actual runtime roles.",
+          "evidence": [
+            "docs/application-health-publication.md",
+            "docs/binance-demo-disaster-recovery.md",
+            "docs/deployment-state-storage.md"
+          ]
+        },
+        "CURRENT_DEPENDENCIES": {
+          "reason": "Installation, CI, supplier/compute integrations and deployed execution dependency selections or platform locks. Historical-looking version pins are not evidence-only payloads.",
+          "evidence": [
+            "pyproject.toml",
+            "requirements/README.md",
+            "docs/execution-lightweight-install.md"
+          ]
+        },
+        "CURRENT_SECURITY_BASELINE_AND_REVIEW": {
+          "reason": "Current independent security trust root, deployment/source identity, attack/refusal evidence and unresolved historical-authenticity review chain. Preserve original observations including failures and source bindings; absence of a direct file open does not remove the review obligation.",
+          "evidence": [
+            "tools/security/fixed_validator.py:15 names docs/security/v1/trust-anchor.json.",
+            "tools/security/acceptance_report.py:39 writes current security evidence.",
+            "docs/security/CONTROL_MAPPING.md:18-60",
+            "docs/security/HISTORICAL_REPLAY.md:47-85 retains the unresolved genuine contradiction and exact historical scope."
+          ]
+        },
+        "CURRENT_MIGRATION_SAFETY": {
+          "reason": "Distribution scanner manifest, original failure mapping and read-only PIT/migration verifier remain actual current safety inputs.",
+          "evidence": [
+            "tools/migration/scan_distribution.py:35 reads EXTRACTION_FILE_MANIFEST.json.",
+            "tools/security/acceptance_report.py:44 and archive_replay.py:78 read full-failure-review.json.",
+            "tools/ci/run_checks.py:97 and tests/evidence/test_pit_archive_verifiers.py:45 retain upstream-verifiers/verify_migration.py.",
+            "docs/validation/history/README.md:23"
+          ]
+        },
+        "CURRENT_OPERATIONAL_VALIDATION": {
+          "reason": "Retain source/order equivalence and deployed isolated-worker/restart/resource acceptance evidence supporting current public execution capability; not a standalone profitability campaign.",
+          "evidence": [
+            "docs/strategies/shadow-portfolio-validation.md:31-51,85-128,142-159 ties evidence to current loader/worker, restart and sanitized numerical-thread controls.",
+            "docs/strategies/signal-import-validation.md:3-9 documents frozen source and exact order conversion validation."
+          ]
+        },
+        "CURRENT_PUBLIC_DOCUMENTATION": {
+          "reason": "Current public data/provider, architecture, execution, strategy, installation or user interface contract. Keep reusable behavior and admission boundaries; historical references do not make the whole guide historical-only.",
+          "evidence": [
+            "docs/README.md",
+            "docs/RESEARCH_WORKFLOW.md",
+            "docs/data/DATAHUB.md:3-5",
+            "docs/data/DATA_GOVERNANCE.md:3-6"
+          ]
+        }
+      }
     }
   ],
   "installed_validation": [
@@ -4772,5 +5023,74 @@
     "total": 14355,
     "deselected": 5,
     "seconds": 118.85
+  },
+  "ordinary_distribution_packaging": {
+    "scope": "Ordinary setuptools wheel provenance and Colab resource packaging",
+    "interpreter": "D:/Environments/factorlab-py313/Scripts/python.exe",
+    "test_file": "tests/research/test_build_provenance.py",
+    "execution": "Targeted invocations; no new tests run for this evidence record",
+    "provenance_results": {
+      "distinct_cases_passed": 11,
+      "cases": [
+        "Archive wheel preserves independently supplied full commit",
+        "Explicit sdist then wheel preserves commit",
+        "Missing source identity is rejected",
+        "Invalid archive commit identity is rejected",
+        "Checkout direct wheel obtains identity from Git rather than existing resource",
+        "Checkout default sdist-to-wheel preserves Git identity and source resource immutability",
+        "Modified tracked src/factorlab/__init__.py is rejected",
+        "Modified pyproject.toml is rejected",
+        "Untracked src/factorlab/new_module.py is rejected",
+        "Unrelated documentation does not prevent build admission",
+        "Packaged installed_commit accepts matching identity and rejects mismatch without identity mocking"
+      ],
+      "resolved_test_fixture_failure": "Initial clean-checkout fixtures omitted generated egg-info ignore rules; both failed checkout build cases passed after fixture alignment with repository ignore rules."
+    },
+    "colab_resource_results": {
+      "distinct_cases_passed": 5,
+      "cases": [
+        "Direct ordinary wheel contains exact original Colab resource bytes; packaged controller --help and sibling resource import succeed",
+        "Default sdist-to-wheel contains exact original resources, correct commit identity, and leaves source provenance unchanged",
+        "Modified tools/research/colab_job.py is rejected as a dirty build input",
+        "Modified tools/research/colab_resources.py is rejected as a dirty build input",
+        "Archive with resources preinjected by custom builder remains wheel-compatible"
+      ],
+      "owner_paths": [
+        "tools/research/colab_job.py",
+        "tools/research/colab_resources.py"
+      ],
+      "installed_resource_paths": [
+        "factorlab/resources/colab_job.py",
+        "factorlab/resources/colab_resources.py"
+      ]
+    },
+    "installed_surface_validation": {
+      "execution_owner": "coordinator",
+      "reported_exit_code": 0,
+      "result_source": "Coordinator reported ordinary final wheel safe installed surfaces passed exit0",
+      "harness": "audit-r05b_validate_installed_surfaces.py",
+      "console_scripts_help": {
+        "factorlab": "factorlab.cli:main",
+        "factorlab-demo": "factorlab.integrations.binance_futures_trading.demo_cli:main",
+        "factorlab-research": "factorlab.experiments.research_batch:main",
+        "factorlab-research-mcp": "factorlab.experiments.research_mcp:main",
+        "factorlab-maintenance": "factorlab.experiments.maintenance_cli:main"
+      },
+      "maintenance_provider_imports": {
+        "ridge": "factorlab.experiments.maintenance_ridge:provider",
+        "models": "factorlab.experiments.maintenance_models:provider",
+        "prospective": "factorlab.experiments.maintenance_prospective:provider"
+      },
+      "resources": [
+        "colab_job.py",
+        "colab_resources.py",
+        "research-build.json"
+      ],
+      "deployment_module_imports": [
+        "factorlab.experiments.research_dispatch",
+        "factorlab.experiments.maintenance_deployment"
+      ],
+      "execution_contract": "Installed environment with -I; package origin checked; subprocess cwd outside checkout; PYTHONPATH/PYTHONHOME removed; CLI help/import/resource inspection only"
+    }
   }
 }
