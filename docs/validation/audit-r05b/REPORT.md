@@ -32,7 +32,7 @@
 - `docs/validation/p17-05/evidence.json` 含账户信息，科研工作区副本已撤下，禁止再分发；原始证据由基线提交及迁移映射所记 Git blob 保全，原始回执不改写。`p7-r04b-e01/exploratory-history/reconciliation.json` 的账户标识来源尚未确认，也已排除出科研上传副本并保留原始提交/blob；同族 `account-disposition.csv` 与 `exploratory-history/summary.csv` 中的 16 个账户标识均与该记录一致，两份副本也已排除上传并保留原始 Git 身份。P22-06 与 P23-R01 的另外两处命中已由生成代码确认为合成或 modeled-sleeve 标签。P21-03 的 `empirical/alpaca-paper.json` 经生成代码确认复制了已排除 P17-05 的账户观察（权益、现金与购买力），派生副本亦已排除上传，原始 Git 身份保留。P6-B01 的 `bars.parquet`、`funding.parquet`、`mark.parquet` 经 schema 检查确认保留逐条供应商观察，许可未确认，按原始输入规则排除上传；原始 Git 身份保留，缺少授权输入的复现保持 DATA_LIMITED。
 - 当前横截面账务审计使用的 signed FIFO 原语已从历史 benchmark 提取至 `trading/fifo.py`，保持费用分配与多空损益计算不变；历史原件仍在保全快照中。
 - 当前风险与永续执行消费者所用 `cashflow`、`position_settlements` 及时间解析闭包已提取至 `trading/funding.py`；固定日期、标的过滤及历史报告逻辑未纳入公共原语。
-- AUDIT-CLOSE 继续拥有其测试配置、CI selector、安全回归及 archive replay 修改；R05B 独立 worktree 不覆盖该工作区，后续共享修改按安全合同协调。
+- 已纳入 AUDIT-CLOSE #421（`fddecabd05d4661f1365cfc1c19d9e8a7208d402`），保留其测试配置、CI selector、安全回归及 archive replay 合同。
 
 P20 注册 model benchmark 适配器经闭包检查确认绑定冻结日期、seed 矩阵及历史回执协议，已改判随历史项目迁移；通用 `TrainingRequest`、预处理、checkpoint、预测回执及 `model_lifecycle` 保留。适配器和五个历史测试文件的基线原件已保全到科研工作区，共享注册与混合测试的八个基线原件也已保全。混合 standard-study 测试中当前共享预处理与模型 reload 断言已原样提取到既有 neural model 测试；初次定向执行因缺少可选 torch 依赖而跳过两项；按项目声明范围安装 torch 2.14.1 后，两项均通过（29.69s，8 deselected）。公共来源尚未移除。
 
@@ -60,8 +60,12 @@ P19-R01 的 `traded-grid-funding-events.csv` 经协议输入链确认派生自�
 
 ## 已交付批次：P14-01
 
-科研提交 `c47f1b2e49e8909b05443dd05edb37c253d9ec34` 已推送并确认远端身份；MIT 源码、性能汇总、非金融 CUDA 可行性实验和依赖脚本已保全，不含历史行情输入。公共侧已移除三个退役 profiling/study/CUDA 控制器及两份测量报告文件。`validate_p14_01.py` 的 unified benchmark 历史消费者尚在，暂留至联合闭包迁出。当前 native 实现及数值回归保持不变；定向消费者检查无当前入口依赖，未重跑无关测试或历史性能实验。
+科研提交 `c47f1b2e49e8909b05443dd05edb37c253d9ec34` 已推送并确认远端身份；MIT 源码、性能汇总、非金融 CUDA 可行性实验和依赖脚本已保全，不含历史行情输入。公共侧已移除三个退役 profiling/study/CUDA 控制器及两份测量报告文件。`validate_p14_01.py` 及其 unified benchmark 消费者已在后续 Unified Tier-2 批次联合迁出。公共 P14 与 Unified Tier-2 清理已随提交 `aea51d61` 成功推送。当前 native 实现及数值回归保持不变；定向消费者检查无当前入口依赖，未重跑无关测试或历史性能实验。
 
 ## 已交付批次：Unified Tier-2
 
 科研提交 `e623daf0056b71942dc3fe3454ff5c04943b4f2b` 已成功推送，保全 paired throughput、逐日 exact differential 原始控制器及 P12/P13 依赖。公共侧移除两个已闭合的历史入口；定向 tools/tests 检查仅发现二者之间的内部引用。数值实现及当前软件回归不变，未重跑历史测量。P12/P13 共享脚本仍随其他历史消费者后续迁出。
+
+## 已交付批次：退役 engineering workflows
+
+科研提交 `857fcc77b802df1a534e4d461597c793c5324c43` 已推送，保全 48 份经内容审阅的 MIT 源码及源码级复现合同，不含外部输入、账户观察或生成证据。按现有消费者图及保留消费者的传递闭包移除 35 个公共历史入口；13 个入口仍有测试、CI、当前文档或其他历史消费者，继续随其闭包处理。未改变金融实现或重跑无关测试。混合 automatic 原件另已保全并推送至 `3bceb66779ae7ecab87a2cfdca4c6e8895beaebc`；公共历史分支拆分仍待断言及消费者闭合。
