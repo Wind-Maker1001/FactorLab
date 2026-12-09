@@ -3290,6 +3290,14 @@
         "tools/research/run_mc_colab_benchmark.py"
       ],
       "evidence": "Scoped registered regime, stress and Colab consumer closure. Generic launcher rebind validated with18 benchmark/launcher cases; no financial algorithm changes."
+    },
+    {
+      "paths": [
+        "src/factorlab/experiments/grid_fifo.py",
+        "src/factorlab/experiments/grid_execution_clock.py",
+        "src/factorlab/experiments/model_benchmark_workloads.py"
+      ],
+      "evidence": "Scoped current source/consumer review corrects pre-extraction saved map. No implementation changes or tests required; registered/OOS safety contracts retained."
     }
   ],
   "installed_validation": [

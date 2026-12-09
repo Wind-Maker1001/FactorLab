@@ -29124,15 +29124,15 @@
     },
     {
       "path": "src/factorlab/experiments/grid_execution_clock.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current minute/hour quote scheduling, capacity envelope and fill diagnostics operate on caller observations and orders. Current MC execution safety consumers require these causal execution contracts; no historical campaign inputs.",
       "bytes": 6484,
       "physical_lines": 128,
       "baseline_bytes": 6484,
       "baseline_physical_lines": 128,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "REVIEWED_CURRENT_CONSUMERS"
     },
     {
       "path": "src/factorlab/experiments/grid_exposure_benchmark.py",
@@ -29163,15 +29163,15 @@
     },
     {
       "path": "src/factorlab/experiments/grid_fifo.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current caller-directory PaperStore attribution adapter delegates the existing trading FIFO algorithm and reads actual fills, closes and funding; no fixed campaign or historical input. Current batch, Monte Carlo and financial tests consume it.",
       "bytes": 1721,
       "physical_lines": 39,
       "baseline_bytes": 1721,
       "baseline_physical_lines": 39,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "REVIEWED_CURRENT_CONSUMERS"
     },
     {
       "path": "src/factorlab/experiments/grid_forward.py",
@@ -29835,15 +29835,15 @@
     },
     {
       "path": "src/factorlab/experiments/model_benchmark_workloads.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Registered adapter consumes frozen P20 benchmark admission, seed matrix and receipt identities; generic TrainingRequest/model_lifecycle machinery already exists independently. Historical consumer migrates with protocol, not promoted by copying dated worker.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current registered model_benchmark admission and worker dispatch bind caller definition, explicit partition artifacts, seed and registered model. It preserves memory admission and exact input declaration without embedding campaign windows or observations.",
       "bytes": 4062,
       "physical_lines": 80,
       "baseline_bytes": 4062,
       "baseline_physical_lines": 80,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "REVIEWED_CURRENT_CONSUMERS"
     },
     {
       "path": "src/factorlab/experiments/model_drift_workloads.py",

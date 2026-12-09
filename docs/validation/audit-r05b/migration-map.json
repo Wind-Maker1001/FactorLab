@@ -28736,10 +28736,9 @@
     {
       "source": "src/factorlab/experiments/grid_execution_clock.py",
       "family": "grid-paper-scenarios",
-      "action": "ARCHIVE",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "Current minute/hour quote scheduling, capacity envelope and fill diagnostics operate on caller observations and orders. Current MC execution safety consumers require these causal execution contracts; no historical campaign inputs.",
       "destination": "reproduction/grid-paper-scenarios/snapshot/src/factorlab/experiments/grid_execution_clock.py",
       "module_header": "Quote scheduling and price diagnostics for bounded hourly Paper research.",
       "callables": [
@@ -28761,7 +28760,9 @@
       "bytes": 6484,
       "physical_lines": 128,
       "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "consumer_closure": "Current minute/hour quote scheduling, capacity envelope and fill diagnostics operate on caller observations and orders. Current MC execution safety consumers require these causal execution contracts; no historical campaign inputs."
     },
     {
       "source": "src/factorlab/experiments/grid_exposure_benchmark.py",
@@ -29167,10 +29168,9 @@
     {
       "source": "src/factorlab/experiments/grid_fifo.py",
       "family": "grid-paper-scenarios",
-      "action": "ARCHIVE",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "Current caller-directory PaperStore attribution adapter delegates the existing trading FIFO algorithm and reads actual fills, closes and funding; no fixed campaign or historical input. Current batch, Monte Carlo and financial tests consume it.",
       "destination": "reproduction/grid-paper-scenarios/snapshot/src/factorlab/experiments/grid_fifo.py",
       "module_header": "Research-only FIFO attribution of authoritative long-only Paper fills.",
       "callables": [
@@ -29248,7 +29248,9 @@
       "bytes": 1721,
       "physical_lines": 39,
       "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "consumer_closure": "Current caller-directory PaperStore attribution adapter delegates the existing trading FIFO algorithm and reads actual fills, closes and funding; no fixed campaign or historical input. Current batch, Monte Carlo and financial tests consume it."
     },
     {
       "source": "src/factorlab/experiments/grid_forward.py",
@@ -34171,17 +34173,19 @@
     {
       "source": "src/factorlab/experiments/model_benchmark_workloads.py",
       "destination": "reproduction/p20-model-benchmark/snapshot/src/factorlab/experiments/model_benchmark_workloads.py",
-      "action": "ARCHIVE",
-      "lifecycle": "REPRODUCTION_ONLY",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
       "family": "p20-model-benchmark",
-      "reason": "Registered adapter consumes frozen P20 benchmark admission, seed matrix and receipt identities; generic TrainingRequest/model_lifecycle machinery already exists independently. Historical consumer migrates with protocol, not promoted by copying dated worker.",
+      "reason": "Current registered model_benchmark admission and worker dispatch bind caller definition, explicit partition artifacts, seed and registered model. It preserves memory admission and exact input declaration without embedding campaign windows or observations.",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "867e97aaab07e6cb3bc8a6142eebd98c21fa9bb4",
       "bytes": 4062,
       "physical_lines": 80,
       "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED",
-      "redistribution_review": "PENDING"
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "redistribution_review": "PENDING",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "consumer_closure": "Current registered model_benchmark admission and worker dispatch bind caller definition, explicit partition artifacts, seed and registered model. It preserves memory admission and exact input declaration without embedding campaign windows or observations."
     },
     {
       "source": "src/factorlab/experiments/model_drift_workloads.py",
