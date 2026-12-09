@@ -125,3 +125,5 @@ P8 固定配置保全推送至 `5738777e056c1a9542bf36abbe8ea84fa9c6d1f8` 后迁
 ordered-allocation 的实际输入历史节点已替换为独立合成价格/持仓；legacy/original-order × 正反顺序四组合仍覆盖减仓确认、部分成交门禁、instance gross 拒绝与顺序预算分配。完整当前模块定向通过；原件只在本地受限归档和原 Git 对象保全，未上传科研仓库。
 
 P12/P13 calibration/reference 与 P22 covariance 历史验收驱动完成三文件联合迁出。新增驱动源码保全推送至 `180833000ce43173ef43b99f9098175b7e8a00c3`，其余复用既有保全；真实输入不随源码上传。当前 covariance/compute 金融断言及实现不变，历史命令绑定原 implementation checkout。
+
+P22 covariance 完整 15 文件历史工程证据按原始 Git blob 保全推送至 `e1e8fbe1c22972bf650c862f9809532097056efd` 后迁出，包括安装回执、数值/性能/派生影响指标和原审查/失败历史。其 13f0f003 implementation 身份及 Linux cross-build/runtime 区分保持；不冒充本轮验证。通用 REPORT/review/performance basename 命中已批量标为无关输出文件名。

@@ -16798,6 +16798,104 @@
         }
       ],
       "reproduction": "Original covariance implementation checkout and authorized optional calibration package. No historical package inputs copied."
+    },
+    {
+      "project": "archives/engineering/p22-r01-010",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_REQUIRED",
+      "research_commit": "e1e8fbe1c22972bf650c862f9809532097056efd",
+      "assets": [
+        {
+          "source": "docs/validation/p22-r01-010/IMPACT.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "ee217a123beafcfd4fbad7a99834d26e5c9d9646",
+          "destination": "archives/engineering/p22-r01-010/snapshot/docs/validation/p22-r01-010/IMPACT.md"
+        },
+        {
+          "source": "docs/validation/p22-r01-010/NUMERICAL_VALIDATION.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "2a423af9afbe7099bb9a39f9823e432ea002606b",
+          "destination": "archives/engineering/p22-r01-010/snapshot/docs/validation/p22-r01-010/NUMERICAL_VALIDATION.md"
+        },
+        {
+          "source": "docs/validation/p22-r01-010/PERFORMANCE.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "3a49e9191541559672c88f2ea199df5cc61e419c",
+          "destination": "archives/engineering/p22-r01-010/snapshot/docs/validation/p22-r01-010/PERFORMANCE.md"
+        },
+        {
+          "source": "docs/validation/p22-r01-010/REPORT.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "593e97847aeade7d88d2d120e70c775f23ff6c40",
+          "destination": "archives/engineering/p22-r01-010/snapshot/docs/validation/p22-r01-010/REPORT.md"
+        },
+        {
+          "source": "docs/validation/p22-r01-010/REPRODUCE.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "bab008b162f70f903110681b236778e2f8f82054",
+          "destination": "archives/engineering/p22-r01-010/snapshot/docs/validation/p22-r01-010/REPRODUCE.md"
+        },
+        {
+          "source": "docs/validation/p22-r01-010/REVIEW.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "423abd18372d5e85e9c45a1193460f447804d1e0",
+          "destination": "archives/engineering/p22-r01-010/snapshot/docs/validation/p22-r01-010/REVIEW.md"
+        },
+        {
+          "source": "docs/validation/p22-r01-010/consumer-regression.xml",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "055273c36a1893e1ba169716e1592c039e05aeb3",
+          "destination": "archives/engineering/p22-r01-010/snapshot/docs/validation/p22-r01-010/consumer-regression.xml"
+        },
+        {
+          "source": "docs/validation/p22-r01-010/impact.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "f452fd5dd3c2e4c66c9d0e2296109bd6ac6bc144",
+          "destination": "archives/engineering/p22-r01-010/snapshot/docs/validation/p22-r01-010/impact.json"
+        },
+        {
+          "source": "docs/validation/p22-r01-010/installed-acceptance.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "a5e6aa474527a023a50d9f950f009deef06344e0",
+          "destination": "archives/engineering/p22-r01-010/snapshot/docs/validation/p22-r01-010/installed-acceptance.json"
+        },
+        {
+          "source": "docs/validation/p22-r01-010/installed-py313.xml",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "2243322af6f77f82d075aef654404525059a78f2",
+          "destination": "archives/engineering/p22-r01-010/snapshot/docs/validation/p22-r01-010/installed-py313.xml"
+        },
+        {
+          "source": "docs/validation/p22-r01-010/installed-py314.xml",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "b469ae11ec7dd29deeb928098825a12870a723c6",
+          "destination": "archives/engineering/p22-r01-010/snapshot/docs/validation/p22-r01-010/installed-py314.xml"
+        },
+        {
+          "source": "docs/validation/p22-r01-010/numerical.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "5ac6e4dd692c01544e59398c2dd3cf42c6b61976",
+          "destination": "archives/engineering/p22-r01-010/snapshot/docs/validation/p22-r01-010/numerical.json"
+        },
+        {
+          "source": "docs/validation/p22-r01-010/performance.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "095a6a03496f5c5c9f32037f3a99cbf4690e7970",
+          "destination": "archives/engineering/p22-r01-010/snapshot/docs/validation/p22-r01-010/performance.json"
+        },
+        {
+          "source": "docs/validation/p22-r01-010/regression.xml",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "83ff9306b8840c96268c4fbf43b88fda0845f74c",
+          "destination": "archives/engineering/p22-r01-010/snapshot/docs/validation/p22-r01-010/regression.xml"
+        },
+        {
+          "source": "docs/validation/p22-r01-010/review.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "3467e08c1dc03f08461b75efa14c824528060467",
+          "destination": "archives/engineering/p22-r01-010/snapshot/docs/validation/p22-r01-010/review.json"
+        }
+      ],
+      "reproduction": "Original implementation 13f0f0039122ad3bf3d8731e659b2a84178a8ba2 and authorized optional calibration inputs; original XML/metrics/reviews remain historical evidence."
     }
   ]
 }

@@ -1724,10 +1724,32 @@
         "tools/research/validate_p22_r01_010.py"
       ],
       "validation": "Read complete covariance driver source and reused prior P12/P13 source eligibility/preservation. Git-tracked executable consumer search found exactly two internal imports. No current algorithm or mathematical assertion changed; no benchmark/campaign rerun."
+    },
+    {
+      "project": "covariance-engineering-evidence",
+      "research_commit": "e1e8fbe1c22972bf650c862f9809532097056efd",
+      "public_removed": [
+        "docs/validation/p22-r01-010/IMPACT.md",
+        "docs/validation/p22-r01-010/NUMERICAL_VALIDATION.md",
+        "docs/validation/p22-r01-010/PERFORMANCE.md",
+        "docs/validation/p22-r01-010/REPORT.md",
+        "docs/validation/p22-r01-010/REPRODUCE.md",
+        "docs/validation/p22-r01-010/REVIEW.md",
+        "docs/validation/p22-r01-010/consumer-regression.xml",
+        "docs/validation/p22-r01-010/impact.json",
+        "docs/validation/p22-r01-010/installed-acceptance.json",
+        "docs/validation/p22-r01-010/installed-py313.xml",
+        "docs/validation/p22-r01-010/installed-py314.xml",
+        "docs/validation/p22-r01-010/numerical.json",
+        "docs/validation/p22-r01-010/performance.json",
+        "docs/validation/p22-r01-010/regression.xml",
+        "docs/validation/p22-r01-010/review.json"
+      ],
+      "validation": "Reviewed all six markdown reports; parsed all five JSON evidence schemas and four XML records (no captured text). Numerical/performance/impact record shapes match reviewed source producer and contain aggregate results, not vendor source series. Tracked executable path search has no consumer. Current algorithm/assertions unchanged; no historical run repeated."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 448,
+    "removed_paths": 463,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {
