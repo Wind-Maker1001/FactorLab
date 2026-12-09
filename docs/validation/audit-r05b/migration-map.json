@@ -39714,8 +39714,11 @@
       "source_blob": "e7135054ad10320dd542ea57816e8d2ce1dfdc69",
       "bytes": 2338,
       "physical_lines": 37,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "9b4e0b59db293cdc73c358be5226989a15767a32",
+      "redistribution_review": "REVIEWED_AUTHORED_HISTORICAL_SOURCE_NO_INPUT_PAYLOAD",
+      "consumer_closure": "Tracked Python search finds no importer of publisher. Qualified saved edges are historical architecture audit records only. binance_model_study and current synthetic temporal, accounting and SQLite resource-release regressions remain public pending their separate minimal primitive closure."
     },
     {
       "source": "src/factorlab/research/binance_model_study.py",

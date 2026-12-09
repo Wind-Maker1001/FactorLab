@@ -2035,10 +2035,18 @@
         "configs/research/mc_colab_02_scale.json"
       ],
       "validation": "Both profiles fully read: authored synthetic model dimensions, seeds and budgets only. Numerical contents unchanged. Registered admission, execution concurrency and offline launcher artifact retention: 11 passed in 3.88 seconds; final ordinary-wheel installation remains in final validation scope."
+    },
+    {
+      "project": "binance-model-evidence-publisher",
+      "research_commit": "9b4e0b59db293cdc73c358be5226989a15767a32",
+      "public_removed": [
+        "src/factorlab/research/binance_model_evidence.py"
+      ],
+      "validation": "Complete 37-line source reviewed: fixed historical report publication only, no embedded observations or credential values. No current executable consumer. Core financial/temporal/accounting/security tests and implementation untouched; no redundant tests."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 630,
+    "removed_paths": 631,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

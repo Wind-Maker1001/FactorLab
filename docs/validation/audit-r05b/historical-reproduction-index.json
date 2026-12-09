@@ -17869,6 +17869,20 @@
         }
       ],
       "reproduction": "Original benchmark checkout, dependencies and hardware environment; frozen Colab manifest source commit and output contracts preserved. Not current installed-wheel evidence."
+    },
+    {
+      "project": "reproduction/binance-model-evidence-publisher",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_REQUIRED",
+      "research_commit": "9b4e0b59db293cdc73c358be5226989a15767a32",
+      "assets": [
+        {
+          "source": "src/factorlab/research/binance_model_evidence.py",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "e7135054ad10320dd542ea57816e8d2ce1dfdc69",
+          "destination": "reproduction/binance_model_evidence/snapshot/src/factorlab/research/binance_model_evidence.py"
+        }
+      ],
+      "reproduction": "Original source checkout plus original completed evidence and authorized study ledger inputs. Negative-result and evidence-limited conditions preserved, without uploading input payload."
     }
   ]
 }
