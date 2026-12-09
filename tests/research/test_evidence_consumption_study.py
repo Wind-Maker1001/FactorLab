@@ -10,9 +10,10 @@ from factorlab.data.evidence import json_bytes, sha256
 from factorlab.data.market_evidence_sidecar import CandidateFact, MarketEvidence, POLICY
 from factorlab.errors import DataQualityError, SchemaError
 from factorlab.research.evidence_consumption_study import (
-    OBSERVED_ONLY, execution_bars, value_positions, audit_valuation_ledger,
+    execution_bars,
 )
 from factorlab.research.oos_execution_study import execution_bars as original_execution_bars
+from factorlab.strategies.real_shared_portfolio import OBSERVED_ONLY, value_positions, audit_valuation_ledger
 
 
 @pytest.fixture

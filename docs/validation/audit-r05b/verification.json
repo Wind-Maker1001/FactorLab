@@ -2108,6 +2108,11 @@
         "docs/research/prediction/pm-03/real-sample.jsonl"
       ],
       "validation": "Original Git objects readable; original and current file versions written and byte-compared in exclusive local archive before removal. Saved graph and scoped Python search show no reader of fixed prediction sample; similarly named producer writes caller-selected outputs. No runtime or assertion changes."
+    },
+    {
+      "project": "evidence-valuation-accounting-extraction",
+      "status": "CURRENT_PRIMITIVES_EXTRACTED_HISTORICAL_SIDECAR_CLOSURE_PENDING",
+      "validation": "All 16 original valuation-consumption tests passed in 2.77 seconds in isolated checkout. value_positions and audit_valuation_ledger extracted unchanged into existing strategies.real_shared_portfolio; explicit evidence carry policy and all financial/safety predicates retained. Tests bind generic functions directly. Historical execution adapter and fixed sidecar policy remain pending joint closure."
     }
   ],
   "incremental_delivered_inventory": {

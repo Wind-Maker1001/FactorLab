@@ -187,3 +187,5 @@ Historical P16 basis strategy preserved at `86b7688e4179cddc17229c8691390c78548f
 Historical P16 combined carry reporter preserved at `b94d8b4082fefbd9096d21b9aa1fee09d5d1bc35` before removal. Frozen campaign bindings preserved. Current registered account engine and dual-wallet financial/safety regressions remain public; mixed strategy tests are a separate closure.
 
 PM03 固定预测样本族 1 项按受限本地归档和原 Git 对象保全后迁出；原版及当前文档版本均保留。科研仓库仅接收保全元数据，不上传原始行情锚点。当前 prediction 软件能力和合成断言不变。
+
+Evidence-valued position and ledger reconciliation now live in existing shared-portfolio machinery with all 16 regression assertions retained and passed. The historical security/date execution adapter and sidecar policy remain pending joint closure; this extraction does not mark those source paths removed.
