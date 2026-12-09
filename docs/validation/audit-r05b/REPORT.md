@@ -207,3 +207,5 @@ Standard registered worker now accepts caller-owned study identity/seeds without
 Fixed standard 84-job orchestration, primary-seed fusion and P20 launcher privately preserved and removed. Registered worker and public ensemble machinery remain public; preparation/audit and natural observation closure remain pending.
 
 Historical P21-04 drift evidence reconstruction and controlled dispatch launcher preserved privately before retirement. Registered model_drift capability and its current tests remain public.
+
+Standard preparation/audit/oracle and natural-observation historical controllers privately preserved and removed jointly. Current source-binding, label maturity and post-close feature contracts live in existing forward machinery with caller-owned source identity/factors/history requirements; all 11 impacted cases passed. Original complete tests preserved.

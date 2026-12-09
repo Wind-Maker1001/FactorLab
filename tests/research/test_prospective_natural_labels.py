@@ -1,4 +1,3 @@
-import importlib.util
 import json
 from pathlib import Path
 
@@ -8,10 +7,7 @@ import pytest
 from factorlab.dataset.identity import file_hash
 from factorlab.experiments.maintenance import NotReady
 
-script = Path(__file__).resolve().parents[2] / 'tools/validation/p21_05_natural_labels.py'
-spec = importlib.util.spec_from_file_location('natural_labels_validation', script)
-natural = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(natural)
+from factorlab.forward import prospective as natural
 
 
 def source_fixture(tmp_path):
@@ -34,7 +30,7 @@ def source_fixture(tmp_path):
 
 def test_real_labels_reuse_original_cross_sectional_math(tmp_path):
     contract = source_fixture(tmp_path)
-    labels, evidence = natural.prepare_labels(tmp_path, contract, as_of='2026-12-08T16:00Z')
+    labels, evidence = natural.prepare_acquired_labels(tmp_path, contract, as_of='2026-12-08T16:00Z')
     assert labels.sort_values('symbol').label.tolist() == pytest.approx([1., -1.])
     assert labels.available_at.eq(pd.Timestamp('2026-12-08T15:00Z')).all()
     assert labels.label_exit.eq(pd.Timestamp('2026-12-08T14:30Z')).all()
@@ -53,11 +49,11 @@ def test_label_acquisition_cannot_manufacture_maturity(tmp_path, clock, acquired
     source['symbols']['A']['retrieved_at'] = acquired
     path.write_text(json.dumps(source))
     with pytest.raises(exception, match=reason):
-        natural.prepare_labels(tmp_path, contract, as_of=clock)
+        natural.prepare_acquired_labels(tmp_path, contract, as_of=clock)
 
 
 def test_label_raw_revision_requires_new_receipt(tmp_path):
     contract = source_fixture(tmp_path)
     (tmp_path / 'raw/A.json').write_text('{}')
     with pytest.raises(ValueError, match='Source differs'):
-        natural.prepare_labels(tmp_path, contract, as_of='2026-12-08T16:00Z')
+        natural.prepare_acquired_labels(tmp_path, contract, as_of='2026-12-08T16:00Z')

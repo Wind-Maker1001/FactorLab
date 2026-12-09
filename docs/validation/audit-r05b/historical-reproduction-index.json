@@ -18498,6 +18498,68 @@
         }
       ],
       "reproduction": "Original source checkout and separately authorized vendor inputs. Original tests retained intact; current public receipt/recovery assertions are not a historical rerun."
+    },
+    {
+      "project": "standard-natural-observation",
+      "research_commit": "38be07fbd11fe8bfc97c5b7946f3bf88c8d0a671",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "src/factorlab/research/model_benchmark/standard.py",
+          "source_commit": "6b85583961e3144545f8e515b6cd8fb40024d000",
+          "source_blob": "f0c2c14feec8c136e181b28031fcf9e497baf6e7",
+          "destination": "reproduction/standard-natural-observation/snapshot/src/factorlab/research/model_benchmark/standard.py"
+        },
+        {
+          "source": "src/factorlab/research/model_benchmark/standard_prepare.py",
+          "source_commit": "6b85583961e3144545f8e515b6cd8fb40024d000",
+          "source_blob": "e1380a6d8a217ad61d56dde2d66092e5b0056601",
+          "destination": "reproduction/standard-natural-observation/snapshot/src/factorlab/research/model_benchmark/standard_prepare.py"
+        },
+        {
+          "source": "src/factorlab/research/model_benchmark/standard_audit.py",
+          "source_commit": "6b85583961e3144545f8e515b6cd8fb40024d000",
+          "source_blob": "553b584e1c73304dadfa4e5e55e928a678a6f7bf",
+          "destination": "reproduction/standard-natural-observation/snapshot/src/factorlab/research/model_benchmark/standard_audit.py"
+        },
+        {
+          "source": "tools/research/audit_model_benchmark_standard.py",
+          "source_commit": "6b85583961e3144545f8e515b6cd8fb40024d000",
+          "source_blob": "1613b0872ddc9c0a688102aab6327a88fa32b9b0",
+          "destination": "reproduction/standard-natural-observation/snapshot/tools/research/audit_model_benchmark_standard.py"
+        },
+        {
+          "source": "tools/validation/p21_05_natural_labels.py",
+          "source_commit": "6b85583961e3144545f8e515b6cd8fb40024d000",
+          "source_blob": "30e960e78847b175c60b9a17e63a2cc64c4e9947",
+          "destination": "reproduction/standard-natural-observation/snapshot/tools/validation/p21_05_natural_labels.py"
+        },
+        {
+          "source": "tools/validation/p21_05_natural_model.py",
+          "source_commit": "6b85583961e3144545f8e515b6cd8fb40024d000",
+          "source_blob": "e46402a539fbeaa44a7c1812c3c125f7f7eef6b6",
+          "destination": "reproduction/standard-natural-observation/snapshot/tools/validation/p21_05_natural_model.py"
+        },
+        {
+          "source": "tests/research/test_model_benchmark_standard.py",
+          "source_commit": "6b85583961e3144545f8e515b6cd8fb40024d000",
+          "source_blob": "8c9e3f6c21ecf6fec7889153b221fcb6000bce54",
+          "destination": "reproduction/standard-natural-observation/snapshot/tests/research/test_model_benchmark_standard.py"
+        },
+        {
+          "source": "tests/research/test_prospective_natural_labels.py",
+          "source_commit": "6b85583961e3144545f8e515b6cd8fb40024d000",
+          "source_blob": "a96a110a8712d836f439c3aae006acec081a41c7",
+          "destination": "reproduction/standard-natural-observation/snapshot/tests/research/test_prospective_natural_labels.py"
+        },
+        {
+          "source": "tests/research/test_prospective_natural_model.py",
+          "source_commit": "6b85583961e3144545f8e515b6cd8fb40024d000",
+          "source_blob": "0f04b4d7048e270dc354ac097506a8633ed9b81f",
+          "destination": "reproduction/standard-natural-observation/snapshot/tests/research/test_prospective_natural_model.py"
+        }
+      ],
+      "qualification": "Original source/checkpoint/preprocessor and actual acquisition evidence required; extracted current primitives do not reproduce original studies."
     }
   ]
 }

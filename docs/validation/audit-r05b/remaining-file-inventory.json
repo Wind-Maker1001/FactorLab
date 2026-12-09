@@ -33540,24 +33540,30 @@
       "category": "REPRODUCTION_ONLY",
       "planned_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "bytes": 2172,
-      "physical_lines": 47,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 2172,
       "baseline_physical_lines": 47,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "RECORDED",
+      "research_commit": "38be07fbd11fe8bfc97c5b7946f3bf88c8d0a671",
+      "destination": "reproduction/p20-model-benchmark/snapshot/src/factorlab/research/model_benchmark/standard.py",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     {
       "path": "src/factorlab/research/model_benchmark/standard_audit.py",
       "category": "REPRODUCTION_ONLY",
       "planned_action": "ARCHIVE",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "bytes": 4519,
-      "physical_lines": 81,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 4519,
       "baseline_physical_lines": 81,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "RECORDED",
+      "research_commit": "38be07fbd11fe8bfc97c5b7946f3bf88c8d0a671",
+      "destination": "reproduction/p20-model-benchmark/snapshot/src/factorlab/research/model_benchmark/standard_audit.py",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     {
       "path": "src/factorlab/research/model_benchmark/standard_fusion.py",
@@ -33579,12 +33585,15 @@
       "category": "REPRODUCTION_ONLY",
       "planned_action": "ARCHIVE",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "bytes": 5340,
-      "physical_lines": 92,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 5340,
       "baseline_physical_lines": 92,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "RECORDED",
+      "research_commit": "38be07fbd11fe8bfc97c5b7946f3bf88c8d0a671",
+      "destination": "reproduction/p20-model-benchmark/snapshot/src/factorlab/research/model_benchmark/standard_prepare.py",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     {
       "path": "src/factorlab/research/model_benchmark/standard_suite.py",
@@ -45141,12 +45150,15 @@
       "category": "HISTORICAL_RESEARCH",
       "planned_action": "MIGRATE",
       "reason": "Assertions consume frozen P20 benchmark worker/protocol, checkpoint exchange or receipt upgrade; current generic model training is tested separately.",
-      "bytes": 1893,
-      "physical_lines": 42,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 1893,
       "baseline_physical_lines": 42,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "CONSUMER_CLOSURE_INSPECTED"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "CONSUMER_CLOSURE_INSPECTED",
+      "research_commit": "38be07fbd11fe8bfc97c5b7946f3bf88c8d0a671",
+      "destination": "reproduction/p20-model-benchmark/snapshot/tests/research/test_model_benchmark_standard.py",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     {
       "path": "tests/research/test_model_benchmark_suite.py",
@@ -51054,12 +51066,15 @@
       "category": "HISTORICAL_RESEARCH",
       "planned_action": "MIGRATE",
       "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
-      "bytes": 7045,
-      "physical_lines": 126,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 7045,
       "baseline_physical_lines": 126,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "research_commit": "38be07fbd11fe8bfc97c5b7946f3bf88c8d0a671",
+      "destination": "projects/model_benchmarks/snapshot/tools/research/audit_model_benchmark_standard.py",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     {
       "path": "tools/research/audit_multi_mechanism_study.py",
@@ -53535,24 +53550,30 @@
       "category": "HISTORICAL_RESEARCH",
       "planned_action": "MIGRATE",
       "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
-      "bytes": 4570,
-      "physical_lines": 87,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 4570,
       "baseline_physical_lines": 87,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "research_commit": "38be07fbd11fe8bfc97c5b7946f3bf88c8d0a671",
+      "destination": "projects/model_lifecycle/snapshot/tools/validation/p21_05_natural_labels.py",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     {
       "path": "tools/validation/p21_05_natural_model.py",
       "category": "HISTORICAL_RESEARCH",
       "planned_action": "MIGRATE",
       "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
-      "bytes": 13426,
-      "physical_lines": 223,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 13426,
       "baseline_physical_lines": 223,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "research_commit": "38be07fbd11fe8bfc97c5b7946f3bf88c8d0a671",
+      "destination": "projects/model_lifecycle/snapshot/tools/validation/p21_05_natural_model.py",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     {
       "path": "tools/validation/p21_05_prospective_research.py",
@@ -53654,9 +53675,9 @@
   },
   "unreviewed_count": 648,
   "counts_by_presence": {
-    "BASELINE_RETAINED": 3552,
+    "BASELINE_RETAINED": 3545,
     "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 189,
-    "REMOVED_RESEARCH_COMMITTED_PUSHED": 535,
+    "REMOVED_RESEARCH_COMMITTED_PUSHED": 542,
     "NEW": 10
   }
 }

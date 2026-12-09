@@ -2259,10 +2259,24 @@
         "tools/validation/p21_04_study.py"
       ],
       "validation": "Complete 229-line source review and scoped Python consumer search establish CLI-only historical closure. No current implementation or test assertions changed; no redundant tests."
+    },
+    {
+      "project": "standard-natural-observation",
+      "research_commit": "38be07fbd11fe8bfc97c5b7946f3bf88c8d0a671",
+      "public_removed": [
+        "src/factorlab/research/model_benchmark/standard.py",
+        "src/factorlab/research/model_benchmark/standard_prepare.py",
+        "src/factorlab/research/model_benchmark/standard_audit.py",
+        "tools/research/audit_model_benchmark_standard.py",
+        "tools/validation/p21_05_natural_labels.py",
+        "tools/validation/p21_05_natural_model.py",
+        "tests/research/test_model_benchmark_standard.py"
+      ],
+      "validation": "11 prospective source-binding/maturity/post-close tests passed in 3.74 seconds after caller-declared factor/history extraction. Prior differential/calendar-mask two cases passed. Current registered worker independently tested; historical source has no remaining current executable consumer. Complete original tests retained."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 724,
+    "removed_paths": 731,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

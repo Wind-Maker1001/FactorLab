@@ -1,4 +1,3 @@
-import importlib.util
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -9,10 +8,7 @@ import numpy as np
 
 from factorlab.dataset.identity import file_hash
 
-script = Path(__file__).resolve().parents[2] / 'tools/validation/p21_05_natural_model.py'
-spec = importlib.util.spec_from_file_location('natural_validation', script)
-natural = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(natural)
+from factorlab.forward import prospective as natural
 
 
 @pytest.mark.parametrize('changed', ['source', 'universe', 'feature_id', 'implementation'])
@@ -23,7 +19,7 @@ def test_natural_input_cannot_escape_frozen_bindings(tmp_path, changed):
                     feature_id='original', feature_implementation=natural.feature_implementation())
     protocol = dict(universe=dict(symbols=['A']))
     provenance = SimpleNamespace(feature_id='original')
-    natural.validate_input_contract(contract, protocol, tmp_path, provenance)
+    natural.validate_input_contract(contract, protocol, tmp_path, provenance, source_id='yahoo-US23')
     if changed == 'source':
         source.write_text('{"revision":1}')
     elif changed == 'universe':
@@ -33,7 +29,7 @@ def test_natural_input_cannot_escape_frozen_bindings(tmp_path, changed):
     else:
         contract['feature_implementation']['factorlab.factors.momentum'] = 'other-code'
     with pytest.raises(ValueError):
-        natural.validate_input_contract(contract, protocol, tmp_path, provenance)
+        natural.validate_input_contract(contract, protocol, tmp_path, provenance, source_id='yahoo-US23')
 
 
 @pytest.mark.parametrize('retrieved,pending', [('2026-12-04T20:59Z', True), ('2026-12-04T21:01Z', False)])
@@ -47,8 +43,9 @@ def test_daily_source_requires_actual_post_close_retrieval(tmp_path, retrieved, 
     path = tmp_path / 'raw/A.json'
     path.write_text(json.dumps(raw))
     (tmp_path / 'source.json').write_text(json.dumps(dict(symbols=dict(A=dict(sha256=file_hash(path), retrieved_at=retrieved)))))
-    features, status = natural.prepare_features(tmp_path, dict(universe=dict(symbols=['A'])),
-        pd.Timestamp('2026-12-04'), pd.Timestamp('2026-12-06T14:00Z'))
+    features, status = natural.prepare_acquired_features(tmp_path, dict(universe=dict(symbols=['A'])),
+        pd.Timestamp('2026-12-04'), pd.Timestamp('2026-12-06T14:00Z'),
+        features=['MOM20', 'MOM60', 'VOL20', 'PRICE_MA20'], minimum_sessions=61)
     if pending:
         assert features is None and status['status'] == 'PENDING_SESSION_CLOSE'
     else:

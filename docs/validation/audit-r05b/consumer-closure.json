@@ -213961,7 +213961,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/research/model_benchmark/standard_prepare.py",
@@ -213971,7 +213971,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/research/model_benchmark/standard_prepare.py",
@@ -213981,7 +213981,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/research/model_benchmark/standard_prepare.py",
@@ -213991,7 +213991,7 @@
       "symbols": "FAMILIES,load_protocol",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/research/model_benchmark/standard_prepare.py",
@@ -214001,7 +214001,7 @@
       "symbols": "definitions,SUBSETS",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/research/model_benchmark/standard_suite.py",
@@ -338101,7 +338101,7 @@
       "symbols": "definitions,differential,requirement,support_metadata",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tests/research/test_model_benchmark_suite.py",
@@ -410861,7 +410861,7 @@
       "symbols": "SUBSETS,support_metadata",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/audit_model_benchmark_standard.py",
@@ -410871,7 +410871,7 @@
       "symbols": "SUBSETS,definitions,differential",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/audit_model_benchmark_standard.py",
@@ -410881,7 +410881,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/audit_model_benchmark_standard.py",
@@ -410891,7 +410891,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/audit_multi_mechanism_study.py",
@@ -469931,7 +469931,7 @@
       "symbols": "load_standard_bars,standard_labels",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/validation/p21_05_natural_model.py",
@@ -469941,7 +469941,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/validation/p21_05_natural_model.py",
@@ -469951,7 +469951,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/validation/p21_05_natural_model.py",
@@ -469961,7 +469961,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/validation/p21_05_natural_model.py",
@@ -469971,7 +469971,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/validation/p21_05_natural_model.py",
@@ -469981,7 +469981,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/validation/p21_05_natural_model.py",
@@ -469991,7 +469991,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/validation/p21_05_natural_model.py",
@@ -470001,7 +470001,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/validation/p21_05_natural_model.py",
@@ -470011,7 +470011,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/validation/p21_05_natural_model.py",
@@ -470021,7 +470021,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/validation/p21_05_natural_model.py",
@@ -470031,7 +470031,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/validation/p21_05_natural_model.py",
@@ -470041,7 +470041,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/validation/p21_05_natural_model.py",
@@ -470051,7 +470051,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/validation/p21_05_natural_model.py",
@@ -470061,7 +470061,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/validation/p21_05_natural_model.py",
@@ -470071,7 +470071,7 @@
       "symbols": "load_protocol",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/validation/p21_05_prospective_research.py",
@@ -474015,9 +474015,24 @@
       "research_commit": "ce9995678f64e0ac8ff9137e431dc50a250281bf",
       "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
+    "src/factorlab/research/model_benchmark/standard.py": {
+      "destination": "reproduction/p20-model-benchmark/snapshot/src/factorlab/research/model_benchmark/standard.py",
+      "research_commit": "38be07fbd11fe8bfc97c5b7946f3bf88c8d0a671",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "src/factorlab/research/model_benchmark/standard_audit.py": {
+      "destination": "reproduction/p20-model-benchmark/snapshot/src/factorlab/research/model_benchmark/standard_audit.py",
+      "research_commit": "38be07fbd11fe8bfc97c5b7946f3bf88c8d0a671",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
     "src/factorlab/research/model_benchmark/standard_fusion.py": {
       "destination": "reproduction/p20-model-benchmark/snapshot/src/factorlab/research/model_benchmark/standard_fusion.py",
       "research_commit": "9de91e25225d25b42acb2f2f1218bfa87587711d",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "src/factorlab/research/model_benchmark/standard_prepare.py": {
+      "destination": "reproduction/p20-model-benchmark/snapshot/src/factorlab/research/model_benchmark/standard_prepare.py",
+      "research_commit": "38be07fbd11fe8bfc97c5b7946f3bf88c8d0a671",
       "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     "src/factorlab/research/model_benchmark/standard_suite.py": {
@@ -474068,6 +474083,11 @@
     "tests/research/test_model_benchmark_receipt_upgrade.py": {
       "destination": "reproduction/p20-model-benchmark/snapshot/tests/research/test_model_benchmark_receipt_upgrade.py",
       "research_commit": "ce9995678f64e0ac8ff9137e431dc50a250281bf",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "tests/research/test_model_benchmark_standard.py": {
+      "destination": "reproduction/p20-model-benchmark/snapshot/tests/research/test_model_benchmark_standard.py",
+      "research_commit": "38be07fbd11fe8bfc97c5b7946f3bf88c8d0a671",
       "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     "tests/research/test_model_benchmark_suite.py": {
@@ -474203,6 +474223,11 @@
     "tools/research/acquire_multi_mechanism_data.py": {
       "destination": "projects/funding_carry/multi_mechanism/snapshot/tools/research/acquire_multi_mechanism_data.py",
       "research_commit": "257563ed6dfbfd5ab11cc84eef06762f73d26e5b",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "tools/research/audit_model_benchmark_standard.py": {
+      "destination": "projects/model_benchmarks/snapshot/tools/research/audit_model_benchmark_standard.py",
+      "research_commit": "38be07fbd11fe8bfc97c5b7946f3bf88c8d0a671",
       "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     "tools/research/audit_multi_mechanism_study.py": {
@@ -474578,6 +474603,16 @@
     "tools/validation/p21_04_study.py": {
       "destination": "projects/model_lifecycle/snapshot/tools/validation/p21_04_study.py",
       "research_commit": "f9a99b5392327946a1e8c4f8b21eded118e449fa",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "tools/validation/p21_05_natural_labels.py": {
+      "destination": "projects/model_lifecycle/snapshot/tools/validation/p21_05_natural_labels.py",
+      "research_commit": "38be07fbd11fe8bfc97c5b7946f3bf88c8d0a671",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "tools/validation/p21_05_natural_model.py": {
+      "destination": "projects/model_lifecycle/snapshot/tools/validation/p21_05_natural_model.py",
+      "research_commit": "38be07fbd11fe8bfc97c5b7946f3bf88c8d0a671",
       "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     "tools/validation/p23_03_research_catalog.py": {

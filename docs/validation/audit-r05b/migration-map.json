@@ -45743,7 +45743,7 @@
     {
       "source": "src/factorlab/research/model_benchmark/standard.py",
       "family": "p20-model-benchmark",
-      "action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
+      "action": "ARCHIVE",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Extract protocol validation, raw_float32/transformed_float32 and ensemble_definition closure required by public standard arm. Parameterize new study identity; archive original dated admission and P20 fusion identities.",
@@ -45838,8 +45838,12 @@
       "source_blob": "f0c2c14feec8c136e181b28031fcf9e497baf6e7",
       "bytes": 2172,
       "physical_lines": 47,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "38be07fbd11fe8bfc97c5b7946f3bf88c8d0a671",
+      "historical_destination": "reproduction/standard-natural-observation/snapshot/src/factorlab/research/model_benchmark/standard.py",
+      "redistribution_review": "AUTHORED_CODE_AND_SYNTHETIC_TESTS_NO_INPUT_PAYLOAD",
+      "consumer_closure": "Fixed standard prepare/audit, Yahoo oracle audit and natural observation controllers retire jointly. Current registered worker is independent; acquired-label/source-binding/close-clock tests exercise forward.prospective with caller-declared factors/history/source identity. Numerical differential and sequence-mask assertions retained in current standard-feature tests."
     },
     {
       "source": "src/factorlab/research/model_benchmark/standard_audit.py",
@@ -45890,9 +45894,11 @@
       "bytes": 4519,
       "physical_lines": 81,
       "preservation": "RESEARCH_COMMITTED_PUSHED",
-      "public_removal": "NOT_STARTED",
-      "research_commit": "a113418bcb1904b83618dc7d26a8042390c1ad13",
-      "consumer_closure": "Registered standard worker no longer depends on frozen standard controller; caller declares study identity and seeds. Numerical differential extracted unchanged to existing diagnostics. Historical standard controller consumer closure still pending."
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "38be07fbd11fe8bfc97c5b7946f3bf88c8d0a671",
+      "consumer_closure": "Fixed standard prepare/audit, Yahoo oracle audit and natural observation controllers retire jointly. Current registered worker is independent; acquired-label/source-binding/close-clock tests exercise forward.prospective with caller-declared factors/history/source identity. Numerical differential and sequence-mask assertions retained in current standard-feature tests.",
+      "historical_destination": "reproduction/standard-natural-observation/snapshot/src/factorlab/research/model_benchmark/standard_audit.py",
+      "redistribution_review": "AUTHORED_CODE_AND_SYNTHETIC_TESTS_NO_INPUT_PAYLOAD"
     },
     {
       "source": "src/factorlab/research/model_benchmark/standard_fusion.py",
@@ -45954,8 +45960,12 @@
       "source_blob": "e1380a6d8a217ad61d56dde2d66092e5b0056601",
       "bytes": 5340,
       "physical_lines": 92,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "38be07fbd11fe8bfc97c5b7946f3bf88c8d0a671",
+      "historical_destination": "reproduction/standard-natural-observation/snapshot/src/factorlab/research/model_benchmark/standard_prepare.py",
+      "redistribution_review": "AUTHORED_CODE_AND_SYNTHETIC_TESTS_NO_INPUT_PAYLOAD",
+      "consumer_closure": "Fixed standard prepare/audit, Yahoo oracle audit and natural observation controllers retire jointly. Current registered worker is independent; acquired-label/source-binding/close-clock tests exercise forward.prospective with caller-declared factors/history/source identity. Numerical differential and sequence-mask assertions retained in current standard-feature tests."
     },
     {
       "source": "src/factorlab/research/model_benchmark/standard_suite.py",
@@ -56314,7 +56324,7 @@
     {
       "source": "tests/research/test_model_benchmark_standard.py",
       "category": "HISTORICAL_RESEARCH",
-      "action": "MIGRATE",
+      "action": "ARCHIVE",
       "family": "p20-model-benchmark",
       "reason": "Assertions consume frozen P20 benchmark worker/protocol, checkpoint exchange or receipt upgrade; current generic model training is tested separately.",
       "status": "CONSUMER_CLOSURE_INSPECTED",
@@ -56344,9 +56354,12 @@
       "source_blob": "8c9e3f6c21ecf6fec7889153b221fcb6000bce54",
       "bytes": 1893,
       "physical_lines": 42,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED",
-      "redistribution_review": "PENDING"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "redistribution_review": "AUTHORED_CODE_AND_SYNTHETIC_TESTS_NO_INPUT_PAYLOAD",
+      "research_commit": "38be07fbd11fe8bfc97c5b7946f3bf88c8d0a671",
+      "historical_destination": "reproduction/standard-natural-observation/snapshot/tests/research/test_model_benchmark_standard.py",
+      "consumer_closure": "Fixed standard prepare/audit, Yahoo oracle audit and natural observation controllers retire jointly. Current registered worker is independent; acquired-label/source-binding/close-clock tests exercise forward.prospective with caller-declared factors/history/source identity. Numerical differential and sequence-mask assertions retained in current standard-feature tests."
     },
     {
       "source": "tests/research/test_model_benchmark_suite.py",
@@ -59328,7 +59341,7 @@
       "purpose": "Separate-interpreter Yahoo audit: prepare (FL), oracle (Qlib), compare (FL).",
       "physical_lines": 126,
       "bytes": 7045,
-      "action": "MIGRATE",
+      "action": "ARCHIVE",
       "category": "HISTORICAL_RESEARCH",
       "family": "model_benchmarks",
       "destination": "projects/model_benchmarks/snapshot/tools/research/audit_model_benchmark_standard.py",
@@ -59336,8 +59349,12 @@
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "1613b0872ddc9c0a688102aab6327a88fa32b9b0",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "38be07fbd11fe8bfc97c5b7946f3bf88c8d0a671",
+      "historical_destination": "reproduction/standard-natural-observation/snapshot/tools/research/audit_model_benchmark_standard.py",
+      "redistribution_review": "AUTHORED_CODE_AND_SYNTHETIC_TESTS_NO_INPUT_PAYLOAD",
+      "consumer_closure": "Fixed standard prepare/audit, Yahoo oracle audit and natural observation controllers retire jointly. Current registered worker is independent; acquired-label/source-binding/close-clock tests exercise forward.prospective with caller-declared factors/history/source identity. Numerical differential and sequence-mask assertions retained in current standard-feature tests."
     },
     {
       "source": "tools/research/audit_multi_mechanism_study.py",
@@ -62400,7 +62417,7 @@
       "purpose": "Publish a real acquired US23 label vintage for the existing maturity queue.",
       "physical_lines": 87,
       "bytes": 4570,
-      "action": "MIGRATE",
+      "action": "ARCHIVE",
       "category": "HISTORICAL_RESEARCH",
       "family": "model_lifecycle",
       "destination": "projects/model_lifecycle/snapshot/tools/validation/p21_05_natural_labels.py",
@@ -62408,15 +62425,19 @@
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "30e960e78847b175c60b9a17e63a2cc64c4e9947",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "38be07fbd11fe8bfc97c5b7946f3bf88c8d0a671",
+      "historical_destination": "reproduction/standard-natural-observation/snapshot/tools/validation/p21_05_natural_labels.py",
+      "redistribution_review": "AUTHORED_CODE_AND_SYNTHETIC_TESTS_NO_INPUT_PAYLOAD",
+      "consumer_closure": "Fixed standard prepare/audit, Yahoo oracle audit and natural observation controllers retire jointly. Current registered worker is independent; acquired-label/source-binding/close-clock tests exercise forward.prospective with caller-declared factors/history/source identity. Numerical differential and sequence-mask assertions retained in current standard-feature tests."
     },
     {
       "source": "tools/validation/p21_05_natural_model.py",
       "purpose": "Bounded current-session inference with an unchanged standard US23 Ridge.",
       "physical_lines": 223,
       "bytes": 13426,
-      "action": "MIGRATE",
+      "action": "ARCHIVE",
       "category": "HISTORICAL_RESEARCH",
       "family": "model_lifecycle",
       "destination": "projects/model_lifecycle/snapshot/tools/validation/p21_05_natural_model.py",
@@ -62424,8 +62445,12 @@
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "e46402a539fbeaa44a7c1812c3c125f7f7eef6b6",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "38be07fbd11fe8bfc97c5b7946f3bf88c8d0a671",
+      "historical_destination": "reproduction/standard-natural-observation/snapshot/tools/validation/p21_05_natural_model.py",
+      "redistribution_review": "AUTHORED_CODE_AND_SYNTHETIC_TESTS_NO_INPUT_PAYLOAD",
+      "consumer_closure": "Fixed standard prepare/audit, Yahoo oracle audit and natural observation controllers retire jointly. Current registered worker is independent; acquired-label/source-binding/close-clock tests exercise forward.prospective with caller-declared factors/history/source identity. Numerical differential and sequence-mask assertions retained in current standard-feature tests."
     },
     {
       "source": "tools/validation/p21_05_prospective_research.py",
@@ -62622,6 +62647,32 @@
       "preservation": "RESEARCH_COMMITTED_PUSHED",
       "research_commit": "2d5cdfc",
       "public_removal": "RETAINED_CURRENT_ASSERTIONS_AFTER_SPLIT"
+    },
+    {
+      "source": "tests/research/test_prospective_natural_labels.py",
+      "source_commit": "6b85583961e3144545f8e515b6cd8fb40024d000",
+      "source_blob": "a96a110a8712d836f439c3aae006acec081a41c7",
+      "destination": "reproduction/standard-natural-observation/snapshot/tests/research/test_prospective_natural_labels.py",
+      "research_commit": "38be07fbd11fe8bfc97c5b7946f3bf88c8d0a671",
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "historical_destination": "reproduction/standard-natural-observation/snapshot/tests/research/test_prospective_natural_labels.py",
+      "redistribution_review": "AUTHORED_CODE_AND_SYNTHETIC_TESTS_NO_INPUT_PAYLOAD",
+      "consumer_closure": "Fixed standard prepare/audit, Yahoo oracle audit and natural observation controllers retire jointly. Current registered worker is independent; acquired-label/source-binding/close-clock tests exercise forward.prospective with caller-declared factors/history/source identity. Numerical differential and sequence-mask assertions retained in current standard-feature tests.",
+      "action": "SPLIT",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED"
+    },
+    {
+      "source": "tests/research/test_prospective_natural_model.py",
+      "source_commit": "6b85583961e3144545f8e515b6cd8fb40024d000",
+      "source_blob": "0f04b4d7048e270dc354ac097506a8633ed9b81f",
+      "destination": "reproduction/standard-natural-observation/snapshot/tests/research/test_prospective_natural_model.py",
+      "research_commit": "38be07fbd11fe8bfc97c5b7946f3bf88c8d0a671",
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "historical_destination": "reproduction/standard-natural-observation/snapshot/tests/research/test_prospective_natural_model.py",
+      "redistribution_review": "AUTHORED_CODE_AND_SYNTHETIC_TESTS_NO_INPUT_PAYLOAD",
+      "consumer_closure": "Fixed standard prepare/audit, Yahoo oracle audit and natural observation controllers retire jointly. Current registered worker is independent; acquired-label/source-binding/close-clock tests exercise forward.prospective with caller-declared factors/history/source identity. Numerical differential and sequence-mask assertions retained in current standard-feature tests.",
+      "action": "SPLIT",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED"
     }
   ],
   "mixed_registration_closures": {

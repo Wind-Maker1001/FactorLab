@@ -24837,10 +24837,10 @@
     {
       "source": "tests/research/test_model_benchmark_standard.py",
       "category": "HISTORICAL_RESEARCH",
-      "action": "MIGRATE",
+      "action": "ARCHIVE",
       "family": "p20-model-benchmark",
-      "reason": "Assertions consume frozen P20 benchmark worker/protocol, checkpoint exchange or receipt upgrade; current generic model training is tested separately.",
-      "status": "CONSUMER_CLOSURE_INSPECTED",
+      "reason": "Complete original retained. Public current numerical differential/calendar masks, source hashes, maturity/acquisition and post-close predicates preserved against current APIs.",
+      "status": "ARCHIVED_WITH_PUBLIC_CONTRACT_COVERAGE",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -24862,7 +24862,9 @@
           "lifecycle": "REPRODUCTION_ONLY"
         }
       ],
-      "destination": "reproduction/p20-model-benchmark/snapshot/tests/research/test_model_benchmark_standard.py"
+      "destination": "reproduction/p20-model-benchmark/snapshot/tests/research/test_model_benchmark_standard.py",
+      "research_commit": "38be07fbd11fe8bfc97c5b7946f3bf88c8d0a671",
+      "historical_destination": "reproduction/standard-natural-observation/snapshot/tests/research/test_model_benchmark_standard.py"
     },
     {
       "source": "tests/research/test_model_benchmark_suite.py",
@@ -29351,10 +29353,10 @@
     {
       "source": "tests/research/test_prospective_natural_labels.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_label_acquisition_cannot_manufacture_maturity, test_label_raw_revision_requires_new_receipt, test_real_labels_reuse_original_cross_sectional_math. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Complete original retained. Public current numerical differential/calendar masks, source hashes, maturity/acquisition and post-close predicates preserved against current APIs.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -29378,15 +29380,17 @@
           "lifecycle": "CORE"
         }
       ],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "research_commit": "38be07fbd11fe8bfc97c5b7946f3bf88c8d0a671",
+      "historical_destination": "reproduction/standard-natural-observation/snapshot/tests/research/test_prospective_natural_labels.py"
     },
     {
       "source": "tests/research/test_prospective_natural_model.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_daily_source_requires_actual_post_close_retrieval, test_natural_input_cannot_escape_frozen_bindings. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Complete original retained. Public current numerical differential/calendar masks, source hashes, maturity/acquisition and post-close predicates preserved against current APIs.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -29401,7 +29405,9 @@
       ],
       "fixture_dependencies": [],
       "source_decision_evidence": [],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "research_commit": "38be07fbd11fe8bfc97c5b7946f3bf88c8d0a671",
+      "historical_destination": "reproduction/standard-natural-observation/snapshot/tests/research/test_prospective_natural_model.py"
     },
     {
       "source": "tests/research/test_qualification_admission_boundaries.py",
