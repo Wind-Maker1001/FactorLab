@@ -22707,6 +22707,399 @@
       ],
       "preservation_record_commit": "e4bb8a9a42f1b3797c68fb34d75055fa47497908",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-mc-boundary-preservation"
+    },
+    {
+      "project": "examples-consumer-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "examples/research/accept_yhh30m.py",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "df48b9a6e334c4726257cd79574e33af89d49b09"
+        },
+        {
+          "source": "examples/research/audit_tdx_quality.py",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "a015ecf4582d7f65d9dc7c0b6346fe92a1c996f2"
+        },
+        {
+          "source": "examples/research/check_yhh30m_structure_boundary.py",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "296e870543483e0fe414636142b72a59f0fb1e3f"
+        },
+        {
+          "source": "examples/research/csmar_source_binding_pilot.py",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "fbde692134e1facabfbe120222611cb8dc7a5020"
+        },
+        {
+          "source": "examples/research/five_year_supplier_probe.py",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "8f754505a946b48caaab4250cb2a5cb865d03a2e"
+        },
+        {
+          "source": "examples/research/grid_empirical_demo.py",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "ce463c368c3c2ea7d6191c2f9c1526cc8660ee0d"
+        },
+        {
+          "source": "examples/research/grid_empirical_evidence.py",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "6a5ec4c468d4a88db9a532e4fbdba1c3a06018b7"
+        },
+        {
+          "source": "examples/research/grid_funding_demo.py",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "831c10fa99b15b65d1d859a63195b1d261752532"
+        },
+        {
+          "source": "examples/research/grid_lifecycle_demo.py",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "0027f2fe8f8d03d8361d58796f58ef7da727d3d3"
+        },
+        {
+          "source": "examples/research/grid_lifecycle_evidence.py",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "a802370ea5debda25487befa48da9828723fb718"
+        },
+        {
+          "source": "examples/research/real_hfq_evidence_pilot.py",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "b4d054dbe32acc99dca7527240071257810bb23b"
+        },
+        {
+          "source": "examples/research/review_tdx_quality.py",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "cf5b4cc3f86491ed7a40e21bebb284c637fa5703"
+        },
+        {
+          "source": "examples/research/review_yhh30m.py",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "9e0d0f5c954e6f76e9a21b25437435af661eacf8"
+        },
+        {
+          "source": "examples/research/summarize_five_year_pilot.py",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "d5034233f5120600c085dea88e8d4b5289939b54"
+        },
+        {
+          "source": "examples/research/summarize_tdx_quality.py",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "0bea0b6c902a6c0c76161c684710d721854bec63"
+        },
+        {
+          "source": "examples/research/verify_tdx_samples.py",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "38ef1ead094e7893db595950cbb40d4ac485fc2a"
+        },
+        {
+          "source": "docs/research/p21-r01/protocol.json",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "035947dd2a12c4a14e33668bb5d6f271d6cf046c"
+        },
+        {
+          "source": "docs/research/p21-r01/REPORT.md",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "7dc55d10d802cd6770e99a24cb4112fd043c6d25"
+        },
+        {
+          "source": "docs/research/p21-r01/REPRODUCE.md",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "f17e30eb730c79c351c5093e3798268675e9c929"
+        },
+        {
+          "source": "docs/research/p21-r01/results.json",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "cc94b6ba8f1d5d845e89af20015e187985777a41"
+        },
+        {
+          "source": "docs/research/p21-r01/REVIEW.md",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "28384e20062b05651028615e738006048b7933d1"
+        },
+        {
+          "source": "docs/research/p21-r01/a/audit_receipts.py",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "6b39393ef6e54f278d5f1a899219df5c30dbccbb"
+        },
+        {
+          "source": "docs/research/p21-r01/a/bindings-three-venues.json",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "0c9c17049c04f2266084c1398dd106f66607a0fc"
+        },
+        {
+          "source": "docs/research/p21-r01/a/bindings.json",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "12835f82800eb242204815f63c93a1b5cfed3bb5"
+        },
+        {
+          "source": "docs/research/p21-r01/a/describe.py",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "5cc8e1e32f79790de92c8efea3d53a4566d87f53"
+        },
+        {
+          "source": "docs/research/p21-r01/a/descriptive-three-venues-v1.json",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "550cf667caf3d6b2931b90985a1f0e5a28588df3"
+        },
+        {
+          "source": "docs/research/p21-r01/a/descriptive-v1.json",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "8c250328b439a3bcf3a568c6d91e7fe2e657801d"
+        },
+        {
+          "source": "docs/research/p21-r01/a/protocol.json",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "be0f71e9fdb023c9db70271ffb5e90ae89007c91"
+        },
+        {
+          "source": "docs/research/p21-r01/a/raw-receipt-audit.json",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "0b1a5c7d84d42436607e1533585f0470dec3be19"
+        },
+        {
+          "source": "docs/research/p21-r01/a/REPORT.md",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "b2c8c3339bd267b292dc0bbd49c12e236916a4ae"
+        },
+        {
+          "source": "docs/research/p21-r01/b/analyze.py",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "90b476ef284c21db412fb324de896a0a225c2ed4"
+        },
+        {
+          "source": "docs/research/p21-r01/b/attribution.json",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "02fce99092e77dd7500b1ed05b0daec8912ca450"
+        },
+        {
+          "source": "docs/research/p21-r01/b/fixed-capital-protocol.json",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "181dfeeea33bbb2daed851dcc582785c676ce74e"
+        },
+        {
+          "source": "docs/research/p21-r01/b/fixed-capital.json",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "a525aac627195506c589673abdfe45d373de25b1"
+        },
+        {
+          "source": "docs/research/p21-r01/b/fixed_capital.py",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "9f4c9eb239b5b3bac28dc2348d7339040789ae35"
+        },
+        {
+          "source": "docs/research/p21-r01/b/inherited-inference.json",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "a62a5b3e7fc465d8ced5bec469d8d56d34151b08"
+        },
+        {
+          "source": "docs/research/p21-r01/b/PROTOCOL.md",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "46585832954d32916da5bff19af99f9b4f062290"
+        },
+        {
+          "source": "docs/research/p21-r01/b/REPORT.md",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "4d8af1b6a4f555a4bd7ae8ff2ebdfb4ccd6936fc"
+        },
+        {
+          "source": "docs/research/p21-r01/c/derive.py",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "61822b49d476cf7be295f7ec3ad7eb9bfdcae7a9"
+        },
+        {
+          "source": "docs/research/p21-r01/c/freeze.json",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "163ec291e6636c0b00d8301813b11e5a9ed05774"
+        },
+        {
+          "source": "docs/research/p21-r01/c/REPORT.md",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "e0d754dbe80cb5e5200f7a7e5b792ce2c75e35c6"
+        },
+        {
+          "source": "docs/research/p21-r01/c/results.json",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "62b8525c926f72467c54ca317e1c56a691fe2390"
+        },
+        {
+          "source": "docs/research/p21-r01/d/analyze.py",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "c5c3aeadc3694ea36035e9604927571ce694bb58"
+        },
+        {
+          "source": "docs/research/p21-r01/d/protocol.json",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "31cfcd314e8745862b7fac609f1da782be209f0c"
+        },
+        {
+          "source": "docs/research/p21-r01/d/REPORT.md",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "835c4fb37c9509bf94b49b02a13ebf95d1ff711a"
+        },
+        {
+          "source": "docs/research/p21-r01/d/results.json",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "0d92f81825beb4f4148afdceec71fdee6ddb0e04"
+        },
+        {
+          "source": "docs/research/p21-r01/e/qualification-matrix.json",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "49a9a00256573c3415ebc94c863ccefee0abcbb8"
+        },
+        {
+          "source": "docs/research/p21-r01/e/REPORT.md",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "eeac60e0a4e960224df9aca35a93337a723dc371"
+        },
+        {
+          "source": "docs/research/p21-r01/f/final-evidence.json",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "99d26bf1a9665b27eafb9ffa7d5792c328d9d542"
+        },
+        {
+          "source": "docs/research/p21-r01/f/phase2-dependencies.json",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "295cac7c75518efd7b0d8052d1ff4697fffa0499"
+        },
+        {
+          "source": "docs/research/p21-r01/f/REPORT.md",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "36d26a1778b683b533ba5965305c7b9bc86a375e"
+        },
+        {
+          "source": "docs/research/p21-r01/f/status.json",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "696b23b4da5198736d940fb2515c995800d2af70"
+        },
+        {
+          "source": "docs/research/p21-r01/a/phase2/mechanism-results.json",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "be29333c8145b261db527882a188f8c5560427c2"
+        },
+        {
+          "source": "docs/research/p21-r01/a/phase2/mechanisms.py",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "20a33ff390130fb9bc66a6cbdbf8a9e66c89b8f3"
+        },
+        {
+          "source": "docs/research/p21-r01/a/phase2/protocol.json",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "fd13a93dd57346101549e64738f2ba6b71f1bf69"
+        },
+        {
+          "source": "docs/research/p21-r01/a/phase2/REPORT.md",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "11e467714ef05c2bc2549f729612174370ff1b05"
+        },
+        {
+          "source": "docs/research/p21-r01/b/phase2/analyze.py",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "3e40b8ff05a0c1d35003e7878831535ecddcebbb"
+        },
+        {
+          "source": "docs/research/p21-r01/b/phase2/INTERFACE_GAPS.md",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "8bdaebb32f4cfdb8121731e8f66706c270c67e1e"
+        },
+        {
+          "source": "docs/research/p21-r01/b/phase2/protocol.json",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "e499a86009fd561c8a5ad2665135949551121ffe"
+        },
+        {
+          "source": "docs/research/p21-r01/b/phase2/REPORT.md",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "2d91e2e69f6f3c310fbfac2715daa3a7ffd0828b"
+        },
+        {
+          "source": "docs/research/p21-r01/b/phase2/results-complete.json",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "3a3494afcd94768d9524dbcfa9bf21f0f2b1fc4f"
+        },
+        {
+          "source": "docs/research/p21-r01/b/phase2/results-final.json",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "218018ed49ed0bc3e0d0559671a95f9741164ec0"
+        },
+        {
+          "source": "docs/research/p21-r01/b/phase2/results.json",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "8db5e0fed48bc975b13fcf1204b09826b15dba8e"
+        },
+        {
+          "source": "examples/research/refetch_benchmark.py",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "efb219157ad8bfffa1f1c2cc3a93429ced92a276"
+        },
+        {
+          "source": "examples/research/real_factor_label_smoke.py",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "d2bc52dd145fe9fec7974c294402a017b386db7c"
+        },
+        {
+          "source": "examples/research/audit_tdx_local.py",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "92f52f546ccf9b0eab7cc7d37306ddef76d7865c"
+        },
+        {
+          "source": "examples/research/baostock_source_probe.py",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "5a5dfd78f5cb79a33e0e41bd21d4e23239a5ebb3"
+        },
+        {
+          "source": "tests/research/test_five_year_supplier_probe.py",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "148c101b92b91a88f28b84375fce739cae14a8e4"
+        },
+        {
+          "source": "tests/research/test_tdx_audit_preservation.py",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "09f602bd2ea19c2c527e4fd8308ee794fd5c20f0"
+        },
+        {
+          "source": "tests/research/test_tdx_quality_audit.py",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "bb0894c62ea835f1b9f6faa1c561c393dfbcc3ab"
+        },
+        {
+          "source": "tests/research/test_tdx_reference.py",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "7a2c8f9f3b7e8b8b039875f4b352d352bf05b8ff"
+        },
+        {
+          "source": "tests/research/test_baostock_source_probe.py",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "3bf41874b2bc086fd75b2f3bbb7dbb593fd4a8be"
+        },
+        {
+          "source": "tests/research/test_benchmark_refetch.py",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "b36d8bb9e338536a6ded36b1dc4c52945a783867"
+        },
+        {
+          "source": "tests/research/test_real_factor_label_smoke.py",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "49238e6bc7f5e27cdd3dcf5581fae0908404a682"
+        },
+        {
+          "source": "tests/research/test_tdx_staging.py",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "8cdd1cf990eaedcd495182b5d71dabad707a59c3"
+        },
+        {
+          "source": "tests/research/hfq_pilot_fixture.py",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "7575b4dc0c2ed72322a58e1bf496c618c21e68a7"
+        },
+        {
+          "source": "tests/research/test_real_hfq_evidence_pilot.py",
+          "source_commit": "b48638cb43779ce0ad950d09023f449d5d436d2a",
+          "source_blob": "a99e4954f89f9afe22f4cc29b679478fe99751d1"
+        }
+      ],
+      "preservation_record_commit": "0e530f2e08ec7d2d5825bf25b6aa9f95fd9c20ac",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-examples-final-preservation"
     }
   ]
 }

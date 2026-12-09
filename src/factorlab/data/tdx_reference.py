@@ -1,22 +1,12 @@
-"""Supplemental offline reference comparison; never promotes RAW data.
-
-Use a CSV with actual, independently observed prices and explicit display
-units/tolerances. Blank template rows are not reference evidence.
-"""
-
-import argparse
 import io
 import json
 from pathlib import Path
 import re
 import uuid
-
 import numpy as np
 import pandas as pd
-
 from factorlab.data.tdx import TdxError, read_snapshot, safe_path
 from factorlab.data.tdx_staging import disjoint, json_bytes, sha256, write_csv, write_new
-
 
 REFERENCE_COLUMNS = ["symbol", "date", "open", "high", "low", "close", "volume", "amount",
                      "price_unit", "volume_unit", "amount_unit", "adjustment",
@@ -90,18 +80,3 @@ def compare_samples(report_dir: Path, reference: Path, output_root: Path,
               "implementation_sha256": sha256(Path(__file__).read_bytes()),
               "scope": "Candidate numeric matches do not establish all-file units, adjustment, historical identities, PIT or status"}))
     return output
-
-
-def main(argv=None):
-    parser = argparse.ArgumentParser(description="补充独立TDX样本核验；不升级RAW或正式研究资格")
-    parser.add_argument("--report-dir", required=True, type=Path)
-    parser.add_argument("--reference", required=True, type=Path)
-    parser.add_argument("--output-root", type=Path, default=Path("results/diagnostics/tdx-reference-checks"))
-    args = parser.parse_args(argv)
-    output = compare_samples(args.report_dir, args.reference, args.output_root)
-    print("补充比较报告：%s；正式研究合格：False" % output)
-    return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

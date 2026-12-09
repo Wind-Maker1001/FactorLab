@@ -1,11 +1,3 @@
-"""Bounded native-byte supplier audit; no formal admission or price publication.
-
-Only the pre-frozen engineering sample is read. Requests use public endpoints,
-one attempt and a ten-second transport timeout; a refusal is retained, never
-bypassed. All native responses and TDX bytes stay in the ignored research tree.
-"""
-
-import argparse
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -13,17 +5,15 @@ from pathlib import Path
 import re
 import time
 import uuid
-
 import pandas as pd
 import requests
-
 from factorlab.data.schema import normalize_symbol
 from factorlab.data.tdx import audit_day, read_snapshot, safe_path
 from factorlab.data.tdx_staging import json_bytes, write_new
 
 
-SUBSET = ("600000.SH", "688981.SH", "000961.SZ")
-PARSER_VERSION = "five-year-supplier-coverage-v2"
+
+PARSER_VERSION = "supplier-coverage-v2"
 
 
 def now():
@@ -87,7 +77,7 @@ def response_rows(content, vendor, symbol, basis):
     return sorted(str(day.date()) for day in dates)
 
 
-def probe(root, pilot_root, tdx_root=None, calendar_path=None):
+def probe(root, pilot_root, tdx_root=None, calendar_path=None, *, symbols, start, research_start, end, private_root):
     sample_path = safe_path(Path(pilot_root) / "sample.json")
     sample_bytes = sample_path.read_bytes()
     sample = json.loads(sample_bytes.decode("utf-8"))
@@ -101,18 +91,18 @@ def probe(root, pilot_root, tdx_root=None, calendar_path=None):
     if sessions.empty or sessions.has_duplicates or sessions.hasnans or not sessions.is_monotonic_increasing:
         raise ValueError("unique nonempty actual calendar required")
     actual_dates = set(sessions.strftime("%Y-%m-%d"))
-    expected = sum("2021-09-13" <= day <= "2026-09-11" for day in actual_dates)
+    expected = sum(research_start <= day <= end for day in actual_dates)
     if (sample.get("pit") is not False or sample.get("formal_admission") is not False
             or sample.get("synthetic_only") is not False):
         raise ValueError("explicit real exploratory frozen sample required")
-    if any(symbol not in sample["symbols"] for symbol in SUBSET):
+    if any(symbol not in sample["symbols"] for symbol in symbols):
         raise ValueError("supplier subset is outside the frozen sample")
     frozen_at = pd.Timestamp(sample["frozen_at"])
     if frozen_at.tzinfo is None or frozen_at > pd.Timestamp(now()):
         raise ValueError("sample must be frozen before requests")
     root = safe_path(Path(root))
     # Bind privacy to this checkout's ignored tree, not arbitrary path names.
-    private = safe_path(Path(__file__).resolve().parents[2] / "data" / "research")
+    private = safe_path(Path(private_root))
     if private not in root.parents:
         raise ValueError("native supplier bytes require a private research root")
     pilot = sample_path.parent
@@ -129,7 +119,7 @@ def probe(root, pilot_root, tdx_root=None, calendar_path=None):
     started_at = now()
     started = time.perf_counter()
     for vendor in ("TENCENT", "SOHU"):
-        for symbol in SUBSET:
+        for symbol in symbols:
             for basis in (("RAW", "HFQ") if vendor == "TENCENT" else ("RAW",)):
                 if vendor in blocked_vendors:
                     item = {"vendor": vendor, "symbol": symbol, "basis": basis,
@@ -141,19 +131,19 @@ def probe(root, pilot_root, tdx_root=None, calendar_path=None):
                     continue
                 time.sleep(1.0)
                 item = {"vendor": vendor, "symbol": symbol, "basis": basis,
-                        "requested_start": "2021-03-08", "requested_end": "2026-09-11",
+                        "requested_start": start, "requested_end": end,
                         "requested_at": now(), "parser_version": PARSER_VERSION,
                         "upstream_vintage": "UNKNOWN_UNVERIFIED", "attempts": 1,
                         "financial_qualification": "UNVERIFIED"}
                 if vendor == "TENCENT":
                     url = "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get"
                     code = symbol.split(".")[1].lower() + symbol[:6]
-                    params = {"param": "%s,day,2021-03-08,2026-09-11,2000,%s"
-                              % (code, "hfq" if basis == "HFQ" else "")}
+                    params = {"param": "%s,day,%s,%s,2000,%s"
+                              % (code, start, end, "hfq" if basis == "HFQ" else "")}
                 else:
                     url = "https://q.stock.sohu.com/hisHq"
-                    params = {"code": "cn_" + symbol[:6], "start": "20210308",
-                              "end": "20260911", "stat": "1", "order": "D",
+                    params = {"code": "cn_" + symbol[:6], "start": start.replace("-", ""),
+                              "end": end.replace("-", ""), "stat": "1", "order": "D",
                               "period": "d", "callback": "historySearchHandler", "rt": "jsonp"}
                 begin = time.perf_counter()
                 try:
@@ -170,8 +160,8 @@ def probe(root, pilot_root, tdx_root=None, calendar_path=None):
                     response.raise_for_status()
                     dates = response_rows(body, vendor, symbol, basis)
                     # Some endpoints ignore boundaries. Keep all source bytes and disclose extra rows.
-                    used = [day for day in dates if "2021-03-08" <= day <= "2026-09-11"]
-                    target = [day for day in used if day >= "2021-09-13"]
+                    used = [day for day in dates if start <= day <= end]
+                    target = [day for day in used if day >= research_start]
                     outside_calendar = [day for day in used if day not in actual_dates]
                     if outside_calendar:
                         raise ValueError("supplier observations outside frozen benchmark calendar")
@@ -210,12 +200,12 @@ def probe(root, pilot_root, tdx_root=None, calendar_path=None):
                 item.update(response_sha256=digest, response_bytes=len(body),
                             native_file=native.relative_to(run).as_posix(), retrieved_at=now(),
                             representation="LOCAL_DAY_ORIGINAL_BYTES")
-                audit = audit_day(path, market, boundary, "2021-03-08", "2026-09-11", source_bytes=body)
+                audit = audit_day(path, market, boundary, start, end, source_bytes=body)
                 dates = audit.dates
                 if not audit.convertible or dates is None:
                     raise ValueError("TDX candidate audit failed")
-                used = dates[(dates >= "2021-03-08") & (dates <= "2026-09-11")]
-                target = used[used >= "2021-09-13"]
+                used = dates[(dates >= start) & (dates <= end)]
+                target = used[used >= research_start]
                 item.update(status="OBSERVED", response_sha256=digest, response_bytes=len(body),
                             native_file=native.relative_to(run).as_posix(), retrieved_at=now(),
                             source_rows=len(dates), rows=len(used), research_rows=len(target),
@@ -227,7 +217,7 @@ def probe(root, pilot_root, tdx_root=None, calendar_path=None):
                 item.update(status="FAILED", error_type=type(exc).__name__, reason="LOCAL_INPUT_ABSENT_OR_INVALID")
             attempts.append(item)
             write_new(run / ("attempt-%02d.json" % len(attempts)), json_bytes(item))
-    receipt = {"schema": "FIVE_YEAR_SUPPLIER_PROBE_V1", "purpose": "EXPLORATORY",
+    receipt = {"schema": "SUPPLIER_PROBE_V1", "purpose": "EXPLORATORY",
                "formal_admission": False, "no_live_money": True, "synthetic_only": False,
                "sample_sha256": hashlib.sha256(sample_bytes).hexdigest(), "frozen_at": sample["frozen_at"],
                "calendar_sha256": hashlib.sha256(calendar_bytes).hexdigest(),
@@ -239,17 +229,3 @@ def probe(root, pilot_root, tdx_root=None, calendar_path=None):
     write_new(run / "receipt.json", json_bytes(receipt))
     print("receipt:", run / "receipt.json", flush=True)
     return receipt
-
-
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", type=Path, required=True)
-    parser.add_argument("--pilot-root", type=Path, required=True)
-    parser.add_argument("--tdx-root", type=Path)
-    parser.add_argument("--calendar", type=Path, required=True)
-    args = parser.parse_args()
-    probe(args.root, args.pilot_root, args.tdx_root, args.calendar)
-
-
-if __name__ == "__main__":
-    main()

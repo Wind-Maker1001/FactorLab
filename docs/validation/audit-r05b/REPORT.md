@@ -311,3 +311,5 @@ Window freezing requires independent caller snapshot identity, explicit boundari
 Monte Carlo reliability requires caller grid configuration and instrument rules, including explicit CLI inputs. Repository historical NVDA configuration fallback retires with original sources preserved. Registered workers, group completeness, budget admission and statistical behavior remain unchanged.
 
 Scoped grid consumer review retains current execution, financial policy, forward admission, inference and synthetic replay contracts. Fixed campaign controller slices retired separately; immutable admission knowledge is not removed as a historical default.
+
+Current source, TDX and HFQ evidence contracts retain independent synthetic safety assertions in existing data and diagnostics owners. Caller scopes replace historical windows, security and request defaults. Fixed examples and the complete P21 executable/result dossier retire together; active publication admission scanner remains current infrastructure.

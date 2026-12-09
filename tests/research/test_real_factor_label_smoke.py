@@ -108,6 +108,7 @@ def inputs(tmp_path):
 
 def _run(inputs, **kwargs):
     config, provider, dates = inputs
+    kwargs.setdefault("symbol", "600000.SH")
     return example.run_smoke(
         config, start=dates[0].date(), end=dates[-1].date(), provider=provider, **kwargs
     )
@@ -241,7 +242,7 @@ def test_missing_benchmark_boundary_fails_and_writes_failed_manifest(inputs, whi
 def test_insufficient_within_window_factor_warmup_fails(inputs):
     config, provider, dates = inputs
     with pytest.raises(DataQualityError, match="warm-up: 60/61"):
-        example.run_smoke(config, start=dates[0].date(), end=dates[59].date(), provider=provider)
+        example.run_smoke(config, start=dates[0].date(), end=dates[59].date(), provider=provider, symbol="600000.SH")
     stored = json.loads(_manifest_files(config)[0].read_text(encoding="utf-8"))
     assert stored["status"] == "failed"
     assert [call[0] for call in provider.calls] == ["benchmark"]
@@ -252,7 +253,7 @@ def test_no_mature_labels_fails(inputs):
     smaller = replace(config, factors=("REV1",))
     object.__setattr__(smaller, "repo_root", config.repo_root)
     with pytest.raises(DataQualityError, match="no matured"):
-        example.run_smoke(smaller, start=dates[0].date(), end=dates[5].date(), provider=provider)
+        example.run_smoke(smaller, start=dates[0].date(), end=dates[5].date(), provider=provider, symbol="600000.SH")
     stored = json.loads(_manifest_files(config)[0].read_text(encoding="utf-8"))
     assert stored["status"] == "failed"
 
@@ -342,6 +343,12 @@ def test_main_from_other_cwd_resolves_repo_relative_config(inputs, tmp_path, mon
     config, provider, dates = inputs
     # The loader is real; only the provider and selected artifact destinations
     # are injected after it resolves the YAML relative to the actual repo.
+    import tempfile
+    import yaml
+    temporary = tempfile.TemporaryDirectory(dir=config.repo_root)
+    synthetic_config = Path(temporary.name) / "synthetic.yaml"
+    synthetic_config.write_text(yaml.safe_dump(config.to_dict()), encoding="utf-8")
+    relative_config = synthetic_config.relative_to(config.repo_root).as_posix()
     original = example.load_config
     loaded_paths = []
 
@@ -357,14 +364,15 @@ def test_main_from_other_cwd_resolves_repo_relative_config(inputs, tmp_path, mon
     monkeypatch.setattr(example, "_provider", lambda *args: provider)
     monkeypatch.chdir(tmp_path)
     assert example.main([
-        "--config", "configs/research/csi500_smoke.yaml",
+        "--config", relative_config, "--symbol", "600000.SH",
         "--start", dates[0].date().isoformat(), "--end", dates[-1].date().isoformat(),
         "--retry-count", "0", "--timeout-seconds", "2.5",
     ]) == 0
-    assert loaded_paths == [config.repo_root / "configs/research/csi500_smoke.yaml"]
+    assert loaded_paths == [synthetic_config]
     stored = json.loads(_manifest_files(config)[0].read_text(encoding="utf-8"))
     assert stored["git_commit"] is not None
     assert stored["config_path"] == str(loaded_paths[0])
+    temporary.cleanup()
 
 
 def test_main_returns_nonzero_for_provider_failure_and_keeps_manifest(inputs, monkeypatch):
@@ -373,7 +381,7 @@ def test_main_returns_nonzero_for_provider_failure_and_keeps_manifest(inputs, mo
     monkeypatch.setattr(example, "load_config", lambda path: config)
     monkeypatch.setattr(example, "_provider", lambda *args: provider)
     assert example.main([
-        "--start", dates[0].date().isoformat(), "--end", dates[-1].date().isoformat(),
+        "--config", "synthetic.yaml", "--symbol", "600000.SH", "--start", dates[0].date().isoformat(), "--end", dates[-1].date().isoformat(),
     ]) == 1
     stored = json.loads(_manifest_files(config)[0].read_text(encoding="utf-8"))
     assert stored["status"] == "failed"
@@ -510,7 +518,7 @@ def test_read_only_relative_root_resolves_against_repository_not_cwd(inputs, tmp
     result = example.run_smoke(
         config, start=dates[0].date(), end=dates[-1].date(),
         provider=provider, read_only_cache_root=relative_root,
-    )
+        symbol="600000.SH")
     assert result["manifest"]["input_root"] == str(absolute_root.resolve())
     assert result["manifest"]["arguments"]["read_only_cache_root"] == str(relative_root)
     validate_provenance(result["manifest"])

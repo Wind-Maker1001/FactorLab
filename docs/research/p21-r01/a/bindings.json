@@ -1,4 +1,0 @@
-{
-  "gate": {"root": "E:/FactorLabData/research/p21-01/gate", "version": "df85bdfacc731debd7801fb89a2de1aa993bc35baffaffc71848fffc424590e8", "symbol": "GATE__BTC_USDT"},
-  "bitget": {"root": "E:/FactorLabData/research/p21-01/bitget", "version": "8cb44525122304fc062cea330a971ef9be1262d8921e02aa8b78423b0c04084d", "symbol": "BITGET__BTCUSDT"}
-}

@@ -14,6 +14,8 @@ import zipfile
 import pytest
 
 from examples.research import baostock_source_probe as probe
+
+TEST_DATES = ("2023-12-08", "2023-12-11", "2024-01-02")
 from factorlab.config import (
     DataConfig, PathsConfig, ProjectConfig, ResearchConfig, UniverseConfig,
     discover_repository_root,
@@ -50,7 +52,7 @@ def _response(wheel):
         "login": {"error_code": "0", "error_message": "success"}, "child_exception": None,
         "queries": [{"requested_date": value, "server_date": value,
                      "fields": ["updateDate", "code", "code_name"], "rows": deepcopy(rows),
-                     "error_code": "0", "error_message": "success"} for value in probe.DEFAULT_DATES],
+                     "error_code": "0", "error_message": "success"} for value in TEST_DATES],
     }
 
 
@@ -76,7 +78,7 @@ def _stored(config):
 def test_supervisor_records_genuine_manifest_but_never_certifies_pit(inputs, monkeypatch):
     config, wheel = inputs
     calls = _mock_child(monkeypatch, SimpleNamespace(returncode=0, stdout=json.dumps(_response(wheel)), stderr="SDK log discarded"))
-    result = probe.run_probe(config, sdk_wheel=wheel)
+    result = probe.run_probe(config, sdk_wheel=wheel, dates=TEST_DATES)
     stored, path = _stored(config)
     validate_provenance(stored)
     assert stored == result["manifest"]
@@ -120,7 +122,7 @@ def test_whole_child_timeout_records_sanitized_failure_not_partial_stdout(inputs
     secret = "never-persist-raw-credential-or-debug-output"
     calls = _mock_child(monkeypatch, error=subprocess.TimeoutExpired(["child"], 20, output=secret, stderr=secret))
     with pytest.raises(DataQualityError, match="killed and reaped"):
-        probe.run_probe(config, sdk_wheel=wheel)
+        probe.run_probe(config, sdk_wheel=wheel, dates=TEST_DATES)
     stored, path = _stored(config)
     assert stored["status"] == "failed"
     diagnostic = json.loads((path.parent / "diagnostic.json").read_text(encoding="utf-8"))
@@ -137,7 +139,7 @@ def test_wrong_wheel_hash_stops_before_child_and_is_recorded(inputs, monkeypatch
     wheel.write_bytes(b"wrong SDK bytes")
     calls = _mock_child(monkeypatch)
     with pytest.raises(DataQualityError, match="publisher SHA"):
-        probe.run_probe(config, sdk_wheel=wheel)
+        probe.run_probe(config, sdk_wheel=wheel, dates=TEST_DATES)
     stored, _ = _stored(config)
     assert stored["status"] == "failed"
     assert stored["query_contract_verified"] is False
@@ -153,7 +155,7 @@ def test_wrong_metadata_cannot_pass_even_with_matching_fixture_hash(inputs, monk
     monkeypatch.setattr(probe, "PUBLISHED_WHEEL_SHA256", hashlib.sha256(buffer.getvalue()).hexdigest())
     calls = _mock_child(monkeypatch)
     with pytest.raises(DataQualityError, match="metadata"):
-        probe.run_probe(config, sdk_wheel=wheel)
+        probe.run_probe(config, sdk_wheel=wheel, dates=TEST_DATES)
     assert calls == []
 
 
@@ -176,7 +178,7 @@ def test_invalid_historical_query_cannot_satisfy_contract(inputs, monkeypatch, o
         response["queries"] = []
     _mock_child(monkeypatch, SimpleNamespace(returncode=0, stdout=json.dumps(response), stderr=""))
     with pytest.raises(DataQualityError, match="not verified"):
-        probe.run_probe(config, sdk_wheel=wheel)
+        probe.run_probe(config, sdk_wheel=wheel, dates=TEST_DATES)
     stored, path = _stored(config)
     assert stored["status"] == "failed"
     diagnostic = json.loads((path.parent / "diagnostic.json").read_text(encoding="utf-8"))
@@ -201,7 +203,7 @@ def test_untrusted_child_claim_or_mixed_console_is_rejected(inputs, monkeypatch,
         output = "login success!\n" + output
     _mock_child(monkeypatch, SimpleNamespace(returncode=0, stdout=output, stderr="raw secret not persisted"))
     with pytest.raises(DataQualityError):
-        probe.run_probe(config, sdk_wheel=wheel)
+        probe.run_probe(config, sdk_wheel=wheel, dates=TEST_DATES)
     stored, path = _stored(config)
     diagnostic = json.loads((path.parent / "diagnostic.json").read_text(encoding="utf-8"))
     assert diagnostic["point_in_time_universe_verified"] is False
@@ -216,7 +218,7 @@ def test_initial_manifest_publication_failure_prevents_network(inputs, monkeypat
         raise OSError("manifest storage unavailable")
     monkeypatch.setattr(probe, "RunManifest", fail_manifest)
     with pytest.raises(OSError, match="manifest storage"):
-        probe.run_probe(config, sdk_wheel=wheel)
+        probe.run_probe(config, sdk_wheel=wheel, dates=TEST_DATES)
     assert calls == []
 
 
@@ -227,7 +229,7 @@ def test_safeguard_manifest_failure_prevents_network(inputs, monkeypatch):
         raise OSError("manifest safeguard publication unavailable")
     monkeypatch.setattr(probe.RunManifest, "add_output", fail_output)
     with pytest.raises(OSError, match="safeguard"):
-        probe.run_probe(config, sdk_wheel=wheel)
+        probe.run_probe(config, sdk_wheel=wheel, dates=TEST_DATES)
     assert calls == []
     assert not list(config.paths.runs_dir.glob("*/diagnostic.json"))
 
@@ -239,7 +241,7 @@ def test_final_manifest_failure_cannot_return_success(inputs, monkeypatch):
         raise OSError("final manifest unavailable")
     monkeypatch.setattr(probe.RunManifest, "finish", fail_finish)
     with pytest.raises(OSError, match="final manifest"):
-        probe.run_probe(config, sdk_wheel=wheel)
+        probe.run_probe(config, sdk_wheel=wheel, dates=TEST_DATES)
     stored, _ = _stored(config)
     assert stored["status"] == "running"
     assert stored["point_in_time_universe_verified"] is False
@@ -254,7 +256,7 @@ def test_missing_installed_distribution_is_recorded_as_none(inputs, monkeypatch)
             raise importlib.metadata.PackageNotFoundError(name)
         return real_version(name)
     monkeypatch.setattr(importlib.metadata, "version", absent_baostock)
-    result = probe.run_probe(config, sdk_wheel=wheel)
+    result = probe.run_probe(config, sdk_wheel=wheel, dates=TEST_DATES)
     assert result["manifest"]["status"] == "success"
     assert result["manifest"]["installed_baostock_version"] is None
     assert result["manifest"]["package_versions"]["baostock"] is None
@@ -266,7 +268,7 @@ def test_invalid_deadline_rejected(inputs, monkeypatch, timeout):
     config, wheel = inputs
     calls = _mock_child(monkeypatch)
     with pytest.raises(ConfigurationError):
-        probe.run_probe(config, sdk_wheel=wheel, timeout_seconds=timeout)
+        probe.run_probe(config, sdk_wheel=wheel, dates=TEST_DATES, timeout_seconds=timeout)
     assert calls == []
 
 

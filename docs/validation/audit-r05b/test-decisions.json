@@ -14579,10 +14579,10 @@
     {
       "source": "tests/research/hfq_pilot_fixture.py",
       "category": "CURRENT_TEST_SUPPORT",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-test-helper",
-      "reason": "Imported helper/acceptance support for current numerical, causal or installed execution contracts; retain its consuming entries.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Current source, TDX and HFQ evidence contracts retain independent synthetic safety assertions in existing data and diagnostics owners. Caller scopes replace historical windows, security and request defaults. Fixed examples and the complete P21 executable/result dossier retire together; active publication admission scanner remains current infrastructure.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Generate fictional parser fixtures; no vendor bytes or historical prices.\n\nThe symbol/date/notice shapes exercise the bounded pilot contract only.\nEvery artifact is locally generated and must never count as market evidence.",
       "fixtures": [],
       "test_functions": [],
@@ -14596,7 +14596,8 @@
         "tests/research/test_real_hfq_evidence_pilot.py"
       ],
       "source_decision_evidence": [],
-      "review_depth": "Purpose and import/consumer inventory; dynamic input closure not fully reviewed."
+      "review_depth": "Purpose and import/consumer inventory; dynamic input closure not fully reviewed.",
+      "preservation_record_commit": "0e530f2e08ec7d2d5825bf25b6aa9f95fd9c20ac"
     },
     {
       "source": "tests/research/integration/__init__.py",
@@ -15311,10 +15312,10 @@
     {
       "source": "tests/research/test_baostock_source_probe.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current source, TDX and HFQ evidence contracts retain independent synthetic safety assertions in existing data and diagnostics owners. Caller scopes replace historical windows, security and request defaults. Fixed examples and the complete P21 executable/result dossier retire together; active publication admission scanner remains current infrastructure.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Offline supervisor-boundary tests; no real SDK/network or PIT claims.",
       "fixtures": [
         "inputs"
@@ -15354,7 +15355,8 @@
           "family": "baostock_source_probe",
           "lifecycle": "REPRODUCTION_ONLY"
         }
-      ]
+      ],
+      "preservation_record_commit": "0e530f2e08ec7d2d5825bf25b6aa9f95fd9c20ac"
     },
     {
       "source": "tests/research/test_baostock_status_provider.py",
@@ -15424,10 +15426,10 @@
     {
       "source": "tests/research/test_benchmark_refetch.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current source, TDX and HFQ evidence contracts retain independent synthetic safety assertions in existing data and diagnostics owners. Caller scopes replace historical windows, security and request defaults. Fixed examples and the complete P21 executable/result dossier retire together; active publication admission scanner remains current infrastructure.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Fresh repair must not reuse or relabel an incompatible active cache.",
       "fixtures": [
         "inputs",
@@ -15472,7 +15474,8 @@
           "family": "refetch_benchmark",
           "lifecycle": "REPRODUCTION_ONLY"
         }
-      ]
+      ],
+      "preservation_record_commit": "0e530f2e08ec7d2d5825bf25b6aa9f95fd9c20ac"
     },
     {
       "source": "tests/research/test_bh_lifecycle.py",
@@ -20716,10 +20719,10 @@
     {
       "source": "tests/research/test_five_year_supplier_probe.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current source, TDX and HFQ evidence contracts retain independent synthetic safety assertions in existing data and diagnostics owners. Caller scopes replace historical windows, security and request defaults. Fixed examples and the complete P21 executable/result dossier retire together; active publication admission scanner remains current infrastructure.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "SYNTHETIC_TEST_ONLY fixed source layouts and coverage denominators.",
       "fixtures": [],
       "test_functions": [
@@ -20763,7 +20766,8 @@
           "family": "exploratory-vendor-hfq",
           "lifecycle": "REPRODUCTION_ONLY"
         }
-      ]
+      ],
+      "preservation_record_commit": "0e530f2e08ec7d2d5825bf25b6aa9f95fd9c20ac"
     },
     {
       "source": "tests/research/test_fixed_income.py",
@@ -29639,10 +29643,10 @@
     {
       "source": "tests/research/test_real_factor_label_smoke.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current source, TDX and HFQ evidence contracts retain independent synthetic safety assertions in existing data and diagnostics owners. Caller scopes replace historical windows, security and request defaults. Fixed examples and the complete P21 executable/result dossier retire together; active publication admission scanner remains current infrastructure.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Exercise the public single-stock diagnostic with genuine core components.\n\nThe provider is deliberately synthetic; no fake core, fake provenance,\nhistorical-index membership, or real-market conclusion is asserted.",
       "fixtures": [
         "inputs",
@@ -29707,15 +29711,16 @@
           "family": "real_factor_label_smoke",
           "lifecycle": "REPRODUCTION_ONLY"
         }
-      ]
+      ],
+      "preservation_record_commit": "0e530f2e08ec7d2d5825bf25b6aa9f95fd9c20ac"
     },
     {
       "source": "tests/research/test_real_hfq_evidence_pilot.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current source, TDX and HFQ evidence contracts retain independent synthetic safety assertions in existing data and diagnostics owners. Caller scopes replace historical windows, security and request defaults. Fixed examples and the complete P21 executable/result dossier retire together; active publication admission scanner remains current infrastructure.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Public synthetic parser fixtures and adversarial pilot boundaries.\n\nOriginal 27 real-byte tests and their results remain in private local evidence.\nCI runs all 27 cases on generated fictional data without downloading quotes.",
       "fixtures": [
         "evidence"
@@ -29766,7 +29771,8 @@
           "family": "real_hfq_evidence_pilot",
           "lifecycle": "REPRODUCTION_ONLY"
         }
-      ]
+      ],
+      "preservation_record_commit": "0e530f2e08ec7d2d5825bf25b6aa9f95fd9c20ac"
     },
     {
       "source": "tests/research/test_real_model_study.py",
@@ -34207,10 +34213,10 @@
     {
       "source": "tests/research/test_tdx_audit_preservation.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current source, TDX and HFQ evidence contracts retain independent synthetic safety assertions in existing data and diagnostics owners. Caller scopes replace historical windows, security and request defaults. Fixed examples and the complete P21 executable/result dossier retire together; active publication admission scanner remains current infrastructure.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Filesystem counterexamples only; synthetic files certify no financial data.",
       "fixtures": [],
       "test_functions": [
@@ -34235,7 +34241,8 @@
           "family": "audit_tdx_quality",
           "lifecycle": "REPRODUCTION_ONLY"
         }
-      ]
+      ],
+      "preservation_record_commit": "0e530f2e08ec7d2d5825bf25b6aa9f95fd9c20ac"
     },
     {
       "source": "tests/research/test_tdx_day.py",
@@ -34301,10 +34308,10 @@
     {
       "source": "tests/research/test_tdx_quality_audit.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current source, TDX and HFQ evidence contracts retain independent synthetic safety assertions in existing data and diagnostics owners. Caller scopes replace historical windows, security and request defaults. Fixed examples and the complete P21 executable/result dossier retire together; active publication admission scanner remains current infrastructure.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Synthetic SOFTWARE tests only; no market, identity or HFQ certification.",
       "fixtures": [],
       "test_functions": [
@@ -34330,15 +34337,16 @@
           "family": "audit_tdx_quality",
           "lifecycle": "REPRODUCTION_ONLY"
         }
-      ]
+      ],
+      "preservation_record_commit": "0e530f2e08ec7d2d5825bf25b6aa9f95fd9c20ac"
     },
     {
       "source": "tests/research/test_tdx_reference.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current source, TDX and HFQ evidence contracts retain independent synthetic safety assertions in existing data and diagnostics owners. Caller scopes replace historical windows, security and request defaults. Fixed examples and the complete P21 executable/result dossier retire together; active publication admission scanner remains current infrastructure.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Independent numeric comparison is scoped evidence, never promotion.",
       "fixtures": [
         "inputs"
@@ -34365,15 +34373,16 @@
           "family": "verify_tdx_samples",
           "lifecycle": "REPRODUCTION_ONLY"
         }
-      ]
+      ],
+      "preservation_record_commit": "0e530f2e08ec7d2d5825bf25b6aa9f95fd9c20ac"
     },
     {
       "source": "tests/research/test_tdx_staging.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current source, TDX and HFQ evidence contracts retain independent synthetic safety assertions in existing data and diagnostics owners. Caller scopes replace historical windows, security and request defaults. Fixed examples and the complete P21 executable/result dossier retire together; active publication admission scanner remains current infrastructure.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Publication, idempotency, boundary and fail-closed integration tests.",
       "fixtures": [
         "source"
@@ -34411,7 +34420,8 @@
           "family": "audit_tdx_local",
           "lifecycle": "REPRODUCTION_ONLY"
         }
-      ]
+      ],
+      "preservation_record_commit": "0e530f2e08ec7d2d5825bf25b6aa9f95fd9c20ac"
     },
     {
       "source": "tests/research/test_technical_strategies.py",
