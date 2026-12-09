@@ -94,6 +94,23 @@ def test_cross_symbol_rows_and_invalid_ohlcv_are_rejected():
                         feed='iex', required_feed='iex', decision_window=('2026-11-24T14:30Z', '2026-11-24T21:00Z'))
 
 
+def test_cash_dividend_ratio_volume_is_synthetic_not_vendor_shares(tmp_path):
+    class DividendClient(Client):
+        def bars(self, symbols, start, end, *, timeframe, adjustment, asof):
+            rows = super().bars(symbols, start, end, timeframe=timeframe, adjustment=adjustment, asof=asof)
+            if adjustment != 'raw':
+                rows = [dict(row, o=9, h=10.8, l=8.1, c=9.9) for row in rows]
+            return rows
+    service = MarketDataService(DividendClient(), MarketCache(tmp_path), calendar())
+    asset = Instrument('asset', 'ABC', pd.Timestamp('2026-11-24T00:00Z'))
+    result = service.prepare_history([asset], start='2026-11-20', end='2026-11-23',
+                                     adjustment_basis='yahoo_ratio')
+    row = result.bars.iloc[0]
+    assert row.raw_volume == row.vendor_adjusted_volume == 100
+    assert row.adjusted_volume == pytest.approx(100 / .9)
+    assert row.adjusted_volume_basis == 'SYNTHETIC_PRICE_RATIO_NOT_SHARES'
+
+
 def test_quality_preserves_missingness_and_adjustment_volume_basis():
     rows = [{'symbol': 'AAPL', 't': '2026-11-20T05:00:00Z', 'o': 10, 'h': 12, 'l': 9, 'c': 11, 'v': 100}]
     report = audit_bars(rows, calendar().schedule, symbol='AAPL', feed='iex', adjustment='raw')

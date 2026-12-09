@@ -103,6 +103,61 @@ def test_native_signal_threshold_neighbors(monkeypatch, direction):
         np.testing.assert_array_equal(native[version], reference[version], err_msg=version)
 
 
+@pytest.mark.parametrize('omit', [False, True])
+def test_warmup_exclusion_and_held_missing_close_policy(monkeypatch, omit):
+    pytest.importorskip('ziglang')
+    from factorlab.research.external_validation import monte_carlo, tier2_indicators
+    close = np.full((254, 8), 100.)
+    sp = np.full(254, 100.)
+    indicators = prepare(close, sp, [i for i in range(8) if i != 1 or not omit], _row_quantile)
+    indicators['ma28'][:] = 50.
+    indicators['vol21'][:] = .1
+    indicators['qqq_ma63'][:] = 50.
+    indicators['breadth'][:] = 1.
+    indicators['high'][:] = False
+    indicators['confirmed'][:] = True
+    # Natural rolling warmup remains NaN, outside the evaluation signal sessions.
+    assert np.isnan(indicators['sp_long200'][0])
+    monkeypatch.setattr(tier2_indicators, 'prepare', lambda *args: indicators)
+    monkeypatch.setattr(monte_carlo, '_fast_ridge_residual_forecast', lambda *args: np.zeros_like(close))
+    close[-1, 0] = np.nan
+    if omit:
+        close[:, 1] = np.nan
+    traces = []
+    metrics = []
+    for backend in ('python', 'native'):
+        trace = {}
+        metrics.append(_simulate_paired_path_strategies(close, np.full_like(close, 100.),
+            np.full_like(close, 1e7), sp, warmup_days=252, omit_sndk=omit,
+            account_backend=backend, trace=trace))
+        traces.append(trace)
+    np.testing.assert_equal(metrics[0], metrics[1])
+    for version in traces[0]:
+        np.testing.assert_array_equal(traces[0][version], traces[1][version])
+    v69 = traces[0]['v69']
+    import pandas as pd
+    from factorlab.strategies.v69_native import NativeV69, TICKERS
+    frame = pd.DataFrame(close, columns=TICKERS)
+    model = NativeV69(frame, pd.DataFrame(1e7, index=frame.index, columns=TICKERS), omit_sndk=omit)
+    model.ma28.iloc[251] = 50.
+    model.vol.iloc[251] = .1
+    model.qqq_ma63.iloc[251] = 50.
+    model.breadth.iloc[251] = 1.
+    model.high.iloc[251] = False
+    model.confirmed.iloc[251] = True
+    prices = frame.iloc[251]
+    target = model.targets(251, prices, np.isfinite(prices), pd.Series(0., index=TICKERS))
+    np.testing.assert_array_equal(target, v69[0, 30:38])
+    # Warmup is accepted, not declared equivalent to Tier-2's finite-feature domain.
+    assert np.isfinite(model.targets(0, frame.iloc[0], np.isfinite(frame.iloc[0]),
+                                    pd.Series(0., index=TICKERS))).all()
+    assert v69[0, 6] > 0
+    assert v69[1, 6] == v69[0, 6]
+    assert v69[0, 1] - v69[1, 1] == pytest.approx(v69[0, 6] * 100.)
+    if omit:
+        assert np.all(v69[:, 7] == 0)
+
+
 def _cold_library(root):
     import tempfile
     from factorlab.research.external_validation.tier2_native import library

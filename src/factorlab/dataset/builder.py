@@ -13,6 +13,7 @@ if TYPE_CHECKING:
 import pandas as pd
 
 from factorlab.errors import ConfigurationError, SchemaError
+from factorlab.data.schema import _normalise_dates
 from factorlab.factors.preprocess import preprocess_cross_sections
 from factorlab.factors.registry import compute_factors
 from factorlab.factors.registry_v2 import FactorDataContext, FactorRef, FactorRegistrySnapshot
@@ -51,10 +52,7 @@ class DatasetBuildOptions:
 
 
 def _calendar(values: Iterable[object]) -> pd.DatetimeIndex:
-    dates = pd.DatetimeIndex(pd.to_datetime(list(values), errors="raise"))
-    if dates.tz is not None:
-        dates = dates.tz_localize(None)
-    dates = dates.normalize()
+    dates = pd.DatetimeIndex(_normalise_dates(pd.Series(list(values))))
     if dates.has_duplicates or not dates.is_monotonic_increasing:
         raise SchemaError("Dataset calendar must be unique and sorted")
     return dates
@@ -64,7 +62,7 @@ def _full_bar_grid(
     bars: pd.DataFrame, dates: pd.DatetimeIndex, symbols: Sequence[str]
 ) -> pd.DataFrame:
     working = bars.copy()
-    working["date"] = pd.to_datetime(working["date"], errors="raise").dt.tz_localize(None).dt.normalize()
+    working["date"] = _normalise_dates(working["date"])
     if working.duplicated(["date", "symbol"]).any():
         raise SchemaError("Bars contain duplicate (date, symbol) rows")
     grid = pd.MultiIndex.from_product([dates, sorted(set(symbols))], names=["date", "symbol"])

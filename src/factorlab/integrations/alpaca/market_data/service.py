@@ -161,7 +161,12 @@ class MarketDataService:
 
     def prepare_history(self, instruments, *, start, end, now=None, adjustment='all',
                         adjustment_basis='vendor'):
-        """Prepare prior-session inputs; yahoo_ratio is a formula, not Yahoo data equivalence."""
+        """Prepare prior-session inputs.
+
+        yahoo_ratio volume is synthetic raw_volume / (adjusted_close / raw_close).
+        Cash dividends can change it without changing actual shares; it is neither
+        split-adjusted share count nor vendor volume, and implies no Yahoo parity.
+        """
         instruments = tuple(instruments)
         if adjustment_basis not in {'vendor', 'yahoo_ratio'}:
             raise ValueError('unknown adjustment basis')
@@ -187,6 +192,8 @@ class MarketDataService:
                 merged['adjust_ratio'] = merged.adjusted_close / merged.raw_close
                 merged['adjusted_open'] = merged.raw_open * merged.adjust_ratio
                 merged['adjusted_volume'] = merged.raw_volume / merged.adjust_ratio
+            merged['adjusted_volume_basis'] = ('SYNTHETIC_PRICE_RATIO_NOT_SHARES'
+                if adjustment_basis == 'yahoo_ratio' else 'VENDOR_ADJUSTED_VOLUME')
             frames.append(merged)
         now = pd.Timestamp(self.client.now()) if cutoff is None else cutoff
         bars = pd.concat(frames, ignore_index=True)

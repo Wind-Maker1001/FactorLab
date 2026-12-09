@@ -9,7 +9,7 @@ import pandas as pd
 
 from factorlab.data.calendar import TradingCalendar
 from factorlab.errors import ConfigurationError, SchemaError
-from factorlab.metrics._factor_arrays import _PreparedFactors
+from factorlab.metrics._factor_arrays import _PreparedFactors, _quantile_codes
 
 
 @dataclass
@@ -118,11 +118,9 @@ def _quantile_returns(
             if len(available) < max(minimum_cross_section, quantiles):
                 continue
             try:
-                buckets = pd.qcut(
-                    available[factor].rank(method="first"),
-                    q=quantiles,
-                    labels=labels,
-                )
+                buckets = pd.Series(pd.Categorical.from_codes(
+                    _quantile_codes(available[factor].to_numpy(), quantiles, {}),
+                    categories=labels), index=available.index)
             except ValueError:
                 continue
             realised = available[target].notna()

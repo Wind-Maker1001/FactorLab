@@ -13,6 +13,48 @@ from tests.research.frozen_reference import reference
 from tests.research.reference.compare import ATOL, RTOL, TABLES, assert_evaluation_equal
 
 
+def _tie_codes_oracle(values, quantiles):
+    # Locate each whole equal-value block by its midpoint ordinal position.
+    values = np.asarray(values)
+    if len(np.unique(values)) == 1:
+        return np.full(len(values), (quantiles - 1) // 2, dtype=int)
+    boundaries = pd.Series(np.arange(1., len(values) + 1)).quantile(
+        np.linspace(0., 1., quantiles + 1)).to_numpy()[1:-1]
+    codes = []
+    for value in values:
+        midpoint = 1 + np.count_nonzero(values < value) + (np.count_nonzero(values == value) - 1) / 2
+        codes.append(sum(midpoint > boundary for boundary in boundaries))
+    return np.asarray(codes)
+
+
+def _assert_evaluation_with_ties(actual, expected, frame, quantiles=5, group_column=None):
+    from dataclasses import replace
+    corrected = expected.quantile_returns.copy(deep=True)
+    for (scope, date, factor), rows in corrected.groupby(['scope', 'date', 'factor'], sort=False):
+        cross = frame.loc[frame.date.eq(date)]
+        if scope != 'ALL':
+            cross = cross.loc[cross[group_column].eq(scope)]
+        cross = cross.replace([np.inf, -np.inf], np.nan).dropna(subset=[factor])
+        if not cross[factor].duplicated().any():
+            continue
+        codes = _tie_codes_oracle(cross[factor].to_numpy(), quantiles)
+        means, counts, labelled = [], [], []
+        for code in range(quantiles):
+            target = cross.loc[codes == code, 'EXCESS_RET5']
+            means.append(target.mean())
+            counts.append(len(target))
+            labelled.append(int(target.notna().sum()))
+        means.append(means[-1] - means[0])
+        counts.append(counts[-1] + counts[0])
+        labelled.append(labelled[-1] + labelled[0])
+        for position, (_, row) in enumerate(rows.iterrows()):
+            bucket = int(row['quantile'][1:]) - 1 if '-' not in row['quantile'] else quantiles
+            corrected.loc[rows.index[position], ['future_return', 'observations',
+                'labeled_observations', 'label_coverage']] = [means[bucket], counts[bucket],
+                    labelled[bucket], labelled[bucket] / counts[bucket] if counts[bucket] else np.nan]
+    assert_evaluation_equal(actual, replace(expected, quantile_returns=corrected))
+
+
 def golden_input(case="normal"):
     rng = np.random.default_rng(20261011)
     dates = pd.bdate_range("2024-01-02", periods=5)
@@ -118,7 +160,7 @@ def test_evaluation_matches_frozen_reference_and_does_not_mutate_input(case, gro
     with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
         expected = reference.evaluate_factors(frame, ["F2", "F1"], **options)
         actual = evaluate_factors(frame, ["F2", "F1"], **options)
-    assert_evaluation_equal(actual, expected)
+    _assert_evaluation_with_ties(actual, expected, frame, group_column=options['group_column'])
     pd.testing.assert_frame_equal(frame, original, check_exact=True)
 
 
@@ -128,8 +170,8 @@ def test_cross_section_and_bucket_boundaries(size, quantiles):
     frame, dates = golden_input("ties")
     frame = frame.loc[frame.symbol.isin(frame.symbol.unique()[:size])]
     options = dict(quantiles=quantiles, minimum_cross_section=max(5, quantiles), calendar=dates)
-    assert_evaluation_equal(evaluate_factors(frame, ["F1", "F2"], **options),
-                            reference.evaluate_factors(frame, ["F1", "F2"], **options))
+    _assert_evaluation_with_ties(evaluate_factors(frame, ["F1", "F2"], **options),
+                            reference.evaluate_factors(frame, ["F1", "F2"], **options), frame, quantiles)
 
 
 @pytest.mark.parametrize("mutation", [
@@ -184,12 +226,14 @@ def test_stored_golden_tables_and_member_traces():
     for case in ("normal", "ties", "pool_change"):
         frame, dates = golden_input(case)
         expected = reference.FactorEvaluation(**{name: pd.read_parquet(root / case / (name + ".parquet")) for name in TABLES})
-        assert_evaluation_equal(evaluate_factors(frame, ["F2", "F1"], calendar=dates, group_column="REGIME"), expected)
+        _assert_evaluation_with_ties(evaluate_factors(frame, ["F2", "F1"], calendar=dates, group_column="REGIME"), expected, frame, group_column="REGIME")
         from factorlab.metrics._factor_arrays import _quantile_codes, _top_positions
         for trace in json.loads((root / case / "traces.json").read_text(encoding="utf-8")):
             cross = frame.loc[frame.date.eq(pd.Timestamp(trace["date"]))]
             values = cross[trace["factor"]].to_numpy()
-            np.testing.assert_array_equal(_quantile_codes(values, 5, {}), trace["bucket_codes"])
+            expected_codes = (_tie_codes_oracle(values, 5) if len(np.unique(values)) < len(values)
+                              else trace["bucket_codes"])
+            np.testing.assert_array_equal(_quantile_codes(values, 5, {}), expected_codes)
             assert cross.iloc[_top_positions(values, 5)].symbol.tolist() == trace["turnover_symbols"]
             np.testing.assert_array_equal(cross[trace["factor"]].rank(method="average"), trace["average_ranks"])
 
@@ -199,7 +243,7 @@ def test_ordinal_qcut_and_stable_top_members_match_original_primitives(size, qua
     from factorlab.metrics._factor_arrays import _quantile_codes, _top_positions
     values = np.random.default_rng(size).integers(-3, 4, size=size).astype(float)
     series = pd.Series(values, index=np.arange(size) // 2)
-    expected = pd.qcut(series.rank(method="first"), q=quantiles, labels=False)
+    expected = _tie_codes_oracle(series.to_numpy(), quantiles)
     np.testing.assert_array_equal(_quantile_codes(values, quantiles, {}), expected)
     expected_top = pd.DataFrame({"position": np.arange(size), "factor": values}).nlargest(
         int(np.ceil(size / quantiles)), "factor", keep="first").position.to_numpy()

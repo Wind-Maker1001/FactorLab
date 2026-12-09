@@ -28,7 +28,11 @@ def _library():
             subprocess.run([sys.executable, '-m', 'ziglang', 'c++', '-x', 'c++', str(source),
                 '-DGRID_CPU', '-std=c++17', '-O3', '-ffp-contract=off', '-fno-fast-math',
                 '-shared', '-o', str(target), *([] if sys.platform == 'win32' else ['-fPIC'])], check=True)
-            target.replace(library)
+            try:
+                library.hardlink_to(target)
+            except FileExistsError:
+                # Another spawned worker published the same immutable build.
+                pass
     loaded = ctypes.CDLL(str(library))
     function = loaded.grid_cpu
     doubles = np.ctypeslib.ndpointer(dtype=np.float64, flags='C_CONTIGUOUS')

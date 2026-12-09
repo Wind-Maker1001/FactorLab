@@ -21,12 +21,45 @@ def benchmark(adapter, spec):
         return_definition='price_return', benchmark_id=spec.benchmark))
 
 
+def test_dataset_retrospective_cutoff_is_explicit_and_aware(monkeypatch):
+    from types import SimpleNamespace
+    import factorlab.cross_market.research as research
+    calls = []
+    day = pd.Timestamp('2024-01-02')
+    frame = pd.DataFrame({'date': [day], 'instrument_id': ['id'], 'observed': [True],
+                          'halted': [False], 'factor': [1.]})
+    def members(session, cutoff):
+        calls.append(cutoff)
+        return pd.DataFrame({'instrument_id': ['id'] if cutoff >= pd.Timestamp('2026-01-01T00:00Z') else []})
+    adapter = SimpleNamespace(universe=SimpleNamespace(members=members),
+        calendar=SimpleNamespace(at=lambda *_: pd.Timestamp('2024-01-02T21:00Z')),
+        rules=SimpleNamespace(filter_research_observations=lambda f: f))
+    spec = SimpleNamespace(factor_names=['factor'], market='US', holding_sessions=1,
+                          start_date=day, end_date=day, top_k=[1])
+    monkeypatch.setattr(research, 'compute_instrument_batch', lambda *a, **k: frame.copy())
+    monkeypatch.setattr(research, 'preprocess', lambda f, *a, **k: f)
+    original = research.build_dataset(frame, adapter, spec, retrospective=True)
+    earlier = research.build_dataset(frame, adapter, spec, retrospective=True, as_of='2025-01-01T00:00Z')
+    pit = research.build_dataset(frame, adapter, spec, retrospective=False)
+    assert len(original) == 1 and earlier.empty and pit.empty
+    pd.testing.assert_frame_equal(original, research.build_dataset(frame, adapter, spec, retrospective=True))
+    calls.pop()
+    assert calls == [pd.Timestamp('2026-10-27T00:00Z'), pd.Timestamp('2025-01-01T00:00Z'),
+                     pd.Timestamp('2024-01-02T21:00Z')]
+    with pytest.raises(ContractError):
+        research.build_dataset(frame, adapter, spec, retrospective=True, as_of='2025-01-01')
+
+
 def test_us_four_models_topk_execution_e2e(tmp_path):
     bars, a = build_us()
     s = ResearchSpec('US', 'ALL_US_COMMON', '2023-09-01', '2025-02-28', 'SYNTHETIC_PRICE_INDEX', 'USD',
                      train_months=3, validation_months=1, test_months=2)
     r = run_research(bars, a, s, tmp_path / 'us', benchmark=benchmark(a, s), synthetic=True, estimators=8)
     assert r['status'] in {'PASS', 'PARTIAL'}
+    import json
+    receipt = json.loads((tmp_path / 'us' / 'run.json').read_text())
+    assert receipt['membership_mode'] == 'point_in_time'
+    assert receipt['membership_as_of'] is None
     assert len(r['models']) == 4 and r['fold_count'] == 5
     assert len(r['backtests']) == 16
     execution = [x for x in r['backtests'] if x['mode'] == 'execution']

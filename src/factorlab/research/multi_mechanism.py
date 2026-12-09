@@ -50,10 +50,35 @@ def load_panel(path, definition):
     return bars, funding
 
 
+def funding_events(frame):
+    """Validate observed event identities without assigning missing source types."""
+    from factorlab.integrations.binance.market import _decimal
+
+    frame = frame.copy()
+    frame['timestamp'] = pd.to_datetime(frame['timestamp'], utc=True)
+    if 'rate_type' not in frame:
+        frame['rate_type'] = pd.Series(pd.NA, index=frame.index, dtype='string')
+    if (~frame.rate_type.isna() & ~frame.rate_type.isin(['Regular', 'Special'])).any():
+        raise ValueError('unknown funding source rate_type')
+    if frame.duplicated(['timestamp', 'rate_type']).any():
+        raise ValueError('duplicate funding event identity')
+    for value in frame['rate']:
+        _decimal(str(value))
+    return frame.sort_values('timestamp', kind='stable')
+
+
+def signal_funding_events(frame):
+    frame = funding_events(frame)
+    if frame.timestamp.duplicated().any():
+        # TODO: bind vendor Regular/Special settlement economics before aggregation.
+        raise ValueError('same-time funding signal aggregation requires vendor economic contract')
+    return frame
+
+
 def known_funding(close, funding):
     result = pd.DataFrame(index=close.index, columns=close.columns, dtype=float)
     for symbol in close:
-        events = funding[symbol].set_index('timestamp').rate
+        events = signal_funding_events(funding[symbol]).set_index('timestamp').rate
         # At an open-labelled bar's close, only earlier settlements are known.
         result[symbol] = events.reindex(events.index.union(close.index)).ffill().reindex(close.index).shift(1)
     return result

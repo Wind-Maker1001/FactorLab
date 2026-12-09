@@ -90,6 +90,8 @@ def test_portfolio_equivalence_missing_receipts(context):
     nav = nav_sample(context)
     result = ResearchEvaluation(context).portfolio("strategy", nav)
     expected = calculate_portfolio_metrics(nav)
+    assert result.metadata['metric_conventions']['maximum_drawdown'] == 'SIGNED_NAV_OVER_RUNNING_PEAK_MINUS_ONE'
+    assert result.metrics['maximum_drawdown'].value < 0
     for key in ("annualized_return", "sharpe_ratio", "sortino_ratio", "maximum_drawdown",
                 "tracking_error", "information_ratio", "excess_return"):
         assert result.metrics[key].value == pytest.approx(expected[key])
@@ -99,6 +101,26 @@ def test_portfolio_equivalence_missing_receipts(context):
     nav.loc[0, "strategy_nav"] += .01
     with pytest.raises(ValueError, match="reconcile"):
         ResearchEvaluation(context).portfolio("bad", nav)
+
+
+def test_missing_turnover_is_not_zero_and_conventions_block_comparison(context):
+    nav = nav_sample(context)
+    raw = calculate_portfolio_metrics(nav)
+    assert np.isnan(raw['portfolio_turnover'])
+    nav['turnover'] = .1
+    nav.loc[0, 'turnover'] = np.nan
+    assert np.isnan(calculate_portfolio_metrics(nav)['portfolio_turnover'])
+    nav['turnover'] = .1
+    service = ResearchEvaluation(context)
+    unspecified = service.portfolio('unspecified', nav)
+    assert unspecified.metrics['portfolio_turnover'].value is None
+    gross = service.portfolio('gross', nav, turnover_convention='SUM_BUY_PLUS_SELL_OVER_PRIOR_NAV')
+    one_side = service.portfolio('one_side', nav, turnover_convention='MAX_BUY_SELL_OVER_PRETRADE_NAV')
+    assert gross.metrics['portfolio_turnover'].value == pytest.approx(1.2)
+    with pytest.raises(ValueError, match='settings differ'):
+        compare_results([gross, one_side])
+    matching = service.portfolio('matching', nav, turnover_convention='SUM_BUY_PLUS_SELL_OVER_PRIOR_NAV')
+    assert not compare_results([gross, matching]).empty
 
 
 def test_pairing_and_inference_recompute(context):
@@ -157,7 +179,8 @@ def test_actual_fill_cost_scenarios(context):
     nav = nav_sample(context)
     nav["transaction_cost"] = [recorded] + [0.] * 11
     nav["turnover"] = [.01] + [0.] * 11
-    result = ResearchEvaluation(context).portfolio("costed", nav, trades=ledger)
+    result = ResearchEvaluation(context).portfolio("costed", nav, trades=ledger,
+        turnover_convention='MAX_BUY_SELL_OVER_PRETRADE_NAV')
     assert result.metrics["total_transaction_cost"].value == recorded
     assert result.metrics["portfolio_turnover"].value == .01
     nav.loc[0, "transaction_cost"] += 1
@@ -209,6 +232,48 @@ def test_benchmark_and_portfolio_pairing(context):
     c = service.portfolio("different_prices", changed)
     with pytest.raises(ValueError, match="benchmark"):
         compare_results([a, c])
+
+
+@pytest.mark.parametrize('benchmark_has_turnover', [False, True])
+def test_benchmark_explicit_turnover_convention_pairing(context, benchmark_has_turnover):
+    service = ResearchEvaluation(context)
+    convention = 'MAX_BUY_SELL_OVER_PRETRADE_NAV'
+    nav = nav_sample(context)
+    strategy = service.portfolio('strategy', nav.assign(turnover=.1),
+                                 turnover_convention=convention)
+    benchmark_nav = nav.assign(strategy_return=nav.benchmark_return,
+                               strategy_nav=nav.benchmark_nav)
+    if benchmark_has_turnover:
+        benchmark_nav = benchmark_nav.assign(turnover=.02)
+    benchmark = service.benchmark('benchmark', benchmark_nav,
+                                  turnover_convention=convention)
+    assert not compare_results([strategy, benchmark]).empty
+    options = RobustnessOptions(holding_days=1, hac_lags=1, bootstrap_block_days=2,
+        min_valid_days=4, bootstrap_repetitions=100)
+    inference = paired_inference([strategy, benchmark], baseline='benchmark',
+                                 metric='strategy_return', options=options)
+    expected = mean_uncertainty(nav.strategy_return - nav.benchmark_return,
+        signal_dates=len(nav), options=options, identity='benchmark:strategy:strategy_return')
+    assert inference.iloc[0]['name'] == 'strategy'
+    assert inference.iloc[0]['mean'] == pytest.approx(expected['mean'])
+    turnover = benchmark.metrics['portfolio_turnover']
+    if benchmark_has_turnover:
+        assert turnover.value == pytest.approx(.24)
+    else:
+        assert turnover.status == 'NOT_COMPUTABLE' and turnover.value is None
+        assert 'turnover' not in benchmark.tables['daily']
+    different = service.benchmark('different', benchmark_nav,
+        turnover_convention='SUM_BUY_PLUS_SELL_OVER_PRIOR_NAV')
+    with pytest.raises(ValueError, match='settings differ'):
+        compare_results([strategy, different])
+    with pytest.raises(ValueError, match='settings differ'):
+        paired_inference([strategy, different], baseline='different',
+                         metric='strategy_return', options=options)
+    undeclared = service.benchmark('undeclared', benchmark_nav)
+    legacy_strategy = service.portfolio('legacy_strategy', nav)
+    assert not compare_results([legacy_strategy, undeclared]).empty
+    assert undeclared.metrics['portfolio_turnover'].value is None
+    assert undeclared.metrics['portfolio_turnover'].status == 'NOT_COMPUTABLE'
 
 
 def test_holm_family_recomputed(context):

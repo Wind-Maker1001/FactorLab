@@ -667,6 +667,7 @@ class WalkForwardRunner:
                     train, target_col=self.target_col, date_col=self.date_col, symbol_col=self.symbol_col)
                 execution = copy(self)
                 execution.feature_names = selection.feature_names
+                execution._sequence_directions = dict(zip(selection.feature_names, selection.directions))
                 if self.model_name == "factor_score":
                     execution.factor_weights = {
                         name: (1.0 / len(selection.feature_names)
@@ -1286,15 +1287,21 @@ class WalkForwardRunner:
         requirement = DEFAULT_CATALOG.resolve(model._wfo_spec.model_id,
             model._wfo_spec.implementation_version).requirements(model._wfo_spec)
         if requirement.representation == "sequence":
-            from factorlab.dataset.sampling import HistorySampler
+            from factorlab.dataset.sampling import HistorySampler, InputBatch
             source = self._history_source
             if self._history_calendar is None:
                 raise WalkForwardRunError("Sequence inputs require an explicit history calendar")
             if isinstance(source, pd.DataFrame):
                 source = source.rename(columns={self.date_col: "date", self.symbol_col: "symbol"})
             keys = pd.MultiIndex.from_frame(frame[[self.date_col, self.symbol_col]])
-            return HistorySampler(source, calendar=self._history_calendar,
+            batch = HistorySampler(source, calendar=self._history_calendar,
                 requirement=requirement).sample(keys, role=role)
+            directions = getattr(self, "_sequence_directions", None)
+            if directions is not None:
+                signs = np.asarray([directions[name] for name in requirement.ordered_columns])
+                return InputBatch(batch.values * signs, batch.mask, batch.keys,
+                                  batch.history_dates, batch.role)
+            return batch
         return frame.loc[:, self.feature_names]
 
     @staticmethod

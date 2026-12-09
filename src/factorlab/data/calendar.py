@@ -11,7 +11,7 @@ except ImportError:  # pragma: no cover - isolated bootstrapping only
     class SchemaError(ValueError):
         """Fallback used only when the package foundation is unavailable."""
 
-from factorlab.data.schema import canonicalize_bars, normalize_symbol
+from factorlab.data.schema import canonicalize_bars, normalize_symbol, _normalise_dates
 
 
 DateLike = Union[str, pd.Timestamp]
@@ -34,10 +34,7 @@ class TradingCalendar:
     dates: pd.DatetimeIndex
 
     def __post_init__(self) -> None:
-        values = pd.DatetimeIndex(pd.to_datetime(self.dates), name="date")
-        if values.tz is not None:
-            values = values.tz_localize(None)
-        values = values.normalize()
+        values = pd.DatetimeIndex(_normalise_dates(pd.Series(self.dates)), name="date")
         if values.hasnans:
             raise SchemaError("trading calendar contains a missing date")
         if values.has_duplicates:

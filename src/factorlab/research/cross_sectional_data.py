@@ -144,6 +144,8 @@ def load_public_panel(root, version=None, *, preparation=None, symbols=None):
             bars[symbol] = frame
             events = events.rename(columns={'funding_time': 'timestamp', 'funding_rate': 'rate', 'mark_price': 'mark'})
             events['timestamp'] = pd.to_datetime(events.timestamp, utc=True)
+            from .multi_mechanism import funding_events
+            events = funding_events(events)
             events[['rate', 'mark']] = events[['rate', 'mark']].astype(float)
             funding[symbol] = events
             metadata[symbol] = dict(contract=contract, first_observed_open=first,
@@ -183,7 +185,8 @@ def settled_funding(panel, index):
     known, cumulative = {}, {}
     decisions = pd.DatetimeIndex(index) + pd.Timedelta(hours=1)
     for symbol, events in panel.funding.items():
-        events = events.sort_values('timestamp')
+        from .multi_mechanism import signal_funding_events
+        events = signal_funding_events(events)
         timestamps = pd.DatetimeIndex(events.timestamp)
         locations = timestamps.searchsorted(decisions, side='left') - 1
         rates = events.rate.to_numpy()

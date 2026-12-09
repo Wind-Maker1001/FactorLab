@@ -16,6 +16,9 @@ from typing import Iterable, Iterator, Optional, Tuple
 import numpy as np
 import pandas as pd
 
+from factorlab.data.schema import _normalise_dates as session_dates
+from factorlab.errors import SchemaError
+
 
 class WalkForwardError(ValueError):
     """Raised when a safe walk-forward split cannot be constructed."""
@@ -39,12 +42,9 @@ def _non_negative_integer(name: str, value: int) -> int:
 
 def _normalise_dates(values: Iterable[object], name: str) -> pd.DatetimeIndex:
     try:
-        result = pd.DatetimeIndex(pd.to_datetime(list(values), errors="raise"))
-    except (TypeError, ValueError) as exc:
+        result = pd.DatetimeIndex(session_dates(pd.Series(list(values))))
+    except (TypeError, ValueError, SchemaError) as exc:
         raise WalkForwardError("%s contains invalid dates" % name) from exc
-    if result.tz is not None:
-        result = result.tz_localize(None)
-    result = result.normalize()
     if result.isna().any():
         raise WalkForwardError("%s contains missing dates" % name)
     return result
@@ -356,12 +356,10 @@ class ExpandingWalkForwardSplitter:
     @staticmethod
     def _optional_date_series(values: pd.Series, name: str) -> pd.Series:
         try:
-            converted = pd.to_datetime(values, errors="raise")
-        except (TypeError, ValueError) as exc:
+            converted = session_dates(values)
+        except (TypeError, ValueError, SchemaError) as exc:
             raise WalkForwardError("%s contains invalid dates" % name) from exc
-        if getattr(converted.dt, "tz", None) is not None:
-            converted = converted.dt.tz_localize(None)
-        return converted.dt.normalize().reset_index(drop=True)
+        return converted.reset_index(drop=True)
 
     @staticmethod
     def _max_date(values: pd.Series) -> Optional[pd.Timestamp]:

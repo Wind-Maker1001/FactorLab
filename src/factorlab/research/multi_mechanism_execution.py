@@ -114,7 +114,8 @@ def replay(bars, weights, funding, rules, start, end, capital=10000,
            fee_rate=.0005, slippage_bps=3, participation=.01, fill_ratio=1., delay_bars=0,
            lifecycle=None, observer=None, allow_short=False, reserve_policy=None,
            allow_missing=False, capture_details=None, adverse_hourly_rate_shift=0.,
-           output_level=None, liquidate_terminal=True, spot_symbols=(), spot_capital=None):
+           output_level=None, liquidate_terminal=True, spot_symbols=(), spot_capital=None,
+           funding_economics='regular_only'):
     """Return daily marks, fills, audit events, metrics and explicit residuals.
 
     daily columns: equity, cash, gross, fees, funding, return. Fees/funding are
@@ -126,6 +127,8 @@ def replay(bars, weights, funding, rules, start, end, capital=10000,
     liquidate_terminal=False marks open inventory at the observation cutoff;
     extending an observation replays from the same initial account and inputs.
     """
+    if funding_economics not in ('regular_only', 'linear_scenario'):
+        raise ValueError('unknown funding economics')
     if output_level not in (None, 'summary', 'standard', 'full'):
         raise ValueError('output_level must be summary, standard or full')
     if output_level is not None and capture_details is not None:
@@ -202,14 +205,22 @@ def replay(bars, weights, funding, rules, start, end, capital=10000,
     for s, f in funding.items():
         if s in spot_symbols:
             continue
+        from .multi_mechanism import funding_events
         previous = None
-        for row in f.sort_values('timestamp').to_dict("records"):
+        for row in funding_events(f).to_dict("records"):
             timestamp = pd.to_datetime(row["timestamp"], utc=True)
             if start <= timestamp <= terminal_time:
                 hours = _d((timestamp-previous).total_seconds()/3600) if previous is not None else None
                 adverse_rate = (hours*_d(adverse_hourly_rate_shift) if hours is not None
                                 else None if adverse_hourly_rate_shift else Decimal(0))
-                events.append((timestamp, s, _d(row["rate"]), _d(row["mark"]), adverse_rate))
+                mark = _d(row['mark'])
+                if not mark.is_finite() or mark <= 0:
+                    raise ValueError('funding requires finite positive event mark')
+                source_type = None if pd.isna(row['rate_type']) else str(row['rate_type'])
+                if source_type == 'Special' and funding_economics != 'linear_scenario':
+                    # TODO: bind historical vendor Special applicability before actual-fee replay.
+                    raise ValueError('Special funding requires explicit linear_scenario economics')
+                events.append((timestamp, s, _d(row["rate"]), mark, adverse_rate, source_type))
             previous = timestamp
     events.sort(key=lambda item: (item[0], item[1]))
     now = start.to_pydatetime()
@@ -411,7 +422,7 @@ def replay(bars, weights, funding, rules, start, end, capital=10000,
     def settle_until(boundary, inclusive=True):
         nonlocal now, event_index, termination
         while event_index < len(events) and (events[event_index][0] <= boundary if inclusive else events[event_index][0] < boundary):
-            t, s, rate, mark, adverse_rate = events[event_index]
+            t, s, rate, mark, adverse_rate, source_type = events[event_index]
             now = t.to_pydatetime()
             if lifecycle or allow_short:
                 broker.set_quote(Quote(s, mark, now))
@@ -421,12 +432,14 @@ def replay(bars, weights, funding, rules, start, end, capital=10000,
                 raise ValueError(f'adverse funding requires preceding settlement for held asset: {s} {t}')
             amount = (-quantity * mark * rate - abs(quantity) * mark * adverse_rate
                       if quantity else Decimal(0))
-            identity = str(event_index)
+            identity = f'{s}:{t.isoformat()}:{source_type if source_type is not None else "UNTYPED"}'
             symbol_pnl[s] += amount
             snapshot("before_funding", symbol=s, amount=float(amount))
             broker.apply_funding(FundingEvent(broker.wallet(s).state.account_id if dual_wallet else "offline-replay", identity, s, "USDT", "FUNDING_FEE",
                                       amount, now, "offline", f"funding:{identity}"))
-            snapshot("funding", symbol=s, amount=float(amount))
+            snapshot("funding", symbol=s, amount=float(amount), rate_type=source_type,
+                     event_identity=identity, rate=float(rate), mark=float(mark),
+                     economics='PER_EVENT_LINEAR_SCENARIO_NOT_VENDOR_CHARGE_PROOF')
             if (lifecycle or allow_short) and (broker.wallet(s) if dual_wallet else broker).read_account().assets[0].available < 0:
                 termination = "default_with_liability"
                 snapshot("default", reason="negative_available_after_settlement")
@@ -639,7 +652,9 @@ def replay(bars, weights, funding, rules, start, end, capital=10000,
                 if s in broker.state.positions else Decimal(0))) for s in symbols},
             "residuals": residuals, "metrics": {"total_return": daily.equity.iloc[-1] / capital - 1,
             "fees": float(fees), "funding": float(broker.state.funding.get("USDT", 0)),
-            "fully_liquidated": not residuals}}
+            "fully_liquidated": not residuals,
+            "funding_economics": funding_economics,
+            "funding_source_types": sorted({event[5] or 'UNTYPED' for event in events})}}
     if not legacy:
         from factorlab.research.cross_sectional_neutrality import performance
 

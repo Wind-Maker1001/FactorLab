@@ -7,6 +7,12 @@ import numpy as np
 def box_project(weights, lower=.12, upper=.48):
     """Project capital weights onto the bounded unit simplex."""
     weights = np.asarray(weights, dtype=float)
+    if weights.ndim != 1 or not len(weights) or not np.isfinite(weights).all():
+        raise ValueError('finite nonempty capital weights required')
+    if not np.isfinite([lower, upper]).all() or not 0 <= lower <= upper <= 1:
+        raise ValueError('capital bounds must satisfy 0 <= lower <= upper <= 1')
+    if len(weights) * lower > 1 or len(weights) * upper < 1:
+        raise ValueError('capital bounds have no unit-simplex solution')
     lo, hi = float(weights.min() - upper), float(weights.max() - lower)
     for _ in range(48):
         mid = (lo + hi) / 2
@@ -53,8 +59,18 @@ class BudgetState:
     def __post_init__(self):
         if self.method not in {'equal', 'dynamic'}:
             raise ValueError('unknown budget method')
+        if not self.sleeves or len(set(self.sleeves)) != len(self.sleeves):
+            raise ValueError('nonempty unique sleeves required')
+        if self.method == 'dynamic' and not len(self.sleeves) * .12 <= 1 <= len(self.sleeves) * .48:
+            raise ValueError('dynamic sleeve count has no bounded capital allocation')
         if not self.weights:
             self.weights = [1 / len(self.sleeves)] * len(self.sleeves)
+        values = np.asarray(self.weights, dtype=float)
+        if (values.shape != (len(self.sleeves),) or not np.isfinite(values).all()
+                or (values < 0).any() or not np.isclose(values.sum(), 1., rtol=0., atol=1e-12)):
+            raise ValueError('capital weights must be finite, nonnegative and sum to one')
+        if self.method == 'dynamic' and ((values < .12).any() or (values > .48).any()):
+            raise ValueError('dynamic capital weights must satisfy sleeve bounds')
 
     def append(self, day, returns):
         """Append one aligned, completed trading session."""
@@ -81,18 +97,41 @@ class BudgetState:
 
 def combine_targets(targets, budgets, symbols, *, leveraged_symbol='TQQQ',
                     short_cap=.20, long_cap=.35, gross_cap=1.65, effective_cap=1.90):
-    """Net signed sleeve weights before applying each portfolio target limit once."""
+    """Net signed sleeves, retain the capped short book, then scale long exposure.
+
+    Capital budgets sum to one; target exposure may retain cash. All risk limits
+    are upper bounds. The short book is first constrained by all applicable
+    limits so that the remaining long-exposure domain is nonnegative.
+    """
+    if (not budgets or not symbols or len(set(symbols)) != len(symbols)
+            or leveraged_symbol not in symbols):
+        raise ValueError('unique symbols including the leveraged symbol and budgets required')
+    limits = np.asarray([short_cap, long_cap, gross_cap, effective_cap], dtype=float)
+    if not np.isfinite(limits).all() or (limits < 0).any():
+        raise ValueError('finite nonnegative risk limits required')
     cube = np.asarray([[targets[s].get(symbol, 0.) for symbol in symbols] for s in budgets], dtype=float)
     weights = np.asarray(list(budgets.values()), dtype=float)
+    if (not np.isfinite(weights).all() or (weights < 0).any()
+            or not np.isclose(weights.sum(), 1., rtol=0., atol=1e-12)):
+        raise ValueError('capital budgets must be finite, nonnegative and sum to one')
+    if not np.isfinite(cube).all():
+        raise ValueError('finite signed sleeve targets required')
     raw = weights @ cube
     leveraged = symbols.index(leveraged_symbol)
     long, short = np.maximum(raw, 0.), np.maximum(-raw, 0.)
-    short *= min(1., short_cap / max(short.sum(), 1e-12))
+    short_gross = float(short.sum())
+    short_effective = short_gross + 2 * short[leveraged]
+    if short_gross:
+        short *= min(1., short_cap / short_gross, gross_cap / short_gross,
+                     effective_cap / short_effective)
     long = np.minimum(long, long_cap)
-    room = gross_cap - short.sum()
-    effective_room = effective_cap - short.sum() - 2 * short[leveraged]
-    scale = min(1., room / max(long.sum(), 1e-12),
-                effective_room / max(long.sum() + 2 * long[leveraged], 1e-12))
+    # The constrained short book can exhaust a limit within rounding error.
+    room = max(0., gross_cap - short.sum())
+    effective_room = max(0., effective_cap - short.sum() - 2 * short[leveraged])
+    long_gross = float(long.sum())
+    scale = (min(1., room / long_gross,
+                 effective_room / (long_gross + 2 * long[leveraged]))
+             if long_gross else 1.)
     final = long * scale - short
     diagnostics = dict(pre_net_gross=float(weights @ np.abs(cube).sum(axis=1)),
                        raw_net_gross=float(np.abs(raw).sum()),

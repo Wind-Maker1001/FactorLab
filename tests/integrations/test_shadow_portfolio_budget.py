@@ -70,6 +70,52 @@ def test_effective_cap_scales_long_book_once_without_scaling_short_book():
     assert targets['A'] == pytest.approx(targets['TQQQ'])
 
 
+@pytest.mark.parametrize('count', [1, 2, 9])
+def test_infeasible_dynamic_sleeve_counts_rejected(count):
+    from factorlab.strategies.risk_budget import box_project
+
+    with pytest.raises(ValueError, match='no unit-simplex'):
+        box_project(np.ones(count) / count)
+    with pytest.raises(ValueError, match='no bounded'):
+        BudgetState(tuple(str(i) for i in range(count)), 'dynamic')
+
+
+@pytest.mark.parametrize('count', range(3, 9))
+def test_feasible_box_projection_preserves_unit_capital(count):
+    from factorlab.strategies.risk_budget import box_project
+
+    weights = box_project(np.linspace(-2., 3., count))
+    assert weights.sum() == pytest.approx(1., abs=1e-12)
+    assert (weights >= .12).all() and (weights <= .48).all()
+
+
+@pytest.mark.parametrize('limits', [dict(short_cap=2., gross_cap=.1, effective_cap=.15),
+                                   dict(short_cap=2., gross_cap=.6, effective_cap=.3),
+                                   dict(short_cap=0., gross_cap=0., effective_cap=0.)])
+def test_nondefault_caps_do_not_flip_long_direction(limits):
+    targets, diagnostics = combine_targets(
+        {'one': {'A': .7, 'TQQQ': -1.}}, {'one': 1.}, ['A', 'TQQQ'], **limits)
+    assert targets['A'] >= 0.
+    assert targets['TQQQ'] <= 0.
+    assert diagnostics['target_gross'] <= limits['gross_cap'] + 1e-12
+    assert diagnostics['target_effective'] <= limits['effective_cap'] + 1e-12
+
+
+def test_exhausted_effective_room_cannot_reverse_long_direction():
+    targets, diagnostic = combine_targets(
+        {'one': {'A': .3, 'B': -1.277553757769694, 'TQQQ': -.5468755603901019}},
+        {'one': 1.}, ['A', 'B', 'TQQQ'], short_cap=2., gross_cap=2.,
+        effective_cap=.05056378869683274)
+    assert targets['A'] == 0.
+    assert diagnostic['target_effective'] == pytest.approx(.05056378869683274)
+
+
+@pytest.mark.parametrize('weights', [[.5], [.5, .6], [-.1, 1.1], [np.nan, 1.]])
+def test_invalid_capital_weights_rejected(weights):
+    with pytest.raises(ValueError, match='capital weights'):
+        BudgetState(('one', 'two'), 'equal', weights=weights)
+
+
 def test_covariance_floor_allows_zero_returns():
     weights = risk_budget(np.zeros((63, 4)))
     np.testing.assert_allclose(weights, [.25] * 4, atol=1e-10)

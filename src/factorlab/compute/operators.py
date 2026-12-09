@@ -56,7 +56,7 @@ def beta(returns, market, window):
     """Sample covariance/variance beta, without clipping or contemporaneous lag."""
     import numpy as np
     return rolling_covariance(returns, market, window).div(
-        market.rolling(window).var().replace(0, np.nan), axis=0)
+        rolling_covariance(market, market, window).replace(0, np.nan), axis=0)
 
 
 def residual_returns(returns, market, coefficients, *, lag):

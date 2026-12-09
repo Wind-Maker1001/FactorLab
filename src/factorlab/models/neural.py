@@ -17,7 +17,8 @@ import zipfile
 import numpy as np
 import pandas as pd
 
-from .base import ResearchModel, ModelInputError, ModelNotFittedError, validate_target
+from .base import (ResearchModel, ModelInputError, ModelNotFittedError,
+                   validate_feature_frame, validate_target)
 
 
 def _torch():
@@ -134,15 +135,8 @@ class _NeuralResearchModel(ResearchModel):
             if np.any(mask & ~np.isfinite(values)) or np.any(mask & np.isnat(X.history_dates)[:, :, None]):
                 raise ModelInputError("Visible observations must be finite and dated")
             return values, mask, X.keys
-        if not isinstance(X, pd.DataFrame) or X.empty or X.columns.has_duplicates:
-            raise ModelInputError("Nonempty DataFrame with unique columns required")
-        if any(name not in X for name in self.feature_names):
-            raise ModelInputError("Missing required features")
-        selected = X.loc[:, self.feature_names]
-        if any(pd.api.types.is_bool_dtype(dtype) or not pd.api.types.is_numeric_dtype(dtype) for dtype in selected.dtypes) or np.iscomplexobj(selected.to_numpy()):
-            raise ModelInputError("Real numeric features required")
-        values = selected.to_numpy(dtype=float, copy=True)
-        return values, np.isfinite(values), X.index
+        _, values = validate_feature_frame(X, self.feature_names, allow_nan=True)
+        return values, ~np.isnan(values), X.index
 
     def _network(self):
         torch = _torch()

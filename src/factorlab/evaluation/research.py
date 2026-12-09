@@ -232,12 +232,19 @@ class ResearchEvaluation:
             {"factors": list(factor_names), "minimum_cross_section": minimum_cross_section,
              "quantiles": quantiles})
 
-    def benchmark(self, name, nav):
-        """Evaluate a benchmark-only NAV using the same portfolio conventions."""
-        return self.portfolio(name, nav, benchmark_only=True)
+    def benchmark(self, name, nav, *, turnover_convention=None):
+        """Evaluate benchmark NAV; a convention does not supply missing turnover."""
+        return self.portfolio(name, nav, benchmark_only=True,
+                              turnover_convention=turnover_convention)
 
-    def portfolio(self, name, nav, *, trades=None, positions=None, benchmark_only=False):
-        """Evaluate full-window normalized NAV and existing execution receipts."""
+    def portfolio(self, name, nav, *, trades=None, positions=None, benchmark_only=False,
+                  turnover_convention=None):
+        """Evaluate normalized NAV; supplied turnover needs its explicit convention.
+
+        A turnover column without a convention is retained as source evidence,
+        not exposed as a comparable metric. Different conventions remain separate
+        comparison groups; conversion must precede evaluation.
+        """
         sample = self._sample(nav, ["date"])
         columns = ["strategy_nav", "benchmark_nav", "strategy_return", "benchmark_return"]
         _finite(sample, columns)
@@ -274,13 +281,21 @@ class ResearchEvaluation:
                                ("portfolio_turnover", "turnover")):
             if column not in sample:
                 metrics[metric] = MetricValue(None, "NOT_COMPUTABLE", "missing " + column + " receipt")
+        if "turnover" in sample and not turnover_convention:
+            metrics["portfolio_turnover"] = MetricValue(
+                None, "NOT_COMPUTABLE", "missing turnover convention")
         if trades is None:
             metrics["number_of_trades"] = MetricValue(None, "NOT_COMPUTABLE", "missing trade ledger")
         if "holdings" not in sample and positions is None:
             metrics["average_holdings"] = MetricValue(None, "NOT_COMPUTABLE", "missing positions")
         receipts = {"benchmark": frame_hash(sample[["date", "benchmark_return", "benchmark_nav"]])}
         return EvaluationResult(name, "benchmark" if benchmark_only else "portfolio",
-            self.context, metrics, tables, receipts)
+            self.context, metrics, tables, receipts,
+            {"metric_conventions": {
+                "portfolio_turnover": turnover_convention,
+                "maximum_drawdown": "SIGNED_NAV_OVER_RUNNING_PEAK_MINUS_ONE",
+                "sharpe_ratio": "SAMPLE_STD_DDOF1_ANNUALIZED_ZERO_OR_DECLARED_CASH_HURDLE",
+            }})
 
     def overfitting(self, name, returns, *, search, partitions=8, batch_size=128,
                     benchmark_sharpe=0.0, confidence=0.95):
