@@ -23982,6 +23982,19 @@
       ],
       "preservation_record_commit": "683438ced24df7bb523b868fa38257363d51245c",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-parameter-final-preservation"
+    },
+    {
+      "project": "alpha_report-consumer-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "tools/research/report_alpha_discovery.py",
+          "source_commit": "9e0c57381633d353de26a367150a990eb337894a",
+          "source_blob": "e20f4728d54a4981a3283afdbda7f01476443d1a"
+        }
+      ],
+      "preservation_record_commit": "80cf182123a647f1aba4a8ad0d43b3c65be33ce3",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-alpha_report-final-preservation"
     }
   ]
 }

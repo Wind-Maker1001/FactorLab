@@ -333,3 +333,5 @@ Fixed PM01 representative event acquisition, thematic alignment and initial endp
 Current package and factor tests use independent synthetic market and catalog declarations. Ownership, causal orders, sizing, exact package promotion, full candidate registration and train-only deterministic selection remain; exclusive V69 historical discovery controller and test retire together.
 
 Exact source-candidate and heldout-window rejection extends existing parameter stability, retaining synthetic safety assertions. Complete historical robustness controller and its exclusive CLI case retire. Unconsumed experiments strategy_stress duplicate retires; registered stress workloads use the retained research strategy stress owner.
+
+Fixed P14-04 account publication controller with campaign-specific inference family, artifact layout and manifest identity has no executable public consumers. Current alpha discovery preparation and execution remain in their existing public owners. Complete historical report source is preserved locally with research metadata.

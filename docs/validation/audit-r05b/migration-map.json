@@ -63809,7 +63809,7 @@
       "purpose": "Summarize registered P14-04 accounts and independently reconstruct flat cash.",
       "physical_lines": 135,
       "bytes": 7752,
-      "action": "MIGRATE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "category": "HISTORICAL_RESEARCH",
       "family": "alpha_discovery",
       "destination": "projects/alpha_discovery/snapshot/tools/research/report_alpha_discovery.py",
@@ -63817,8 +63817,12 @@
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "e20f4728d54a4981a3283afdbda7f01476443d1a",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "80cf182123a647f1aba4a8ad0d43b3c65be33ce3",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-alpha_report-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Fixed P14-04 account publication controller with campaign-specific inference family, artifact layout and manifest identity has no executable public consumers. Current alpha discovery preparation and execution remain in their existing public owners. Complete historical report source is preserved locally with research metadata."
     },
     {
       "source": "tools/research/report_mc_colab_benchmark.py",
