@@ -1,13 +1,5 @@
-"""Bounded BigQuant content statistics: no full-row materialization or data indexes."""
 from __future__ import annotations
-import os
-for name in ('OMP_NUM_THREADS','OPENBLAS_NUM_THREADS','MKL_NUM_THREADS','NUMEXPR_NUM_THREADS'):
-    os.environ[name]='1'
-import argparse
-from collections import defaultdict
-from concurrent.futures import ProcessPoolExecutor,as_completed
-import csv
-from datetime import date,datetime
+from datetime import date, datetime
 import hashlib
 import json
 from pathlib import Path
@@ -20,9 +12,17 @@ import pyarrow.parquet as pq
 import psutil
 
 DISK=4*1024**3
+
+
 RESERVE=80*1024**3
+
+
 BATCH=16384
+
+
 KEY_MEMORY=64*1024**2
+
+
 WRITE_LOCK=None
 
 
@@ -36,7 +36,11 @@ def write_block(dst,block,root,reservation):
         check_budget(root,reservation,len(block))
         dst.write(block)
         dst.flush()
+
+
 ENUM={'type','method','industry','industry_level','change_flag','inout_flag','special_treatment','suspend_period','market_code','exchange'}
+
+
 KEYS={
  'cn_stock_name_change':['instrument','start_date','name'],
  'cn_stock_adjust_factor':['date','instrument','type','method'],
@@ -47,6 +51,7 @@ KEYS={
  'cn_stock_allotment':['instrument','publish_date','register_date','exright_date','allot_listdate'],
  'cn_stock_suspend':['date','instrument','suspend_period','suspend_reason'],
 }
+
 
 def key_fields(table,names):
     name=table.rsplit('/',1)[-1]
@@ -194,68 +199,3 @@ def exact_keys(chunks,key):
     counts=valid.group_by(key,use_threads=False).aggregate([(key[0],'count')])
     values=counts.column(-1)
     return dict(rows=table.num_rows,null_key_rows=nulls,duplicate_keys=sum_true(pc.greater(values,1)),duplicate_excess=pc.sum(pc.subtract(values,1)).as_py() or 0,unique_nonnull_keys=counts.num_rows)
-
-
-def table_job(jobs,root,reservation):
-    pa.set_cpu_count(1);pa.set_io_thread_count(1)
-    chunks=[];total_bytes=0;blocked=False;key=None;reused=False
-    for job in jobs:
-        try:r,k=scan(job,root,reservation)
-        except (RuntimeError,ValueError,OSError,pa.ArrowException,zipfile.BadZipFile) as error:
-            r=dict(id=job['id'],table=job['table'],identity=job['identity'],status='BLOCKED_RESOURCE' if 'RESOURCE' in str(error) else 'READ_FAILED',reason=str(error),rows=0)
-            save(Path(root)/'parts'/(job['id']+'.json'),r,root,reservation)
-            if 'shared 4 GiB' in str(error) or '80 GiB' in str(error):raise
-            blocked=True;continue
-        if k is None:reused=True;blocked=True
-        fields=r.get('key_fields',[])
-        if key is not None and key!=fields:blocked=True
-        key=fields
-        if r.get('key_memory_blocked'):blocked=True
-        if not blocked and k:
-            total_bytes+=sum(t.nbytes for t in k)
-            if total_bytes>KEY_MEMORY:blocked=True;chunks.clear()
-            else:chunks.extend(k)
-        if blocked:chunks.clear()
-    result=dict(table=jobs[0]['table'],fields=key or [],status='CANDIDATE_KEY_EXACT' if key and not blocked and chunks else 'KEY_CHECK_BLOCKED_RESOURCE' if key else 'KEY_CONTRACT_UNKNOWN',scope_partitions=len(jobs),reason='Compact-key 512 MiB per-table ceiling or checkpoint-only resume' if blocked else 'No supplier uniqueness certification; exact candidate comparison only',reused_content=reused)
-    if chunks and not blocked and key:result.update(exact_keys(chunks,key))
-    save(Path(root)/'keys'/(hashlib.sha256(jobs[0]['table'].encode()).hexdigest()[:24]+'.json'),result,root,reservation)
-    print(json.dumps({'table':jobs[0]['table'],'partitions':len(jobs),'key_status':result['status']}),flush=True)
-    return result
-
-
-def write_csv(path,rows):
-    names=list(dict.fromkeys(k for row in rows for k in row)) or ['status']
-    with path.open('w',newline='',encoding='utf-8') as f:
-        w=csv.DictWriter(f,fieldnames=names);w.writeheader()
-        for row in rows:w.writerow({k:json.dumps(v,ensure_ascii=False) if isinstance(v,(dict,list)) else v for k,v in row.items()})
-
-
-def main():
-    import multiprocessing
-    manager=multiprocessing.Manager()
-    initialize(manager.RLock())
-    p=argparse.ArgumentParser();p.add_argument('--source',required=True);p.add_argument('--state',required=True);p.add_argument('--output',required=True);p.add_argument('--phase',choices=['preflight','calibrate','scan'],required=True);args=p.parse_args()
-    root=Path(args.state);root.mkdir(parents=True,exist_ok=True)
-    for child in ('stage','parts','keys','runtime'): (root/child).mkdir(exist_ok=True)
-    os.environ['TMP']=os.environ['TEMP']=str(root/'runtime')
-    jobs=discover(args.source);maximum=max(j['identity']['bytes'] for j in jobs);reservation=maximum*2+256*1024**2
-    check_budget(root,reservation)
-    if args.phase=='preflight':
-        save(root/'preflight.json',dict(partitions=len(jobs),tables=len({j['table'] for j in jobs}),archives=len({j['path'] for j in jobs}),maximum_member_bytes=maximum,registered_paths=[str(root),args.output],all_jobs=jobs,initial_free_bytes={d:shutil.disk_usage(d+':/').free for d in ('D','E','T')},disk_budget=DISK,reserve=RESERVE),root,reservation);return
-    start=time.perf_counter();cpu=time.process_time()
-    grouped=defaultdict(list)
-    for job in jobs:grouped[job['table']].append(job)
-    if args.phase=='calibrate':
-        # Whole small logical tables avoid rereading sample shards for later keys.
-        selected=sorted(grouped.values(),key=lambda js:sum(j['identity']['bytes'] for j in js))[:3]
-        largest=max(jobs,key=lambda j:j['identity']['bytes'])
-        selected.append([largest])
-        with ProcessPoolExecutor(max_workers=2,initializer=initialize,initargs=(WRITE_LOCK,)) as pool:
-            for future in as_completed([pool.submit(table_job,js,str(root),reservation) for js in selected]):future.result()
-        save(root/'calibration.json',dict(wall_seconds=time.perf_counter()-start,content_partitions=sum(len(js) for js in selected),largest_member=largest['identity'],disk_bytes=size(root)),root,reservation);return
-    with ProcessPoolExecutor(max_workers=2,initializer=initialize,initargs=(WRITE_LOCK,)) as pool:
-        for future in as_completed([pool.submit(table_job,js,str(root),reservation) for js in grouped.values()]):future.result()
-    save(root/'run.json',dict(wall_seconds=time.perf_counter()-start,coordinator_cpu_seconds=time.process_time()-cpu,ending_bytes=size(root),concurrency=2),root,reservation)
-
-
-if __name__=='__main__':main()

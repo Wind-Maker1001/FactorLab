@@ -5,7 +5,7 @@ from pathlib import Path
 import pandas as pd
 
 
-PROFILE = runpy.run_path(str(Path(__file__).resolve().parents[2] / 'tools/data/audit_p3_d01.py'))['profile']
+from factorlab.diagnostics.observation_profile import profile as PROFILE
 
 
 def test_profile_keeps_duplicate_null_and_price_defects():

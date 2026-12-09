@@ -9,7 +9,7 @@ from openpyxl import Workbook
 
 TOOLS = Path(__file__).resolve().parents[2] / 'tools/data'
 sys.path.insert(0, str(TOOLS))
-from dq02_native import business_keys, field_state, observe, parse_date, scan
+from factorlab.data.native_scan import business_keys, field_state, observe, parse_date, scan
 
 
 def test_numeric_lexemes_and_missing_markers():

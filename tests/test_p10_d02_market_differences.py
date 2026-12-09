@@ -3,9 +3,7 @@ from decimal import Decimal
 import importlib.util
 from pathlib import Path
 
-SPEC = importlib.util.spec_from_file_location('market_difference_profile', Path(__file__).resolve().parents[1] / 'tools/data/profile_market_differences.py')
-MODULE = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(MODULE)
+import factorlab.diagnostics.market_differences as MODULE
 
 
 def test_integer_quantization_does_not_claim_supplier_cause():

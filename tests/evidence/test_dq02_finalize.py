@@ -4,7 +4,7 @@ import sqlite3
 import sys
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'tools/data'))
-from dq02_finalize import exact_table,table_name
+from factorlab.data.content_keys import exact_table,table_name
 
 
 def test_exact_cross_partition_conflicts_and_unknown_keys(tmp_path):

@@ -21479,6 +21479,359 @@
         }
       ],
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    {
+      "project": "native-data-consumer-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "tools/data/dq01_asset_coverage.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "9fa3e1a053d867b47d367a8e6b0ff196bb7a67f7"
+        },
+        {
+          "source": "tools/data/dq02_native.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "39107981875c1ef7465e5d59499354833d3467ab"
+        },
+        {
+          "source": "tools/data/dq02_parquet.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "bb100a2e2cfeca66a7fedaddeafb486e8cebe10e"
+        },
+        {
+          "source": "tools/data/dq02b_columnar.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "8266abeef6b4ad75b4f3a559ed187ed11cff9509"
+        },
+        {
+          "source": "tools/data/dq02_finalize.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "74933d3b16eab814fc6de553e61ea1869f0fbb6b"
+        },
+        {
+          "source": "tools/data/audit_p3_d01.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "781559eca5b296e2444c1a1de5a313a8bd281e01"
+        },
+        {
+          "source": "tools/data/audit_p3_d03.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "cf992a2981984554740457b633c5f429084d4e16"
+        },
+        {
+          "source": "tools/data/audit_p3_d05.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "7fd6ae47b86395f97c70f0b8da46866bf756a011"
+        },
+        {
+          "source": "tools/data/cnrds_duplicate_audit.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "966da4979ef47e47f131051bf29cec8d5d078031"
+        },
+        {
+          "source": "tools/data/dq03_cross_table_audit.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "bbde39243bcac28020a898d1b3efe8abbdb38368"
+        },
+        {
+          "source": "tools/data/dqc01_evidence_matrix.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "8c886ed51c87aeff570912ec4cb27db49dd6f5f5"
+        },
+        {
+          "source": "tools/data/tri_source_assets_audit.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "abe9fd1b6a42658f27c3813d146ea71142352deb"
+        },
+        {
+          "source": "tools/data/tri_source_market_audit.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "54c7dac4d3035499a7e127e9438e0b61594f8eff"
+        },
+        {
+          "source": "tools/data/tri_source_semantics_audit.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "2397a6a461e8cbebea7cf2e116785a840163da54"
+        },
+        {
+          "source": "tools/data/dq02_bigquant_run.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "8cc577de0bc057922a5fcc1b9289ad882c145f6a"
+        },
+        {
+          "source": "tools/data/dq02_columnar.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "83a8b06790fb44920254131d38898396f326f8e8"
+        },
+        {
+          "source": "tools/data/dq02_compress.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "66143647af1d2c10b5447eebd1a7e7a28a0f6b4c"
+        },
+        {
+          "source": "tools/data/dq02_discover.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "286a88b6e944530b7315990687ecfff2557f7bfa"
+        },
+        {
+          "source": "tools/data/dq02_report.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "82cfec9e8aacf3edba52e58183f6414b7c7fadb4"
+        },
+        {
+          "source": "tools/data/dq02_run.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "b6c6169b26ca04e7f645f78d3e9ebd120f7df160"
+        },
+        {
+          "source": "tools/data/dq02_verify.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "8c98291f55d849cf70f74b62d5302ac5317dbb24"
+        },
+        {
+          "source": "tools/data/dq02b_report.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "92897fa62bed91464263e0dfd15b944cb3fc1da4"
+        },
+        {
+          "source": "tools/data/dq03_event_relations.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "c2800bb0cf7b740e6cee14e4decec2b73474546b"
+        },
+        {
+          "source": "tools/data/p10_d02_corporate_actions.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "96521e3f883fb0d6b8562ad3f1bbc836e03c3198"
+        },
+        {
+          "source": "tools/data/p10_d02_regression.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "844896e7efd5f5b27ed13e52604b23ce874c6bf2"
+        },
+        {
+          "source": "tools/data/p10_d02_targeted_evidence.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "2d1ab6fdfb3acb80a748a2679830b9849d2418ec"
+        },
+        {
+          "source": "tools/data/p10_g01_validate.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "419d7e7610d0d01cd1d39ff7076dbf00f7a7df8b"
+        },
+        {
+          "source": "tools/data/p10_d02_price_basis_cases.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "13e68d939f48a48db8cb06face4817ca0c9e9c35"
+        },
+        {
+          "source": "tools/data/profile_market_differences.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "24eec38523589daba28575d5a4ab26f026488ebb"
+        },
+        {
+          "source": "tools/evidence/audit_p4_d01.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "39518a042dcf0c169f643f110a2a923cad799fc3"
+        },
+        {
+          "source": "tests/fixtures/p4_d01/README.md",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "fcd196baaf6fe48556ffa63ca4729f06b87463ec"
+        },
+        {
+          "source": "tests/fixtures/p4_d01/repository/docs/data/P3_D02_IDENTITY_BOUNDARIES.md",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "100d587688ed73c4b18913620761f0642e2822cd"
+        },
+        {
+          "source": "tests/fixtures/p4_d01/repository/docs/data/P3_D03_ACTION_EVIDENCE.md",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "9542651978e036ae3c67f64d6f615d6236e20f81"
+        },
+        {
+          "source": "tests/fixtures/p4_d01/repository/docs/data/P3_D03_ADJUSTMENT_RECONCILIATION.md",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "2d283b691c74879544dcd03b84869bacb965fc1c"
+        },
+        {
+          "source": "tests/fixtures/p4_d01/repository/docs/data/P3_D04_PIT_EVIDENCE_REPORT.md",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "a75c6d49d762686462ad5eec7744cbabca7a1048"
+        },
+        {
+          "source": "tests/fixtures/p4_d01/repository/docs/data/p3-d03-summary.json",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "9343cbd6605a51d37105b79ba0d2cfe079c84888"
+        },
+        {
+          "source": "tests/fixtures/p4_d01/repository/docs/validation/p3-d05/ACTION_MATRIX.csv",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "b5557c6d6b2e0e3da63b8f17634893538c25d812"
+        },
+        {
+          "source": "tests/fixtures/p4_d01/repository/docs/validation/p3-d05/REPORT.md",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "57c90243e786ad1636d5eeb6de59aea25af2300d"
+        },
+        {
+          "source": "tests/fixtures/p4_d01/repository/docs/validation/p3-d05/official-responses.json",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "2dd765afccac002a13db310aa883571ee429f956"
+        },
+        {
+          "source": "tests/fixtures/p4_d01/repository/docs/validation/p3-d05/real.json",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "909a27a7f15f89f419f2e9cc15359437f411ca07"
+        },
+        {
+          "source": "tests/fixtures/p4_d01/repository/docs/validation/p3-d06/README.md",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "57aedf676f9d41f6e5ed2024374a415700610f88"
+        },
+        {
+          "source": "tests/fixtures/p4_d01/repository/docs/validation/p3-d06/extension-assets.json",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "4c8eaf0b07b21305e28abc506484972273a4e179"
+        },
+        {
+          "source": "tests/fixtures/p4_d01/repository/docs/validation/p3-d06/membership-identity-status.md",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "0df7b1bc942c92c7ff48b39f1c82c902e88af053"
+        },
+        {
+          "source": "tests/fixtures/p4_d01/repository/docs/validation/p3-d07/REPORT.md",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "42b15d698f63ea5c15aed8094e2169128dfc5db1"
+        },
+        {
+          "source": "tests/fixtures/p4_d01/repository/docs/validation/p3-d07/minimum-evidence.csv",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "a190f5d32cfa628c6943f9ea23cc1bf75682a455"
+        },
+        {
+          "source": "tests/fixtures/p4_d01/repository/docs/validation/p3-d07/real-multisource.json",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "619c0bacfb506561816f4ed37d66c57b9349995b"
+        },
+        {
+          "source": "tests/fixtures/p4_d01/repository/src/factorlab/data/admission.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "0a33c21544c1f141c7adbb63fb7ed006fbe3e67c"
+        },
+        {
+          "source": "tests/fixtures/p4_d01/repository/src/factorlab/data/csmar/profiles.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "d6cc1af3063ae39d73fb2e7b820321395dfa5e06"
+        },
+        {
+          "source": "tests/fixtures/p4_d01/repository/tools/data/audit_p3_d03.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "cf992a2981984554740457b633c5f429084d4e16"
+        },
+        {
+          "source": "tests/fixtures/p4_d01/repository/tools/data/audit_p3_d05.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "7fd6ae47b86395f97c70f0b8da46866bf756a011"
+        },
+        {
+          "source": "tests/fixtures/p4_d01/repository/tools/data/audit_p3_d06.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "0e7f896dbed248af1f0dc33afc3072191c986591"
+        },
+        {
+          "source": "tests/evidence/test_cnrds_duplicates.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "76bcc0efd5f8bbe7b62dec06a12e92e672849db1"
+        },
+        {
+          "source": "tests/evidence/test_dq01_asset_coverage.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "bba5050cefdeefd492cc134021006fb870aca35b"
+        },
+        {
+          "source": "tests/evidence/test_dq02_finalize.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "20289c7380cd4bcf30f46ad3507f616c6c62ebc7"
+        },
+        {
+          "source": "tests/evidence/test_dq02_native.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "f94df3fab254f19827442afd9bd84171b1e5eb91"
+        },
+        {
+          "source": "tests/evidence/test_dq02_parquet.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "b1a1b4eb1e6bb157ebf2e1faceaaae90700fc9df"
+        },
+        {
+          "source": "tests/evidence/test_dq02b_columnar.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "7889c8182f7607d25a5053ca04858d9162f6b2dc"
+        },
+        {
+          "source": "tests/evidence/test_dq03_cross_table_audit.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "e525b2ec2992d922f60377761b5839471bef1e39"
+        },
+        {
+          "source": "tests/evidence/test_dqc01_evidence_matrix.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "bc08c188abba0d2e8cd786ba6258cb4dbbd5f458"
+        },
+        {
+          "source": "tests/evidence/test_p3_d01_diagnostic.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "1205972e596413c30d1a7042296ab23f490f9491"
+        },
+        {
+          "source": "tests/evidence/test_p3_d03.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "fa402f5910a45ce64af0217e3929d6b1c146262d"
+        },
+        {
+          "source": "tests/evidence/test_p3_d05.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "912f39952fe66b256121c9b0ba5b269bfdff5a1e"
+        },
+        {
+          "source": "tests/evidence/test_tri_source_assets.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "ab83bb73441a98d2c3259d06f501bcbd900881ef"
+        },
+        {
+          "source": "tests/evidence/test_tri_source_market.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "7bee71c1eb7884ec2e14f953210cb652a1869f75"
+        },
+        {
+          "source": "tests/evidence/test_tri_source_semantics.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "1963932713a4aeacf1bf99cb5bc287252dc3846b"
+        },
+        {
+          "source": "tests/evidence/test_p4_d01_evidence.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "abbe99e83672aa4520d87a99dc6bc9899ca1a6ff"
+        },
+        {
+          "source": "tests/test_p10_d02_market_differences.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "4cb64a8bc011b0ed70c57c280a223c1ab7a62920"
+        },
+        {
+          "source": "src/factorlab/experiments/research_data_discovery.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "c68d3ed2db2554b3211e1dabc4d5073e5913e24d"
+        },
+        {
+          "source": "tests/research/test_research_data_discovery.py",
+          "source_commit": "167466111d36d1c95130549e592ea3a0a97526b3",
+          "source_blob": "c1c7f2e1b356ddf8dbeb60795eff5a6c9f745188"
+        }
+      ],
+      "preservation_record_commit": "19ecad2fb17b6a47d8cba94c0b077de3a736681e",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-native-final-preservation"
     }
   ]
 }

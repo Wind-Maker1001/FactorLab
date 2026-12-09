@@ -1,23 +1,16 @@
-"""Streaming lexical XLSX quality statistics and disk-backed exact candidate keys."""
 from __future__ import annotations
 from collections import Counter
 from datetime import date, timedelta
 from decimal import Decimal, InvalidOperation
 import hashlib
 import json
-import os
 from pathlib import Path
 import re
-import shutil
 import sqlite3
-import sys
 import time
 import xml.etree.ElementTree as ET
 import zipfile
 import zlib
-
-os.environ.update({k: '1' for k in ('OMP_NUM_THREADS','OPENBLAS_NUM_THREADS','MKL_NUM_THREADS','NUMEXPR_NUM_THREADS')})
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'src'))
 from factorlab.data.csmar.native import SafeXML, NS, sheets, peak_memory_bytes
 
 MISSING = {'', 'null', 'NULL', 'None', 'N/A', 'NA', 'NaN', 'nan', '--', '-'}

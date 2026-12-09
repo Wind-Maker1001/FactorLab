@@ -60,8 +60,7 @@ def inventory_assets(path, *, limit=50, offset=0, source=None, data_type=None):
                 raise ValueError('Inventory fields must map schema names to string header lists')
             headers = ([schema['headers'] for schema in schemas.values()] if schemas else [])
             fields = headers[0] if headers and all(h == headers[0] for h in headers) else None
-            license_info = ('LICENSED_INSTITUTION_SCOPE; REDISTRIBUTION_NOT_ESTABLISHED'
-                            if row['source'] == 'CSMAR' else None)
+            license_info = row.get('license') or None
             yield dict(asset_id=':'.join([row['source'], row['asset'], row.get('member', '')]),
                        source=row['source'], data_type=row['table'] or None,
                        market=None, symbols=None, fields=fields,
@@ -73,7 +72,7 @@ def inventory_assets(path, *, limit=50, offset=0, source=None, data_type=None):
                        qualification=dict(historical_pit=None, stable_identity=row.get('stable_identity')),
                        update_status=row.get('status'), gaps=None,
                        license=license_info,
-                       license_reference='docs/validation/p21-01/local-assets.md' if license_info else None,
+                       license_reference=row.get('license_reference') or None,
                        accessibility='NOT_CHECKED', evidence='INVENTORY_CLAIM')
 
     with path.open(encoding='utf-8-sig', newline='') as stream:

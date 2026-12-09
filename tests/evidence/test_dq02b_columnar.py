@@ -1,3 +1,4 @@
+import factorlab.data.columnar_scan as m
 import importlib.util
 import json
 from pathlib import Path
@@ -8,8 +9,6 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
 
-spec=importlib.util.spec_from_file_location('dq02b',Path(__file__).parents[2]/'tools/data/dq02b_columnar.py')
-m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
 
 
 def test_exact_candidate_keys():

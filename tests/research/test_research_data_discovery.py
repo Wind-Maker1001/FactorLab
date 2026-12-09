@@ -72,7 +72,8 @@ def test_inventory_streaming_filter_and_paging(tmp_path):
     page = inventory_assets(path, source='CSMAR', limit=2)
     assert len(page['assets']) == 2 and page['next_offset'] == 2
     assert page['assets'][0]['fields'] is None
-    assert page['assets'][0]['license'] == 'LICENSED_INSTITUTION_SCOPE; REDISTRIBUTION_NOT_ESTABLISHED'
+    assert page['assets'][0]['license'] is None
+    assert page['assets'][0]['license_reference'] is None
     assert inventory_assets(path, source='missing')['assets'] == []
     assert inventory_assets(path, limit=2, offset=8)['next_offset'] is None
     with pytest.raises(ValueError):
@@ -152,3 +153,21 @@ def test_hub_support_does_not_claim_assets():
             return {'local': frozenset({'prices', 'calendar'})}
     assert hub_capabilities(Hub()) == dict(interface_version=1,
         sources={'local': ['calendar', 'prices']}, evidence='ADAPTER_CAPABILITIES_ONLY')
+
+
+@pytest.mark.parametrize('source', ['CSMAR', 'OTHER'])
+def test_inventory_license_is_declared_per_asset_not_inferred_from_source(tmp_path, source):
+    path = tmp_path / 'inventory.csv'
+    with path.open('w', encoding='utf-8', newline='') as stream:
+        writer = csv.DictWriter(stream, fieldnames=['source', 'asset', 'table', 'license', 'license_reference'])
+        writer.writeheader()
+        writer.writerow(dict(source=source, asset='declared', table='prices',
+                             license='RESTRICTED_BY_OWNER', license_reference='owner-contract'))
+        writer.writerow(dict(source=source, asset='unknown', table='prices'))
+        writer.writerow(dict(source='ISOLATED', asset='separate', table='prices',
+                             license='SEPARATE_TERMS', license_reference='other-contract'))
+    declared, unknown = inventory_assets(path, source=source)['assets']
+    assert (declared['license'], declared['license_reference']) == ('RESTRICTED_BY_OWNER', 'owner-contract')
+    assert unknown['license'] is None and unknown['license_reference'] is None
+    isolated = inventory_assets(path, source='ISOLATED')['assets'][0]
+    assert (isolated['license'], isolated['license_reference']) == ('SEPARATE_TERMS', 'other-contract')

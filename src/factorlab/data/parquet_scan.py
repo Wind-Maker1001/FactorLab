@@ -1,6 +1,4 @@
-"""Full-record BigQuant parquet shard reader; raw row material stays private."""
 from __future__ import annotations
-
 import base64
 import datetime as dt
 import decimal
@@ -14,14 +12,13 @@ import sqlite3
 import time
 import zipfile
 import zlib
-
 import pyarrow as pa
 import pyarrow.compute as pc
 import pyarrow.parquet as pq
 
 BATCH_SIZE = 65536
-# Only declared categorical fields receive value-frequency aggregation. Frequencies
-# live on disk so neither cardinality nor row count limits audit coverage.
+
+
 ENUM_FIELDS = frozenset('type method market_code exchange security_status suspended st_status exdr in_delist crd_buy_flag crd_sell_flag day_trading is_trading call_put product_class position_type position_date_type inst_life_phase combination_type interest_rate_type inout_flag change_flag industry industry_level kind special_treatment suspend_period price_limit_status security_type list_sector corp_nature corp_scale invest_first_classi_type invest_second_classi_type'.split())
 
 

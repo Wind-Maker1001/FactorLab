@@ -1,12 +1,10 @@
+import factorlab.diagnostics.cross_table_evidence as AUDIT
 """Synthetic relation-rule regressions, independent of paid source payloads."""
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 
 import pandas as pd
 
-SPEC = spec_from_file_location('dq03', Path(__file__).resolve().parents[2] / 'tools/data/dq03_cross_table_audit.py')
-AUDIT = module_from_spec(SPEC)
-SPEC.loader.exec_module(AUDIT)
 
 
 def prices(records):
@@ -57,7 +55,7 @@ def test_member_name_timeline_distinguishes_interval_gaps_and_unknown_symbols(tm
     pd.DataFrame([dict(instrument='A',list_date=pd.Timestamp('2020-01-01'))]).to_parquet(private/'identity-basic.parquet')
     AUDIT.dump(output/'verification.json',dict(identity={}))
     AUDIT.write_csv(output/'join-coverage.csv',[dict(relation='fixture',count=0)])
-    AUDIT.identity_timeline(private,output)
+    AUDIT.identity_timeline(private,output, start='2023-03-13', end='2023-03-15', source='synthetic:name_change')
     result=json.loads((output/'verification.json').read_text())['identity']['member_name_timeline']
     assert result['denominator']==3
     assert result['name_states']==dict(DATED_NAME_OBSERVATION=1,NAME_INTERVAL_GAP=1,NAME_INTERVAL_UNKNOWN=1)

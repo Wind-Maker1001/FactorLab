@@ -866,10 +866,10 @@
     {
       "source": "tests/evidence/test_cnrds_duplicates.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_full_native_content_controls_classification, test_numeric_conflict_separated_from_missing_and_formatting, test_third_candidate_cannot_be_dropped. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Native workbook, Parquet, resume, duplicate, settlement and exact numeric contracts retain public domain owners with caller-owned scopes. Historical data controllers and P4 fixtures are retired together. Inventory licensing uses declared facts only; absent authorization remains unknown.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Synthetic tests for conservative duplicate handling.",
       "fixtures": [],
       "test_functions": [
@@ -883,15 +883,16 @@
       ],
       "fixture_dependencies": [],
       "source_decision_evidence": [],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "19ecad2fb17b6a47d8cba94c0b077de3a736681e"
     },
     {
       "source": "tests/evidence/test_dq01_asset_coverage.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_actual_7z_directory_only, test_corrupt_metadata_payload_does_not_get_verified, test_encrypted_pdf_is_explicit, test_missing_and_permission_denied_have_distinct_states. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Native workbook, Parquet, resume, duplicate, settlement and exact numeric contracts retain public domain owners with caller-owned scopes. Historical data controllers and P4 fixtures are retired together. Inventory licensing uses declared facts only; absent authorization remains unknown.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Coverage semantics against tiny, independently generated containers.",
       "fixtures": [],
       "test_functions": [
@@ -913,15 +914,16 @@
       ],
       "fixture_dependencies": [],
       "source_decision_evidence": [],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "19ecad2fb17b6a47d8cba94c0b077de3a736681e"
     },
     {
       "source": "tests/evidence/test_dq02_finalize.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_exact_cross_partition_conflicts_and_unknown_keys, test_native_column_order_is_not_payload_conflict, test_table_family_denominators. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Native workbook, Parquet, resume, duplicate, settlement and exact numeric contracts retain public domain owners with caller-owned scopes. Historical data controllers and P4 fixtures are retired together. Inventory licensing uses declared facts only; absent authorization remains unknown.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -936,15 +938,16 @@
         "tools/data/dq02_verify.py"
       ],
       "source_decision_evidence": [],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "19ecad2fb17b6a47d8cba94c0b077de3a736681e"
     },
     {
       "source": "tests/evidence/test_dq02_native.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_numeric_lexemes_and_missing_markers, test_streaming_duplicates_and_resume, test_versions_and_one_to_many_grains. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Native workbook, Parquet, resume, duplicate, settlement and exact numeric contracts retain public domain owners with caller-owned scopes. Historical data controllers and P4 fixtures are retired together. Inventory licensing uses declared facts only; absent authorization remains unknown.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -959,15 +962,16 @@
         "tools/data/dq02_verify.py"
       ],
       "source_decision_evidence": [],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "19ecad2fb17b6a47d8cba94c0b077de3a736681e"
     },
     {
       "source": "tests/evidence/test_dq02_parquet.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_business_grain_and_unknown_events, test_full_shard_stats_and_exact_private_payload. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Native workbook, Parquet, resume, duplicate, settlement and exact numeric contracts retain public domain owners with caller-owned scopes. Historical data controllers and P4 fixtures are retired together. Inventory licensing uses declared facts only; absent authorization remains unknown.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -983,15 +987,16 @@
         "tools/data/dq02_verify.py"
       ],
       "source_decision_evidence": [],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "19ecad2fb17b6a47d8cba94c0b077de3a736681e"
     },
     {
       "source": "tests/evidence/test_dq02b_columnar.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_content_and_resume, test_exact_candidate_keys, test_shared_budget. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Native workbook, Parquet, resume, duplicate, settlement and exact numeric contracts retain public domain owners with caller-owned scopes. Historical data controllers and P4 fixtures are retired together. Inventory licensing uses declared facts only; absent authorization remains unknown.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -1005,15 +1010,16 @@
       ],
       "fixture_dependencies": [],
       "source_decision_evidence": [],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "19ecad2fb17b6a47d8cba94c0b077de3a736681e"
     },
     {
       "source": "tests/evidence/test_dq03_cross_table_audit.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_duplicate_prices_are_quarantined_not_expanded, test_event_terms_and_price_link_do_not_verify_implementation_or_payment, test_exchange_and_successor_are_not_implicit_aliases, test_interval_overlap_uses_running_max_not_only_previous_row. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Native workbook, Parquet, resume, duplicate, settlement and exact numeric contracts retain public domain owners with caller-owned scopes. Historical data controllers and P4 fixtures are retired together. Inventory licensing uses declared facts only; absent authorization remains unknown.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Synthetic relation-rule regressions, independent of paid source payloads.",
       "fixtures": [],
       "test_functions": [
@@ -1032,15 +1038,16 @@
       ],
       "fixture_dependencies": [],
       "source_decision_evidence": [],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "19ecad2fb17b6a47d8cba94c0b077de3a736681e"
     },
     {
       "source": "tests/evidence/test_dqc01_evidence_matrix.py",
       "category": "MIXED_CURRENT_AND_HISTORICAL",
       "action": "SPLIT",
       "family": "mixed-public-and-reproduction",
-      "reason": "Separate historical artifact or exact predecessor identity from current synthetic API assertions.",
-      "status": "EXISTING_NODE_PARTITION",
+      "reason": "Native workbook, Parquet, resume, duplicate, settlement and exact numeric contracts retain public domain owners with caller-owned scopes. Historical data controllers and P4 fixtures are retired together. Inventory licensing uses declared facts only; absent authorization remains unknown.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Targeted admission-boundary and committed-output tests.",
       "fixtures": [],
       "test_functions": [
@@ -1057,7 +1064,8 @@
         "tools/data/dqc01_evidence_matrix.py"
       ],
       "fixture_dependencies": [],
-      "node_decision_reference": "mixed_node_details"
+      "node_decision_reference": "mixed_node_details",
+      "preservation_record_commit": "19ecad2fb17b6a47d8cba94c0b077de3a736681e"
     },
     {
       "source": "tests/evidence/test_history_archive.py",
@@ -1084,10 +1092,10 @@
     {
       "source": "tests/evidence/test_p3_d01_diagnostic.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_composite_event_key_counts_securities_not_methods, test_profile_keeps_duplicate_null_and_price_defects. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Native workbook, Parquet, resume, duplicate, settlement and exact numeric contracts retain public domain owners with caller-owned scopes. Historical data controllers and P4 fixtures are retired together. Inventory licensing uses declared facts only; absent authorization remains unknown.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Aggregation must preserve defects instead of cleaning source observations.",
       "fixtures": [],
       "test_functions": [
@@ -1100,15 +1108,16 @@
       ],
       "fixture_dependencies": [],
       "source_decision_evidence": [],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "19ecad2fb17b6a47d8cba94c0b077de3a736681e"
     },
     {
       "source": "tests/evidence/test_p3_d03.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_cash_price_is_not_extra_holder_income, test_empty_observations_do_not_assert_complete_coverage, test_future_correction_and_cancellation_do_not_enter_2018. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Native workbook, Parquet, resume, duplicate, settlement and exact numeric contracts retain public domain owners with caller-owned scopes. Historical data controllers and P4 fixtures are retired together. Inventory licensing uses declared facts only; absent authorization remains unknown.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Synthetic arithmetic and existing vintage-selection contract checks.",
       "fixtures": [],
       "test_functions": [
@@ -1125,15 +1134,16 @@
       ],
       "fixture_dependencies": [],
       "source_decision_evidence": [],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "19ecad2fb17b6a47d8cba94c0b077de3a736681e"
     },
     {
       "source": "tests/evidence/test_p3_d05.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_archive_selection_excludes_other_symbols_and_years, test_boundaries_do_not_assume_january_first_is_a_session, test_changed_official_response_is_rejected, test_duplicate_keys_refuse_comparison. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Native workbook, Parquet, resume, duplicate, settlement and exact numeric contracts retain public domain owners with caller-owned scopes. Historical data controllers and P4 fixtures are retired together. Inventory licensing uses declared facts only; absent authorization remains unknown.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Synthetic audit regressions; no supplier data required.",
       "fixtures": [],
       "test_functions": [
@@ -1154,7 +1164,8 @@
       "literal_dependencies": [],
       "fixture_dependencies": [],
       "source_decision_evidence": [],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "19ecad2fb17b6a47d8cba94c0b077de3a736681e"
     },
     {
       "source": "tests/evidence/test_p3_d06_diagnostic.py",
@@ -1187,8 +1198,8 @@
       "category": "MIXED_CURRENT_AND_HISTORICAL",
       "action": "SPLIT",
       "family": "mixed-public-and-reproduction",
-      "reason": "Separate historical artifact or exact predecessor identity from current synthetic API assertions.",
-      "status": "EXISTING_NODE_PARTITION",
+      "reason": "Native workbook, Parquet, resume, duplicate, settlement and exact numeric contracts retain public domain owners with caller-owned scopes. Historical data controllers and P4 fixtures are retired together. Inventory licensing uses declared facts only; absent authorization remains unknown.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Negative evidence cases do not manufacture historical qualification.",
       "fixtures": [],
       "test_functions": [
@@ -1216,7 +1227,8 @@
         "tools/evidence/audit_p4_d01.py"
       ],
       "fixture_dependencies": [],
-      "node_decision_reference": "mixed_node_details"
+      "node_decision_reference": "mixed_node_details",
+      "preservation_record_commit": "19ecad2fb17b6a47d8cba94c0b077de3a736681e"
     },
     {
       "source": "tests/evidence/test_p4_d02_evidence.py",
@@ -1322,8 +1334,8 @@
       "category": "MIXED_CURRENT_AND_HISTORICAL",
       "action": "SPLIT",
       "family": "mixed-public-and-reproduction",
-      "reason": "Separate historical artifact or exact predecessor identity from current synthetic API assertions.",
-      "status": "EXISTING_NODE_PARTITION",
+      "reason": "Native workbook, Parquet, resume, duplicate, settlement and exact numeric contracts retain public domain owners with caller-owned scopes. Historical data controllers and P4 fixtures are retired together. Inventory licensing uses declared facts only; absent authorization remains unknown.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Targeted diagnostic and public-evidence boundary tests.",
       "fixtures": [],
       "test_functions": [
@@ -1339,15 +1351,16 @@
         "tools/data/tri_source_assets_audit.py"
       ],
       "fixture_dependencies": [],
-      "node_decision_reference": "mixed_node_details"
+      "node_decision_reference": "mixed_node_details",
+      "preservation_record_commit": "19ecad2fb17b6a47d8cba94c0b077de3a736681e"
     },
     {
       "source": "tests/evidence/test_tri_source_market.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_bigquant_receipt_mismatch_rejected, test_duplicate_keys_rejected_even_identical, test_fill_cannot_masquerade_as_execution, test_missing_date_rejected. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Native workbook, Parquet, resume, duplicate, settlement and exact numeric contracts retain public domain owners with caller-owned scopes. Historical data controllers and P4 fixtures are retired together. Inventory licensing uses declared facts only; absent authorization remains unknown.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Targeted audit failures; fixtures contain no supplier observations.",
       "fixtures": [],
       "test_functions": [
@@ -1370,15 +1383,16 @@
       ],
       "fixture_dependencies": [],
       "source_decision_evidence": [],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "19ecad2fb17b6a47d8cba94c0b077de3a736681e"
     },
     {
       "source": "tests/evidence/test_tri_source_semantics.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_archive_reader_selects_target_without_executing_members, test_binary64_encoding_is_distinct_from_financial_rounding, test_missing_entitlement_is_not_zero, test_output_refuses_overwrite. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Native workbook, Parquet, resume, duplicate, settlement and exact numeric contracts retain public domain owners with caller-owned scopes. Historical data controllers and P4 fixtures are retired together. Inventory licensing uses declared facts only; absent authorization remains unknown.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Targeted semantic regression tests; synthetic assertions grant no qualification.",
       "fixtures": [],
       "test_functions": [
@@ -1395,7 +1409,8 @@
       ],
       "fixture_dependencies": [],
       "source_decision_evidence": [],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "19ecad2fb17b6a47d8cba94c0b077de3a736681e"
     },
     {
       "source": "tests/fixtures/p12_02_stochastic/metadata.json",
@@ -1432,187 +1447,203 @@
     {
       "source": "tests/fixtures/p4_d01/README.md",
       "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "action": "ARCHIVE",
       "family": "p4-d01-evidence-fixture",
-      "reason": "Frozen repository/source evidence fixture copied by tests/evidence/test_p4_d01_evidence.py; preserve bytes for historical nodes and independent synthetic input for current refusal nodes according to its existing mixed partition.",
-      "status": "INSPECTED_MIXED_FIXTURE_CONSUMER",
+      "reason": "Native workbook, Parquet, resume, duplicate, settlement and exact numeric contracts retain public domain owners with caller-owned scopes. Historical data controllers and P4 fixtures are retired together. Inventory licensing uses declared facts only; absent authorization remains unknown.",
+      "status": "ARCHIVED_EXCLUSIVE_HISTORICAL",
       "consumers": [
         "tests/evidence/test_p4_d01_evidence.py"
-      ]
+      ],
+      "preservation_record_commit": "19ecad2fb17b6a47d8cba94c0b077de3a736681e"
     },
     {
       "source": "tests/fixtures/p4_d01/repository/docs/data/P3_D02_IDENTITY_BOUNDARIES.md",
       "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "action": "ARCHIVE",
       "family": "p4-d01-evidence-fixture",
-      "reason": "Frozen repository/source evidence fixture copied by tests/evidence/test_p4_d01_evidence.py; preserve bytes for historical nodes and independent synthetic input for current refusal nodes according to its existing mixed partition.",
-      "status": "INSPECTED_MIXED_FIXTURE_CONSUMER",
+      "reason": "Native workbook, Parquet, resume, duplicate, settlement and exact numeric contracts retain public domain owners with caller-owned scopes. Historical data controllers and P4 fixtures are retired together. Inventory licensing uses declared facts only; absent authorization remains unknown.",
+      "status": "ARCHIVED_EXCLUSIVE_HISTORICAL",
       "consumers": [
         "tests/evidence/test_p4_d01_evidence.py"
-      ]
+      ],
+      "preservation_record_commit": "19ecad2fb17b6a47d8cba94c0b077de3a736681e"
     },
     {
       "source": "tests/fixtures/p4_d01/repository/docs/data/P3_D03_ACTION_EVIDENCE.md",
       "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "action": "ARCHIVE",
       "family": "p4-d01-evidence-fixture",
-      "reason": "Frozen repository/source evidence fixture copied by tests/evidence/test_p4_d01_evidence.py; preserve bytes for historical nodes and independent synthetic input for current refusal nodes according to its existing mixed partition.",
-      "status": "INSPECTED_MIXED_FIXTURE_CONSUMER",
+      "reason": "Native workbook, Parquet, resume, duplicate, settlement and exact numeric contracts retain public domain owners with caller-owned scopes. Historical data controllers and P4 fixtures are retired together. Inventory licensing uses declared facts only; absent authorization remains unknown.",
+      "status": "ARCHIVED_EXCLUSIVE_HISTORICAL",
       "consumers": [
         "tests/evidence/test_p4_d01_evidence.py"
-      ]
+      ],
+      "preservation_record_commit": "19ecad2fb17b6a47d8cba94c0b077de3a736681e"
     },
     {
       "source": "tests/fixtures/p4_d01/repository/docs/data/P3_D03_ADJUSTMENT_RECONCILIATION.md",
       "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "action": "ARCHIVE",
       "family": "p4-d01-evidence-fixture",
-      "reason": "Frozen repository/source evidence fixture copied by tests/evidence/test_p4_d01_evidence.py; preserve bytes for historical nodes and independent synthetic input for current refusal nodes according to its existing mixed partition.",
-      "status": "INSPECTED_MIXED_FIXTURE_CONSUMER",
+      "reason": "Native workbook, Parquet, resume, duplicate, settlement and exact numeric contracts retain public domain owners with caller-owned scopes. Historical data controllers and P4 fixtures are retired together. Inventory licensing uses declared facts only; absent authorization remains unknown.",
+      "status": "ARCHIVED_EXCLUSIVE_HISTORICAL",
       "consumers": [
         "tests/evidence/test_p4_d01_evidence.py"
-      ]
+      ],
+      "preservation_record_commit": "19ecad2fb17b6a47d8cba94c0b077de3a736681e"
     },
     {
       "source": "tests/fixtures/p4_d01/repository/docs/data/P3_D04_PIT_EVIDENCE_REPORT.md",
       "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "action": "ARCHIVE",
       "family": "p4-d01-evidence-fixture",
-      "reason": "Frozen repository/source evidence fixture copied by tests/evidence/test_p4_d01_evidence.py; preserve bytes for historical nodes and independent synthetic input for current refusal nodes according to its existing mixed partition.",
-      "status": "INSPECTED_MIXED_FIXTURE_CONSUMER",
+      "reason": "Native workbook, Parquet, resume, duplicate, settlement and exact numeric contracts retain public domain owners with caller-owned scopes. Historical data controllers and P4 fixtures are retired together. Inventory licensing uses declared facts only; absent authorization remains unknown.",
+      "status": "ARCHIVED_EXCLUSIVE_HISTORICAL",
       "consumers": [
         "tests/evidence/test_p4_d01_evidence.py"
-      ]
+      ],
+      "preservation_record_commit": "19ecad2fb17b6a47d8cba94c0b077de3a736681e"
     },
     {
       "source": "tests/fixtures/p4_d01/repository/docs/data/p3-d03-summary.json",
       "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "action": "ARCHIVE",
       "family": "p4-d01-evidence-fixture",
-      "reason": "Frozen repository/source evidence fixture copied by tests/evidence/test_p4_d01_evidence.py; preserve bytes for historical nodes and independent synthetic input for current refusal nodes according to its existing mixed partition.",
-      "status": "INSPECTED_MIXED_FIXTURE_CONSUMER",
+      "reason": "Native workbook, Parquet, resume, duplicate, settlement and exact numeric contracts retain public domain owners with caller-owned scopes. Historical data controllers and P4 fixtures are retired together. Inventory licensing uses declared facts only; absent authorization remains unknown.",
+      "status": "ARCHIVED_EXCLUSIVE_HISTORICAL",
       "consumers": [
         "tests/evidence/test_p4_d01_evidence.py",
         "tools/migration/check_distribution_rejections.py"
-      ]
+      ],
+      "preservation_record_commit": "19ecad2fb17b6a47d8cba94c0b077de3a736681e"
     },
     {
       "source": "tests/fixtures/p4_d01/repository/docs/validation/p3-d05/ACTION_MATRIX.csv",
       "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "action": "ARCHIVE",
       "family": "p4-d01-evidence-fixture",
-      "reason": "Frozen repository/source evidence fixture copied by tests/evidence/test_p4_d01_evidence.py; preserve bytes for historical nodes and independent synthetic input for current refusal nodes according to its existing mixed partition.",
-      "status": "INSPECTED_MIXED_FIXTURE_CONSUMER",
+      "reason": "Native workbook, Parquet, resume, duplicate, settlement and exact numeric contracts retain public domain owners with caller-owned scopes. Historical data controllers and P4 fixtures are retired together. Inventory licensing uses declared facts only; absent authorization remains unknown.",
+      "status": "ARCHIVED_EXCLUSIVE_HISTORICAL",
       "consumers": [
         "tests/evidence/test_p4_d01_evidence.py"
-      ]
+      ],
+      "preservation_record_commit": "19ecad2fb17b6a47d8cba94c0b077de3a736681e"
     },
     {
       "source": "tests/fixtures/p4_d01/repository/docs/validation/p3-d05/REPORT.md",
       "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "action": "ARCHIVE",
       "family": "p4-d01-evidence-fixture",
-      "reason": "Frozen repository/source evidence fixture copied by tests/evidence/test_p4_d01_evidence.py; preserve bytes for historical nodes and independent synthetic input for current refusal nodes according to its existing mixed partition.",
-      "status": "INSPECTED_MIXED_FIXTURE_CONSUMER",
+      "reason": "Native workbook, Parquet, resume, duplicate, settlement and exact numeric contracts retain public domain owners with caller-owned scopes. Historical data controllers and P4 fixtures are retired together. Inventory licensing uses declared facts only; absent authorization remains unknown.",
+      "status": "ARCHIVED_EXCLUSIVE_HISTORICAL",
       "consumers": [
         "tests/evidence/test_p4_d01_evidence.py"
-      ]
+      ],
+      "preservation_record_commit": "19ecad2fb17b6a47d8cba94c0b077de3a736681e"
     },
     {
       "source": "tests/fixtures/p4_d01/repository/docs/validation/p3-d05/official-responses.json",
       "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "action": "ARCHIVE",
       "family": "p4-d01-evidence-fixture",
-      "reason": "Frozen repository/source evidence fixture copied by tests/evidence/test_p4_d01_evidence.py; preserve bytes for historical nodes and independent synthetic input for current refusal nodes according to its existing mixed partition.",
-      "status": "INSPECTED_MIXED_FIXTURE_CONSUMER",
+      "reason": "Native workbook, Parquet, resume, duplicate, settlement and exact numeric contracts retain public domain owners with caller-owned scopes. Historical data controllers and P4 fixtures are retired together. Inventory licensing uses declared facts only; absent authorization remains unknown.",
+      "status": "ARCHIVED_EXCLUSIVE_HISTORICAL",
       "consumers": [
         "tests/evidence/test_p4_d01_evidence.py"
-      ]
+      ],
+      "preservation_record_commit": "19ecad2fb17b6a47d8cba94c0b077de3a736681e"
     },
     {
       "source": "tests/fixtures/p4_d01/repository/docs/validation/p3-d05/real.json",
       "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "action": "ARCHIVE",
       "family": "p4-d01-evidence-fixture",
-      "reason": "Frozen repository/source evidence fixture copied by tests/evidence/test_p4_d01_evidence.py; preserve bytes for historical nodes and independent synthetic input for current refusal nodes according to its existing mixed partition.",
-      "status": "INSPECTED_MIXED_FIXTURE_CONSUMER",
+      "reason": "Native workbook, Parquet, resume, duplicate, settlement and exact numeric contracts retain public domain owners with caller-owned scopes. Historical data controllers and P4 fixtures are retired together. Inventory licensing uses declared facts only; absent authorization remains unknown.",
+      "status": "ARCHIVED_EXCLUSIVE_HISTORICAL",
       "consumers": [
         "tests/evidence/test_p4_d01_evidence.py"
-      ]
+      ],
+      "preservation_record_commit": "19ecad2fb17b6a47d8cba94c0b077de3a736681e"
     },
     {
       "source": "tests/fixtures/p4_d01/repository/docs/validation/p3-d06/README.md",
       "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "action": "ARCHIVE",
       "family": "p4-d01-evidence-fixture",
-      "reason": "Frozen repository/source evidence fixture copied by tests/evidence/test_p4_d01_evidence.py; preserve bytes for historical nodes and independent synthetic input for current refusal nodes according to its existing mixed partition.",
-      "status": "INSPECTED_MIXED_FIXTURE_CONSUMER",
+      "reason": "Native workbook, Parquet, resume, duplicate, settlement and exact numeric contracts retain public domain owners with caller-owned scopes. Historical data controllers and P4 fixtures are retired together. Inventory licensing uses declared facts only; absent authorization remains unknown.",
+      "status": "ARCHIVED_EXCLUSIVE_HISTORICAL",
       "consumers": [
         "tests/evidence/test_p4_d01_evidence.py"
-      ]
+      ],
+      "preservation_record_commit": "19ecad2fb17b6a47d8cba94c0b077de3a736681e"
     },
     {
       "source": "tests/fixtures/p4_d01/repository/docs/validation/p3-d06/extension-assets.json",
       "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "action": "ARCHIVE",
       "family": "p4-d01-evidence-fixture",
-      "reason": "Frozen repository/source evidence fixture copied by tests/evidence/test_p4_d01_evidence.py; preserve bytes for historical nodes and independent synthetic input for current refusal nodes according to its existing mixed partition.",
-      "status": "INSPECTED_MIXED_FIXTURE_CONSUMER",
+      "reason": "Native workbook, Parquet, resume, duplicate, settlement and exact numeric contracts retain public domain owners with caller-owned scopes. Historical data controllers and P4 fixtures are retired together. Inventory licensing uses declared facts only; absent authorization remains unknown.",
+      "status": "ARCHIVED_EXCLUSIVE_HISTORICAL",
       "consumers": [
         "tests/evidence/test_p4_d01_evidence.py"
-      ]
+      ],
+      "preservation_record_commit": "19ecad2fb17b6a47d8cba94c0b077de3a736681e"
     },
     {
       "source": "tests/fixtures/p4_d01/repository/docs/validation/p3-d06/membership-identity-status.md",
       "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "action": "ARCHIVE",
       "family": "p4-d01-evidence-fixture",
-      "reason": "Frozen repository/source evidence fixture copied by tests/evidence/test_p4_d01_evidence.py; preserve bytes for historical nodes and independent synthetic input for current refusal nodes according to its existing mixed partition.",
-      "status": "INSPECTED_MIXED_FIXTURE_CONSUMER",
+      "reason": "Native workbook, Parquet, resume, duplicate, settlement and exact numeric contracts retain public domain owners with caller-owned scopes. Historical data controllers and P4 fixtures are retired together. Inventory licensing uses declared facts only; absent authorization remains unknown.",
+      "status": "ARCHIVED_EXCLUSIVE_HISTORICAL",
       "consumers": [
         "tests/evidence/test_p4_d01_evidence.py"
-      ]
+      ],
+      "preservation_record_commit": "19ecad2fb17b6a47d8cba94c0b077de3a736681e"
     },
     {
       "source": "tests/fixtures/p4_d01/repository/docs/validation/p3-d07/REPORT.md",
       "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "action": "ARCHIVE",
       "family": "p4-d01-evidence-fixture",
-      "reason": "Frozen repository/source evidence fixture copied by tests/evidence/test_p4_d01_evidence.py; preserve bytes for historical nodes and independent synthetic input for current refusal nodes according to its existing mixed partition.",
-      "status": "INSPECTED_MIXED_FIXTURE_CONSUMER",
+      "reason": "Native workbook, Parquet, resume, duplicate, settlement and exact numeric contracts retain public domain owners with caller-owned scopes. Historical data controllers and P4 fixtures are retired together. Inventory licensing uses declared facts only; absent authorization remains unknown.",
+      "status": "ARCHIVED_EXCLUSIVE_HISTORICAL",
       "consumers": [
         "tests/evidence/test_p4_d01_evidence.py"
-      ]
+      ],
+      "preservation_record_commit": "19ecad2fb17b6a47d8cba94c0b077de3a736681e"
     },
     {
       "source": "tests/fixtures/p4_d01/repository/docs/validation/p3-d07/minimum-evidence.csv",
       "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "action": "ARCHIVE",
       "family": "p4-d01-evidence-fixture",
-      "reason": "Frozen repository/source evidence fixture copied by tests/evidence/test_p4_d01_evidence.py; preserve bytes for historical nodes and independent synthetic input for current refusal nodes according to its existing mixed partition.",
-      "status": "INSPECTED_MIXED_FIXTURE_CONSUMER",
+      "reason": "Native workbook, Parquet, resume, duplicate, settlement and exact numeric contracts retain public domain owners with caller-owned scopes. Historical data controllers and P4 fixtures are retired together. Inventory licensing uses declared facts only; absent authorization remains unknown.",
+      "status": "ARCHIVED_EXCLUSIVE_HISTORICAL",
       "consumers": [
         "tests/evidence/test_p4_d01_evidence.py"
-      ]
+      ],
+      "preservation_record_commit": "19ecad2fb17b6a47d8cba94c0b077de3a736681e"
     },
     {
       "source": "tests/fixtures/p4_d01/repository/docs/validation/p3-d07/real-multisource.json",
       "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "action": "ARCHIVE",
       "family": "p4-d01-evidence-fixture",
-      "reason": "Frozen repository/source evidence fixture copied by tests/evidence/test_p4_d01_evidence.py; preserve bytes for historical nodes and independent synthetic input for current refusal nodes according to its existing mixed partition.",
-      "status": "INSPECTED_MIXED_FIXTURE_CONSUMER",
+      "reason": "Native workbook, Parquet, resume, duplicate, settlement and exact numeric contracts retain public domain owners with caller-owned scopes. Historical data controllers and P4 fixtures are retired together. Inventory licensing uses declared facts only; absent authorization remains unknown.",
+      "status": "ARCHIVED_EXCLUSIVE_HISTORICAL",
       "consumers": [
         "tests/evidence/test_p4_d01_evidence.py"
-      ]
+      ],
+      "preservation_record_commit": "19ecad2fb17b6a47d8cba94c0b077de3a736681e"
     },
     {
       "source": "tests/fixtures/p4_d01/repository/src/factorlab/data/admission.py",
       "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "action": "ARCHIVE",
       "family": "p4-d01-evidence-fixture",
-      "reason": "Frozen repository/source evidence fixture copied by tests/evidence/test_p4_d01_evidence.py; preserve bytes for historical nodes and independent synthetic input for current refusal nodes according to its existing mixed partition.",
-      "status": "INSPECTED_MIXED_FIXTURE_CONSUMER",
+      "reason": "Native workbook, Parquet, resume, duplicate, settlement and exact numeric contracts retain public domain owners with caller-owned scopes. Historical data controllers and P4 fixtures are retired together. Inventory licensing uses declared facts only; absent authorization remains unknown.",
+      "status": "ARCHIVED_EXCLUSIVE_HISTORICAL",
       "purpose": "One fail-closed financial admission boundary for every formal consumer.\n\nNo synthetic/exploratory override exists here. Those workflows use their\nseparate runners; software orchestration tests explicitly mock this boundary\nwithout manufacturing a positive financial qualification.",
       "fixtures": [],
       "test_functions": [],
@@ -1629,15 +1660,16 @@
       "source_decision_evidence": [],
       "consumers": [
         "tests/evidence/test_p4_d01_evidence.py"
-      ]
+      ],
+      "preservation_record_commit": "19ecad2fb17b6a47d8cba94c0b077de3a736681e"
     },
     {
       "source": "tests/fixtures/p4_d01/repository/src/factorlab/data/csmar/profiles.py",
       "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "action": "ARCHIVE",
       "family": "p4-d01-evidence-fixture",
-      "reason": "Frozen repository/source evidence fixture copied by tests/evidence/test_p4_d01_evidence.py; preserve bytes for historical nodes and independent synthetic input for current refusal nodes according to its existing mixed partition.",
-      "status": "INSPECTED_MIXED_FIXTURE_CONSUMER",
+      "reason": "Native workbook, Parquet, resume, duplicate, settlement and exact numeric contracts retain public domain owners with caller-owned scopes. Historical data controllers and P4 fixtures are retired together. Inventory licensing uses declared facts only; absent authorization remains unknown.",
+      "status": "ARCHIVED_EXCLUSIVE_HISTORICAL",
       "purpose": "Code-owned native contracts; dictionary digests are versions, not vintages.",
       "fixtures": [],
       "test_functions": [],
@@ -1649,15 +1681,16 @@
       "source_decision_evidence": [],
       "consumers": [
         "tests/evidence/test_p4_d01_evidence.py"
-      ]
+      ],
+      "preservation_record_commit": "19ecad2fb17b6a47d8cba94c0b077de3a736681e"
     },
     {
       "source": "tests/fixtures/p4_d01/repository/tools/data/audit_p3_d03.py",
       "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "action": "ARCHIVE",
       "family": "p4-d01-evidence-fixture",
-      "reason": "Frozen repository/source evidence fixture copied by tests/evidence/test_p4_d01_evidence.py; preserve bytes for historical nodes and independent synthetic input for current refusal nodes according to its existing mixed partition.",
-      "status": "INSPECTED_MIXED_FIXTURE_CONSUMER",
+      "reason": "Native workbook, Parquet, resume, duplicate, settlement and exact numeric contracts retain public domain owners with caller-owned scopes. Historical data controllers and P4 fixtures are retired together. Inventory licensing uses declared facts only; absent authorization remains unknown.",
+      "status": "ARCHIVED_EXCLUSIVE_HISTORICAL",
       "purpose": "Bounded PetroChina evidence diagnostics; run with python -I -X utf8.",
       "fixtures": [],
       "test_functions": [],
@@ -1668,15 +1701,16 @@
         "tests/evidence/test_p4_d01_evidence.py",
         "tools/migration/check_distribution_rejections.py"
       ],
-      "source_decision_evidence": []
+      "source_decision_evidence": [],
+      "preservation_record_commit": "19ecad2fb17b6a47d8cba94c0b077de3a736681e"
     },
     {
       "source": "tests/fixtures/p4_d01/repository/tools/data/audit_p3_d05.py",
       "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "action": "ARCHIVE",
       "family": "p4-d01-evidence-fixture",
-      "reason": "Frozen repository/source evidence fixture copied by tests/evidence/test_p4_d01_evidence.py; preserve bytes for historical nodes and independent synthetic input for current refusal nodes according to its existing mixed partition.",
-      "status": "INSPECTED_MIXED_FIXTURE_CONSUMER",
+      "reason": "Native workbook, Parquet, resume, duplicate, settlement and exact numeric contracts retain public domain owners with caller-owned scopes. Historical data controllers and P4 fixtures are retired together. Inventory licensing uses declared facts only; absent authorization remains unknown.",
+      "status": "ARCHIVED_EXCLUSIVE_HISTORICAL",
       "purpose": "Source-separated PetroChina evidence audit. Run with Python -I -X utf8.",
       "fixtures": [],
       "test_functions": [],
@@ -1690,15 +1724,16 @@
       "source_decision_evidence": [],
       "consumers": [
         "tests/evidence/test_p4_d01_evidence.py"
-      ]
+      ],
+      "preservation_record_commit": "19ecad2fb17b6a47d8cba94c0b077de3a736681e"
     },
     {
       "source": "tests/fixtures/p4_d01/repository/tools/data/audit_p3_d06.py",
       "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "action": "ARCHIVE",
       "family": "p4-d01-evidence-fixture",
-      "reason": "Frozen repository/source evidence fixture copied by tests/evidence/test_p4_d01_evidence.py; preserve bytes for historical nodes and independent synthetic input for current refusal nodes according to its existing mixed partition.",
-      "status": "INSPECTED_MIXED_FIXTURE_CONSUMER",
+      "reason": "Native workbook, Parquet, resume, duplicate, settlement and exact numeric contracts retain public domain owners with caller-owned scopes. Historical data controllers and P4 fixtures are retired together. Inventory licensing uses declared facts only; absent authorization remains unknown.",
+      "status": "ARCHIVED_EXCLUSIVE_HISTORICAL",
       "purpose": "Aggregate-only retrospective CSI500 diagnostics; never publish vendor rows.\n\nRun with the existing environment: python -I -B -X utf8 tools/data/audit_p3_d06.py.\nPrice-basis mappings are supplier-table candidates, not HFQ/PIT certification.",
       "fixtures": [],
       "test_functions": [],
@@ -1712,7 +1747,8 @@
       "source_decision_evidence": [],
       "consumers": [
         "tests/evidence/test_p4_d01_evidence.py"
-      ]
+      ],
+      "preservation_record_commit": "19ecad2fb17b6a47d8cba94c0b077de3a736681e"
     },
     {
       "source": "tests/fixtures/p8_r11/README.md",
@@ -31052,10 +31088,10 @@
     {
       "source": "tests/research/test_research_data_discovery.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_all_obstructions_survive, test_catalog_aggregate_does_not_impersonate_partition, test_coverage_and_unknown_gaps, test_gaps_outside_requested_window_and_match_scope. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Native workbook, Parquet, resume, duplicate, settlement and exact numeric contracts retain public domain owners with caller-owned scopes. Historical data controllers and P4 fixtures are retired together. Inventory licensing uses declared facts only; absent authorization remains unknown.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "",
       "fixtures": [
         "asset"
@@ -31086,7 +31122,8 @@
           "lifecycle": "CORE"
         }
       ],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "19ecad2fb17b6a47d8cba94c0b077de3a736681e"
     },
     {
       "source": "tests/research/test_research_data_supply.py",
@@ -35822,10 +35859,10 @@
     {
       "source": "tests/test_p10_d02_market_differences.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_binary32_image_is_not_unit_certification, test_integer_quantization_does_not_claim_supplier_cause, test_scale_relationship_remains_unresolved, test_scientific_notation_not_confused_with_scale_or_precision. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Native workbook, Parquet, resume, duplicate, settlement and exact numeric contracts retain public domain owners with caller-owned scopes. Historical data controllers and P4 fixtures are retired together. Inventory licensing uses declared facts only; absent authorization remains unknown.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Synthetic regression cases for numeric signatures, not semantic certification.",
       "fixtures": [],
       "test_functions": [
@@ -35841,7 +35878,8 @@
       ],
       "fixture_dependencies": [],
       "source_decision_evidence": [],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "19ecad2fb17b6a47d8cba94c0b077de3a736681e"
     },
     {
       "source": "tests/test_p20_standard_study.py",

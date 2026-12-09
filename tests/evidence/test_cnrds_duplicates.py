@@ -1,3 +1,4 @@
+import factorlab.data.duplicate_evidence as audit
 """Synthetic tests for conservative duplicate handling."""
 import importlib.util
 import json
@@ -6,10 +7,6 @@ from pathlib import Path
 
 import pytest
 
-SCRIPT = Path(__file__).resolve().parents[2] / 'tools/data/cnrds_duplicate_audit.py'
-spec = importlib.util.spec_from_file_location('cnrds_duplicate_audit', SCRIPT)
-audit = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(audit)
 
 
 @pytest.mark.parametrize('left,right,expected,fields', [
@@ -40,7 +37,7 @@ def test_numeric_conflict_separated_from_missing_and_formatting(tmp_path):
     (tmp_path / 'candidate-lineage.jsonl').write_text('\n'.join(json.dumps(r) for r in rows), encoding='utf-8')
     (tmp_path / 'impact-summary.json').write_text(json.dumps({'duplicate_keys': 3}), encoding='utf-8')
     (tmp_path / 'input-manifest.json').write_text('{}', encoding='utf-8')
-    audit.summarize(SimpleNamespace(output=tmp_path, private_output=tmp_path, checkpoints=tmp_path))
+    audit.summarize(SimpleNamespace(output=tmp_path, private_output=tmp_path, checkpoints=tmp_path), partition_pattern="synthetic-*/2024-01.parquet")
     result = json.loads((tmp_path / 'impact-summary.json').read_text(encoding='utf-8'))
     assert result['keys_with_actual_nonempty_numeric_disagreement'] == 1
     assert result['keys_with_numeric_disagreement_and_identity_ambiguity'] == 1

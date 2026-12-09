@@ -1,3 +1,4 @@
+import factorlab.data.raw_comparison as audit
 """Synthetic audit regressions; no supplier data required."""
 from io import BytesIO
 import json
@@ -9,9 +10,10 @@ import tempfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / 'tools/data'))
-import audit_p3_d05 as audit
-import summarize_p3_d05_notices as notices
+from importlib.util import spec_from_file_location, module_from_spec
+_notice_spec = spec_from_file_location("notices", ROOT / "tools/data/summarize_p3_d05_notices.py")
+notices = module_from_spec(_notice_spec)
+_notice_spec.loader.exec_module(notices)
 import pandas as pd
 from factorlab.data.hub.contracts import QueryResult, SourceMetadata
 from factorlab.errors import DataQualityError
@@ -29,10 +31,12 @@ class AuditTests(unittest.TestCase):
     def test_one_ulp_is_not_silently_rounded_and_private_values_stay_private(self):
         public, private = audit.exact_differences(result([100.]), result([math.nextafter(100., math.inf)]))
         self.assertEqual(len(public), 1)
-        self.assertEqual(public[0]['ulps_at_csmar'], 1)
+        self.assertEqual(public[0]['ulps_at_left'], 1)
         self.assertGreater(public[0]['absolute_delta'], 0)
-        self.assertNotIn('csmar', public[0])
-        self.assertIn('csmar', private[0])
+        self.assertNotIn('left', public[0])
+        self.assertNotIn('right', public[0])
+        self.assertIn('left', private[0])
+        self.assertIn('right', private[0])
 
     def test_missing_amount_is_not_a_zero_value_or_arithmetic_delta(self):
         public, _ = audit.exact_differences(result([100.]), result([float('nan')]))
@@ -63,7 +67,7 @@ class AuditTests(unittest.TestCase):
                                                          'exported_at_utc': '2026-11-09T00:00:00Z'}))
             z.writestr(table + '/2019-01-01_2019-12-31.parquet', b'not read')
         with zipfile.ZipFile(stream) as z:
-            frame, binding = audit.archive_table(z, table)
+            frame, binding = audit.archive_table(z, table, start="2017-01-03", end="2018-12-28", symbol="601857.SH")
         self.assertEqual(frame.instrument.tolist(), ['601857.SH'])
         self.assertEqual(len(binding['members']), 1)
         self.assertTrue(binding['members'][0]['receipt_payload_hash_matches'])
@@ -71,9 +75,9 @@ class AuditTests(unittest.TestCase):
     def test_failed_quality_and_empty_factors_cannot_gain_raw_pass(self):
         checks = {k: {'status': 'PASS'} for k in ('coverage', 'duplicates', 'missing', 'ohlc', 'anomalies')}
         source = {'checks': checks, 'factors': []}
-        self.assertEqual(audit.raw_eligibility({'cs': source, 'bq': source}), 'UNKNOWN')
+        self.assertEqual(audit.raw_eligibility({'cs': source, 'bq': source}, required_factors={'RAW_MOM5'}, required_sources=2), 'UNKNOWN')
         checks['missing']['status'] = 'FAIL'
-        self.assertEqual(audit.raw_eligibility({'cs': source, 'bq': source}), 'FAIL')
+        self.assertEqual(audit.raw_eligibility({'cs': source, 'bq': source}, required_factors={'RAW_MOM5'}, required_sources=2), 'FAIL')
 
     def test_incomplete_official_pagination_does_not_prove_event_coverage(self):
         with tempfile.TemporaryDirectory() as directory:

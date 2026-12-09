@@ -1,3 +1,4 @@
+import factorlab.data.cash_action_evidence as audit
 """Synthetic arithmetic and existing vintage-selection contract checks."""
 import importlib.util
 from dataclasses import replace
@@ -8,9 +9,6 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'src'))
-spec = importlib.util.spec_from_file_location('audit_p3_d03', ROOT / 'tools/data/audit_p3_d03.py')
-audit = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(audit)
 
 from factorlab.data.corporate_actions.contracts import CorporateAction, EventCoverage, SourceSnapshot
 from factorlab.data.corporate_actions.validation import known_versions, timestamp, date
