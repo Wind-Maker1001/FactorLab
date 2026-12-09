@@ -58624,9 +58624,10 @@
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "b458f81fc589ff69ff003550d3bbd66448547cb3",
       "preservation": "RESEARCH_COMMITTED_PUSHED",
-      "public_removal": "RETAINED_PENDING_CONSUMER_CLOSURE",
+      "public_removal": "REMOVED_WORKTREE",
       "research_commit": "857fcc77b802df1a534e4d461597c793c5324c43",
-      "redistribution_review": "SOURCE_BODIES_REVIEWED_MIT_NO_EMBEDDED_PRIVATE_OBSERVATIONS_OR_VENDOR_DATA"
+      "redistribution_review": "SOURCE_BODIES_REVIEWED_MIT_NO_EMBEDDED_PRIVATE_OBSERVATIONS_OR_VENDOR_DATA",
+      "consumer_closure": "Tracked source/test/tool/CI search finds only internal validator -> P13 calibration -> P12 reference edges; all three controllers migrated jointly. Historical report commands require original checkout."
     },
     {
       "source": "tools/research/benchmark_p13_01.py",
@@ -58642,9 +58643,10 @@
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "cb90a81d9f1e6c521782b542981641e41c505681",
       "preservation": "RESEARCH_COMMITTED_PUSHED",
-      "public_removal": "RETAINED_PENDING_CONSUMER_CLOSURE",
+      "public_removal": "REMOVED_WORKTREE",
       "research_commit": "857fcc77b802df1a534e4d461597c793c5324c43",
-      "redistribution_review": "SOURCE_BODIES_REVIEWED_MIT_NO_EMBEDDED_PRIVATE_OBSERVATIONS_OR_VENDOR_DATA"
+      "redistribution_review": "SOURCE_BODIES_REVIEWED_MIT_NO_EMBEDDED_PRIVATE_OBSERVATIONS_OR_VENDOR_DATA",
+      "consumer_closure": "Tracked source/test/tool/CI search finds only internal validator -> P13 calibration -> P12 reference edges; all three controllers migrated jointly. Historical report commands require original checkout."
     },
     {
       "source": "tools/research/benchmark_p13_01_study.py",
@@ -60737,8 +60739,11 @@
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "8aad8cc7047acbec62ae6143be6c908d0c737ba6",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "180833000ce43173ef43b99f9098175b7e8a00c3",
+      "redistribution_review": "MIT_AUTHORED_NUMERICAL_DRIVER_NO_EXTERNAL_INPUT_PAYLOAD",
+      "consumer_closure": "Tracked source/test/tool/CI search finds only internal validator -> P13 calibration -> P12 reference edges; all three controllers migrated jointly. Historical report commands require original checkout."
     },
     {
       "source": "tools/research/validate_p23_04.py",

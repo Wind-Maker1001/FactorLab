@@ -1,5 +1,7 @@
 # Reproduce
 
+These are historical acceptance commands: run them in the original implementation checkout identified by the acceptance receipts, with separately authorized inputs. The covariance driver is preserved in FactorLab-Research `archives/engineering/integrated_research/P22/`; its P12/P13 calibration helpers are in `archives/engineering/research_workflows/`. Current public mathematical tests do not require these retired drivers.
+
 Use a fresh Python 3.13 or 3.14 environment. Install the repository's `dev`, `research`, `monte-carlo-native` and `cross-market` extras for the complete directed checks. The compiler extra is optional for production; omit it to exercise the warned centered reference. Set OMP/OPENBLAS/MKL/NUMEXPR thread counts to 1 for measurements.
 
 ```bash

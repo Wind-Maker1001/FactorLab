@@ -49999,24 +49999,28 @@
       "category": "HISTORICAL_ENGINEERING",
       "planned_action": "MIGRATE",
       "reason": "Completed fixed engineering measurement/acceptance; preserve its original checkout execution context.",
-      "bytes": 11861,
-      "physical_lines": 234,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 11861,
       "baseline_physical_lines": 234,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "research_commit": "857fcc77b802df1a534e4d461597c793c5324c43",
+      "destination": "archives/engineering/research_workflows/snapshot/tools/research/benchmark_p12_03.py"
     },
     {
       "path": "tools/research/benchmark_p13_01.py",
       "category": "HISTORICAL_ENGINEERING",
       "planned_action": "MIGRATE",
       "reason": "Completed fixed engineering measurement/acceptance; preserve its original checkout execution context.",
-      "bytes": 8955,
-      "physical_lines": 167,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 8955,
       "baseline_physical_lines": 167,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "research_commit": "857fcc77b802df1a534e4d461597c793c5324c43",
+      "destination": "archives/engineering/research_workflows/snapshot/tools/research/benchmark_p13_01.py"
     },
     {
       "path": "tools/research/benchmark_p13_01_study.py",
@@ -51633,12 +51637,14 @@
       "category": "HISTORICAL_ENGINEERING",
       "planned_action": "MIGRATE",
       "reason": "Completed fixed engineering measurement/acceptance; preserve its original checkout execution context.",
-      "bytes": 13129,
-      "physical_lines": 266,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 13129,
       "baseline_physical_lines": 266,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "research_commit": "180833000ce43173ef43b99f9098175b7e8a00c3",
+      "destination": "archives/engineering/integrated_research/P22/snapshot/tools/research/validate_p22_r01_010.py"
     },
     {
       "path": "tools/research/validate_p23_04.py",
@@ -52372,8 +52378,8 @@
   },
   "unreviewed_count": 648,
   "counts_by_presence": {
-    "BASELINE_RETAINED": 3831,
-    "REMOVED_RESEARCH_COMMITTED_PUSHED": 445,
+    "BASELINE_RETAINED": 3828,
+    "REMOVED_RESEARCH_COMMITTED_PUSHED": 448,
     "NEW": 10
   }
 }
