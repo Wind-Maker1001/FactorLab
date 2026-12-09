@@ -2798,6 +2798,12 @@
         "docs/validation/p21-03/performance-100000.json"
       ],
       "validation": "Original Git objects readable; original and current file versions written and byte-compared in exclusive local archive before removal. Scoped source/test/tool searches found no dossier reader. Existing lifecycle/controller extraction complete. Result payloads restricted locally; no current runtime or assertion changes and no redundant tests."
+    },
+    {
+      "project": "colab-consumer-closure",
+      "preservation_record_commit": "c473802f67476cb0f2ac22553e8c0e16da61ad42",
+      "public_removed": [],
+      "validation": "Agent18 current benchmark and launcher regressions passed. Generic owner callable equivalence inspected; operational launchers and registered resources retained."
     }
   ],
   "incremental_delivered_inventory": {

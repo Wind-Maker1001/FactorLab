@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
-from factorlab.experiments.mc_colab_benchmark import (
+from factorlab.experiments.monte_carlo_benchmark import (
     compare_studies, cu_cost, performance_comparison, run_study, write_json,
 )
 

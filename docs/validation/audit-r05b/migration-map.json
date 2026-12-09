@@ -32054,7 +32054,7 @@
     {
       "source": "src/factorlab/experiments/mc_colab_benchmark.py",
       "family": "heterogeneous-mc-benchmark",
-      "action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
+      "action": "SPLIT",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Extract make_inputs (68-80), point_statistics (93-102), AND generic run_study (294-364) callable closure, including worker/resource/validation/launch helpers actually used, into public benchmark workload machinery. research_batch imports helpers at 64 and run_study at 258, executes registered benchmark from installed resources at 259-268. Archive concrete fixed study configs, dated comparison/report shell and original snapshot. Keep public Colab controller/resources and builder resource copying contract; archive-only run_study would BREAK registered benchmark.",
@@ -32180,8 +32180,12 @@
       "source_blob": "9bf452cc8d494d376b40d40b5ff44e4027fce649",
       "bytes": 24102,
       "physical_lines": 479,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation_record_commit": "c473802f67476cb0f2ac22553e8c0e16da61ad42",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-colab-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current benchmark launcher uses existing generic owner. Duplicate legacy benchmark and fixed campaign report retired; registered profiles, controller, workers and resource capabilities retained."
     },
     {
       "source": "src/factorlab/experiments/mc_grid_tail_convergence.py",
@@ -61721,7 +61725,7 @@
       "purpose": "Publish compact measured evidence and Markdown tables from completed studies.",
       "physical_lines": 113,
       "bytes": 7460,
-      "action": "MIGRATE",
+      "action": "SPLIT",
       "category": "HISTORICAL_RESEARCH",
       "family": "monte_carlo/colab",
       "destination": "projects/monte_carlo/colab/snapshot/tools/research/report_mc_colab_benchmark.py",
@@ -61729,8 +61733,12 @@
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "0f5959268e25e73dc0664c1ecfc3254266afb277",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation_record_commit": "c473802f67476cb0f2ac22553e8c0e16da61ad42",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-colab-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current benchmark launcher uses existing generic owner. Duplicate legacy benchmark and fixed campaign report retired; registered profiles, controller, workers and resource capabilities retained."
     },
     {
       "source": "tools/research/report_p16_accounts.py",
@@ -62180,7 +62188,7 @@
       "purpose": "Run MC-COLAB-02 locally or in a Colab terminal with an identical configuration.",
       "physical_lines": 52,
       "bytes": 2333,
-      "action": "MIGRATE",
+      "action": "SPLIT",
       "category": "HISTORICAL_RESEARCH",
       "family": "monte_carlo/colab",
       "destination": "projects/monte_carlo/colab/snapshot/tools/research/run_mc_colab_benchmark.py",
@@ -62188,8 +62196,12 @@
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "74d4adcd3f45e3724f18f603a10d465cea34b5ec",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation_record_commit": "c473802f67476cb0f2ac22553e8c0e16da61ad42",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-colab-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current benchmark launcher uses existing generic owner. Duplicate legacy benchmark and fixed campaign report retired; registered profiles, controller, workers and resource capabilities retained."
     },
     {
       "source": "tools/research/run_mc_grid_tail_convergence.py",

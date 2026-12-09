@@ -273,3 +273,5 @@ Fixed MC capacity runner, finite parameter enumeration, cell campaign orchestrat
 Intermediate committed research wheel validated outside checkout in an isolated environment without PYTHONPATH: all five console entrypoints, three maintenance providers and packaged Colab/build resources loaded. Actual isolated study subprocess/RSS/rejection test passed. Final ordinary-wheel validation follows remaining source closures.
 
 模型及实证输入历史结果 27 项按受限本地归档和原 Git 对象保全后迁出；原版及当前文档版本均保留。科研仓库仅接收保全元数据，不上传账户观测或账户派生金额。当前扩展时段运行时和金融安全测试保持不变。
+
+Current benchmark launcher uses existing generic owner. Duplicate legacy benchmark and fixed campaign report retired; registered profiles, controller, workers and resource capabilities retained.

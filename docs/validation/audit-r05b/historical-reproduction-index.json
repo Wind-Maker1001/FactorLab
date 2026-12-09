@@ -20804,6 +20804,29 @@
         }
       ],
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    {
+      "project": "colab-consumer-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "src/factorlab/experiments/mc_colab_benchmark.py",
+          "source_commit": "d202eb2b75a30f50d234d568dd39211b4ba646ad",
+          "source_blob": "9bf452cc8d494d376b40d40b5ff44e4027fce649"
+        },
+        {
+          "source": "tools/research/report_mc_colab_benchmark.py",
+          "source_commit": "d202eb2b75a30f50d234d568dd39211b4ba646ad",
+          "source_blob": "0f5959268e25e73dc0664c1ecfc3254266afb277"
+        },
+        {
+          "source": "tools/research/run_mc_colab_benchmark.py",
+          "source_commit": "d202eb2b75a30f50d234d568dd39211b4ba646ad",
+          "source_blob": "74d4adcd3f45e3724f18f603a10d465cea34b5ec"
+        }
+      ],
+      "preservation_record_commit": "c473802f67476cb0f2ac22553e8c0e16da61ad42",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-colab-final-preservation"
     }
   ]
 }
