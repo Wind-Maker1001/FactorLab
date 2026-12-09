@@ -4649,6 +4649,38 @@
         "src/factorlab/validation/walk_forward.py"
       ],
       "evidence": "Directory and shared consumer closure resolves current public source ownership without re-running unaffected tests."
+    },
+    {
+      "paths": [
+        "tools/research/run_cross_sectional_benchmarks.py",
+        "tools/research/run_cross_sectional_bh.py",
+        "tools/research/run_cross_sectional_diagnostics.py",
+        "tools/research/run_p16_basis_registered.py",
+        "tools/research/run_cross_sectional_factor_research.py",
+        "tools/research/run_real_pairs.py",
+        "tools/research/run_exploratory_real.py",
+        "src/factorlab/strategies/exploratory_real.py",
+        "configs/research/csi500_5y.yaml",
+        "configs/research/csi500_local_smoke.yaml",
+        "configs/research/csi500_smoke.yaml",
+        "src/factorlab/exploratory/__init__.py",
+        "src/factorlab/exploratory/__main__.py",
+        "src/factorlab/exploratory/contract.py",
+        "src/factorlab/exploratory/factor_discovery/__init__.py",
+        "src/factorlab/exploratory/factor_discovery/engine.py",
+        "src/factorlab/exploratory/factor_discovery/publication.py",
+        "src/factorlab/exploratory/factor_discovery/receipts.py",
+        "src/factorlab/exploratory/factor_discovery/report.py",
+        "src/factorlab/exploratory/publication.py",
+        "src/factorlab/exploratory/report.py",
+        "src/factorlab/exploratory/runner.py",
+        "src/factorlab/exploratory/scenario.py",
+        "src/factorlab/exploratory/statistical_audit/__init__.py",
+        "src/factorlab/exploratory/statistical_audit/quintiles.py",
+        "src/factorlab/exploratory/statistical_audit/schemas.py",
+        "src/factorlab/exploratory/statistical_audit/statistics.py"
+      ],
+      "evidence": "Current explicit-input and already-extracted exploratory ownership resolved from established consumer closures; BH summary now reports the caller gross already used by execution."
     }
   ],
   "installed_validation": [

@@ -510,39 +510,39 @@
     },
     {
       "path": "configs/research/csi500_5y.yaml",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current explicit software/protocol configuration template, not completed historical research evidence. Smoke declares no financial conclusion; local template requires genuine PIT/security inputs; five-year protocol identity is part of current CSMAR fingerprint and installed software contract.",
       "bytes": 4863,
       "physical_lines": 235,
       "baseline_bytes": 4863,
       "baseline_physical_lines": 235,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "configs/research/csi500_local_smoke.yaml",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current explicit software/protocol configuration template, not completed historical research evidence. Smoke declares no financial conclusion; local template requires genuine PIT/security inputs; five-year protocol identity is part of current CSMAR fingerprint and installed software contract.",
       "bytes": 1457,
       "physical_lines": 69,
       "baseline_bytes": 1457,
       "baseline_physical_lines": 69,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "configs/research/csi500_smoke.yaml",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current explicit software/protocol configuration template, not completed historical research evidence. Smoke declares no financial conclusion; local template requires genuine PIT/security inputs; five-year protocol identity is part of current CSMAR fingerprint and installed software contract.",
       "bytes": 4758,
       "physical_lines": 233,
       "baseline_bytes": 4758,
       "baseline_physical_lines": 233,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "configs/research/grid_scan_batch_example.json",
@@ -31870,27 +31870,27 @@
     },
     {
       "path": "src/factorlab/exploratory/__init__.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current caller-input exploratory orchestration, publication/receipt, discovery and statistical numerical primitives remain after delivered campaign/symbol/expected-identity extraction. Current synthetic boundary and registered research consumers retain nonadmission, causal scope, independently declared identity and numerical contracts; fixed historical delivery tests/configs are separate preservation assets.",
       "bytes": 63,
       "physical_lines": 1,
       "baseline_bytes": 63,
       "baseline_physical_lines": 1,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "src/factorlab/exploratory/__main__.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current caller-input exploratory orchestration, publication/receipt, discovery and statistical numerical primitives remain after delivered campaign/symbol/expected-identity extraction. Current synthetic boundary and registered research consumers retain nonadmission, causal scope, independently declared identity and numerical contracts; fixed historical delivery tests/configs are separate preservation assets.",
       "bytes": 1536,
       "physical_lines": 48,
       "baseline_bytes": 1536,
       "baseline_physical_lines": 48,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "src/factorlab/exploratory/acquire.py",
@@ -31906,27 +31906,27 @@
     },
     {
       "path": "src/factorlab/exploratory/contract.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current caller-input exploratory orchestration, publication/receipt, discovery and statistical numerical primitives remain after delivered campaign/symbol/expected-identity extraction. Current synthetic boundary and registered research consumers retain nonadmission, causal scope, independently declared identity and numerical contracts; fixed historical delivery tests/configs are separate preservation assets.",
       "bytes": 13414,
       "physical_lines": 324,
       "baseline_bytes": 13414,
       "baseline_physical_lines": 324,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "src/factorlab/exploratory/factor_discovery/__init__.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current caller-input exploratory orchestration, publication/receipt, discovery and statistical numerical primitives remain after delivered campaign/symbol/expected-identity extraction. Current synthetic boundary and registered research consumers retain nonadmission, causal scope, independently declared identity and numerical contracts; fixed historical delivery tests/configs are separate preservation assets.",
       "bytes": 83,
       "physical_lines": 1,
       "baseline_bytes": 83,
       "baseline_physical_lines": 1,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "src/factorlab/exploratory/factor_discovery/__main__.py",
@@ -31954,15 +31954,15 @@
     },
     {
       "path": "src/factorlab/exploratory/factor_discovery/engine.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current caller-input exploratory orchestration, publication/receipt, discovery and statistical numerical primitives remain after delivered campaign/symbol/expected-identity extraction. Current synthetic boundary and registered research consumers retain nonadmission, causal scope, independently declared identity and numerical contracts; fixed historical delivery tests/configs are separate preservation assets.",
       "bytes": 531,
       "physical_lines": 27,
       "baseline_bytes": 531,
       "baseline_physical_lines": 27,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "src/factorlab/exploratory/factor_discovery/evaluation.py",
@@ -32002,27 +32002,27 @@
     },
     {
       "path": "src/factorlab/exploratory/factor_discovery/publication.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current caller-input exploratory orchestration, publication/receipt, discovery and statistical numerical primitives remain after delivered campaign/symbol/expected-identity extraction. Current synthetic boundary and registered research consumers retain nonadmission, causal scope, independently declared identity and numerical contracts; fixed historical delivery tests/configs are separate preservation assets.",
       "bytes": 5632,
       "physical_lines": 192,
       "baseline_bytes": 5632,
       "baseline_physical_lines": 192,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "src/factorlab/exploratory/factor_discovery/receipts.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current caller-input exploratory orchestration, publication/receipt, discovery and statistical numerical primitives remain after delivered campaign/symbol/expected-identity extraction. Current synthetic boundary and registered research consumers retain nonadmission, causal scope, independently declared identity and numerical contracts; fixed historical delivery tests/configs are separate preservation assets.",
       "bytes": 5403,
       "physical_lines": 164,
       "baseline_bytes": 5403,
       "baseline_physical_lines": 164,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "src/factorlab/exploratory/factor_discovery/redundancy.py",
@@ -32038,15 +32038,15 @@
     },
     {
       "path": "src/factorlab/exploratory/factor_discovery/report.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current caller-input exploratory orchestration, publication/receipt, discovery and statistical numerical primitives remain after delivered campaign/symbol/expected-identity extraction. Current synthetic boundary and registered research consumers retain nonadmission, causal scope, independently declared identity and numerical contracts; fixed historical delivery tests/configs are separate preservation assets.",
       "bytes": 9360,
       "physical_lines": 170,
       "baseline_bytes": 9360,
       "baseline_physical_lines": 170,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "src/factorlab/exploratory/factor_discovery/runner.py",
@@ -32086,63 +32086,63 @@
     },
     {
       "path": "src/factorlab/exploratory/publication.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current caller-input exploratory orchestration, publication/receipt, discovery and statistical numerical primitives remain after delivered campaign/symbol/expected-identity extraction. Current synthetic boundary and registered research consumers retain nonadmission, causal scope, independently declared identity and numerical contracts; fixed historical delivery tests/configs are separate preservation assets.",
       "bytes": 7649,
       "physical_lines": 218,
       "baseline_bytes": 7649,
       "baseline_physical_lines": 218,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "src/factorlab/exploratory/report.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current caller-input exploratory orchestration, publication/receipt, discovery and statistical numerical primitives remain after delivered campaign/symbol/expected-identity extraction. Current synthetic boundary and registered research consumers retain nonadmission, causal scope, independently declared identity and numerical contracts; fixed historical delivery tests/configs are separate preservation assets.",
       "bytes": 31853,
       "physical_lines": 669,
       "baseline_bytes": 31853,
       "baseline_physical_lines": 669,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "src/factorlab/exploratory/runner.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current caller-input exploratory orchestration, publication/receipt, discovery and statistical numerical primitives remain after delivered campaign/symbol/expected-identity extraction. Current synthetic boundary and registered research consumers retain nonadmission, causal scope, independently declared identity and numerical contracts; fixed historical delivery tests/configs are separate preservation assets.",
       "bytes": 29477,
       "physical_lines": 748,
       "baseline_bytes": 29477,
       "baseline_physical_lines": 748,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "src/factorlab/exploratory/scenario.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current caller-input exploratory orchestration, publication/receipt, discovery and statistical numerical primitives remain after delivered campaign/symbol/expected-identity extraction. Current synthetic boundary and registered research consumers retain nonadmission, causal scope, independently declared identity and numerical contracts; fixed historical delivery tests/configs are separate preservation assets.",
       "bytes": 16198,
       "physical_lines": 295,
       "baseline_bytes": 16198,
       "baseline_physical_lines": 295,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "src/factorlab/exploratory/statistical_audit/__init__.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current caller-input exploratory orchestration, publication/receipt, discovery and statistical numerical primitives remain after delivered campaign/symbol/expected-identity extraction. Current synthetic boundary and registered research consumers retain nonadmission, causal scope, independently declared identity and numerical contracts; fixed historical delivery tests/configs are separate preservation assets.",
       "bytes": 82,
       "physical_lines": 1,
       "baseline_bytes": 82,
       "baseline_physical_lines": 1,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "src/factorlab/exploratory/statistical_audit/__main__.py",
@@ -32182,15 +32182,15 @@
     },
     {
       "path": "src/factorlab/exploratory/statistical_audit/quintiles.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current caller-input exploratory orchestration, publication/receipt, discovery and statistical numerical primitives remain after delivered campaign/symbol/expected-identity extraction. Current synthetic boundary and registered research consumers retain nonadmission, causal scope, independently declared identity and numerical contracts; fixed historical delivery tests/configs are separate preservation assets.",
       "bytes": 5742,
       "physical_lines": 135,
       "baseline_bytes": 5742,
       "baseline_physical_lines": 135,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "src/factorlab/exploratory/statistical_audit/report.py",
@@ -32206,27 +32206,27 @@
     },
     {
       "path": "src/factorlab/exploratory/statistical_audit/schemas.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current caller-input exploratory orchestration, publication/receipt, discovery and statistical numerical primitives remain after delivered campaign/symbol/expected-identity extraction. Current synthetic boundary and registered research consumers retain nonadmission, causal scope, independently declared identity and numerical contracts; fixed historical delivery tests/configs are separate preservation assets.",
       "bytes": 2068,
       "physical_lines": 20,
       "baseline_bytes": 2068,
       "baseline_physical_lines": 20,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "src/factorlab/exploratory/statistical_audit/statistics.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current caller-input exploratory orchestration, publication/receipt, discovery and statistical numerical primitives remain after delivered campaign/symbol/expected-identity extraction. Current synthetic boundary and registered research consumers retain nonadmission, causal scope, independently declared identity and numerical contracts; fixed historical delivery tests/configs are separate preservation assets.",
       "bytes": 11205,
       "physical_lines": 308,
       "baseline_bytes": 11205,
       "baseline_physical_lines": 308,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "src/factorlab/factors/__init__.py",
@@ -37567,15 +37567,15 @@
     },
     {
       "path": "src/factorlab/strategies/exploratory_real.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current documented explicit-input CLI and its package owner retain caller-owned research capability; source admission and blocked formal financial qualification remain unchanged. Historical example definitions are recovered from original Git rather than implicitly loaded.",
       "bytes": 9706,
       "physical_lines": 163,
       "baseline_bytes": 9706,
       "baseline_physical_lines": 163,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "src/factorlab/strategies/funding_carry_runtime.py",
@@ -55267,51 +55267,51 @@
     },
     {
       "path": "tools/research/run_cross_sectional_benchmarks.py",
-      "category": "HISTORICAL_RESEARCH",
-      "planned_action": "MIGRATE",
-      "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current explicit config/data/factor-root/output CLI executes matched dynamic benchmarks using caller scope, eligibility, target gross, validation locks and cost cases; independently audited reusable execution capability, not a controller bound to one historical campaign.",
       "bytes": 3594,
       "physical_lines": 64,
       "baseline_bytes": 3594,
       "baseline_physical_lines": 64,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tools/research/run_cross_sectional_bh.py",
-      "category": "HISTORICAL_RESEARCH",
-      "planned_action": "MIGRATE",
-      "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current explicit config/data/factor-root/output CLI evaluates fold-start fixed-membership BH-A/B lifecycle policies with caller gross, costs and capital, complete held-history checks and independent accounting audits. Report initial_gross must reflect caller target_gross, not the stale historical 0.8 literal.",
       "bytes": 4566,
       "physical_lines": 78,
       "baseline_bytes": 4566,
       "baseline_physical_lines": 78,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tools/research/run_cross_sectional_diagnostics.py",
-      "category": "HISTORICAL_RESEARCH",
-      "planned_action": "MIGRATE",
-      "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current caller-root/config-driven descriptive mechanism diagnostic CLI selects tracks from validation-completed economic records and evaluates fold test windows without replacing frozen finalists; generic input schema and descriptive inference boundary are current capability, not a fixed historical inventory.",
       "bytes": 5876,
       "physical_lines": 102,
       "baseline_bytes": 5876,
       "baseline_physical_lines": 102,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tools/research/run_cross_sectional_factor_research.py",
-      "category": "HISTORICAL_RESEARCH",
-      "planned_action": "MIGRATE",
-      "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current documented explicit-input CLI and its package owner retain caller-owned research capability; source admission and blocked formal financial qualification remain unchanged. Historical example definitions are recovered from original Git rather than implicitly loaded.",
       "bytes": 278,
       "physical_lines": 11,
       "baseline_bytes": 278,
       "baseline_physical_lines": 11,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tools/research/run_cross_sectional_remediation.py",
@@ -55360,15 +55360,15 @@
     },
     {
       "path": "tools/research/run_exploratory_real.py",
-      "category": "HISTORICAL_RESEARCH",
-      "planned_action": "MIGRATE",
-      "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current documented explicit-input CLI and its package owner retain caller-owned research capability; source admission and blocked formal financial qualification remain unchanged. Historical example definitions are recovered from original Git rather than implicitly loaded.",
       "bytes": 301,
       "physical_lines": 9,
       "baseline_bytes": 301,
       "baseline_physical_lines": 9,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tools/research/run_external_strategy_validation.py",
@@ -55654,15 +55654,15 @@
     },
     {
       "path": "tools/research/run_p16_basis_registered.py",
-      "category": "HISTORICAL_RESEARCH",
-      "planned_action": "MIGRATE",
-      "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current explicit definitions/output CLI verifies caller source-binding hashes then executes caller manifest tasks through run_registered with their exact definition, data and commit. P16 label and fixed CPU worker budget do not bind it to a historical bundle or make source admission a financial authorization.",
       "bytes": 1475,
       "physical_lines": 36,
       "baseline_bytes": 1475,
       "baseline_physical_lines": 36,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tools/research/run_p16_liquidity_carry.py",
@@ -55828,15 +55828,15 @@
     },
     {
       "path": "tools/research/run_real_pairs.py",
-      "category": "HISTORICAL_RESEARCH",
-      "planned_action": "MIGRATE",
-      "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current documented explicit-input CLI and its package owner retain caller-owned research capability; source admission and blocked formal financial qualification remain unchanged. Historical example definitions are recovered from original Git rather than implicitly loaded.",
       "bytes": 282,
       "physical_lines": 10,
       "baseline_bytes": 282,
       "baseline_physical_lines": 10,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tools/research/run_real_strategy_comparison.py",
@@ -56935,8 +56935,7 @@
     "UNREVIEWED": 199,
     "HISTORICAL_ENGINEERING": 9,
     "CORE": 500,
-    "REPRODUCTION_ONLY": 20,
-    "PUBLIC_RESEARCH_INFRASTRUCTURE": 185,
+    "PUBLIC_RESEARCH_INFRASTRUCTURE": 212,
     "CURRENT_SOFTWARE_TEST": 935,
     "PUBLIC_FINANCIAL_DOMAIN": 136,
     "ACTIVE_OPERATION_TOOL": 171,
@@ -56944,7 +56943,7 @@
     "CURRENT_TEST_SUPPORT": 11,
     "UNRESOLVED": 63,
     "MIXED_CURRENT_AND_HISTORICAL": 16,
-    "HISTORICAL_RESEARCH": 32,
+    "HISTORICAL_RESEARCH": 25,
     "CURRENT_TEST_RESOURCE": 9,
     "CURRENT_NUMERICAL_ORACLE": 95,
     "TEST_CHECKOUT_POLICY": 4,
@@ -56954,9 +56953,8 @@
   },
   "counts_by_planned_action": {
     "REVIEW": 262,
-    "MIGRATE": 19,
-    "KEEP": 2095,
-    "ARCHIVE": 20,
+    "MIGRATE": 12,
+    "KEEP": 2122,
     "FOLLOW_CONSUMERS": 42,
     "SPLIT": 16
   },
