@@ -301,3 +301,5 @@ Distribution scanning no longer permits the retired P4 historical input exceptio
 Caller-owned FIFO attribution, causal quote scheduling and registered model admission remain current public infrastructure. Saved campaign classifications corrected to actual executable ownership without financial behavior changes.
 
 Historical fixed-income preparation and completed P22 dossiers retire with original and current versions preserved. Current workflow uses independently constructed synthetic calendar, curves, bonds and source-neutral incomplete candidates, retaining every financial, input-admission, no-valuation and Tracker assertion without supplier authorization claims.
+
+Fixed empirical study, lifecycle reproduction, funding benchmark campaign and weekend driver slices retire with complete original modules preserved. Generic financial calculations, account lifecycle and current synthetic safety assertions remain in their existing owners.

@@ -3175,6 +3175,12 @@
         "docs/validation/p22-07/MCP_CONTRACT.md"
       ],
       "validation": "All six fixed-income workflow tests passed in3.13s. Scoped current source, test and launcher consumers closed; no redundant dossier-only tests."
+    },
+    {
+      "project": "grid-residual-closure",
+      "preservation_record_commit": "6611efe8795eb561ed7a59a03f722885c223cd57",
+      "public_removed": [],
+      "validation": "21 empirical, lifecycle, funding-benchmark and weekend tests passed in the configured environment."
     }
   ],
   "incremental_delivered_inventory": {

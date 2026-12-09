@@ -28705,7 +28705,7 @@
     {
       "source": "src/factorlab/experiments/grid_empirical.py",
       "family": "grid-paper-scenarios",
-      "action": "ARCHIVE",
+      "action": "SPLIT",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -28800,8 +28800,12 @@
       "source_blob": "c53b7536b46877421a99933285844f75a63b6a93",
       "bytes": 11373,
       "physical_lines": 184,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation_record_commit": "6611efe8795eb561ed7a59a03f722885c223cd57",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-residual-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Fixed empirical study, lifecycle reproduction, funding benchmark campaign and weekend driver slices retire with complete original modules preserved. Generic financial calculations, account lifecycle and current synthetic safety assertions remain in their existing owners."
     },
     {
       "source": "src/factorlab/experiments/grid_execution_audit.py",
@@ -30121,7 +30125,7 @@
     {
       "source": "src/factorlab/experiments/grid_funding_benchmark.py",
       "family": "grid-paper-scenarios",
-      "action": "ARCHIVE",
+      "action": "SPLIT",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -30155,8 +30159,12 @@
       "source_blob": "062b59e14140f081d0cd62fbf0894493495b5eac",
       "bytes": 5888,
       "physical_lines": 110,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation_record_commit": "6611efe8795eb561ed7a59a03f722885c223cd57",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-residual-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Fixed empirical study, lifecycle reproduction, funding benchmark campaign and weekend driver slices retire with complete original modules preserved. Generic financial calculations, account lifecycle and current synthetic safety assertions remain in their existing owners."
     },
     {
       "source": "src/factorlab/experiments/grid_independent.py",
@@ -30307,7 +30315,7 @@
     {
       "source": "src/factorlab/experiments/grid_lifecycle.py",
       "family": "grid-paper-scenarios",
-      "action": "ARCHIVE",
+      "action": "SPLIT",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -30357,8 +30365,12 @@
       "source_blob": "e345e642e642e5a51934e3c79fcb123851ab21a8",
       "bytes": 8165,
       "physical_lines": 153,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation_record_commit": "6611efe8795eb561ed7a59a03f722885c223cd57",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-residual-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Fixed empirical study, lifecycle reproduction, funding benchmark campaign and weekend driver slices retire with complete original modules preserved. Generic financial calculations, account lifecycle and current synthetic safety assertions remain in their existing owners."
     },
     {
       "source": "src/factorlab/experiments/grid_monte_carlo.py",
@@ -31570,7 +31582,7 @@
     {
       "source": "src/factorlab/experiments/grid_weekend.py",
       "family": "grid-paper-scenarios",
-      "action": "ARCHIVE",
+      "action": "SPLIT",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -31629,8 +31641,12 @@
       "source_blob": "5c52be523570c021f10d1abd1072a3f588951120",
       "bytes": 16540,
       "physical_lines": 281,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation_record_commit": "6611efe8795eb561ed7a59a03f722885c223cd57",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-residual-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Fixed empirical study, lifecycle reproduction, funding benchmark campaign and weekend driver slices retire with complete original modules preserved. Generic financial calculations, account lifecycle and current synthetic safety assertions remain in their existing owners."
     },
     {
       "source": "src/factorlab/experiments/lifecycle.py",

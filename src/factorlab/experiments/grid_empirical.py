@@ -1,16 +1,11 @@
 """Bounded fixed-parameter hourly study using the unified Paper research runner."""
-from dataclasses import replace
 import hashlib
 import json
 from pathlib import Path
-from time import perf_counter
 
 import pandas as pd
 
-from factorlab.experiments.grid_paper import D, _write, run_experiment
-from factorlab.strategies.grid import GridConfig
-from factorlab.strategies.grid_execution import GridRules
-from factorlab.trading.contracts import Market
+from factorlab.experiments.grid_paper import D
 from factorlab.trading.storage import PaperStore
 
 
@@ -136,49 +131,3 @@ def funding_sensitivity(directory, funding):
                 interpretation='conditional quantity*event_mark*rate; not Paper-booked; Special rules unverified')
 
 
-def run_study(output, *, snapshot, funding_snapshot, config_path, rules_path):
-    started = perf_counter()
-    bars, identity = load_hourly(snapshot)
-    config = GridConfig(**json.loads(Path(config_path).read_text(encoding='utf-8')))
-    rules = GridRules(**{k: D(v) for k, v in json.loads(Path(rules_path).read_text(encoding='utf-8')).items()})
-    funding_snapshot = Path(funding_snapshot)
-    fm = json.loads((funding_snapshot/'manifest.json').read_text(encoding='utf-8'))
-    funding = pd.read_parquet(funding_snapshot/fm['tables']['funding']['path'],
-                             columns=['funding_time', 'funding_rate', 'mark_price', 'rate_type'])
-    begin = pd.Timestamp(bars[0]['time'])
-    end = pd.Timestamp(bars[-1]['time']) + pd.Timedelta(hours=1)
-    funding = funding.loc[(funding.funding_time >= begin) & (funding.funding_time < end)]
-    output = Path(output)
-    output.mkdir(parents=True, exist_ok=False)
-    _write(output/'data-identity.json', identity | dict(funding_version=fm['data_version'],
-        funding_events=len(funding), funding_types=funding.rate_type.value_counts().to_dict()))
-    rows = []
-    windows = [('full', bars)] + [(name, bars[i*len(bars)//3:(i+1)*len(bars)//3])
-                                 for i, name in enumerate(('early', 'middle', 'late'))]
-    for window, sample in windows:
-        for scenario, (fee, slip) in COSTS.items():
-            if window != 'full' and scenario != 'base':
-                continue
-            for arm in ARMS:
-                directory = output/window/scenario/arm
-                settings = replace(config, mode=arm if arm in ARMS[2:] else 'arithmetic',
-                                   fee_bps=fee, slippage_bps=slip)
-                run_experiment(directory, bars=sample, config=settings, rules=rules,
-                    capital=1000, fee_rate=D(fee)/10000, slippage=D(slip)/10000,
-                    participation=D('.01'), interval='1h', market=Market.BINANCE_USDM,
-                    instrument_id=identity['instrument_id'], data_identity=identity,
-                    no_trade=arm=='no-trade', buy_hold=arm=='buy-hold')
-                metrics = summarize(directory)
-                fs = funding.loc[(funding.funding_time >= pd.Timestamp(sample[0]['time'])) &
-                    (funding.funding_time < pd.Timestamp(sample[-1]['time'])+pd.Timedelta(hours=1))]
-                sensitivity = funding_sensitivity(directory, fs)
-                _write(directory/'core.json', metrics | dict(funding_sensitivity=sensitivity))
-                rows.append(dict(window=window, scenario=scenario, arm=arm, **metrics,
-                                 **{k:v for k,v in sensitivity.items() if k!='interpretation'}))
-                print(f'{window}/{scenario}/{arm}: {metrics["final_equity"]:.9f}', flush=True)
-    table = pd.DataFrame(rows)
-    table.to_csv(output/'summary.csv', index=False)
-    _write(output/'study.json', dict(status='P7_R02_EMPIRICAL_BASELINE_COMPLETED',
-        wall_seconds=perf_counter()-started, runs=len(rows), parameters_selected=False,
-        boundaries=['NO LIVE MONEY', 'PIT_UNVERIFIED', 'HFQ_UNVERIFIED', 'FORMAL_ADMISSION_BLOCKED']))
-    return table

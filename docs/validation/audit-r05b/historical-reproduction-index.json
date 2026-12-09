@@ -22570,6 +22570,34 @@
       ],
       "preservation_record_commit": "c2ea7818d2138eb1ed10dab0a91c3016e6f51025",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-fixed-income-final-preservation"
+    },
+    {
+      "project": "grid-residual-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "src/factorlab/experiments/grid_empirical.py",
+          "source_commit": "c9357e077bc538ee7acd6558bda094b38ed7d5a3",
+          "source_blob": "c53b7536b46877421a99933285844f75a63b6a93"
+        },
+        {
+          "source": "src/factorlab/experiments/grid_lifecycle.py",
+          "source_commit": "c9357e077bc538ee7acd6558bda094b38ed7d5a3",
+          "source_blob": "e345e642e642e5a51934e3c79fcb123851ab21a8"
+        },
+        {
+          "source": "src/factorlab/experiments/grid_funding_benchmark.py",
+          "source_commit": "c9357e077bc538ee7acd6558bda094b38ed7d5a3",
+          "source_blob": "062b59e14140f081d0cd62fbf0894493495b5eac"
+        },
+        {
+          "source": "src/factorlab/experiments/grid_weekend.py",
+          "source_commit": "c9357e077bc538ee7acd6558bda094b38ed7d5a3",
+          "source_blob": "5c52be523570c021f10d1abd1072a3f588951120"
+        }
+      ],
+      "preservation_record_commit": "6611efe8795eb561ed7a59a03f722885c223cd57",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-residual-preservation"
     }
   ]
 }

@@ -1,17 +1,12 @@
 """Predeclared lifecycle diagnosis on the reused hourly Paper sample."""
 from collections import deque
-from dataclasses import replace
 import json
 from pathlib import Path
-from time import perf_counter
 
 import pandas as pd
 
-from factorlab.experiments.grid_empirical import load_hourly, summarize
-from factorlab.experiments.grid_paper import D, _write, run_experiment
-from factorlab.strategies.grid import GridConfig
-from factorlab.strategies.grid_execution import GridRules
-from factorlab.trading.contracts import Market
+from factorlab.experiments.grid_empirical import summarize
+from factorlab.experiments.grid_paper import D
 
 
 def lifecycle_metrics(directory):
@@ -72,82 +67,5 @@ def lifecycle_metrics(directory):
         exposure_status='EXPOSURE_NOT_MATCHED')
 
 
-def reproduce_accounts(study, output, *, snapshot):
-    """Replay the three distinct active lifecycle paths, comparing economic outputs."""
-    bars, identity = load_hourly(snapshot)
-    study, output = Path(study), Path(output)
-    output.mkdir(parents=True, exist_ok=False)
-    checks = []
-    for arm, mode in (('B', 'arithmetic'), ('B', 'geometric'), ('D', 'atr')):
-        original = study/'base'/arm/mode
-        manifest = json.loads((original/'manifest.json').read_text(encoding='utf-8'))
-        destination = output/arm/mode
-        run_experiment(destination, bars=bars, config=GridConfig(**manifest['config']),
-            rules=GridRules(**{k: D(v) for k, v in manifest['rules'].items()}),
-            capital=D(manifest['capital']), fee_rate=D(manifest['fee_rate']),
-            slippage=D(manifest['slippage']), participation=D(manifest['participation']),
-            interval='1h', market=Market(manifest['market']), instrument_id=manifest['instrument_id'],
-            data_identity=identity)
-        before, after = lifecycle_metrics(original), lifecycle_metrics(destination)
-        if before != after:
-            raise ValueError(f'nonreproducible lifecycle account: {arm}/{mode}')
-        for filename in ('daily.csv', 'trades.csv'):
-            pd.testing.assert_frame_equal(pd.read_csv(original/filename), pd.read_csv(destination/filename))
-        checks.append(dict(arm=arm, mode=mode, economic_metrics_equal=True, hourly_path_equal=True,
-                           fills_equal=True))
-        print(f'reproduced {arm}/{mode}', flush=True)
-    _write(output/'reproduction.json', checks)
-    return checks
 
 
-def run_study(output, *, snapshot, design_path):
-    start = perf_counter()
-    design_path = Path(design_path)
-    root = design_path.resolve().parent.parent
-    design = json.loads(design_path.read_text(encoding='utf-8'))
-    config = GridConfig(**json.loads((root/design['base_config']).read_text(encoding='utf-8')))
-    rules = GridRules(**{k: D(v) for k, v in json.loads((root/design['rules']).read_text(encoding='utf-8')).items()})
-    bars, identity = load_hourly(snapshot)
-    output = Path(output)
-    output.mkdir(parents=True, exist_ok=False)
-    _write(output/'design.json', design)
-    _write(output/'data-identity.json', identity)
-    rows = []
-
-    def run(scenario, arm, mode, reseed=False, breakout='pause'):
-        fee, slip = design[scenario+'_cost_bps']
-        settings = replace(config, mode=mode, breakout=breakout, fee_bps=fee, slippage_bps=slip,
-            expiry_reseed_limit=design['expiry_reseed_limit'] if reseed else 0,
-            expiry_reseed_interval=design['expiry_reseed_interval'])
-        directory = output/scenario/arm/mode
-        clock = perf_counter()
-        run_experiment(directory, bars=bars, config=settings, rules=rules,
-            capital=design['capital'], fee_rate=D(fee)/10000, slippage=D(slip)/10000,
-            participation=D(design['participation']), interval='1h', market=Market.BINANCE_USDM,
-            instrument_id=identity['instrument_id'], data_identity=identity,
-            no_trade=arm=='no-trade', buy_hold=arm=='buy-hold')
-        metrics = lifecycle_metrics(directory)
-        row = dict(scenario=scenario, arm=arm, mode=mode, wall_seconds=perf_counter()-clock, **metrics)
-        rows.append(row)
-        pd.DataFrame(rows).to_csv(output/'summary.csv', index=False)
-        print(f'{scenario}/{arm}/{mode}: equity={metrics["final_equity"]:.9f}, buys={metrics["buy_fills"]}, sells={metrics["sell_fills"]}', flush=True)
-        return metrics
-
-    for arm in ('no-trade', 'buy-hold'):
-        run('base', arm, 'arithmetic')
-    for arm, (reseed, breakout) in design['arms'].items():
-        for mode in design['modes']:
-            run('base', arm, mode, reseed, breakout)
-    table = pd.DataFrame(rows)
-    changed = any(
-        tuple(table.loc[(table.arm==arm)&(table['mode']==mode), ['final_equity', 'fills']].iloc[0]) !=
-        tuple(table.loc[(table.arm=='A')&(table['mode']==mode), ['final_equity', 'fills']].iloc[0])
-        for arm in ('B', 'C') for mode in design['modes'])
-    if changed:
-        for arm, (reseed, breakout) in design['arms'].items():
-            for mode in design['modes']:
-                run('stress', arm, mode, reseed, breakout)
-    _write(output/'study.json', dict(status='P7_R03_GRID_LIFECYCLE_EVALUATED',
-        wall_seconds=perf_counter()-start, runs=len(rows), stress_triggered=changed,
-        historical_reuse=True, exposure_status=design['exposure_status']))
-    return pd.DataFrame(rows)
