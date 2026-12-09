@@ -3501,10 +3501,36 @@
         "tools/research/report_alpha_discovery.py"
       ],
       "validation": "Scoped source/test/tool/CI search found only self-owned report artifact names and no caller. Deletion-only closure leaves current alpha execution and financial algorithms unchanged."
+    },
+    {
+      "project": "residual-closed-engineering-dossiers",
+      "preservation_record_commit": "d2d6ab018adabf7b0c30364494e5a980515e6a1d",
+      "public_removed": [
+        "docs/validation/p10-d01/verification.json",
+        "docs/validation/p10-g03/source-price-contract.json",
+        "docs/validation/p11-02/REPORT.md",
+        "docs/validation/p11-02/input-readiness.json",
+        "docs/validation/p11-02/model-publication-20261201.json",
+        "docs/validation/p11-02/natural-observation-20261201.json",
+        "docs/validation/p11-02/official-observation-20261201.json",
+        "docs/validation/p11-02/official-paper.json",
+        "docs/validation/p11-02/performance.json",
+        "docs/validation/p11-02/runtime-journals.json",
+        "docs/validation/p11-02/service-state.json",
+        "docs/validation/p11-04/REPORT.md",
+        "docs/validation/p16-03/evidence/official-increment.json",
+        "docs/validation/p4-04/PROTOCOL.md",
+        "docs/validation/p8-02/frozen-study.json",
+        "docs/validation/p8-02/input-manifest.json",
+        "docs/validation/p8-02/result.json",
+        "docs/validation/p8-03/REPORT.md",
+        "docs/validation/p8-03/summary.json"
+      ],
+      "validation": "Original Git objects readable; original and current file versions written and byte-compared in exclusive local archive before removal. Scoped source/test/tool searches found no dossier reader. Existing lifecycle/controller extraction complete. Result payloads restricted locally; no current runtime or assertion changes and no redundant tests."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 1570,
+    "removed_paths": 1589,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

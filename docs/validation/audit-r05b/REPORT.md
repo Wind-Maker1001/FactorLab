@@ -335,3 +335,5 @@ Current package and factor tests use independent synthetic market and catalog de
 Exact source-candidate and heldout-window rejection extends existing parameter stability, retaining synthetic safety assertions. Complete historical robustness controller and its exclusive CLI case retire. Unconsumed experiments strategy_stress duplicate retires; registered stress workloads use the retained research strategy stress owner.
 
 Fixed P14-04 account publication controller with campaign-specific inference family, artifact layout and manifest identity has no executable public consumers. Current alpha discovery preparation and execution remain in their existing public owners. Complete historical report source is preserved locally with research metadata.
+
+已闭合数据及执行历史工程结果 19 项按受限本地归档和原 Git 对象保全后迁出；原版及当前文档版本均保留。科研仓库仅接收保全元数据，不上传账户观测或账户派生金额。当前扩展时段运行时和金融安全测试保持不变。
