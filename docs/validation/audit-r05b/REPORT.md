@@ -291,3 +291,5 @@ Native workbook, Parquet, resume, duplicate, settlement and exact numeric contra
 Current operational acceptance and funding observation retain their safety contracts using independently constructed conflict and study fixtures. Package symbol and study identities belong to callers; generic alpha launchers use the existing alpha_discovery owner. Historical original mixed sources remain locally preserved.
 
 Bounded market acquisition remains in the current feed owner with quote-volume and request-boundary assertions. Fixed P16 measurement and P8 report/reconciliation campaigns retire with complete originals. Independent conflict fixtures and declared inventory licensing close P16 and P21 dossier consumers; funding observation no longer reads the historical P15 configuration.
+
+Fixed funding analysis and publication controllers are preserved and retired. Generic replay requires caller candidate identity and uses the same declared initial capital as replay economics for independent audit. Retained freeze source bindings reference no retired controller.

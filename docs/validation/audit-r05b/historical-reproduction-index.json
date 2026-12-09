@@ -22188,6 +22188,29 @@
       ],
       "preservation_record_commit": "6fe21658d1a5c7ae6e56228c095465fd2372f3ce",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p16-p8-p15-final-preservation"
+    },
+    {
+      "project": "funding-shell-consumer-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "tools/research/analyze_funding_carry.py",
+          "source_commit": "8949914c41a9be17754915a1efa2339a91bb960e",
+          "source_blob": "76e0489fe38c8e75cf03fc7a26a7e49d9a616937"
+        },
+        {
+          "source": "tools/research/publish_funding_carry.py",
+          "source_commit": "8949914c41a9be17754915a1efa2339a91bb960e",
+          "source_blob": "4c181c310b15fecc02c77ca3dd4ae6c066fc72e2"
+        },
+        {
+          "source": "tools/research/replay_funding_carry.py",
+          "source_commit": "8949914c41a9be17754915a1efa2339a91bb960e",
+          "source_blob": "09c73b5c6417b99215d7e0de577d5c6bba38271f"
+        }
+      ],
+      "preservation_record_commit": "e8c1cea5120862b23b20911ac55ac7402b6fdb39",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-funding-shell-final-preservation"
     }
   ]
 }

@@ -20,8 +20,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--bundle', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--candidate', required=True)
     args = parser.parse_args()
-    name = 'negative_funding_sum_168'
+    name = args.candidate
     definition_path = args.bundle / (name + '.json')
     data_path = args.bundle / (name + '.npz')
     definition = json.loads(definition_path.read_text(encoding='utf-8'))
@@ -34,13 +35,13 @@ def main():
     path = definition['replays'][0]
     args.output.mkdir(parents=True, exist_ok=False)
     for identity, weights in ((name, targets),
-                              ('low_funding_long_04', targets.clip(lower=0)),
-                              ('high_funding_short_04', targets.clip(upper=0))):
+                              (name + '-long-only-diagnostic', targets.clip(lower=0)),
+                              (name + '-short-only-diagnostic', targets.clip(upper=0))):
         result = replay_window(bars, funding, definition['rules'], weights,
             path['window'], definition, path['case'], output_level='full')
         output = args.output / identity
         save_replay(output, result)
-        audit = audit_replay(result, funding, capital=10000,
+        audit = audit_replay(result, funding, capital=definition['portfolio']['initial_capital_usdt'],
                              start=path['window'][0], end=path['window'][1])
         write_json(output / 'independent-audit.json', audit)
         if not audit['passed']:

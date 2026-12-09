@@ -3080,10 +3080,19 @@
         "docs/validation/p21-01/sec.md"
       ],
       "validation": "15 acquisition and lifecycle regressions passed. Earlier operational batch26 and funding observation5 passed; scoped P15 and P21 consumers closed without rerunning unaffected tests."
+    },
+    {
+      "project": "funding-shell-consumer-closure",
+      "preservation_record_commit": "e8c1cea5120862b23b20911ac55ac7402b6fdb39",
+      "public_removed": [
+        "tools/research/analyze_funding_carry.py",
+        "tools/research/publish_funding_carry.py"
+      ],
+      "validation": "Generic replay CLI imports and required candidate argument checked. Scoped consumers found no affected current tests; earlier funding observation five safety cases remain valid."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 1277,
+    "removed_paths": 1279,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {
