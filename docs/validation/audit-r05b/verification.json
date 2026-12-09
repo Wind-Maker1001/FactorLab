@@ -1671,10 +1671,19 @@
         "tools/measure_signal_resources.py",
         "tools/measure_tradfi_projection.py"
       ]
+    },
+    {
+      "project": "p17-capital-runner-closure",
+      "research_commit": "f74597832404f73843f45dd63c8e661f2060fbdc",
+      "public_removed": [
+        "tools/research/replay_p17_capital.py"
+      ],
+      "public_extraction": "src/factorlab/research/capital_execution.py::validate_quote_coverage",
+      "validation": "Targeted prelisting/missing-interior raw quote contract passed in existing factorlab-py313 environment. Function body and financial assertions unchanged; test no longer dynamically loads frozen runner. Existing preservation reused, no historical replay rerun."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 440,
+    "removed_paths": 441,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

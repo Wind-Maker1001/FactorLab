@@ -1,13 +1,11 @@
 """Execution restrictions and missing-data boundaries for the capital replay."""
 from decimal import Decimal as D
-import importlib.util
-from pathlib import Path
 from types import SimpleNamespace
 
 import pandas as pd
 import pytest
 
-from factorlab.research.capital_execution import converted_delta
+from factorlab.research.capital_execution import converted_delta, validate_quote_coverage
 
 
 def test_fractional_long_sale_does_not_open_fractional_short():
@@ -51,16 +49,12 @@ def test_research_broker_rejects_cash_overcommit_before_fill(tmp_path):
 
 
 def test_coverage_rejects_missing_interior_quote_but_accepts_prelisting():
-    path = Path(__file__).resolve().parents[2] / 'tools/research/replay_p17_capital.py'
-    spec = importlib.util.spec_from_file_location('p17_capital_test_runner', path)
-    runner = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(runner)
     dates = pd.date_range('2019-01-01', periods=4)
     source = SimpleNamespace(benchmark=pd.Series(1., index=dates), bars={
         'ACTIVE': pd.DataFrame({'close': [1.] * 4}, index=dates),
         'PRELISTING': pd.DataFrame({'close': [float('nan')] * 4}, index=dates)})
     execution = SimpleNamespace(prices=lambda day, symbols, field: {
         symbol: D(1) for symbol in symbols if not (day == dates[2] and field == 'open')})
-    runner.coverage(dates[1:2], source, execution, ['ACTIVE', 'PRELISTING'])
+    validate_quote_coverage(dates[1:2], source, execution, ['ACTIVE', 'PRELISTING'])
     with pytest.raises(ValueError, match='missing raw open'):
-        runner.coverage(dates[1:], source, execution, ['ACTIVE', 'PRELISTING'])
+        validate_quote_coverage(dates[1:], source, execution, ['ACTIVE', 'PRELISTING'])

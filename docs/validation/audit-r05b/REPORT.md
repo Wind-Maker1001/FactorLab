@@ -111,3 +111,5 @@ Overlay 混合测试原件保全推送至 `e976ac70c483a22260c2b903e78530e86269a
 Multi-mechanism 四个独立 acquisition/freeze-run/audit/plot 工具源码保全推送至 `257563ed6dfbfd5ab11cc84eef06762f73d26e5b` 后迁出；当前源码、测试、工具及 CI 无调用。仅保全源码，不执行采集、不上传外部行情，原始执行与 supplement 身份保留。注册 batch 阶段及公共金融实现不变。
 
 Feature-cache 历史 benchmark 复用已推送保全提交 `857fcc77b802df1a534e4d461597c793c5324c43` 后迁出，当前缓存 API 和数学测试不变；工作流文档指向原 checkout。两项资源测量工具按完整源码及当前文档合同改判 ACTIVE_OPERATION_TOOL/KEEP：已安装 signal 的 checkpoint/worker 资源，以及 TradFi projection/observation-storage 资源验证均属当前公共能力，不因旧归档标签而删除。
+
+P17 冻结资本矩阵 runner 复用科研保全提交 `f74597832404f73843f45dd63c8e661f2060fbdc` 后迁出。唯一当前测试消费者所需原始报价覆盖检查原样归入 capital_execution.validate_quote_coverage；上市前空值及内部缺失报价拒绝定向回归通过。分数股和现金超配断言未改，precision/parallel 的独立历史闭包继续处理。

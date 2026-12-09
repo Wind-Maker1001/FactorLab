@@ -26861,8 +26861,8 @@
       "category": "CURRENT_SOFTWARE_TEST",
       "action": "KEEP",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_coverage_rejects_missing_interior_quote_but_accepts_prelisting, test_fractional_long_sale_does_not_open_fractional_short, test_research_broker_rejects_cash_overcommit_before_fill. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Fractional inventory, cash overcommit and prelisting/interior raw quote coverage are current public financial contracts. Quote coverage body extracted unchanged into capital_execution; no frozen controller import remains.",
+      "status": "PUBLIC_FINANCIAL_CONTRACT_DECOUPLED",
       "purpose": "Execution restrictions and missing-data boundaries for the capital replay.",
       "fixtures": [],
       "test_functions": [
@@ -26891,7 +26891,8 @@
           "lifecycle": "CORE"
         }
       ],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "validation": "Targeted quote coverage regression passed; unchanged fractional and cash tests reused."
     },
     {
       "source": "tests/research/test_p17_parallel_features.py",
@@ -42479,7 +42480,7 @@
       "action": "MIGRATE",
       "family": "research_workflows",
       "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
-      "status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "status": "RESEARCH_COMMITTED_PUSHED_PUBLIC_REMOVED",
       "purpose": "Replay frozen combined signals through public execution at independent capital levels.",
       "fixtures": [],
       "test_functions": [],
@@ -42494,7 +42495,8 @@
         "tests/research/test_p17_capital_replay.py"
       ],
       "destination": "projects/research_workflows/snapshot/tools/research/replay_p17_capital.py",
-      "decision_source": "tool-decisions.json"
+      "decision_source": "tool-decisions.json",
+      "research_commit": "f74597832404f73843f45dd63c8e661f2060fbdc"
     },
     {
       "source": "tools/research/replay_p17_capital_precision.py",
