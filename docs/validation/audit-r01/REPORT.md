@@ -6,7 +6,22 @@
 
 联合定向回归：128 passed、4 failed、2 skipped，1 条现有协方差 reference-kernel 性能告警，耗时 366.70 秒。4 个失败均为树分类器生命周期训练缺少 `lightgbm`／`xgboost`，2 个既有可选测试因相同依赖跳过。金融反例与相关执行、统计测试无失败。审查后新增的双顺序 fold 对齐反例在独立运行中通过。
 
-联合命令：
+### 缺失依赖定向补验
+
+复用科研环境 `D:/Code/FactorLab-worktrees/_runtimes/audit-r03-research`（Python 3.14.0、LightGBM 4.6.0、XGBoost 2.1.4、NumPy 2.3.5、pandas 2.3.3、scikit-learn 1.7.2、pytest 8.4.2）。树模型版本符合项目 research extra。该环境最初缺少交易日历，在科研环境内按项目 `exchange-calendars>=4.11,<5` 补装 4.13.4 及其依赖，未修改项目或生产依赖。
+
+仅补跑原失败、跳过及被排除项：
+
+```sh
+PYTHONPATH=src "$RESEARCH_PYTHON" -m pytest tests/test_model_lifecycle_tasks.py -q -k 'lightgbm or xgboost'
+PYTHONPATH=src "$RESEARCH_PYTHON" -m pytest tests/cross_market/test_model_factory_equivalence.py::test_fit_predict_state_serialization_and_trusted_load tests/cross_market/test_research.py::test_us_four_models_topk_execution_e2e -q
+# 科研环境补装日历依赖后，仅重跑尚未通过的端到端项：
+PYTHONPATH=src "$RESEARCH_PYTHON" -m pytest tests/cross_market/test_research.py::test_us_four_models_topk_execution_e2e -q
+```
+
+`RESEARCH_PYTHON` 指向上述环境的 `Scripts/python.exe`。原 4 项失败、2 项跳过全部通过：6 passed、10 deselected，4.50 秒，7 条 LightGBM 特征名提示。跨市场序列化 8 项通过；四模型端到端项首次因缺少日历包失败，补齐后 1 passed，38.47 秒。最终补验 15 项全部通过，无剩余实际失败或依赖跳过。保留上文初次回归结果，不将分次补验冒充一次全套通过；未重复既有金融回归或历史研究。
+
+原联合命令：
 
 ```sh
 PYTHONPATH=src python -m pytest tests/research/test_audit_r01_shared.py tests/research/test_audit_inference_boundaries.py tests/research/test_alpha_workflow.py tests/research/test_cross_sectional_neutrality.py tests/research/test_cross_sectional_statistics.py tests/research/test_cross_sectional_study.py tests/research/test_model_history_sampling.py tests/research/test_portfolio_dividend_execution.py tests/research/test_execution_backtest_phase3.py tests/research/test_binance_champion_research.py tests/research/test_multi_mechanism_overlay.py tests/research/test_champion_selector.py tests/test_model_lifecycle_tasks.py tests/cross_market/test_audit_financial_truth.py -q

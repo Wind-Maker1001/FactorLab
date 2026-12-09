@@ -339,5 +339,31 @@
     "post_review_counterexample": "10 passed in 3.79s including both fold-order consistency cases"
   },
   "independent_review": "All 15 reviewed; one A017 consistency-block alignment defect corrected and independently verified.",
-  "historical_review": "Screened per finding; linked original evidence and correction in historical-impact.json; blocked originals explicitly identified; no blanket replay or training."
+  "historical_review": "Screened per finding; linked original evidence and correction in historical-impact.json; blocked originals explicitly identified; no blanket replay or training.",
+  "dependency_followup": {
+    "environment": "D:/Code/FactorLab-worktrees/_runtimes/audit-r03-research",
+    "versions": {
+      "python": "3.14.0",
+      "lightgbm": "4.6.0",
+      "xgboost": "2.1.4",
+      "exchange-calendars": "4.13.4"
+    },
+    "production_dependencies_changed": false,
+    "source_changed": false,
+    "lifecycle": {
+      "selection": "tests/test_model_lifecycle_tasks.py -k lightgbm_or_xgboost",
+      "result": "6 passed, 10 deselected, 7 feature-name warnings in 4.50s",
+      "resolved_initial_failures": 4,
+      "resolved_initial_skips": 2
+    },
+    "cross_market": {
+      "serialization": "8 passed",
+      "e2e_initial_failure": "Missing exchange_calendars in reused research environment",
+      "e2e_after_declared_calendar_install": "1 passed in 38.47s",
+      "resolved_initial_deselections": 9
+    },
+    "final_result": "15 targeted tests passed; no remaining actual failures or dependency skips",
+    "previously_passed_financial_tests_rerun": false,
+    "historical_research_rerun": false
+  }
 }
