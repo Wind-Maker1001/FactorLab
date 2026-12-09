@@ -8,6 +8,14 @@ from threading import Lock
 from time import time
 
 
+def save(path, value):
+    """Atomically publish strict, indented UTF-8 JSON through a sibling .tmp file."""
+    path = Path(path)
+    temporary = path.with_suffix(path.suffix + '.tmp')
+    temporary.write_text(json.dumps(value, indent=2, allow_nan=False) + '\n', encoding='utf-8')
+    temporary.replace(path)
+
+
 def stat_identity(info):
     timestamp = (getattr(info, 'st_birthtime_ns', info.st_ctime_ns)
                  if os.name == 'nt' else info.st_ctime_ns)

@@ -93,7 +93,7 @@ def admission_bytes(inputs):
 
 
 def run_market_economics(inputs, output):
-    from factorlab.experiments.research_batch import save
+    from factorlab._filesystem import save
     from factorlab.research.market_economics.data import load_venue
     from factorlab.research.market_economics.study import run_study
     definition, roots = validate_inputs(inputs)
@@ -113,7 +113,7 @@ def run_market_economics(inputs, output):
 
 
 def prepare(definition_path, roots, output, commit):
-    from factorlab.experiments.research_batch import save
+    from factorlab._filesystem import save
     from factorlab.research.data_versions import DataVersionStore
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)

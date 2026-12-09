@@ -12,7 +12,8 @@ import sys
 from threading import Event
 from time import monotonic, time
 
-from factorlab.experiments.research_batch import run_batch, save, unpack_results
+from factorlab._filesystem import save
+from factorlab.experiments.research_batch import run_batch, unpack_results
 from factorlab.experiments.research_selection import ResourceRefusal, probe_resources, select_task
 from factorlab.experiments.research_tasks import input_path, load_manifest
 from factorlab.experiments.research_workloads import admission_task

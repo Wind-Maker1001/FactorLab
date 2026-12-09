@@ -53,7 +53,7 @@ def admission_bytes(inputs):
 def run_financial_econometrics(inputs, output):
     import pandas as pd
     import psutil
-    from factorlab.experiments.research_batch import save
+    from factorlab._filesystem import save
     from factorlab.research.financial_econometrics import (
         EconometricDesign, fit_ols, fit_panel, fit_fama_macbeth, rolling_ols,
     )

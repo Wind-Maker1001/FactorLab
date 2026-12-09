@@ -20,7 +20,7 @@ def test_resume_only_executes_failed_task_and_preserves_all_receipts(local_batch
         if task['id'] == 'second' and fail[0]:
             return 7
         for name in task['outputs']:
-            (Path(spec['output'])/name).write_bytes(b'complete numerical result')
+            (Path(spec['output'])/name).write_bytes(b'{}' if name.endswith('.json') else b'complete numerical result')
         return 0
     monkeypatch.setattr(batch, 'run_process', run)
     assert batch.run_batch(source, output)['state'] == 'PARTIAL'

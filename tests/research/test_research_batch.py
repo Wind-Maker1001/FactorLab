@@ -12,6 +12,7 @@ import pytest
 from factorlab.experiments import research_batch as batch
 from factorlab.experiments import research_selection as selection
 from factorlab.experiments import research_tasks as tasks
+from tests.research.test_cross_strategy_workloads import inputs as cross_strategy_inputs
 
 
 @pytest.mark.parametrize('entry', ['stationary_bootstrap', 'overfitting', 'permutation_replay'])
@@ -401,7 +402,7 @@ def test_deadline_preserves_completed_outcome_and_starts_no_new_work(local_batch
         calls.append(argv)
         spec = json.loads(Path(argv[-1]).read_text())
         for name in spec['task']['outputs']:
-            (Path(spec['output']) / name).write_bytes(b'completed output')
+            (Path(spec['output']) / name).write_bytes(b'{}' if name.endswith('.json') else b'completed output')
         clock[0] = 15
         return 0
     monkeypatch.setattr(batch, 'run_process', run)
@@ -489,12 +490,13 @@ def test_worker_verifies_declared_outputs(tmp_path, manifest, monkeypatch):
     ('credit_risk', ('research', 'research-econometrics')),
     ('cross_strategy', ('research-portfolio',)),
 ])
-def test_worker_preserves_entry_dependency_selection(tmp_path, monkeypatch, entry, expected):
+def test_worker_preserves_entry_dependency_selection(tmp_path, monkeypatch, entry, expected, cross_strategy_inputs):
     output = tmp_path / 'output'
     output.mkdir()
     spec = tmp_path / 'worker.json'
     spec.write_text(json.dumps(dict(output=str(output), commit='a' * 40,
-        compute_device='cpu', input_root=str(tmp_path), task=dict(entry=entry, outputs=[]))))
+        compute_device='cpu', input_root=str(tmp_path), task=dict(entry=entry, outputs=[],
+            inputs={key: path.name for key, path in cross_strategy_inputs.items()}))))
     observed = []
     monkeypatch.setattr(batch, 'installed_commit', lambda commit: {})
     def environment(device, *, extras=None):

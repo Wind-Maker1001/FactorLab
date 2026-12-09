@@ -25,7 +25,7 @@ def run_process(command, *, timeout, cancel=None, resource_path=None, declared_r
         if resource_path is None:
             return _wait_process(process, command, timeout, cancel)
         from factorlab.experiments.research_resources import supervise_process_tree
-        from factorlab.experiments.research_batch import save
+        from factorlab._filesystem import save
         def supervised():
             try:
                 return _wait_process(process, command, timeout, cancel), None

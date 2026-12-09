@@ -90,7 +90,7 @@ def admission_bytes(inputs):
 
 def run_fixed_income(inputs, output):
     import psutil
-    from factorlab.experiments.research_batch import save
+    from factorlab._filesystem import save
     started, cpu = monotonic(), process_time()
     definition, data, positions, curve = validate_inputs(inputs)
     study = dict(schema_version=1, qualification=definition['qualification'],

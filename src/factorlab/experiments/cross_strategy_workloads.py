@@ -140,7 +140,7 @@ def admission_bytes(inputs):
 
 
 def run_cross_strategy(inputs, output):
-    from factorlab.experiments.research_batch import save
+    from factorlab._filesystem import save
     definition, data, returns, available_at = validate_inputs(inputs)
     from factorlab.research.cross_strategy.study import AllocationProtocol, replay_allocations
     controls = dict(definition['protocol'], qualification=definition['qualification'],

@@ -10,9 +10,9 @@ import sqlite3
 import uuid
 
 from .tracker import ExperimentTracker, _id
+from .research_contracts import SUMMARY_BYTES
 
 VERSION = 1
-SUMMARY_BYTES = 262144
 
 
 class CatalogError(ValueError):

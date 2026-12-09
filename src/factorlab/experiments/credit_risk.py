@@ -145,7 +145,7 @@ def _other(method, data, definition):
 def run_credit_risk(inputs, output):
     import pandas as pd
     import psutil
-    from factorlab.experiments.research_batch import save
+    from factorlab._filesystem import save
     from factorlab.research.credit_risk.cohort import build_cohort, select_financial_facts
     definition = validate_inputs(inputs)
     def table(name):
