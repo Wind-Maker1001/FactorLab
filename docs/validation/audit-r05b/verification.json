@@ -1992,10 +1992,18 @@
         "configs/research/p19_06_regime_optimization.json"
       ],
       "validation": "Configuration fully reviewed: parameters and source identity only, no input observations or credentials. Current consumer closure: 6 passed in 25.86 seconds across regime orchestration, full account workloads and protocol rejection. Assertions unchanged; includes selection maps, negative direction/Holm correction, funding/accounting, Tracker and selection lock."
+    },
+    {
+      "project": "parameter-robustness-fixed-configuration",
+      "research_commit": "eb6baa3d7480417573a4ea3bfaee5b72247da144",
+      "public_removed": [
+        "configs/research/p19_08_parameter_robustness.json"
+      ],
+      "validation": "Configuration fully reviewed: parameters and source identity only, no input observations or credentials. Synthetic protocol rejection and required caller-owned CLI specification: 2 passed in 3.19 seconds. Original source qualifications, negative results and no-test-rescue constraints retained in original snapshot; financial assertions unchanged."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 622,
+    "removed_paths": 623,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

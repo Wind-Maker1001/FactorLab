@@ -256,12 +256,18 @@ def test_failed_neighbors_coverage_and_isolated_points_are_not_stable():
 
 
 def test_study_protocol_rejects_unexecuted_coordinates_and_overlapping_test():
-    from pathlib import Path
     from factorlab.experiments.parameter_robustness_study import validate_protocol
     from factorlab.research.regime_optimization import ResearchFold
     from .regime_synthetic import study_configuration
     source = study_configuration()
-    spec = json.loads(Path('configs/research/p19_08_parameter_robustness.json').read_text())
+    spec = dict(
+        candidates=dict(
+            grid=[dict(id=str(v), entry_factor=v) for v in (.5, .75, 1.)],
+            signal=[dict(id='dual_ma_24_168', horizon_multiplier=1),
+                    dict(id='dual_ma_72_504', horizon_multiplier=3)]),
+        diagnostic_candidates=[], validation_sources=['f1', 'f2'],
+        selection_window='f2',
+        test=['2024-07-01T00:00:00Z', '2024-09-01T00:00:00Z'])
     folds = [ResearchFold(f['id'],*f['train'],*f['validation'],*f['test']) for f in source['folds']]
     validate_protocol(spec,source,folds)
     with pytest.raises(ValueError,match='follow'):
@@ -272,6 +278,15 @@ def test_study_protocol_rejects_unexecuted_coordinates_and_overlapping_test():
         validate_protocol(altered,source,folds)
     with pytest.raises(ValueError,match='no extra diagnostics'):
         validate_protocol({**spec,'diagnostic_candidates':['extra']},source,folds)
+
+
+def test_study_cli_requires_caller_owned_specification(capsys):
+    from factorlab.experiments.parameter_robustness_study import main
+
+    with pytest.raises(SystemExit) as error:
+        main(['--data', 'data', '--validation-source', 'validation', '--output', 'output'])
+    assert error.value.code == 2
+    assert '--specification' in capsys.readouterr().err
 
 
 def test_diagnostic_surface_never_supplies_formal_representative():

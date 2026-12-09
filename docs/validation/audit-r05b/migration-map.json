@@ -641,8 +641,11 @@
       "source_blob": "761894107c681bd0d26c2c988ccc6a41912fa5d0",
       "bytes": 3661,
       "physical_lines": 53,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "eb6baa3d7480417573a4ea3bfaee5b72247da144",
+      "redistribution_review": "REVIEWED_AUTHORED_FIXED_CONFIGURATION_NO_INPUT_PAYLOAD",
+      "consumer_closure": "Protocol rejection test uses minimal caller-owned synthetic declarations. Current CLI now requires explicit --specification instead of a historical default. No remaining Python fixed-path consumer; financial algorithms unchanged."
     },
     {
       "source": "configs/research/p19_09_strategy_stress.json",
