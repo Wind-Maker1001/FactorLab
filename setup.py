@@ -8,6 +8,8 @@ import subprocess
 from setuptools import setup
 from setuptools.command.build_py import build_py
 from setuptools.command.sdist import sdist
+from setuptools.command.egg_info import manifest_maker
+from setuptools._distutils.filelist import FileList
 
 
 ROOT = Path(__file__).resolve().parent
@@ -55,6 +57,28 @@ class BuildPy(build_py):
 class SourceDistribution(sdist):
     def make_release_tree(self, base_dir, files):
         provenance = source_provenance()
+        if (ROOT / '.git').exists():
+            tracked = subprocess.check_output(
+                ['git', '-C', str(ROOT), 'ls-files', '-z']).decode('utf-8').split('\0')
+            manifest = manifest_maker(self.distribution)
+            manifest.ensure_finalized()
+            manifest.filelist = FileList()
+            manifest.filelist.set_allfiles([str(Path(path)) for path in tracked if path])
+            manifest.filelist.extend(files)
+            if (ROOT / manifest.template).is_file():
+                manifest.read_template()
+            # Reapply manifest selection to tracked paths, including deleted inputs.
+            selected = set(files) | set(manifest.filelist.files)
+            changes = subprocess.check_output(
+                ['git', '-C', str(ROOT), 'diff', 'HEAD', '--name-only', '-z']).decode('utf-8')
+            untracked = subprocess.check_output(
+                ['git', '-C', str(ROOT), 'ls-files', '--others', '--exclude-standard', '-z']
+            ).decode('utf-8')
+            dirty = set((changes + untracked).split('\0')) & {
+                Path(path).as_posix() for path in selected}
+            if dirty:
+                raise ValueError('Source distribution inputs differ from the Git commit: '
+                                 + ', '.join(sorted(dirty)))
         super().make_release_tree(base_dir, files)
         write_provenance(Path(base_dir) / 'src', provenance)
 

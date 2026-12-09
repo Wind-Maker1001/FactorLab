@@ -174,6 +174,41 @@ def test_dirty_build_inputs_are_rejected(checkout, path):
         runpy.run_path(str(checkout / 'setup.py'))['source_provenance']()
 
 
+@pytest.mark.parametrize('change', ['modified', 'deleted', 'staged', 'untracked'])
+def test_dirty_sdist_only_input_is_rejected(checkout, change):
+    config = checkout / 'configs/study.json'
+    config.parent.mkdir()
+    config.write_text('{}')
+    with (checkout / 'MANIFEST.in').open('a') as stream:
+        stream.write('recursive-include configs *.json\n')
+    git(checkout, 'add', '.')
+    git(checkout, '-c', 'user.name=Packaging Test', '-c', 'user.email=packaging@example.invalid',
+        '-c', 'commit.gpgsign=false', 'commit', '-m', 'Include source-only configuration')
+    if change == 'deleted':
+        config.unlink()
+    elif change == 'untracked':
+        (config.parent / 'new.json').write_text('{}')
+    else:
+        config.write_text('{"changed": true}')
+        if change == 'staged':
+            git(checkout, 'add', str(config))
+    with pytest.raises(subprocess.CalledProcessError) as failure:
+        package(checkout, '--sdist')
+    assert 'Source distribution inputs differ' in failure.value.stderr
+
+
+def test_excluded_dirty_documentation_allows_sdist(checkout):
+    docs = checkout / 'docs'
+    docs.mkdir()
+    note = docs / 'excluded.md'
+    note.write_text('Original')
+    git(checkout, 'add', '.')
+    git(checkout, '-c', 'user.name=Packaging Test', '-c', 'user.email=packaging@example.invalid',
+        '-c', 'commit.gpgsign=false', 'commit', '-m', 'Excluded documentation fixture')
+    note.write_text('Changed')
+    package(checkout, '--sdist')
+
+
 def test_unrelated_documentation_does_not_change_build_admission(checkout):
     (checkout / 'docs').mkdir()
     (checkout / 'docs/notes.md').write_text('Unrelated working notes')
