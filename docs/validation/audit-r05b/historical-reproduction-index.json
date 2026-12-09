@@ -18882,6 +18882,179 @@
       ],
       "preservation_record_commit": "069b4532d0a29f8396f465da90539085b95ff1a9",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-final-preservation"
+    },
+    {
+      "project": "runtime-engineering-dossiers",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "preservation_record_commit": "f660adc0251786e47e067ca35c14c136d6611f61",
+      "assets": [
+        {
+          "source": "docs/validation/p18-03/REPORT.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "5ac92c6b5e17a7c9d80da8ad1c2008a29571be05"
+        },
+        {
+          "source": "docs/validation/p18-03/active-runtime-inventory.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "1382432b049af3256ffdd55446fb7fb9f3f3b15d"
+        },
+        {
+          "source": "docs/validation/p18-03/binance-bar-replay-qualification.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "5a70f001a10bdc094de8b0d4f0a9a51efee04e5c"
+        },
+        {
+          "source": "docs/validation/p18-03/binance-bar-startup-replay-qualification.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "f065983a1c046e88d02d6a6b46da38ea7be7b41f"
+        },
+        {
+          "source": "docs/validation/p18-03/binance-native-projection-qualification.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "f7eec4dd7f4799362a043f1858daa32b8710fcc6"
+        },
+        {
+          "source": "docs/validation/p18-03/binance-post-recovery-backup.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "86cc6f6881761b3fb9480e786f4c05a5dc8193bd"
+        },
+        {
+          "source": "docs/validation/p18-03/binance-v2-health-qualification.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "4b4ec765f06402c0eb576d07a179ec38270caf43"
+        },
+        {
+          "source": "docs/validation/p18-03/final-combined-regression.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "be537d56646ad6eaa25fc64d92d692e2cf62fc6d"
+        },
+        {
+          "source": "docs/validation/p18-03/linux-limited-regression.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "7e566ec55c841b38d31ad264ab17200b1fdc0396"
+        },
+        {
+          "source": "docs/validation/p18-03/recovery-fleet-admission.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "5f6fca5e7bce65189fa55664398a097ca67a20ac"
+        },
+        {
+          "source": "docs/validation/p18-03/recovery-host-qualification.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "e9b54c0ad891ecc82d38d26ae57982897a2ccb4e"
+        },
+        {
+          "source": "docs/validation/p18-03/resource-baseline.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "23b245689d33be9d41cbd16b3c299466a8399154"
+        },
+        {
+          "source": "docs/validation/p19-07/REPORT.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "1f1d42b003642176fca3dd63bfbf44b71c543689"
+        },
+        {
+          "source": "docs/validation/p19-07/failed-attempts.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "58ae84c5303e4cd3144ba4f26ad6aded45d5d3a3"
+        },
+        {
+          "source": "docs/validation/p19-07/financial-differential.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "519fc6776a5b020670437647b610fc469510b1d1"
+        },
+        {
+          "source": "docs/validation/p19-07/long-account-differential.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "c46dd12ecf8880be16c8a820d6d1a0574e597a90"
+        },
+        {
+          "source": "docs/validation/p19-07/measurements.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "0745fd227387ff4f936b28c0dce1ff27d2702e26"
+        },
+        {
+          "source": "docs/validation/p19-07/partial-final-differential.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "78e8523d0302b0c89d73dd39cc9dc766d7f81c84"
+        },
+        {
+          "source": "docs/validation/p19-07/profile-summary.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "9327f39b2cf24dc907729b9439fae6409803f4ba"
+        },
+        {
+          "source": "docs/validation/p19-07/study-differential.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "a0710283bda667bf2114f92e571793aba781222d"
+        },
+        {
+          "source": "docs/validation/p23-01/P23-01-Dot-Production-Read-Receipt-20261208.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "61c642bc605f2c0271aa01f03737e5e3559fea7d"
+        },
+        {
+          "source": "docs/validation/p23-01/REPORT.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "3a723b5f927e0fabae9455a2ef5573b64df40416"
+        },
+        {
+          "source": "docs/validation/p23-01/health-cost.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "10e6de287bae2a6307fdcd99d39dfaa07bb29909"
+        },
+        {
+          "source": "docs/validation/p23-01/production-status.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "c154436ae4b9222447dc6342a48de66f2b4b8481"
+        },
+        {
+          "source": "docs/validation/p23-01/release-references.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "e93320da4f9152a0d62da11a297ed292234d8b33"
+        },
+        {
+          "source": "docs/validation/p23-01/restore-capacity.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "603c184a84949b253755ec27d4496e1105c5a739"
+        },
+        {
+          "source": "docs/validation/p23-01/student-credit.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "55e186495698b780b1cecbf3bea643b2cacc04fe"
+        },
+        {
+          "source": "docs/validation/p23-03/PERFORMANCE.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "f160e7ebf296539382d8a934fee6498ba7bd6e3e"
+        },
+        {
+          "source": "docs/validation/p23-03/QUERIES.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "dd7e32a5e810ef7029c63600b29bb65437c4a621"
+        },
+        {
+          "source": "docs/validation/p23-03/REPORT.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "83e22fd5fd39eba2e1184c6d0293465dd92c3a31"
+        },
+        {
+          "source": "docs/validation/p23-03/REPRODUCE.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "79a214e8b82be47818bca5fc324376fdcad2bf28"
+        },
+        {
+          "source": "docs/validation/p23-03/REVIEW.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "a5b0679b85b17a262f2f9b15dcd48864f7387861"
+        },
+        {
+          "source": "docs/validation/p23-03/public-summary.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "7d5f9149eda30b8d89eb9ba084295cbd717bdbd0"
+        }
+      ],
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     }
   ]
 }

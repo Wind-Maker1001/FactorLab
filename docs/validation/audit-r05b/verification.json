@@ -2355,10 +2355,50 @@
         "tests/research/test_mc05_f04c_02_offline.py"
       ],
       "validation": "Agent P2 six cases passed; controls37 passed with partition case corrected and exact rerun passed; native trace missing ziglang in agent environment. Temporal/MC15 passed plus explicit-symbol3 cases. Authoritative integrated eight-module suite90 passed in29.83s, including native trace and eight added bounded-reference cases."
+    },
+    {
+      "project": "runtime-engineering-dossiers",
+      "preservation_record_commit": "f660adc0251786e47e067ca35c14c136d6611f61",
+      "public_removed": [
+        "docs/validation/p18-03/REPORT.md",
+        "docs/validation/p18-03/active-runtime-inventory.json",
+        "docs/validation/p18-03/binance-bar-replay-qualification.json",
+        "docs/validation/p18-03/binance-bar-startup-replay-qualification.json",
+        "docs/validation/p18-03/binance-native-projection-qualification.json",
+        "docs/validation/p18-03/binance-post-recovery-backup.json",
+        "docs/validation/p18-03/binance-v2-health-qualification.json",
+        "docs/validation/p18-03/final-combined-regression.json",
+        "docs/validation/p18-03/linux-limited-regression.json",
+        "docs/validation/p18-03/recovery-fleet-admission.json",
+        "docs/validation/p18-03/recovery-host-qualification.json",
+        "docs/validation/p18-03/resource-baseline.json",
+        "docs/validation/p19-07/REPORT.md",
+        "docs/validation/p19-07/failed-attempts.json",
+        "docs/validation/p19-07/financial-differential.json",
+        "docs/validation/p19-07/long-account-differential.json",
+        "docs/validation/p19-07/measurements.json",
+        "docs/validation/p19-07/partial-final-differential.json",
+        "docs/validation/p19-07/profile-summary.json",
+        "docs/validation/p19-07/study-differential.json",
+        "docs/validation/p23-01/P23-01-Dot-Production-Read-Receipt-20261208.json",
+        "docs/validation/p23-01/REPORT.md",
+        "docs/validation/p23-01/health-cost.json",
+        "docs/validation/p23-01/production-status.json",
+        "docs/validation/p23-01/release-references.json",
+        "docs/validation/p23-01/restore-capacity.json",
+        "docs/validation/p23-01/student-credit.json",
+        "docs/validation/p23-03/PERFORMANCE.md",
+        "docs/validation/p23-03/QUERIES.md",
+        "docs/validation/p23-03/REPORT.md",
+        "docs/validation/p23-03/REPRODUCE.md",
+        "docs/validation/p23-03/REVIEW.md",
+        "docs/validation/p23-03/public-summary.json"
+      ],
+      "validation": "Original Git objects readable; original and current file versions written and byte-compared in exclusive local archive before removal. Scoped executable/config search for p18-03,p19-07,p23-01,p23-03 found no reader. Saved lifecycle mapping classifies completed engineering dossiers. Complete production/performance/failed-attempt records retained locally; no contents uploaded. Current implementation/tests unchanged; no redundant tests."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 771,
+    "removed_paths": 804,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {
