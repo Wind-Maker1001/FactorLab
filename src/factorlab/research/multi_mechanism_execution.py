@@ -679,3 +679,35 @@ def replay(bars, weights, funding, rules, start, end, capital=10000,
             for name in ('daily', 'fills', 'audit', 'snapshots', 'execution_constraints'):
                 del result[name]
     return result
+
+
+def replay_paired_targets(spot, perpetual, funding, spot_rules, perpetual_rules, weights, start, end,
+        *, capital=10000, spot_capital=5000, fee_rate=.0005,
+        slippage_bps=3, participation=.01, fill_ratio=1., liquidate_terminal=True,
+        delay_bars=0, reserve_policy=None):
+    """Replay [start, end) with separate wallets and explicit hedge mismatch."""
+    bars = {f'spot:{s}': frame for s, frame in spot.items()}
+    bars.update({f'perp:{s}': frame for s, frame in perpetual.items()})
+    rules = {f'spot:{s}': row for s, row in spot_rules.items()}
+    rules.update({f'perp:{s}': row for s, row in perpetual_rules.items()})
+    settlements = {f'perp:{s}': frame for s, frame in funding.items()}
+    last_open = pd.Timestamp(end) - pd.Timedelta(hours=1)
+    result = replay(bars, weights, settlements, rules, start, last_open, capital=capital,
+        fee_rate=fee_rate, slippage_bps=slippage_bps, participation=participation,
+        fill_ratio=fill_ratio, allow_short=True, allow_missing=True,
+        delay_bars=delay_bars, reserve_policy=reserve_policy,
+        output_level='full', liquidate_terminal=liquidate_terminal,
+        spot_symbols=[f'spot:{s}' for s in spot], spot_capital=spot_capital)
+    result['weights'] = weights
+    inventory = {}
+    mismatch = []
+    for row in result['fills'].to_dict('records'):
+        leg, asset = row['symbol'].split(':', 1)
+        inventory[row['symbol']] = inventory.get(row['symbol'], 0.) + row['quantity'] * (1 if row['side'] == 'BUY' else -1)
+        mismatch.append(dict(timestamp=row['timestamp'], asset=asset,
+            net_underlying_quantity=inventory.get(f'spot:{asset}', 0.) + inventory.get(f'perp:{asset}', 0.)))
+    result['hedge_mismatch_after_fills'] = pd.DataFrame(mismatch)
+    result['capital_policy'] = dict(total_initial=capital, spot_initial=spot_capital,
+        perpetual_initial=capital-spot_capital, transfers=False, borrowing=False)
+    return result
+

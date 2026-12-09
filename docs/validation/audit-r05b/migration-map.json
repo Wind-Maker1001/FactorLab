@@ -47679,8 +47679,11 @@
       "source_blob": "37d73c0ef66ae7ce8dea08dc5b0c0469c159f144",
       "bytes": 5938,
       "physical_lines": 104,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "86b7688e4179cddc17229c8691390c78548f8133",
+      "redistribution_review": "REVIEWED_AUTHORED_HISTORICAL_SOURCE_NO_INPUT_PAYLOAD",
+      "consumer_closure": "Frozen strategy selection removed. Existing execution engine now exposes caller-owned paired targets without changing its wallet, funding, fee, delay, liquidation or mismatch calculations. Ten current public account/reserve tests retain all assertions against independent declared synthetic targets; three strategy-selection tests preserved with original complete module privately. Historical exporter already archived."
     },
     {
       "source": "src/factorlab/research/p16_liquidity_carry.py",

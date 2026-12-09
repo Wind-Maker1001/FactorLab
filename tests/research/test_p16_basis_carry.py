@@ -2,7 +2,7 @@ import pandas as pd
 import pytest
 
 from factorlab.research.multi_mechanism_execution import replay
-from factorlab.research.p16_basis_carry import run, signals
+from factorlab.research.multi_mechanism_execution import replay_paired_targets
 
 
 RULE = dict(stepSize=.001, minQty=.001, minNotional=1, tickSize=.01)
@@ -21,43 +21,22 @@ def inputs():
     return grid, spot, perp, funding, eligible
 
 
-def test_signal_uses_completed_close_not_next_open_and_has_frozen_controls():
-    grid, spot, perp, funding, eligible = inputs()
-    args = spot, perp, funding, eligible, grid[169], grid[179]
-    candidate, selected = signals(*args)
-    assert selected[0]['symbols'] == ['A0', 'A1', 'A2', 'A3', 'A4']
-    assert candidate.abs().sum(axis=1).iloc[0] == pytest.approx(.8)
-    for f in perp.values():
-        f.loc[grid[169]:, 'open'] = 1
-    assert signals(*args)[0].equals(candidate)
-    _, basis_selected = signals(*args, variant='basis_only')
-    assert basis_selected[0]['symbols'] == ['A5', 'A4', 'A3', 'A2', 'A1']
-    perp['A0'].loc[grid[168], 'close'] = 99
-    assert 'A0' not in signals(*args)[1][0]['symbols']
-    assert 'A0' in signals(*args, variant='funding_only')[1][0]['symbols']
 
 
-def test_insufficient_five_pairs_is_cash_and_future_funding_is_not_observed():
-    grid, spot, perp, funding, eligible = inputs()
-    eligible.loc[:, ['A0', 'A1']] = False
-    weights, _ = signals(spot, perp, funding, eligible, grid[169], grid[179])
-    assert not weights.to_numpy().any()
-    eligible.loc[:, :] = True
-    for f in funding.values():
-        f.loc[f.timestamp >= grid[169], 'rate'] = -999
-    assert signals(spot, perp, funding, eligible, grid[169], grid[179])[1][0]['symbols'][0] == 'A0'
 
 
-def test_missing_observed_funding_is_rejected_and_boundary_tie_is_cash():
-    grid, spot, perp, funding, eligible = inputs()
-    funding['A0'].loc[funding['A0'].timestamp == grid[160], 'rate'] = float('nan')
-    with pytest.raises(ValueError, match='missing or nonfinite'):
-        signals(spot, perp, funding, eligible, grid[169], grid[179])
-    funding['A0'].loc[:, 'rate'] = .006
-    funding['A5'].loc[:, 'rate'] = .002
-    weights, selections = signals(spot, perp, funding, eligible, grid[169], grid[179])
-    assert selections[0]['symbols'] == []
-    assert not weights.to_numpy().any()
+
+
+def run(spot, perpetual, funding, spot_rules, perpetual_rules, eligible, start, end, **options):
+    decisions = pd.date_range(pd.Timestamp(start)-pd.Timedelta(hours=1),
+                              pd.Timestamp(end)-pd.Timedelta(hours=1), freq='72h')
+    weights = pd.DataFrame(0., index=decisions,
+        columns=[f'{leg}:{symbol}' for symbol in sorted(spot) for leg in ('spot', 'perp')])
+    for symbol in sorted(spot)[:5]:
+        weights[f'spot:{symbol}'] = .08
+        weights[f'perp:{symbol}'] = -.08
+    return replay_paired_targets(spot, perpetual, funding, spot_rules, perpetual_rules,
+                                 weights, start, end, **options)
 
 
 def test_exclusive_end_and_delayed_entry_do_not_consume_end_bar():

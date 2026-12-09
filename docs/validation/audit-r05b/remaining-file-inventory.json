@@ -33729,12 +33729,15 @@
       "category": "REPRODUCTION_ONLY",
       "planned_action": "ARCHIVE",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "bytes": 5938,
-      "physical_lines": 104,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 5938,
       "baseline_physical_lines": 104,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "RECORDED",
+      "research_commit": "86b7688e4179cddc17229c8691390c78548f8133",
+      "destination": "reproduction/p16-carry-discovery/snapshot/src/factorlab/research/p16_basis_carry.py",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     {
       "path": "src/factorlab/research/p16_liquidity_carry.py",
@@ -53393,8 +53396,8 @@
   },
   "unreviewed_count": 648,
   "counts_by_presence": {
-    "BASELINE_RETAINED": 3639,
-    "REMOVED_RESEARCH_COMMITTED_PUSHED": 514,
+    "BASELINE_RETAINED": 3638,
+    "REMOVED_RESEARCH_COMMITTED_PUSHED": 515,
     "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 123,
     "NEW": 10
   }

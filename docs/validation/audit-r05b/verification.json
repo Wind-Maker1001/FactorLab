@@ -2084,10 +2084,18 @@
         "tools/research/export_p16_basis_accounts.py"
       ],
       "validation": "Complete 93-line historical exporter reviewed; no embedded payload or credential values, no tracked Python caller. No financial implementation or tests changed; no redundant tests."
+    },
+    {
+      "project": "p16-basis-carry-controller",
+      "research_commit": "86b7688e4179cddc17229c8691390c78548f8133",
+      "public_removed": [
+        "src/factorlab/research/p16_basis_carry.py"
+      ],
+      "validation": "Complete 105-line source and 219-line original test reviewed. Current paired-wallet replay wrapper extracted without numerical changes; fixed selection removed from current tests, replaced with explicit independent synthetic targets. Ten account/financial/reserve cases passed in 1.78 seconds. Three strategy-specific cases preserved privately with all original assertions."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 637,
+    "removed_paths": 638,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

@@ -181,3 +181,5 @@ Historical P11-05 remediation controller preserved at `68a50587f61c59321e6cb856d
 Historical P11-05 neutrality registry preserved at `4e78225bd27c38bd575ba63a958e97d25aa500a5` before removal. Fixed 152-hypothesis registry and complete original test module preserved before splitting. Current paired inference, performance and realized exposure calculations moved unchanged to existing metrics and portfolio modules; 18 impacted cases passed.
 
 Historical P16 basis-carry exporter preserved at `2d1daac3422c745ec88d833622c981dc90543d8e` before removal. Frozen campaign bindings preserved. Current registered account engine and dual-wallet financial/safety regressions remain public; mixed strategy tests are a separate closure.
+
+Historical P16 basis strategy preserved at `86b7688e4179cddc17229c8691390c78548f8133` before removal. Original strategy and complete test module preserved before splitting. Current caller-owned paired replay uses existing wallet lifecycle unchanged; ten financial and reserve cases passed. Three strategy-selection cases remain in private original test source.

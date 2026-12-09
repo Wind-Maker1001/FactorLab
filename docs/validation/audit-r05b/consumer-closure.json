@@ -473670,6 +473670,11 @@
       "research_commit": "ac71e934927bec42e5913a8afcc3feae896b03fd",
       "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
+    "src/factorlab/research/p16_basis_carry.py": {
+      "destination": "reproduction/p16-carry-discovery/snapshot/src/factorlab/research/p16_basis_carry.py",
+      "research_commit": "86b7688e4179cddc17229c8691390c78548f8133",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
     "tests/integrations/test_p11_01_runtime_comparison.py": {
       "destination": "archives/engineering/research_workflows/snapshot/tests/integrations/test_p11_01_runtime_comparison.py",
       "research_commit": "af639a21d29b44fa534c8c65b844a27935d46ef9",

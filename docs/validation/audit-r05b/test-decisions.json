@@ -26683,8 +26683,8 @@
       "category": "MIXED_CURRENT_AND_HISTORICAL",
       "action": "SPLIT",
       "family": "funding_carry/p16",
-      "reason": "Candidate signals and basis run wrapper belong to the historical study. Six reserve/spot-funding/USDM-default tests call the public replay authority directly and must remain current.",
-      "status": "ASSERTION_BOUNDARY_REVIEWED",
+      "reason": "Ten account and reserve safety cases retained with unchanged assertions and independent declared synthetic targets; three frozen strategy-selection cases preserved with complete 13-case original privately.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -26740,7 +26740,9 @@
         "test_signal_uses_completed_close_not_next_open_and_has_frozen_controls"
       ],
       "current_destination": "tests/research/test_replay_wallet_reserves.py",
-      "destination": "projects/funding_carry/p16/snapshot/tests/research/test_p16_basis_carry.py"
+      "destination": "projects/funding_carry/p16/snapshot/tests/research/test_p16_basis_carry.py",
+      "historical_destination": "projects/funding_carry/p16/snapshot/tests/research/test_p16_basis_carry.py",
+      "research_commit": "86b7688e4179cddc17229c8691390c78548f8133"
     },
     {
       "source": "tests/research/test_p16_liquidity_carry.py",
