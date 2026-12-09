@@ -1,6 +1,51 @@
 """Lightweight constraints shared by registered validation and discovery."""
 import math
 
+SUMMARY_BYTES = 262144
+
+COMPARISON_CAPABILITIES = {
+    'gbm': 'UNSUPPORTED',
+    'bootstrap': 'UNSUPPORTED',
+    'static_grid': 'UNSUPPORTED',
+    'grid_scan': 'UNSUPPORTED',
+    'benchmark': 'UNSUPPORTED',
+    'multi_mechanism': 'UNSUPPORTED',
+    'factor_research': 'UNSUPPORTED',
+    'alpha_discovery': 'UNSUPPORTED',
+    'strategy_replay': 'UNSUPPORTED',
+    'tier2_mc': 'UNSUPPORTED',
+    'v179_v182_ridge': 'UNSUPPORTED',
+    'stationary_bootstrap': 'UNSUPPORTED',
+    'overfitting': 'UNSUPPORTED',
+    'permutation_replay': 'UNSUPPORTED',
+    'regime_optimization': 'UNSUPPORTED',
+    'parameter_robustness': 'UNSUPPORTED',
+    'strategy_stress': 'UNSUPPORTED',
+    'model_benchmark': 'UNSUPPORTED',
+    'model_lifecycle': 'UNSUPPORTED',
+    'cross_strategy': 'COMPLETED_METHODS_WITH_SAMPLE_AND_EVALUATION_IDENTITY',
+    'model_drift': 'UNSUPPORTED',
+    'market_economics': 'UNSUPPORTED',
+    'financial_econometrics': 'UNSUPPORTED',
+    'credit_risk': 'COMPLETED_PD_TEMPORAL_HOLDOUT_ONLY',
+    'fixed_income': 'UNSUPPORTED',
+    'strategy_package_replay': 'UNSUPPORTED',
+}
+
+
+def comparison_capability(entry):
+    if not isinstance(entry, str) or entry not in COMPARISON_CAPABILITIES:
+        raise ValueError('Unregistered research entry')
+    return COMPARISON_CAPABILITIES[entry]
+
+
+def positive(value, name, integer=False):
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value <= 0:
+        raise ValueError(name + ' must be positive and finite')
+    if integer and type(value) is not int:
+        raise ValueError(name + ' must be an integer')
+
+
 INPUT_FORMATS = ('.json', '.csv', '.npy', '.npz', '.parquet')
 POSITIVE_INTEGERS = ('paths', 'steps', 'assets', 'batch_size', 'workers', 'block_size')
 FACTOR_STAGES = ('qualify', 'universe', 'freeze', 'factors')
@@ -190,7 +235,6 @@ def validate_strategy_parameters(entry, parameters):
 
 
 def validate_statistical_parameters(entry, params):
-    from factorlab.experiments.research_tasks import positive
     if params.get('output_level', 'summary') != 'summary':
         raise ValueError('Statistical workloads retain summary and exact diagnostic evidence only')
     if entry == 'stationary_bootstrap':

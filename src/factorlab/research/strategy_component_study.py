@@ -12,7 +12,7 @@ import re
 import shutil
 from time import perf_counter
 
-from factorlab.experiments.research_batch import save
+from factorlab._filesystem import save
 from factorlab.strategies.package import build_package, install_package
 
 

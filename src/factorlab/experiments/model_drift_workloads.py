@@ -72,7 +72,7 @@ def admission_bytes(inputs):
 
 
 def run_model_drift(inputs, output):
-    from factorlab.experiments.research_batch import save
+    from factorlab._filesystem import save
     from factorlab.research.model_drift.study import run_study
     definition, data = validate_inputs(inputs)
     study = run_study(definition, data)

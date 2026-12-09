@@ -6,6 +6,7 @@ import re
 
 from factorlab.experiments.research_contracts import (
     ALPHA_STAGES, FACTOR_STAGES, INPUT_FORMATS, MULTI_STAGES,
+    COMPARISON_CAPABILITIES, comparison_capability, positive,
     PERMUTATION_VARIANTS, ManifestError, at, input_contract, pointer, validate_common_parameters,
 )
 
@@ -14,42 +15,6 @@ RESEARCH_ENTRIES = ('factor_research', 'alpha_discovery', 'strategy_replay', 'ti
                     'parameter_robustness', 'strategy_stress', 'model_benchmark', 'model_lifecycle', 'cross_strategy', 'model_drift', 'market_economics', 'financial_econometrics', 'credit_risk', 'fixed_income', 'strategy_package_replay')
 ENTRIES = ('gbm', 'bootstrap', 'static_grid', 'grid_scan', 'benchmark', 'multi_mechanism') + RESEARCH_ENTRIES
 CPU_ENTRIES = ('multi_mechanism', 'grid_scan') + RESEARCH_ENTRIES
-COMPARISON_CAPABILITIES = {
-    'gbm': 'UNSUPPORTED',
-    'bootstrap': 'UNSUPPORTED',
-    'static_grid': 'UNSUPPORTED',
-    'grid_scan': 'UNSUPPORTED',
-    'benchmark': 'UNSUPPORTED',
-    'multi_mechanism': 'UNSUPPORTED',
-    'factor_research': 'UNSUPPORTED',
-    'alpha_discovery': 'UNSUPPORTED',
-    'strategy_replay': 'UNSUPPORTED',
-    'tier2_mc': 'UNSUPPORTED',
-    'v179_v182_ridge': 'UNSUPPORTED',
-    'stationary_bootstrap': 'UNSUPPORTED',
-    'overfitting': 'UNSUPPORTED',
-    'permutation_replay': 'UNSUPPORTED',
-    'regime_optimization': 'UNSUPPORTED',
-    'parameter_robustness': 'UNSUPPORTED',
-    'strategy_stress': 'UNSUPPORTED',
-    'model_benchmark': 'UNSUPPORTED',
-    'model_lifecycle': 'UNSUPPORTED',
-    'cross_strategy': 'COMPLETED_METHODS_WITH_SAMPLE_AND_EVALUATION_IDENTITY',
-    'model_drift': 'UNSUPPORTED',
-    'market_economics': 'UNSUPPORTED',
-    'financial_econometrics': 'UNSUPPORTED',
-    'credit_risk': 'COMPLETED_PD_TEMPORAL_HOLDOUT_ONLY',
-    'fixed_income': 'UNSUPPORTED',
-    'strategy_package_replay': 'UNSUPPORTED',
-}
-
-
-def comparison_capability(entry):
-    if not isinstance(entry, str) or entry not in COMPARISON_CAPABILITIES:
-        raise ValueError('Unregistered research entry')
-    return COMPARISON_CAPABILITIES[entry]
-
-
 DEVICES = ('cpu', 'local_gpu', 'colab', 'auto')
 BENCHMARKS = ('mc_colab_02_reliability', 'mc_colab_02_scale')
 PARAMETERS = {
@@ -161,13 +126,6 @@ def version_input_root(inputs, version, symbols):
     if declared != required:
         raise ValueError('Inputs must declare exactly the selected version and its symbol partitions')
     return root
-
-
-def positive(value, name, integer=False):
-    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value <= 0:
-        raise ValueError(name + ' must be positive and finite')
-    if integer and type(value) is not int:
-        raise ValueError(name + ' must be an integer')
 
 
 def validate_manifest(manifest, root=None):

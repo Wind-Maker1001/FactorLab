@@ -133,7 +133,7 @@ def comparison_report_records(entries):
     for identifier, record, definition in entries:
         run = record['payload']['run']
         if 'research_entry' in run['validation']:
-            from .research_tasks import COMPARISON_CAPABILITIES
+            from .research_contracts import COMPARISON_CAPABILITIES
             entry = run['validation']['research_entry']
             capability = COMPARISON_CAPABILITIES.get(entry) if isinstance(entry, str) else None
             evaluation = run['validation'].get('evaluation') or {}

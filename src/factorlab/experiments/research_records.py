@@ -241,7 +241,7 @@ def _write_financial_summary(directory, artifacts, entry=None):
         projections[name] = aggregates({key: item for key, item in value.items() if key in fields})
     payload = dict(schema_version=1, details=details, projections=projections)
     content = json.dumps(payload, sort_keys=True, allow_nan=False).encode('utf-8')
-    from .research_catalog import SUMMARY_BYTES
+    from .research_contracts import SUMMARY_BYTES
     if len(content) > SUMMARY_BYTES:
         raise SummaryBudgetExceeded('Scalar financial summary exceeds byte budget')
     path = directory / 'financial-summary.json'

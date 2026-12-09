@@ -9,17 +9,11 @@ import subprocess
 import sys
 from time import monotonic, time
 
+from factorlab._filesystem import save
 from factorlab.experiments.research_tasks import load_manifest, relative_path, input_path
 from factorlab.experiments.research_process import run_process
 
 BUNDLE_RESERVE_SECONDS = 30
-
-
-def save(path, value):
-    path = Path(path)
-    temporary = path.with_suffix(path.suffix + '.tmp')
-    temporary.write_text(json.dumps(value, indent=2, allow_nan=False) + '\n', encoding='utf-8')
-    temporary.replace(path)
 
 
 def installed_commit(commit):
