@@ -20613,6 +20613,54 @@
       ],
       "preservation_record_commit": "a228a824699d9ecc678284775f2b91c83fef881d",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-strategy-final-preservation"
+    },
+    {
+      "project": "grid-campaigns-consumer-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "src/factorlab/experiments/grid_monte_carlo.py",
+          "source_commit": "f3db8bb67d72d6b8086da909dedc5a92271c3d3f",
+          "source_blob": "1263a0669c6ea35f7a9e5684e569712dc430498d"
+        },
+        {
+          "source": "src/factorlab/experiments/grid_parameter_space.py",
+          "source_commit": "f3db8bb67d72d6b8086da909dedc5a92271c3d3f",
+          "source_blob": "06640ae48b03dda37599d650ca70ee0bca9553ad"
+        },
+        {
+          "source": "src/factorlab/experiments/grid_parameter_study.py",
+          "source_commit": "f3db8bb67d72d6b8086da909dedc5a92271c3d3f",
+          "source_blob": "4c3f7396741edaeb7f12c9f6ca2f64d3973d9433"
+        },
+        {
+          "source": "tools/research/run_grid_parameter_study.py",
+          "source_commit": "f3db8bb67d72d6b8086da909dedc5a92271c3d3f",
+          "source_blob": "744648f54ed30054b6454d6a285d25deaef120c8"
+        },
+        {
+          "source": "tools/research/run_grid_monte_carlo.py",
+          "source_commit": "f3db8bb67d72d6b8086da909dedc5a92271c3d3f",
+          "source_blob": "63a5bf5ac96022c207a54a36e75845569e853dd8"
+        },
+        {
+          "source": "tests/research/test_grid_parameter_space.py",
+          "source_commit": "f3db8bb67d72d6b8086da909dedc5a92271c3d3f",
+          "source_blob": "1cbe258a60f60be12677eaec848785961db1e0c8"
+        },
+        {
+          "source": "tests/research/test_grid_parameter_study.py",
+          "source_commit": "f3db8bb67d72d6b8086da909dedc5a92271c3d3f",
+          "source_blob": "333c11181ebfc4fbcfc5e87aab5fd7c5c7f3fdbf"
+        },
+        {
+          "source": "tests/research/test_registered_grid_scan.py",
+          "source_commit": "f3db8bb67d72d6b8086da909dedc5a92271c3d3f",
+          "source_blob": "b14281e3a2621105f01c784a6e6347a6ddf7572d"
+        }
+      ],
+      "preservation_record_commit": "0ee623499fd9c1bcde83816073920423dd4160f8",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-campaigns-final-preservation"
     }
   ]
 }

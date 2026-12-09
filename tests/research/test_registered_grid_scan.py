@@ -8,7 +8,7 @@ import pytest
 
 from factorlab.experiments.grid_batch import batches, configuration
 from factorlab.experiments.grid_parameter_space import describe, load_base
-from factorlab.experiments.grid_parameter_study import METRICS, passive_paths, reduce_paths, summarize
+from factorlab.research.grid_simulation.scan import METRICS, passive_paths, reduce_paths, summarize
 from factorlab.experiments.research_batch import execute_task
 from factorlab.experiments.research_selection import select_task
 from factorlab.experiments.research_tasks import validate_manifest

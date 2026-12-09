@@ -22486,10 +22486,10 @@
     {
       "source": "tests/research/test_grid_parameter_space.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Fixed MC capacity runner, finite parameter enumeration, cell campaign orchestration and parameter CLI retired jointly. Generic registered scan, input helpers, financial reductions and passive controls retained; complete originals locally preserved.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "",
       "fixtures": [
         "base"
@@ -22514,14 +22514,15 @@
           "family": "grid-paper-scenarios",
           "lifecycle": "REPRODUCTION_ONLY"
         }
-      ]
+      ],
+      "preservation_record_commit": "0ee623499fd9c1bcde83816073920423dd4160f8"
     },
     {
       "source": "tests/research/test_grid_parameter_study.py",
       "category": "UNRESOLVED",
       "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Current passive controls, FIFO, completed-bar normalization, funding and execution safety use existing public machinery and synthetic explicit inputs. Fixed campaigns and original complete tests remain restricted locally.",
+      "reason": "Fixed MC capacity runner, finite parameter enumeration, cell campaign orchestration and parameter CLI retired jointly. Generic registered scan, input helpers, financial reductions and passive controls retained; complete originals locally preserved.",
       "status": "SPLIT_VALIDATED",
       "purpose": "Behavioral checks for parameter-study reductions and selection.",
       "fixtures": [],
@@ -22568,7 +22569,7 @@
           "lifecycle": "REPRODUCTION_ONLY"
         }
       ],
-      "preservation_record_commit": "069b4532d0a29f8396f465da90539085b95ff1a9"
+      "preservation_record_commit": "0ee623499fd9c1bcde83816073920423dd4160f8"
     },
     {
       "source": "tests/research/test_grid_parameter_validation.py",
@@ -30255,10 +30256,10 @@
     {
       "source": "tests/research/test_registered_grid_scan.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Fixed MC capacity runner, finite parameter enumeration, cell campaign orchestration and parameter CLI retired jointly. Generic registered scan, input helpers, financial reductions and passive controls retained; complete originals locally preserved.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Frozen historical/MC paths and candidate economics through the registered entry.",
       "fixtures": [],
       "test_functions": [
@@ -30322,7 +30323,8 @@
           "family": "public-orchestration-operation",
           "lifecycle": "CORE"
         }
-      ]
+      ],
+      "preservation_record_commit": "0ee623499fd9c1bcde83816073920423dd4160f8"
     },
     {
       "source": "tests/research/test_registered_research.py",

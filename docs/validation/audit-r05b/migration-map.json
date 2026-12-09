@@ -29286,7 +29286,7 @@
     {
       "source": "src/factorlab/experiments/grid_monte_carlo.py",
       "family": "grid-paper-scenarios",
-      "action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
+      "action": "SPLIT",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Extract exactly the symbol/data dependency closure requested by public_consumers into the existing public owner subsystem; repoint these consumers, then archive original historical module and historical callers unchanged. No reverse dependency, new execution engine, or permanent re-export. Original commit/layout reproduces old hashes.",
@@ -29492,13 +29492,17 @@
       "source_blob": "1263a0669c6ea35f7a9e5684e569712dc430498d",
       "bytes": 15181,
       "physical_lines": 254,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
       "implemented_public_extractions": {
         "_peak_rss_bytes": "src/factorlab/experiments/research_resources.py:peak_rss_bytes",
         "close_bars": "src/factorlab/research/grid_simulation/inputs.py:close_bars",
         "_hourly_utc_timestamps": "src/factorlab/research/grid_simulation/inputs.py:_hourly_utc_timestamps"
-      }
+      },
+      "preservation_record_commit": "0ee623499fd9c1bcde83816073920423dd4160f8",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-campaigns-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Fixed MC capacity runner, finite parameter enumeration, cell campaign orchestration and parameter CLI retired jointly. Generic registered scan, input helpers, financial reductions and passive controls retained; complete originals locally preserved."
     },
     {
       "source": "src/factorlab/experiments/grid_paper.py",
@@ -29819,7 +29823,7 @@
     {
       "source": "src/factorlab/experiments/grid_parameter_space.py",
       "family": "grid-paper-scenarios",
-      "action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
+      "action": "SPLIT",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Extract exactly the symbol/data dependency closure requested by public_consumers into the existing public owner subsystem; repoint these consumers, then archive original historical module and historical callers unchanged. No reverse dependency, new execution engine, or permanent re-export. Original commit/layout reproduces old hashes.",
@@ -29884,17 +29888,21 @@
       "source_blob": "06640ae48b03dda37599d650ca70ee0bca9553ad",
       "bytes": 7494,
       "physical_lines": 187,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
       "implemented_public_extractions": {
         "_build": "src/factorlab/research/grid_simulation/scan.py:build_configuration"
       },
-      "extraction_status": "CURRENT_CONSUMERS_REDIRECTED_HISTORICAL_SOURCE_NOT_REMOVED"
+      "extraction_status": "CURRENT_CONSUMERS_REDIRECTED_HISTORICAL_SOURCE_NOT_REMOVED",
+      "preservation_record_commit": "0ee623499fd9c1bcde83816073920423dd4160f8",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-campaigns-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Fixed MC capacity runner, finite parameter enumeration, cell campaign orchestration and parameter CLI retired jointly. Generic registered scan, input helpers, financial reductions and passive controls retained; complete originals locally preserved."
     },
     {
       "source": "src/factorlab/experiments/grid_parameter_study.py",
       "family": "grid-paper-scenarios",
-      "action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
+      "action": "SPLIT",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Extract exactly the symbol/data dependency closure requested by public_consumers into the existing public owner subsystem; repoint these consumers, then archive original historical module and historical callers unchanged. No reverse dependency, new execution engine, or permanent re-export. Original commit/layout reproduces old hashes.",
@@ -30000,8 +30008,8 @@
       "source_blob": "4c3f7396741edaeb7f12c9f6ca2f64d3973d9433",
       "bytes": 15859,
       "physical_lines": 302,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
       "implemented_public_extractions": {
         "nondominated": "src/factorlab/research/objectives.py",
         "METRICS": "src/factorlab/research/grid_simulation/scan.py",
@@ -30012,7 +30020,11 @@
         "evaluate_prices": "src/factorlab/research/grid_simulation/scan.py",
         "run_scan": "src/factorlab/research/grid_simulation/scan.py"
       },
-      "extraction_status": "CURRENT_CONSUMERS_REDIRECTED_HISTORICAL_SOURCE_NOT_REMOVED"
+      "extraction_status": "CURRENT_CONSUMERS_REDIRECTED_HISTORICAL_SOURCE_NOT_REMOVED",
+      "preservation_record_commit": "0ee623499fd9c1bcde83816073920423dd4160f8",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-campaigns-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Fixed MC capacity runner, finite parameter enumeration, cell campaign orchestration and parameter CLI retired jointly. Generic registered scan, input helpers, financial reductions and passive controls retained; complete originals locally preserved."
     },
     {
       "source": "src/factorlab/experiments/grid_parameter_validation.py",
@@ -61932,7 +61944,7 @@
       "purpose": "Run bounded close-only Grid scenarios; never connects to a trading venue.",
       "physical_lines": 56,
       "bytes": 2393,
-      "action": "MIGRATE",
+      "action": "SPLIT",
       "category": "HISTORICAL_RESEARCH",
       "family": "grid",
       "destination": "projects/grid/snapshot/tools/research/run_grid_monte_carlo.py",
@@ -61940,15 +61952,19 @@
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "63a5bf5ac96022c207a54a36e75845569e853dd8",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation_record_commit": "0ee623499fd9c1bcde83816073920423dd4160f8",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-campaigns-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Fixed MC capacity runner, finite parameter enumeration, cell campaign orchestration and parameter CLI retired jointly. Generic registered scan, input helpers, financial reductions and passive controls retained; complete originals locally preserved."
     },
     {
       "source": "tools/research/run_grid_parameter_study.py",
       "purpose": "MC-GRID-OPT-01 static-grid parameter research. NO LIVE MONEY.",
       "physical_lines": 141,
       "bytes": 9118,
-      "action": "MIGRATE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "category": "HISTORICAL_RESEARCH",
       "family": "grid",
       "destination": "projects/grid/snapshot/tools/research/run_grid_parameter_study.py",
@@ -61956,8 +61972,12 @@
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "744648f54ed30054b6454d6a285d25deaef120c8",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "0ee623499fd9c1bcde83816073920423dd4160f8",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-campaigns-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Fixed MC capacity runner, finite parameter enumeration, cell campaign orchestration and parameter CLI retired jointly. Generic registered scan, input helpers, financial reductions and passive controls retained; complete originals locally preserved."
     },
     {
       "source": "tools/research/run_mc05_f03.py",
@@ -64058,10 +64078,10 @@
       "action": "SPLIT",
       "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
-      "preservation_record_commit": "069b4532d0a29f8396f465da90539085b95ff1a9",
-      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-final-preservation",
+      "preservation_record_commit": "0ee623499fd9c1bcde83816073920423dd4160f8",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-campaigns-final-preservation",
       "redistribution_review": "EXCLUDED",
-      "consumer_closure": "Current passive controls, FIFO, completed-bar normalization, funding and execution safety use existing public machinery and synthetic explicit inputs. Fixed campaigns and original complete tests remain restricted locally."
+      "consumer_closure": "Fixed MC capacity runner, finite parameter enumeration, cell campaign orchestration and parameter CLI retired jointly. Generic registered scan, input helpers, financial reductions and passive controls retained; complete originals locally preserved."
     },
     {
       "source": "tests/research/test_grid_temporal_stability.py",
@@ -64519,6 +64539,30 @@
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-strategy-final-preservation",
       "redistribution_review": "EXCLUDED",
       "consumer_closure": "Current shared accounting, valuation, execution, risk and entitlement contracts retained with caller-owned identities. Historical run/export/plot/tracker controllers and exclusive tests preserved locally and retired jointly."
+    },
+    {
+      "source": "tests/research/test_grid_parameter_space.py",
+      "source_commit": "f3db8bb67d72d6b8086da909dedc5a92271c3d3f",
+      "source_blob": "1cbe258a60f60be12677eaec848785961db1e0c8",
+      "action": "SPLIT",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "0ee623499fd9c1bcde83816073920423dd4160f8",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-campaigns-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Fixed MC capacity runner, finite parameter enumeration, cell campaign orchestration and parameter CLI retired jointly. Generic registered scan, input helpers, financial reductions and passive controls retained; complete originals locally preserved."
+    },
+    {
+      "source": "tests/research/test_registered_grid_scan.py",
+      "source_commit": "f3db8bb67d72d6b8086da909dedc5a92271c3d3f",
+      "source_blob": "b14281e3a2621105f01c784a6e6347a6ddf7572d",
+      "action": "SPLIT",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "0ee623499fd9c1bcde83816073920423dd4160f8",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-campaigns-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Fixed MC capacity runner, finite parameter enumeration, cell campaign orchestration and parameter CLI retired jointly. Generic registered scan, input helpers, financial reductions and passive controls retained; complete originals locally preserved."
     }
   ],
   "mixed_registration_closures": {

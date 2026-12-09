@@ -6,9 +6,8 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from factorlab.experiments.grid_parameter_study import (
-    METRICS, calibration_prefix, nondominated, paired, passive_paths, reduce_paths, stream_seed, summarize,
-)
+from factorlab.research.grid_simulation.scan import METRICS, paired, passive_paths, reduce_paths, summarize
+from factorlab.experiments.grid_parameter_study import calibration_prefix, nondominated, stream_seed
 from factorlab.research.grid_simulation import COLUMNS
 
 
@@ -93,7 +92,7 @@ def test_trace_without_fill_collection_preserves_economics():
 
 @pytest.mark.parametrize('level', ['summary'])
 def test_output_levels_reuse_exact_scan_artifacts(tmp_path, monkeypatch, level):
-    from factorlab.experiments import grid_parameter_study as study
+    from factorlab.research.grid_simulation import scan as study
     values = np.arange(48, dtype=float).reshape(4, 12) / 100
     monkeypatch.setattr(study, 'evaluate_prices',
         lambda prices, config, **kwargs: (values.copy(), values / 2, values / 3))
@@ -117,7 +116,7 @@ def test_output_levels_reuse_exact_scan_artifacts(tmp_path, monkeypatch, level):
 
 @pytest.mark.parametrize('level', ['', 'compact', True, 1, []])
 def test_invalid_output_level_fails_before_scan_materialization(tmp_path, level):
-    from factorlab.experiments.grid_parameter_study import run_scan
+    from factorlab.research.grid_simulation.scan import run_scan
     with pytest.raises(ValueError, match='output_level'):
         run_scan(tmp_path, configs=[('baseline', None)], price_batches=[],
                  paths=4, batch_size=4, output_level=level)
@@ -126,7 +125,7 @@ def test_invalid_output_level_fails_before_scan_materialization(tmp_path, level)
 
 @pytest.mark.parametrize('level', ['standard', 'full'])
 def test_unavailable_grid_output_levels_fail_before_materialization(tmp_path, level):
-    from factorlab.experiments.grid_parameter_study import run_scan
+    from factorlab.research.grid_simulation.scan import run_scan
     with pytest.raises(ValueError, match='existing grid scan supports summary only'):
         run_scan(tmp_path, configs=[('baseline', None)], price_batches=[],
                  paths=4, batch_size=4, output_level=level)
