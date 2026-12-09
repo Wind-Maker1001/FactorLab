@@ -443141,7 +443141,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/run_demo_grid_r08.py",
@@ -443151,7 +443151,7 @@
       "symbols": "DEFAULT_OPENING_WALLET,DEFAULT_STRATEGY_CAP_USDT,run_full_r08_analysis",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/run_evidence_consumption.py",
@@ -475244,6 +475244,11 @@
       "destination": "projects/cross_sectional/snapshot/tools/research/run_cross_sectional_remediation.py",
       "research_commit": "0c496e87976cd2765096c81a0fecbd4e55e63f6a",
       "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "tools/research/run_demo_grid_r08.py": {
+      "destination": "projects/grid/snapshot/tools/research/run_demo_grid_r08.py",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     "tools/research/run_evidence_consumption.py": {
       "destination": null,

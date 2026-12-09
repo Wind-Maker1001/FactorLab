@@ -2612,10 +2612,18 @@
         "tests/research/test_demo_grid_performance.py"
       ],
       "validation": "Nine reservation tests passed against authoritative implementation. Default collection identified precisely these two unresolved imports; corresponding consumers now closed."
+    },
+    {
+      "project": "r08-launcher-closure",
+      "preservation_record_commit": "d023db455335f0fd1ad6e1a5dadc42139e1916b7",
+      "public_removed": [
+        "tools/research/run_demo_grid_r08.py"
+      ],
+      "validation": "Original Git objects readable; original and current file versions written and byte-compared in exclusive local archive before removal. Scoped Python search found no launcher caller. Full launcher source inspected; only retired R08 analysis entry point used. No current runtime or assertions changed; no redundant tests."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 925,
+    "removed_paths": 926,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

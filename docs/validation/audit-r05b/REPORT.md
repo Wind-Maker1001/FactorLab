@@ -253,3 +253,5 @@ Current ownership review corrected stale extraction decisions for caller-owned c
 Registered alpha execution now uses existing alpha_discovery with caller source names and study identity. Strict hashes, locks, reveal order, no test reselection and account qualification retained; original historical controller locally preserved.
 
 Exclusive R08 snapshot/report campaign assertions archived with full original. Current native reservation lifecycle and invalid-input assertions retain explicit synthetic economics. Current Paper accounting contracts unchanged.
+
+R08 历史报告启动器 1 项按受限本地归档和原 Git 对象保全后迁出；原版及当前文档版本均保留。科研仓库仅接收保全元数据，不上传账户观测或账户派生金额。当前扩展时段运行时和金融安全测试保持不变。
