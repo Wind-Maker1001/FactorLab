@@ -3614,10 +3614,22 @@
         "tools/research/describe_p16_risk.py"
       ],
       "validation": "Scoped source/test/tool/CI search found no executable callers. Deletion-only historical reporting closure leaves current accounting, financial algorithms and assertions unchanged; no redundant tests."
+    },
+    {
+      "project": "p8-config-consumer-closure",
+      "preservation_record_commit": "7e71f0132d21be6f23a63e27d9743c55de30040f",
+      "public_removed": [
+        "configs/research/p8_r10_strategy_a_fixed.json",
+        "configs/research/p8_r10_strategy_b_funding_sensitive.json",
+        "configs/research/p8_r10_strategy_c_vol_adaptive.json",
+        "configs/research/p8_r11_unified_lifecycle_study.json",
+        "configs/research/p8_s02_f01_binance_nvda_frozen.json"
+      ],
+      "validation": "Scoped source, test, tool, example and CI searches found no remaining executable readers; configuration references are internal to the five retired files. Deletion-only closure does not change current financial algorithms or safety tests."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 1610,
+    "removed_paths": 1615,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

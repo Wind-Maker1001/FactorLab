@@ -24688,6 +24688,39 @@
       ],
       "preservation_record_commit": "a20eff93b1bc98f872a91e3e24964a6a4a561018",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p16-reports-final-preservation"
+    },
+    {
+      "project": "p8-config-consumer-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "configs/research/p8_r10_strategy_a_fixed.json",
+          "source_commit": "cdd555f7c5c32b52009f771331d257c0d3428bb1",
+          "source_blob": "562ac3f7188801ec4c3979e7d6c9212629a99965"
+        },
+        {
+          "source": "configs/research/p8_r10_strategy_b_funding_sensitive.json",
+          "source_commit": "cdd555f7c5c32b52009f771331d257c0d3428bb1",
+          "source_blob": "0818dbbca7d437a9ae378025128c790f7aeb1d6d"
+        },
+        {
+          "source": "configs/research/p8_r10_strategy_c_vol_adaptive.json",
+          "source_commit": "cdd555f7c5c32b52009f771331d257c0d3428bb1",
+          "source_blob": "d6fd46702ae56f0915bc090062732546e16e06a6"
+        },
+        {
+          "source": "configs/research/p8_r11_unified_lifecycle_study.json",
+          "source_commit": "cdd555f7c5c32b52009f771331d257c0d3428bb1",
+          "source_blob": "e589d0be0405cd181a7e21223c61c6099ffa8309"
+        },
+        {
+          "source": "configs/research/p8_s02_f01_binance_nvda_frozen.json",
+          "source_commit": "cdd555f7c5c32b52009f771331d257c0d3428bb1",
+          "source_blob": "4710463f47092927dcc6ef9d2d8227007089dc45"
+        }
+      ],
+      "preservation_record_commit": "7e71f0132d21be6f23a63e27d9743c55de30040f",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p8-configs-final-preservation"
     }
   ]
 }

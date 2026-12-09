@@ -401,7 +401,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "configs/research/p8_r10_strategy_c_vol_adaptive.json",
@@ -411,7 +411,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "configs/research/p8_r11_unified_lifecycle_study.json",
@@ -421,7 +421,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "configs/research/p8_r11_unified_lifecycle_study.json",
@@ -431,7 +431,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "configs/research/p8_r11_unified_lifecycle_study.json",
@@ -441,7 +441,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "configs/research/p9-02/recovery.json",
@@ -471079,6 +471079,31 @@
       "destination": "reproduction/p8-03/snapshot/configs/research/p8-03/fixed.json",
       "research_commit": "5738777e056c1a9542bf36abbe8ea84fa9c6d1f8",
       "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "configs/research/p8_r10_strategy_a_fixed.json": {
+      "destination": "reproduction/p8-r10-adaptive-grid/snapshot/configs/research/p8_r10_strategy_a_fixed.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "configs/research/p8_r10_strategy_b_funding_sensitive.json": {
+      "destination": "reproduction/p8-r10-adaptive-grid/snapshot/configs/research/p8_r10_strategy_b_funding_sensitive.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "configs/research/p8_r10_strategy_c_vol_adaptive.json": {
+      "destination": "reproduction/p8-r10-adaptive-grid/snapshot/configs/research/p8_r10_strategy_c_vol_adaptive.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "configs/research/p8_r11_unified_lifecycle_study.json": {
+      "destination": "reproduction/p8-r11-unified-grid-lifecycle/snapshot/configs/research/p8_r11_unified_lifecycle_study.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "configs/research/p8_s02_f01_binance_nvda_frozen.json": {
+      "destination": "reproduction/p8_s02_f01_binance_nvda_frozen/snapshot/configs/research/p8_s02_f01_binance_nvda_frozen.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     "configs/research/p9-02/recovery.json": {
       "destination": "reproduction/p9-02/snapshot/configs/research/p9-02/recovery.json",

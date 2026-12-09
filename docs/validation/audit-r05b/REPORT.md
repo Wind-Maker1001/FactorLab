@@ -359,3 +359,5 @@ Current lifecycle engine retains financial, FIFO, funding and cancel/fill contra
 Unconsumed P16 report controllers bind historical candidate/control capture layouts, fixed10000 capital and BTC benchmark assumptions. Complete source is preserved locally; current basis/liquidity replay, generic metrics and account audit contracts remain in their existing public owners.
 
 Current registered model workers, Monte Carlo execution/statistics/resource contracts and synthetic risk comparison remain public after concrete campaign boundaries close. Independently declared source identities and pre-execution admission remain safety contracts.
+
+Historical P8 strategy comparison, unified lifecycle campaign and frozen Binance source declarations have no remaining executable consumers after lifecycle handoff extraction. Their internal configuration edges close together. Current Binance release strategies, market restrictions, lifecycle algorithms and independently declared safety tests remain public.

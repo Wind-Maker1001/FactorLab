@@ -1032,7 +1032,7 @@
     {
       "source": "configs/research/p8_r10_strategy_a_fixed.json",
       "family": "p8-r10-adaptive-grid",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -1041,13 +1041,17 @@
       "source_blob": "562ac3f7188801ec4c3979e7d6c9212629a99965",
       "bytes": 1139,
       "physical_lines": 43,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "7e71f0132d21be6f23a63e27d9743c55de30040f",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p8-configs-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Historical P8 strategy comparison, unified lifecycle campaign and frozen Binance source declarations have no remaining executable consumers after lifecycle handoff extraction. Their internal configuration edges close together. Current Binance release strategies, market restrictions, lifecycle algorithms and independently declared safety tests remain public."
     },
     {
       "source": "configs/research/p8_r10_strategy_b_funding_sensitive.json",
       "family": "p8-r10-adaptive-grid",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -1056,13 +1060,17 @@
       "source_blob": "0818dbbca7d437a9ae378025128c790f7aeb1d6d",
       "bytes": 3048,
       "physical_lines": 94,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "7e71f0132d21be6f23a63e27d9743c55de30040f",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p8-configs-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Historical P8 strategy comparison, unified lifecycle campaign and frozen Binance source declarations have no remaining executable consumers after lifecycle handoff extraction. Their internal configuration edges close together. Current Binance release strategies, market restrictions, lifecycle algorithms and independently declared safety tests remain public."
     },
     {
       "source": "configs/research/p8_r10_strategy_c_vol_adaptive.json",
       "family": "p8-r10-adaptive-grid",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -1071,13 +1079,17 @@
       "source_blob": "d6fd46702ae56f0915bc090062732546e16e06a6",
       "bytes": 3323,
       "physical_lines": 101,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "7e71f0132d21be6f23a63e27d9743c55de30040f",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p8-configs-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Historical P8 strategy comparison, unified lifecycle campaign and frozen Binance source declarations have no remaining executable consumers after lifecycle handoff extraction. Their internal configuration edges close together. Current Binance release strategies, market restrictions, lifecycle algorithms and independently declared safety tests remain public."
     },
     {
       "source": "configs/research/p8_r11_unified_lifecycle_study.json",
       "family": "p8-r11-unified-grid-lifecycle",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -1086,13 +1098,17 @@
       "source_blob": "e589d0be0405cd181a7e21223c61c6099ffa8309",
       "bytes": 3619,
       "physical_lines": 105,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "7e71f0132d21be6f23a63e27d9743c55de30040f",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p8-configs-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Historical P8 strategy comparison, unified lifecycle campaign and frozen Binance source declarations have no remaining executable consumers after lifecycle handoff extraction. Their internal configuration edges close together. Current Binance release strategies, market restrictions, lifecycle algorithms and independently declared safety tests remain public."
     },
     {
       "source": "configs/research/p8_s02_f01_binance_nvda_frozen.json",
       "family": "p8_s02_f01_binance_nvda_frozen",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -1101,8 +1117,12 @@
       "source_blob": "4710463f47092927dcc6ef9d2d8227007089dc45",
       "bytes": 14371,
       "physical_lines": 443,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "7e71f0132d21be6f23a63e27d9743c55de30040f",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p8-configs-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Historical P8 strategy comparison, unified lifecycle campaign and frozen Binance source declarations have no remaining executable consumers after lifecycle handoff extraction. Their internal configuration edges close together. Current Binance release strategies, market restrictions, lifecycle algorithms and independently declared safety tests remain public."
     },
     {
       "source": "configs/research/p9-01-oos-execution.json",
