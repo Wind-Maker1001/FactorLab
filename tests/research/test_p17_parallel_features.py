@@ -1,6 +1,4 @@
 """Research task isolation and frozen feature binding boundaries."""
-import importlib.util
-from pathlib import Path
 from types import SimpleNamespace
 
 import pandas as pd
@@ -9,19 +7,6 @@ import pytest
 from factorlab.research.capital_features import capital_feature_entry
 
 
-def test_task_selection_excludes_completed_and_active(tmp_path):
-    path = Path(__file__).parents[2] / 'tools/research/parallel_p17_capital.py'
-    spec = importlib.util.spec_from_file_location('parallel_capital', path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    done = tmp_path / 'expanded_equal-300000-integer'
-    done.mkdir()
-    (done / 'result.json').write_text('{}')
-    (tmp_path / 'expanded_equal-300000-fractional-long').mkdir()
-    jobs = module.remaining_accounts(tmp_path)
-    assert len(jobs) == 22
-    assert ('expanded_equal', 300000, 'integer') not in jobs
-    assert ('expanded_equal', 300000, 'fractional-long') not in jobs
 
 
 def test_feature_adapter_reuses_only_market_and_restores_on_failure():

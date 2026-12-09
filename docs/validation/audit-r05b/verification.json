@@ -1680,10 +1680,21 @@
       ],
       "public_extraction": "src/factorlab/research/capital_execution.py::validate_quote_coverage",
       "validation": "Targeted prelisting/missing-interior raw quote contract passed in existing factorlab-py313 environment. Function body and financial assertions unchanged; test no longer dynamically loads frozen runner. Existing preservation reused, no historical replay rerun."
+    },
+    {
+      "project": "p17-parallel-capital-closure",
+      "research_commit": "692926267cb301223149a22d96f9bc53af34c988",
+      "public_removed": [
+        "tools/research/parallel_p17_capital.py",
+        "tools/research/replay_p17_capital_precision.py"
+      ],
+      "public_test_split": "tests/research/test_p17_parallel_features.py",
+      "historical_node": "test_task_selection_excludes_completed_and_active",
+      "validation": "Reused existing controller preservation and consumer graph. Original mixed test source reviewed and preserved before removing fixed matrix node. Remaining feature-isolation/restoration test body unchanged; no redundant financial rerun."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 441,
+    "removed_paths": 443,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

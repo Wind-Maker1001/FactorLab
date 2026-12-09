@@ -16738,6 +16738,23 @@
         }
       ],
       "reproduction": "Original P11 checkout, declared qualified inputs and original receipt identities. Tool preservation does not authorize input redistribution."
+    },
+    {
+      "project": "projects/funding_carry/capital_replay/parallel-mixed-test",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_REQUIRED",
+      "research_commit": "692926267cb301223149a22d96f9bc53af34c988",
+      "assets": [
+        {
+          "source": "tests/research/test_p17_parallel_features.py",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "0ceb2a8d5f2b86e1f64925bb57902990416cc8bb",
+          "destination": "projects/funding_carry/capital_replay/snapshot/tests/research/test_p17_parallel_features.py"
+        }
+      ],
+      "tests": [
+        "tests/research/test_p17_parallel_features.py::test_task_selection_excludes_completed_and_active"
+      ],
+      "reproduction": "Original capital/variant/precision matrix and original controllers. Current capital_features API has independent public regression."
     }
   ]
 }

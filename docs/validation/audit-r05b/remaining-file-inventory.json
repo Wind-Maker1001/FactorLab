@@ -50489,12 +50489,14 @@
       "category": "HISTORICAL_RESEARCH",
       "planned_action": "MIGRATE",
       "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
-      "bytes": 5808,
-      "physical_lines": 123,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 5808,
       "baseline_physical_lines": 123,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "research_commit": "f74597832404f73843f45dd63c8e661f2060fbdc",
+      "destination": "projects/research_workflows/snapshot/tools/research/parallel_p17_capital.py"
     },
     {
       "path": "tools/research/pipeline_config.py",
@@ -50703,12 +50705,14 @@
       "category": "HISTORICAL_RESEARCH",
       "planned_action": "MIGRATE",
       "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
-      "bytes": 14805,
-      "physical_lines": 242,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 14805,
       "baseline_physical_lines": 242,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "research_commit": "f74597832404f73843f45dd63c8e661f2060fbdc",
+      "destination": "projects/research_workflows/snapshot/tools/research/replay_p17_capital_precision.py"
     },
     {
       "path": "tools/research/report_alpha_discovery.py",
@@ -52364,8 +52368,8 @@
   },
   "unreviewed_count": 648,
   "counts_by_presence": {
-    "BASELINE_RETAINED": 3835,
-    "REMOVED_RESEARCH_COMMITTED_PUSHED": 441,
+    "BASELINE_RETAINED": 3833,
+    "REMOVED_RESEARCH_COMMITTED_PUSHED": 443,
     "NEW": 10
   }
 }

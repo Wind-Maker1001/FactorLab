@@ -113,3 +113,5 @@ Multi-mechanism 四个独立 acquisition/freeze-run/audit/plot 工具源码保�
 Feature-cache 历史 benchmark 复用已推送保全提交 `857fcc77b802df1a534e4d461597c793c5324c43` 后迁出，当前缓存 API 和数学测试不变；工作流文档指向原 checkout。两项资源测量工具按完整源码及当前文档合同改判 ACTIVE_OPERATION_TOOL/KEEP：已安装 signal 的 checkpoint/worker 资源，以及 TradFi projection/observation-storage 资源验证均属当前公共能力，不因旧归档标签而删除。
 
 P17 冻结资本矩阵 runner 复用科研保全提交 `f74597832404f73843f45dd63c8e661f2060fbdc` 后迁出。唯一当前测试消费者所需原始报价覆盖检查原样归入 capital_execution.validate_quote_coverage；上市前空值及内部缺失报价拒绝定向回归通过。分数股和现金超配断言未改，precision/parallel 的独立历史闭包继续处理。
+
+P17 parallel/precision 两个历史控制器完成联合迁出；固定 24 账户矩阵节点及完整原测试保全推送至 `692926267cb301223149a22d96f9bc53af34c988`。当前 feature-only 复用、账户隔离及异常恢复断言原样留在公共侧，不重跑未改变的数学测试。

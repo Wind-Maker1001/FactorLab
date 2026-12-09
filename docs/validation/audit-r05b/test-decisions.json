@@ -26897,10 +26897,10 @@
     {
       "source": "tests/research/test_p17_parallel_features.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "KEEP_AFTER_SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_feature_adapter_reuses_only_market_and_restores_on_failure, test_task_selection_excludes_completed_and_active. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Fixed 24-account matrix selection archived. Current feature reuse, independent account state and restoration-on-failure assertions retained unchanged.",
+      "status": "PHYSICAL_SPLIT_COMPLETED_RESEARCH_PUSHED",
       "purpose": "Research task isolation and frozen feature binding boundaries.",
       "fixtures": [],
       "test_functions": [
@@ -26922,7 +26922,9 @@
           "lifecycle": "CORE"
         }
       ],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "research_commit": "692926267cb301223149a22d96f9bc53af34c988",
+      "historical_node": "test_task_selection_excludes_completed_and_active"
     },
     {
       "source": "tests/research/test_p22_02_measure.py",
@@ -42154,7 +42156,7 @@
       "action": "MIGRATE",
       "family": "research_workflows",
       "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
-      "status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "status": "RESEARCH_COMMITTED_PUSHED_PUBLIC_REMOVED",
       "purpose": "Run unstarted capital accounts in bounded, isolated subprocesses.",
       "fixtures": [],
       "test_functions": [],
@@ -42504,7 +42506,7 @@
       "action": "MIGRATE",
       "family": "research_workflows",
       "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
-      "status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "status": "RESEARCH_COMMITTED_PUSHED_PUBLIC_REMOVED",
       "purpose": "Replay frozen combined signals through public execution at independent capital levels.",
       "fixtures": [],
       "test_functions": [],
