@@ -261,3 +261,5 @@ Current bounded discovery and private-input admission use caller-owned dates, se
 Current isolated subprocess measurement uses existing strategy_component_study and resource supervision. Fixed P22 candidate and joint preparation controllers locally preserved and retired; installed RSS and rejection assertions remain current. Installed subprocess validation remains pending the committed wheel.
 
 Current bounded archive reading and six-input assembly use caller-owned benchmark and membership identity. Existing preflight owns exact source/security/window routes, pins and receipt-only diagnostics. Fixed D06/D07/P4 controllers retired with complete originals.
+
+Current registered regime and budget consumers use equivalent existing owners. Duplicate budget module and fixed funding base/stress run retired; complete originals locally preserved.

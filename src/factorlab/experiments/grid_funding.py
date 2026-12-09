@@ -186,33 +186,6 @@ def account_overlay(trades, daily, flows, output):
                 tie_cashflow_difference=sum((r['tie_alternative']-r['funding'] for r in flows), ZERO))
 
 
-def run(evidence, funding_file, output):
-    rows = json.loads(Path(funding_file).read_text())
-    events = settlements(rows)
-    if not events:
-        raise ValueError('no observed funding events; use explicitly labelled sensitivity instead')
-    output = Path(output)
-    output.mkdir(parents=True, exist_ok=False)
-    summaries = []
-    for cost in ('base', 'stress'):
-        for name in ('cash', 'fixed_budget_buy_hold', 'B/arithmetic', 'B/geometric', 'B/atr',
-                     'D/arithmetic', 'D/geometric', 'D/atr'):
-            source = Path(evidence)/cost/name
-            if name in ('cash', 'fixed_budget_buy_hold'):
-                source = source/'arithmetic'
-            result = analyze_account(source, events, output/cost/name)
-            summaries.append(dict(cost=cost, account=name, **result))
-    write_csv(output/'summary.csv', summaries)
-    regular = [t for t,_,_,kind in events if kind == 'Regular']
-    coverage = dict(status='OBSERVED_HISTORY_RESEARCH_OVERLAY', rows=len(events),
-                    first=events[0][0].isoformat(), last=events[-1][0].isoformat(),
-                    regular_rows=len(regular), special_rows=sum(k=='Special' for _,_,_,k in events),
-                    max_regular_gap_hours=max((b-a).total_seconds()/3600 for a,b in zip(regular, regular[1:])),
-                    missing_mark_prices=0, window_start=START.isoformat(), window_end=END.isoformat(),
-                    boundaries=['NO LIVE MONEY', 'NOT_EXCHANGE_ACCOUNT_SETTLEMENT'],
-                    completeness='Observed API events; no assumed fixed schedule or fabricated events')
-    (output/'coverage.json').write_text(json.dumps(coverage, indent=2))
-    return summaries
 
 
 

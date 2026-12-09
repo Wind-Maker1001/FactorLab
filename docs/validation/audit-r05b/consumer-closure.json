@@ -474675,6 +474675,11 @@
       "research_commit": null,
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
+    "src/factorlab/experiments/grid_regime_budget.py": {
+      "destination": "reproduction/grid-paper-scenarios/snapshot/src/factorlab/experiments/grid_regime_budget.py",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
     "src/factorlab/experiments/grid_temporal_stability.py": {
       "destination": "reproduction/grid-paper-scenarios/snapshot/src/factorlab/experiments/grid_temporal_stability.py",
       "research_commit": null,

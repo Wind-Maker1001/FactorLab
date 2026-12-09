@@ -22711,10 +22711,10 @@
     {
       "source": "tests/research/test_grid_regime_budget.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "grid-budget-execution",
-      "reason": "Direct assertions on public budget policy causality, financial reservations, authoritative cancel/fill races, atomic rejection, checkpoint/journal recovery and account isolation; no frozen project outcomes or data identities.",
-      "status": "ASSERTIONS_INSPECTED",
+      "reason": "Current registered regime and budget consumers use equivalent existing owners. Duplicate budget module and fixed funding base/stress run retired; complete originals locally preserved.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Budget policy causality and authoritative Grid lifecycle regressions.",
       "fixtures": [],
       "test_functions": [
@@ -22760,7 +22760,8 @@
           "family": "grid-paper-scenarios",
           "lifecycle": "CORE"
         }
-      ]
+      ],
+      "preservation_record_commit": "cc5a2e5c6fa4fa13851997f07fca69c16ffe4688"
     },
     {
       "source": "tests/research/test_grid_temporal_stability.py",
@@ -24670,10 +24671,10 @@
     {
       "source": "tests/research/test_mc_regime_risk_budget.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current registered regime and budget consumers use equivalent existing owners. Duplicate budget module and fixed funding base/stress run retired; complete originals locally preserved.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Causal paired research, accounting and retained low-participation outcomes.",
       "fixtures": [],
       "test_functions": [
@@ -24739,7 +24740,8 @@
           "family": "grid-paper-scenarios",
           "lifecycle": "CORE"
         }
-      ]
+      ],
+      "preservation_record_commit": "cc5a2e5c6fa4fa13851997f07fca69c16ffe4688"
     },
     {
       "source": "tests/research/test_mc_tail_reliability.py",
@@ -29916,10 +29918,10 @@
     {
       "source": "tests/research/test_regime_optimization_grid.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current registered regime and budget consumers use equivalent existing owners. Duplicate budget module and fixed funding base/stress run retired; complete originals locally preserved.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Frozen policy switches share Grid authority and historical funding cashflows.",
       "fixtures": [],
       "test_functions": [
@@ -29961,7 +29963,8 @@
           "family": "grid-paper-scenarios",
           "lifecycle": "CORE"
         }
-      ]
+      ],
+      "preservation_record_commit": "cc5a2e5c6fa4fa13851997f07fca69c16ffe4688"
     },
     {
       "source": "tests/research/test_regime_optimization_market.py",

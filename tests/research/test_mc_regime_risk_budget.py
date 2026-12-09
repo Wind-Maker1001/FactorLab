@@ -8,7 +8,7 @@ import pytest
 
 from factorlab.experiments.grid_monte_carlo import evaluate_path
 from factorlab.experiments.grid_paper import D, run_experiment
-from factorlab.experiments.grid_regime_budget import make_budget_factory
+from factorlab.strategies.grid_budget import make_budget_factory
 from factorlab.experiments.mc_regime_risk_budget import (
     METRICS, account_metrics, calibration_state, execute_account, run_study)
 from factorlab.research.monte_carlo import MonteCarloInput

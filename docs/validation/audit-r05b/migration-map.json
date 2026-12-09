@@ -28213,7 +28213,7 @@
     {
       "source": "src/factorlab/experiments/grid_funding.py",
       "family": "grid-paper-scenarios",
-      "action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
+      "action": "SPLIT",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Extract exactly the symbol/data dependency closure requested by public_consumers into the existing public owner subsystem; repoint these consumers, then archive original historical module and historical callers unchanged. No reverse dependency, new execution engine, or permanent re-export. Original commit/layout reproduces old hashes.",
@@ -28399,14 +28399,18 @@
       "source_blob": "2d82e7c4d89a2403526768e310baf18073f5134c",
       "bytes": 10228,
       "physical_lines": 214,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
       "implemented_public_extractions": {
         "timestamp": "src/factorlab/trading/funding.py",
         "cashflow": "src/factorlab/trading/funding.py",
         "position_settlements": "src/factorlab/trading/funding.py"
       },
-      "extraction_status": "CURRENT_CONSUMERS_REDIRECTED_HISTORICAL_SOURCE_NOT_REMOVED"
+      "extraction_status": "CURRENT_CONSUMERS_REDIRECTED_HISTORICAL_SOURCE_NOT_REMOVED",
+      "preservation_record_commit": "cc5a2e5c6fa4fa13851997f07fca69c16ffe4688",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-family-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current registered regime and budget consumers use equivalent existing owners. Duplicate budget module and fixed funding base/stress run retired; complete originals locally preserved."
     },
     {
       "source": "src/factorlab/experiments/grid_funding_adaptive.py",
@@ -29940,7 +29944,7 @@
     {
       "source": "src/factorlab/experiments/grid_regime_budget.py",
       "family": "grid-paper-scenarios",
-      "action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Extract exactly the symbol/data dependency closure requested by public_consumers into the existing public owner subsystem; repoint these consumers, then archive original historical module and historical callers unchanged. No reverse dependency, new execution engine, or permanent re-export. Original commit/layout reproduces old hashes.",
@@ -30001,8 +30005,8 @@
       "source_blob": "877d9913f78ee5e174a086eb300b435ad34666b5",
       "bytes": 15345,
       "physical_lines": 276,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
       "implemented_public_extractions": {
         "RegimeBudgetPolicy": "src/factorlab/strategies/grid_budget.py",
         "FrozenScheduleBudgetPolicy": "src/factorlab/strategies/grid_budget.py",
@@ -30010,7 +30014,11 @@
         "make_budget_factory": "src/factorlab/strategies/grid_budget.py",
         "make_schedule_budget_factory": "src/factorlab/strategies/grid_budget.py"
       },
-      "extraction_status": "CURRENT_CONSUMERS_REDIRECTED_HISTORICAL_SOURCE_NOT_REMOVED"
+      "extraction_status": "CURRENT_CONSUMERS_REDIRECTED_HISTORICAL_SOURCE_NOT_REMOVED",
+      "preservation_record_commit": "cc5a2e5c6fa4fa13851997f07fca69c16ffe4688",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-family-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current registered regime and budget consumers use equivalent existing owners. Duplicate budget module and fixed funding base/stress run retired; complete originals locally preserved."
     },
     {
       "source": "src/factorlab/experiments/grid_synthetic.py",
@@ -32788,7 +32796,7 @@
     {
       "source": "src/factorlab/experiments/mc_regime_risk_budget.py",
       "family": "public-orchestration-operation",
-      "action": "ARCHIVE",
+      "action": "SPLIT",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -32841,8 +32849,12 @@
       "source_blob": "cae012da2d7f375dd68c2324fc95b826ce10d7de",
       "bytes": 19409,
       "physical_lines": 329,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation_record_commit": "cc5a2e5c6fa4fa13851997f07fca69c16ffe4688",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-family-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current registered regime and budget consumers use equivalent existing owners. Duplicate budget module and fixed funding base/stress run retired; complete originals locally preserved."
     },
     {
       "source": "src/factorlab/experiments/mc_tail_reliability.py",
@@ -49709,7 +49721,7 @@
     {
       "source": "src/factorlab/research/regime_replay.py",
       "family": "regime_replay",
-      "action": "ARCHIVE",
+      "action": "SPLIT",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -49769,8 +49781,12 @@
       "source_blob": "4481c2820445ed53dafc3892281f2a790c8bab58",
       "bytes": 10541,
       "physical_lines": 177,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation_record_commit": "cc5a2e5c6fa4fa13851997f07fca69c16ffe4688",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-family-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current registered regime and budget consumers use equivalent existing owners. Duplicate budget module and fixed funding base/stress run retired; complete originals locally preserved."
     },
     {
       "source": "src/factorlab/research/strategy_component_study.py",
@@ -64044,6 +64060,42 @@
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-readiness-final-preservation",
       "redistribution_review": "EXCLUDED",
       "consumer_closure": "Current bounded archive reading and six-input assembly use caller-owned benchmark and membership identity. Existing preflight owns exact source/security/window routes, pins and receipt-only diagnostics. Fixed D06/D07/P4 controllers retired with complete originals."
+    },
+    {
+      "source": "tests/research/test_grid_regime_budget.py",
+      "source_commit": "3b0759b98520153ad5d489482c72c07eec8cda6a",
+      "source_blob": "0de70a5f15352a8d3c47b0b78cfb59dcdbc17da1",
+      "action": "SPLIT",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "cc5a2e5c6fa4fa13851997f07fca69c16ffe4688",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-family-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current registered regime and budget consumers use equivalent existing owners. Duplicate budget module and fixed funding base/stress run retired; complete originals locally preserved."
+    },
+    {
+      "source": "tests/research/test_mc_regime_risk_budget.py",
+      "source_commit": "3b0759b98520153ad5d489482c72c07eec8cda6a",
+      "source_blob": "71a7f2c134a5b1580a0e8deb022eb9ab0e271449",
+      "action": "SPLIT",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "cc5a2e5c6fa4fa13851997f07fca69c16ffe4688",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-family-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current registered regime and budget consumers use equivalent existing owners. Duplicate budget module and fixed funding base/stress run retired; complete originals locally preserved."
+    },
+    {
+      "source": "tests/research/test_regime_optimization_grid.py",
+      "source_commit": "3b0759b98520153ad5d489482c72c07eec8cda6a",
+      "source_blob": "20598a142ed27ae9f247437f6d76a4c39c1ac6a7",
+      "action": "SPLIT",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "cc5a2e5c6fa4fa13851997f07fca69c16ffe4688",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-family-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current registered regime and budget consumers use equivalent existing owners. Duplicate budget module and fixed funding base/stress run retired; complete originals locally preserved."
     }
   ],
   "mixed_registration_closures": {

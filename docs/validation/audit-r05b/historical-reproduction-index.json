@@ -20084,6 +20084,49 @@
       ],
       "preservation_record_commit": "b0457bd346ff92ad282a79ff1a4090621fea9854",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-readiness-final-preservation"
+    },
+    {
+      "project": "grid-family-consumer-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "src/factorlab/experiments/grid_funding.py",
+          "source_commit": "3b0759b98520153ad5d489482c72c07eec8cda6a",
+          "source_blob": "2f5c0e6e49807931cad99be3add5ff3a24c7e379"
+        },
+        {
+          "source": "src/factorlab/experiments/grid_regime_budget.py",
+          "source_commit": "3b0759b98520153ad5d489482c72c07eec8cda6a",
+          "source_blob": "877d9913f78ee5e174a086eb300b435ad34666b5"
+        },
+        {
+          "source": "src/factorlab/experiments/mc_regime_risk_budget.py",
+          "source_commit": "3b0759b98520153ad5d489482c72c07eec8cda6a",
+          "source_blob": "cae012da2d7f375dd68c2324fc95b826ce10d7de"
+        },
+        {
+          "source": "src/factorlab/research/regime_replay.py",
+          "source_commit": "3b0759b98520153ad5d489482c72c07eec8cda6a",
+          "source_blob": "4481c2820445ed53dafc3892281f2a790c8bab58"
+        },
+        {
+          "source": "tests/research/test_grid_regime_budget.py",
+          "source_commit": "3b0759b98520153ad5d489482c72c07eec8cda6a",
+          "source_blob": "0de70a5f15352a8d3c47b0b78cfb59dcdbc17da1"
+        },
+        {
+          "source": "tests/research/test_mc_regime_risk_budget.py",
+          "source_commit": "3b0759b98520153ad5d489482c72c07eec8cda6a",
+          "source_blob": "71a7f2c134a5b1580a0e8deb022eb9ab0e271449"
+        },
+        {
+          "source": "tests/research/test_regime_optimization_grid.py",
+          "source_commit": "3b0759b98520153ad5d489482c72c07eec8cda6a",
+          "source_blob": "20598a142ed27ae9f247437f6d76a4c39c1ac6a7"
+        }
+      ],
+      "preservation_record_commit": "cc5a2e5c6fa4fa13851997f07fca69c16ffe4688",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-family-final-preservation"
     }
   ]
 }

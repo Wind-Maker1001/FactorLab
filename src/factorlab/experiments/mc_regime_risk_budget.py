@@ -12,7 +12,7 @@ import pandas as pd
 from factorlab.dataset.identity import json_hash
 from factorlab.experiments.grid_monte_carlo import distribution, evaluate_path, stress_paths
 from factorlab.experiments.grid_paper import D, _write
-from factorlab.experiments.grid_regime_budget import RegimeBudgetPolicy, make_budget_factory
+from factorlab.strategies.grid_budget import RegimeBudgetPolicy, make_budget_factory
 from factorlab.experiments.mc_regime_jump import scenario_models
 from factorlab.experiments.tracker import ExperimentTracker
 from factorlab.research.regime_jump import PathPlan, RegimeConfig
