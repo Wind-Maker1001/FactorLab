@@ -2170,10 +2170,19 @@
       ],
       "preservation_record_commit": "030b741c5ab4bd5703e6150d29721ef4981eae6e",
       "validation": "Original/current versions written and byte-compared once in exclusive restricted archive; original Git objects readable. No response payload uploaded. Current five precision/invalid-input assertions passed in 0.67 seconds. Complete original seven-case module and fixed controller privately preserved before split. Vendor claims cite original immutable Git paths without runtime dependency."
+    },
+    {
+      "project": "p16-carry-configurations",
+      "research_commit": "78d94b65b305b65daea84e02fc63158bfe9d6a79",
+      "public_removed": [
+        "configs/research/p16_r01_alpha_discovery.json",
+        "configs/research/p16_r01_basis_execution.json"
+      ],
+      "validation": "Both configs reviewed completely (104 and 20 lines). No observation payload or secrets. Scoped Python consumer search finds no remaining reader after P16 family closure; current financial implementation and assertions unchanged, no redundant tests."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 683,
+    "removed_paths": 685,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

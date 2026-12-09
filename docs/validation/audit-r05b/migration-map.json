@@ -595,8 +595,11 @@
       "source_blob": "b97ffba927aad79cccc3e7ee7a4fe38eaff10726",
       "bytes": 5316,
       "physical_lines": 103,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "78d94b65b305b65daea84e02fc63158bfe9d6a79",
+      "redistribution_review": "REVIEWED_AUTHORED_HISTORICAL_SOURCE_NO_INPUT_PAYLOAD",
+      "consumer_closure": "No tracked Python fixed-path consumer remains. Historical P16 source/test/export/report consumer family already privately preserved and migrated. Public dual-wallet engine and ten current reserve/account assertions use independent targets, not these configs."
     },
     {
       "source": "configs/research/p16_r01_basis_execution.json",
@@ -615,8 +618,11 @@
       "source_blob": "5521da06361c08d7c77b05ec95a731e58cbf8084",
       "bytes": 678,
       "physical_lines": 19,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "78d94b65b305b65daea84e02fc63158bfe9d6a79",
+      "redistribution_review": "REVIEWED_AUTHORED_HISTORICAL_SOURCE_NO_INPUT_PAYLOAD",
+      "consumer_closure": "No tracked Python fixed-path consumer remains. Historical P16 source/test/export/report consumer family already privately preserved and migrated. Public dual-wallet engine and ten current reserve/account assertions use independent targets, not these configs."
     },
     {
       "source": "configs/research/p19_04_batch_example.json",

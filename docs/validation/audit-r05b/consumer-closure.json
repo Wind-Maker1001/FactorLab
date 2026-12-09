@@ -281,7 +281,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "configs/research/p19_08_parameter_robustness.json",
@@ -471003,6 +471003,16 @@
     "configs/research/p10_04_external_validation.json": {
       "destination": "reproduction/independent-strategy-validation/snapshot/configs/research/p10_04_external_validation.json",
       "research_commit": "c39264c910cdfa77969fb4ed817b19b9a65b2040",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "configs/research/p16_r01_alpha_discovery.json": {
+      "destination": "reproduction/p14-alpha-discovery/snapshot/configs/research/p16_r01_alpha_discovery.json",
+      "research_commit": "78d94b65b305b65daea84e02fc63158bfe9d6a79",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "configs/research/p16_r01_basis_execution.json": {
+      "destination": "reproduction/p16-carry-discovery/snapshot/configs/research/p16_r01_basis_execution.json",
+      "research_commit": "78d94b65b305b65daea84e02fc63158bfe9d6a79",
       "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     "configs/research/p19_06_regime_optimization.json": {
