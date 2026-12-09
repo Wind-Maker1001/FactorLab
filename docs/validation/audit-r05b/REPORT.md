@@ -213,3 +213,5 @@ Standard preparation/audit/oracle and natural-observation historical controllers
 P9/P10 historical evidence controllers and mixed valuation/recovery adapters retired jointly after restricted local preservation. Current evidence scopes and native price contracts are caller-owned; safety predicates remain in existing sidecar, bounded evidence, scenario, shared portfolio and price-consumption modules. Original observation-like fixtures remain local only; current fixtures use independent synthetic identities, dates, documents, prices and volumes. 188 affected cases passed initially; five corrected Decimal expectations passed on exact rerun; joint P10/G04 25 cases passed. OOS model-study closure remains separate.
 
 已退役 P9/P20 控制器的固定协议 5 项按受限本地归档和原 Git 对象保全后迁出；原版及当前文档版本均保留。科研仓库仅接收保全元数据，不上传来源绑定协议内容。当前注册 worker 及安全测试采用调用方明确声明和独立合成输入，不依赖这些固定协议。
+
+Historical standard prediction summary and two completed one-shot execution/TCA engineering probes preserved before retirement. Current registered diagnostics, TCA and financial execution assertions remain public.

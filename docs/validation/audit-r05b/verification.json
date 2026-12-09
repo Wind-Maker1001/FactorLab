@@ -2304,10 +2304,20 @@
         "configs/research/p9-d02/preflight.json"
       ],
       "validation": "Original Git objects readable; original and current file versions written and byte-compared in exclusive local archive before removal. Scoped Python fixed-path search after historical controller closures found no reader for these five configs. Original/current bytes locally preserved once; no config payload uploaded. No implementation or assertion changes, no redundant tests."
+    },
+    {
+      "project": "standard-and-execution-acceptance",
+      "research_commit": "9e17c959c811b6fa22529c551ff239e8bf354a8e",
+      "public_removed": [
+        "tools/validation/summarize_p20_r01_standard.py",
+        "tools/validation/p21_03_analysis_performance.py",
+        "tools/validation/p21_03_nautilus.py"
+      ],
+      "validation": "Complete sources reviewed:60-line standard summary,48-line synthetic performance probe and161-line Nautilus acceptance probe. Scoped Python search finds no callers. Public implementation and assertions unchanged; no redundant tests."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 748,
+    "removed_paths": 751,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

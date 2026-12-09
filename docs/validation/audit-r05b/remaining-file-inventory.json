@@ -53547,12 +53547,15 @@
       "category": "HISTORICAL_RESEARCH",
       "planned_action": "MIGRATE",
       "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
-      "bytes": 2425,
-      "physical_lines": 48,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 2425,
       "baseline_physical_lines": 48,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "research_commit": "9e17c959c811b6fa22529c551ff239e8bf354a8e",
+      "destination": "archives/engineering/execution-tca/snapshot/tools/validation/p21_03_analysis_performance.py",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     {
       "path": "tools/validation/p21_03_execution_study.py",
@@ -53574,12 +53577,15 @@
       "category": "HISTORICAL_RESEARCH",
       "planned_action": "MIGRATE",
       "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
-      "bytes": 8966,
-      "physical_lines": 161,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 8966,
       "baseline_physical_lines": 161,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "research_commit": "9e17c959c811b6fa22529c551ff239e8bf354a8e",
+      "destination": "archives/engineering/execution-tca/snapshot/tools/validation/p21_03_nautilus.py",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     {
       "path": "tools/validation/p21_04_study.py",
@@ -53658,12 +53664,15 @@
       "category": "HISTORICAL_RESEARCH",
       "planned_action": "MIGRATE",
       "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
-      "bytes": 3249,
-      "physical_lines": 59,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 3249,
       "baseline_physical_lines": 59,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "research_commit": "9e17c959c811b6fa22529c551ff239e8bf354a8e",
+      "destination": "projects/model_benchmarks/snapshot/tools/validation/summarize_p20_r01_standard.py",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     {
       "path": "tools/validation/test_p17_frozen_coexistence.py",
@@ -53726,9 +53735,9 @@
   },
   "unreviewed_count": 648,
   "counts_by_presence": {
-    "BASELINE_RETAINED": 3528,
+    "BASELINE_RETAINED": 3525,
     "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 206,
-    "REMOVED_RESEARCH_COMMITTED_PUSHED": 542,
+    "REMOVED_RESEARCH_COMMITTED_PUSHED": 545,
     "NEW": 10
   }
 }

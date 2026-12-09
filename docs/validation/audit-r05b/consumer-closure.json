@@ -470351,7 +470351,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/validation/summarize_p20_r01_standard.py",
@@ -470361,7 +470361,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/validation/summarize_p20_r01_standard.py",
@@ -470371,7 +470371,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/validation/summarize_p20_r01_standard.py",
@@ -470381,7 +470381,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/validation/summarize_p20_r01_standard.py",
@@ -470391,7 +470391,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     }
   ],
   "computed_entries_requiring_review": [
@@ -474680,10 +474680,20 @@
       "research_commit": "9de91e25225d25b42acb2f2f1218bfa87587711d",
       "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
+    "tools/validation/p21_03_analysis_performance.py": {
+      "destination": "archives/engineering/execution-tca/snapshot/tools/validation/p21_03_analysis_performance.py",
+      "research_commit": "9e17c959c811b6fa22529c551ff239e8bf354a8e",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
     "tools/validation/p21_03_execution_study.py": {
       "destination": "projects/model_lifecycle/snapshot/tools/validation/p21_03_execution_study.py",
       "research_commit": null,
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "tools/validation/p21_03_nautilus.py": {
+      "destination": "archives/engineering/execution-tca/snapshot/tools/validation/p21_03_nautilus.py",
+      "research_commit": "9e17c959c811b6fa22529c551ff239e8bf354a8e",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     "tools/validation/p21_04_study.py": {
       "destination": "projects/model_lifecycle/snapshot/tools/validation/p21_04_study.py",
@@ -474703,6 +474713,11 @@
     "tools/validation/p23_03_research_catalog.py": {
       "destination": "projects/research_workflows/snapshot/tools/validation/p23_03_research_catalog.py",
       "research_commit": "f74597832404f73843f45dd63c8e661f2060fbdc",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "tools/validation/summarize_p20_r01_standard.py": {
+      "destination": "projects/model_benchmarks/snapshot/tools/validation/summarize_p20_r01_standard.py",
+      "research_commit": "9e17c959c811b6fa22529c551ff239e8bf354a8e",
       "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     "tools/validation/test_p17_frozen_coexistence.py": {

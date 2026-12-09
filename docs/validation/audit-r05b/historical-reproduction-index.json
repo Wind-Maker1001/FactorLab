@@ -18672,6 +18672,32 @@
         }
       ],
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    {
+      "project": "standard-and-execution-acceptance",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_REQUIRED",
+      "research_commit": "9e17c959c811b6fa22529c551ff239e8bf354a8e",
+      "assets": [
+        {
+          "source": "tools/validation/summarize_p20_r01_standard.py",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "800a4348ae7846903506cf87b111c2253a61111f",
+          "destination": "projects/model_benchmarks/snapshot/tools/validation/summarize_p20_r01_standard.py"
+        },
+        {
+          "source": "tools/validation/p21_03_analysis_performance.py",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "57a291cfa9574d4dc721a1e10b2678e408f63e20",
+          "destination": "archives/engineering/execution-tca/snapshot/tools/validation/p21_03_analysis_performance.py"
+        },
+        {
+          "source": "tools/validation/p21_03_nautilus.py",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "9d34f981961789c2270079c2b1fde8fa2acf1b7c",
+          "destination": "archives/engineering/execution-tca/snapshot/tools/validation/p21_03_nautilus.py"
+        }
+      ],
+      "reproduction": "Original source checkout and separately authorized vendor inputs. Original tests retained intact; current public receipt/recovery assertions are not a historical rerun."
     }
   ]
 }
