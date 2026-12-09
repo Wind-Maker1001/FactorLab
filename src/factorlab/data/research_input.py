@@ -299,3 +299,9 @@ def signal_candidates(bars, members, calendar, *, snapshot, refs, history_sessio
     grouped = data.groupby('date')[names]
     data[names] = (data[names] - grouped.transform('mean')) / grouped.transform(lambda v: v.std(ddof=0)).replace(0, np.nan)
     return data.loc[data[names].notna().all(axis=1)].sort_values(KEYS).reset_index(drop=True)
+
+
+def eligible_symbols(adapter, start, end):
+    """Use only source-qualified uninterrupted intervals; never fill a price."""
+    return [r['symbol'] for r in adapter.quality['securities']
+            if any(i['start'] <= start and i['end'] >= end for i in r['intervals'])]

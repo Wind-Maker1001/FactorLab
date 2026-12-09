@@ -32929,10 +32929,10 @@
     {
       "source": "tests/research/test_standard_research_path.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_only_complete_qualified_intervals_selected, test_raw_subset_and_partition_temporal_isolation. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Current feature input-subset, whole-symbol partition equivalence, future isolation and uninterrupted source qualification retained in existing factors.standard/data.research_input machinery. Complete original campaigns/tests retained locally.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "RAW standard inputs retain temporal isolation across symbol partitions.",
       "fixtures": [
         "panel"
@@ -32947,7 +32947,8 @@
       ],
       "fixture_dependencies": [],
       "source_decision_evidence": [],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "ca30242f5908cea57e45d1ce994af038ba14c660"
     },
     {
       "source": "tests/research/test_stationary_bootstrap.py",

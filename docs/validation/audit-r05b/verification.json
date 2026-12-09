@@ -2511,10 +2511,21 @@
         "tools/research/run_p8_r11_study.py"
       ],
       "validation": "Agent25 current funding/window cases,9 R11 remediation cases and4 cache cases passed. Authoritative integrated three-module suite38 passed in9.27s."
+    },
+    {
+      "project": "standard-path-controller-closure",
+      "preservation_record_commit": "ca30242f5908cea57e45d1ce994af038ba14c660",
+      "public_removed": [
+        "tools/validation/p20_01_real_study.py",
+        "tools/validation/p20_02_real_study.py",
+        "tools/evidence/p20_03_training_integration.py",
+        "tools/evidence/p20_03_proxy.py"
+      ],
+      "validation": "Authoritative current standard-path three cases passed in1.65s. Fixed study/training/proxy tools have no remaining current executable consumer; dependent lifecycle CLI already separately archived."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 878,
+    "removed_paths": 882,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {
