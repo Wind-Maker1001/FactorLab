@@ -143,3 +143,5 @@ P19-06 固定结果族 113 项按受限本地归档和原 Git 对象保全后迁
 P18-02 historical runtime measurement and exact-package qualification evidence archived after research push at `a56ca8eebaf36dd672b5a6d6d1a2c02213e59fd1`; original refusals, failed attempts and frozen-source limits retained. Current operational tools and runtime safety tests remain public.
 
 P19-06 固定结果族 10 项按受限本地归档和原 Git 对象保全后迁出；原版及当前文档版本均保留。科研仓库仅接收保全元数据，不上传内嵌账户标识和冻结 warmup 价格序列。当前 host/runtime 实现及安全断言不变。
+
+Four current comparison/robustness/workflow regression modules no longer load historical P5/P6/P7 fixed configurations. Shared synthetic fixture retains execution parameters, uses an independent source identity, and keeps all assertions. All 33 tests passed; the subsequent synthetic missing-input risk fixture passed its targeted regression. Historical controller closure remains separate.

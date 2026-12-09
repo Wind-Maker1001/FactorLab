@@ -16,7 +16,8 @@ from factorlab.strategies.real_comparison import compare, run, NAMES, COMPLETED
 
 @pytest.fixture
 def sample():
-    configuration = json.loads((Path(__file__).parents[2] / "configs/research/p5-r02-601857-2018.json").read_text())
+    from .workflow_fixtures import comparison_configuration
+    configuration = comparison_configuration()
     dates = pd.bdate_range("2017-09-01", periods=140)
     configuration["warmup_start"] = str(dates[0].date())
     configuration["common"].update(start=str(dates[60].date()), end=str(dates[-1].date()))

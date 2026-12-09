@@ -29465,7 +29465,9 @@
           "family": "strategy-protocol-execution-research",
           "lifecycle": "REPRODUCTION_ONLY"
         }
-      ]
+      ],
+      "fixture_ownership": "CURRENT_SYNTHETIC_COMPARISON_CONFIGURATION",
+      "fixture_dependency_closure": "Historical P5/P6 config reads replaced by caller-owned synthetic fixtures. Assertions unchanged; historical CLI entry still requires separate closure."
     },
     {
       "source": "tests/research/test_real_data_readiness.py",
@@ -31834,7 +31836,9 @@
           "lifecycle": "CORE"
         }
       ],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "fixture_ownership": "CURRENT_SYNTHETIC_COMPARISON_CONFIGURATION",
+      "fixture_dependency_closure": "Historical P5/P6 config reads replaced by caller-owned synthetic fixtures. Assertions unchanged; historical CLI entry still requires separate closure."
     },
     {
       "source": "tests/research/test_research_workloads.py",
@@ -31993,7 +31997,9 @@
           "family": "strategy-protocol-execution-research",
           "lifecycle": "REPRODUCTION_ONLY"
         }
-      ]
+      ],
+      "fixture_ownership": "CURRENT_SYNTHETIC_COMPARISON_CONFIGURATION",
+      "fixture_dependency_closure": "Historical P5/P6 config reads replaced by caller-owned synthetic fixtures. Assertions unchanged; historical CLI entry still requires separate closure."
     },
     {
       "source": "tests/research/test_risk_exposures.py",
@@ -33602,7 +33608,9 @@
           "family": "strategy-protocol-execution-research",
           "lifecycle": "REPRODUCTION_ONLY"
         }
-      ]
+      ],
+      "fixture_ownership": "CURRENT_SYNTHETIC_COMPARISON_CONFIGURATION",
+      "fixture_dependency_closure": "Historical P5/P6 config reads replaced by caller-owned synthetic fixtures. Assertions unchanged; historical CLI entry still requires separate closure."
     },
     {
       "source": "tests/research/test_strategy_stress_adapters.py",

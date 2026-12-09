@@ -13,7 +13,8 @@ from factorlab.strategies.risk_comparison import budget_signals, observations, p
 
 @pytest.fixture
 def account():
-    config = json.loads((Path(__file__).parents[2] / 'configs/research/p5-r02-601857-2018.json').read_text())
+    from .workflow_fixtures import comparison_configuration
+    config = comparison_configuration()
     dates = pd.bdate_range('2017-09-01', periods=140)
     config['warmup_start'] = str(dates[0].date())
     config['common'].update(start=str(dates[60].date()), end=str(dates[-1].date()))
@@ -83,7 +84,11 @@ def test_same_budget_pairing_and_cost_identity(account):
 
 
 def test_missing_data_cannot_produce_empirical_results(tmp_path):
-    config = Path(__file__).parents[2] / 'configs/research/p7-02-risk-matched-comparison.json'
+    frozen = tmp_path / 'frozen.json'
+    frozen.write_text(json.dumps(dict(manifest_sha256='0' * 64, windows=[])))
+    config = tmp_path / 'config.json'
+    config.write_text(json.dumps(dict(frozen_sample=str(frozen), manifest_sha256='0' * 64,
+                                     scope='SYNTHETIC', safety='FORMAL_ADMISSION_BLOCKED')))
     output = tmp_path / 'blocked'
     receipt = run(config, tmp_path / 'missing', tmp_path / 'missing', tmp_path / 'missing', output)
     assert receipt['status'] == BLOCKED

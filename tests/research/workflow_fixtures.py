@@ -16,6 +16,25 @@ def write_json(path, value):
     return path
 
 
+def comparison_configuration():
+    return dict(
+        source='CSMAR_PREPARED', manifest_sha256='0' * 64,
+        warmup_start='2017-01-01', signal_price_column='raw_close',
+        common=dict(symbol='601857.SH', start='2018-01-01', end='2018-12-31',
+                    initial_cash=100000.0, max_weight=1.0, board_lot=100,
+                    allow_short=False, signal_frequency='daily', execution_timing='next_open'),
+        strategies=dict(
+            dual_ma=dict(short_window=5, long_window=20),
+            bollinger=dict(window=20, deviations=2.0, mode='mean_reversion'),
+            rsi=dict(window=14, oversold=30.0, overbought=70.0, exit_rule='overbought'),
+            macd=dict(fast=12, slow=26, signal_window=9, zero_filter=False),
+            cta=dict(entry_window=20, exit_window=10, atr_window=14, trend_window=50,
+                     atr_multiple=3.0, risk_fraction=0.01),
+            buy_hold={}),
+        fees=dict(commission_bps=3.0, minimum_commission_cny=5.0,
+                  slippage_bps=5.0, transfer_fee_bps=0.0))
+
+
 def research_inputs(root):
     source, raw, research = (root / name for name in ("source", "raw", "research"))
     source.mkdir(parents=True)

@@ -18,7 +18,8 @@ from tests.research.workflow_fixtures import ROOT, research_inputs, write_json
 @pytest.fixture
 def workflow_case(tmp_path):
     inputs = research_inputs(tmp_path)
-    template = json.loads((ROOT / "configs/research/p5-r02-601857-2018.json").read_text())
+    from .workflow_fixtures import comparison_configuration
+    template = comparison_configuration()
     common = dict(initial_cash=100000.0, max_weight=1.0, board_lot=100)
     base = dict(schema_version=1, task="custom_daily", execution=deepcopy(EXECUTION), boundary=deepcopy(BOUNDARY), data=dict(id="synthetic-workflow-seam",
         manifest_sha256=inputs["manifest_hash"], source_kind="SYNTHETIC"), fees=template["fees"])

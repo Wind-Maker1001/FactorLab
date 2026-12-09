@@ -31,7 +31,8 @@ def test_freeze_requires_prior_year_and_retains_all_coverage_eligible():
 
 
 def test_batch_independent_accounts_and_group_statistics():
-    template = json.loads((ROOT / "configs/research/p5-r02-601857-2018.json").read_text())
+    from .workflow_fixtures import comparison_configuration
+    template = comparison_configuration()
     samples = []
     for year in (2017, 2018):
         dates = pd.bdate_range(f"{year - 1}-10-01", f"{year}-05-31")
@@ -79,8 +80,8 @@ def test_batch_independent_accounts_and_group_statistics():
 
 def test_missing_input_cli_never_emits_empirical_metrics(tmp_path):
     output = tmp_path / "blocked"
-    config = json.loads((ROOT / 'configs/research/p6-r01-strategy-robustness.json').read_text())
-    config['input_status'] = 'WAITING_FOR_P6_D01_INPUT'
+    config = dict(input_status='WAITING_FOR_P6_D01_INPUT', qualified_windows=[],
+                  candidates={'synthetic': ['SYNTHETIC.SH']}, years=[2020])
     pending = tmp_path / 'pending.json'
     pending.write_text(json.dumps(config))
     run = subprocess.run([sys.executable, "-I", str(ROOT / "tools/research/run_strategy_robustness.py"),
