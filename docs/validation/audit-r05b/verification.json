@@ -2403,10 +2403,19 @@
         "tools/validation/p20_05_model_lifecycle.py"
       ],
       "validation": "Complete251-line authored historical checkpoint/controller source reviewed. Scoped executable/config search finds no caller. No implementation or assertion change; no redundant tests."
+    },
+    {
+      "project": "feature-oracle-engineering",
+      "research_commit": "874d513c5ac9add55e3c567a62c900e2bcb70c9e",
+      "public_removed": [
+        "tools/validation/p20_01_compare.py",
+        "tools/validation/p20_01_qlib_oracle.py"
+      ],
+      "validation": "Complete63/146-line authored oracle generator/comparator reviewed. Scoped executable/config search finds no callers beyond self-documentation. No implementation or assertion change; no redundant tests."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 805,
+    "removed_paths": 807,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

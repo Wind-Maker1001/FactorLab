@@ -225,3 +225,5 @@ Historical independent-grid, passive-control and temporal/MC campaign controller
 历史运行时与性能工程验收及生产观测 33 项按受限本地归档和原 Git 对象保全后迁出；原版及当前文档版本均保留。科研仓库仅接收保全元数据，不上传账户观测或账户派生金额。当前扩展时段运行时和金融安全测试保持不变。
 
 Historical two-cycle checkpoint reuse/interruption engineering probe privately preserved before retirement. Current maintenance providers, handlers and model financial/recovery contracts remain public.
+
+Historical Qlib reference generator and comparator privately preserved before retirement. Current feature algorithms and numerical/missingness contracts remain public.

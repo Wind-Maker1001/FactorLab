@@ -467941,7 +467941,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/validation/p20_01_real_study.py",
@@ -474938,6 +474938,16 @@
     "tools/validation/p17_05_source_audit.py": {
       "destination": "projects/research_workflows/snapshot/tools/validation/p17_05_source_audit.py",
       "research_commit": "f74597832404f73843f45dd63c8e661f2060fbdc",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "tools/validation/p20_01_compare.py": {
+      "destination": "archives/engineering/feature-oracle/snapshot/tools/validation/p20_01_compare.py",
+      "research_commit": "874d513c5ac9add55e3c567a62c900e2bcb70c9e",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "tools/validation/p20_01_qlib_oracle.py": {
+      "destination": "archives/engineering/feature-oracle/snapshot/tools/validation/p20_01_qlib_oracle.py",
+      "research_commit": "874d513c5ac9add55e3c567a62c900e2bcb70c9e",
       "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     "tools/validation/p20_05_model_lifecycle.py": {
