@@ -1,4 +1,4 @@
-"""Capture a verified, strictly read-only SQLite Backup API snapshot from Azure for R08.
+"""Capture a verified, strictly read-only demo SQLite Backup API snapshot over SSH.
 
 This tool never writes to the live SQLite databases, never restarts systemd services,
 never alters trading control state, and never accesses or downloads API secrets.

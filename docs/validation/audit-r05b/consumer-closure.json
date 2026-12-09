@@ -472630,6 +472630,10 @@
       "destination": "archives/engineering/unified-tier2/snapshot/tools/research/benchmark_unified_tier2.py",
       "research_commit": "e623daf0056b71942dc3fe3454ff5c04943b4f2b"
     },
+    "tools/research/capture_demo_ro_snapshot.py": {
+      "destination": "projects/research_workflows/snapshot/tools/research/capture_demo_ro_snapshot.py",
+      "research_commit": "f74597832404f73843f45dd63c8e661f2060fbdc"
+    },
     "tools/research/measure_research_agent.py": {
       "destination": "archives/engineering/research_workflows/snapshot/tools/research/measure_research_agent.py",
       "research_commit": "857fcc77b802df1a534e4d461597c793c5324c43"

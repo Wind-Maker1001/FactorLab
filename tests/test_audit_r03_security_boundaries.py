@@ -132,7 +132,7 @@ def test_snapshot_quotes_shell_values_and_rejects_tar_escape(tmp_path, monkeypat
     import tarfile
     from pathlib import Path
 
-    source = Path(__file__).parents[1] / 'tools/research/capture_demo_ro_snapshot.py'
+    source = Path(__file__).parents[1] / 'tools/capture_demo_ro_snapshot.py'
     spec = importlib.util.spec_from_file_location('snapshot_capture_test', source)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

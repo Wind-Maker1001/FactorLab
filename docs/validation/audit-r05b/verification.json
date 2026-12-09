@@ -1755,10 +1755,19 @@
       ],
       "test_support": "tests/research/regime_synthetic.py",
       "validation": "Complete three-test synthetic causality/uncertainty/production replay module passed with relocated test-only support. No production algorithm change and no 120-run historical campaign repeated."
+    },
+    {
+      "project": "readonly-demo-snapshot-ownership",
+      "historical_research_commit": "f74597832404f73843f45dd63c8e661f2060fbdc",
+      "public_relocation": {
+        "source": "tools/research/capture_demo_ro_snapshot.py",
+        "destination": "tools/capture_demo_ro_snapshot.py"
+      },
+      "validation": "Five synthetic shell-quoting/tar regular/traversal/symlink/hardlink/FIFO security cases passed. Operational function body unchanged. No SSH/SCP connection or remote capture executed."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 464,
+    "removed_paths": 465,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {
