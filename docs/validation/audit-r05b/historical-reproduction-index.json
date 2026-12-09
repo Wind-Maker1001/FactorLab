@@ -19821,6 +19821,44 @@
         }
       ],
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    {
+      "project": "alpha-consumer-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "src/factorlab/research/alpha_workflow.py",
+          "source_commit": "4760d813cef412b9ed87dec010fcc73886ee0b36",
+          "source_blob": "fde329881eac177e3973bec3612c27bafd134059"
+        },
+        {
+          "source": "src/factorlab/research/alpha_discovery.py",
+          "source_commit": "4760d813cef412b9ed87dec010fcc73886ee0b36",
+          "source_blob": "d06ff5ed9126928e8cc6c7d666df5cd05a213f98"
+        },
+        {
+          "source": "src/factorlab/experiments/research_batch.py",
+          "source_commit": "4760d813cef412b9ed87dec010fcc73886ee0b36",
+          "source_blob": "c28896f64d5ac73827a02008e29c9c24bb5a78e3"
+        },
+        {
+          "source": "tests/research/test_alpha_workflow.py",
+          "source_commit": "4760d813cef412b9ed87dec010fcc73886ee0b36",
+          "source_blob": "f8b0b3c5af4a91aa7e32b03eafa4c5208f0a945b"
+        },
+        {
+          "source": "tests/research/test_alpha_discovery.py",
+          "source_commit": "4760d813cef412b9ed87dec010fcc73886ee0b36",
+          "source_blob": "36e3ca50bb9f65232adc933b4153843241713b27"
+        },
+        {
+          "source": "tests/research/test_audit_inference_boundaries.py",
+          "source_commit": "4760d813cef412b9ed87dec010fcc73886ee0b36",
+          "source_blob": "29e71dcf1d501f217e31fb09f5c609a7a9992ee4"
+        }
+      ],
+      "preservation_record_commit": "0269a01d89b15c064adb7f4ca33818e1d3edb5a8",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-alpha-final-preservation"
     }
   ]
 }

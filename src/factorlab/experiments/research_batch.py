@@ -179,7 +179,7 @@ def execute_task(task, device, output, input_root, commit):
             from factorlab.experiments.factor_workloads import run_factor_research
             report = run_factor_research(params, inputs, output)
         elif task['entry'] == 'alpha_discovery':
-            from factorlab.research.alpha_workflow import execute
+            from factorlab.research.alpha_discovery import execute
             report = execute(params, inputs, output / 'study', commit=commit)
         elif task['entry'] == 'strategy_replay':
             from factorlab.experiments.strategy_workloads import run_strategy_replay

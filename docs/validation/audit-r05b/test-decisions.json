@@ -15016,10 +15016,10 @@
     {
       "source": "tests/research/test_alpha_discovery.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Registered alpha execution now uses existing alpha_discovery with caller source names and study identity. Strict hashes, locks, reveal order, no test reselection and account qualification retained; original historical controller locally preserved.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Causality and cash-flow counterexamples for the new research hypotheses.",
       "fixtures": [],
       "test_functions": [
@@ -15058,7 +15058,8 @@
           "family": "p11-cross-sectional",
           "lifecycle": "CORE"
         }
-      ]
+      ],
+      "preservation_record_commit": "0269a01d89b15c064adb7f4ca33818e1d3edb5a8"
     },
     {
       "source": "tests/research/test_alpha_robustness.py",
@@ -15100,10 +15101,10 @@
     {
       "source": "tests/research/test_alpha_workflow.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Registered alpha execution now uses existing alpha_discovery with caller source names and study identity. Strict hashes, locks, reveal order, no test reselection and account qualification retained; original historical controller locally preserved.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Alpha stage portability and canonical export contracts.",
       "fixtures": [],
       "test_functions": [
@@ -15123,15 +15124,16 @@
           "family": "p14-alpha-discovery",
           "lifecycle": "REPRODUCTION_ONLY"
         }
-      ]
+      ],
+      "preservation_record_commit": "0269a01d89b15c064adb7f4ca33818e1d3edb5a8"
     },
     {
       "source": "tests/research/test_audit_inference_boundaries.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Registered alpha execution now uses existing alpha_discovery with caller source names and study identity. Strict hashes, locks, reveal order, no test reselection and account qualification retained; original historical controller locally preserved.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Financial counterexamples for selection boundaries and calendar inference.",
       "fixtures": [],
       "test_functions": [
@@ -15191,7 +15193,8 @@
           "family": "p11-multi-mechanism",
           "lifecycle": "REPRODUCTION_ONLY"
         }
-      ]
+      ],
+      "preservation_record_commit": "0269a01d89b15c064adb7f4ca33818e1d3edb5a8"
     },
     {
       "source": "tests/research/test_audit_r01_shared.py",

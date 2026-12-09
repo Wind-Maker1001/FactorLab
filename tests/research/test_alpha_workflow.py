@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import numpy as np
 import pandas as pd
 
-from factorlab.research import alpha_workflow
+from factorlab.research import alpha_discovery as alpha_workflow
 
 
 def test_registered_stage_copies_declared_study_without_rewriting_freeze(tmp_path, monkeypatch):
@@ -62,12 +62,12 @@ def test_export_includes_admission_shape_and_preserves_freeze(tmp_path, monkeypa
 def test_freeze_uses_installed_package_sources_without_checkout(tmp_path, monkeypatch):
     from hashlib import sha256
     installed = tmp_path/'site-packages'/'factorlab'
-    for name in alpha_workflow.SOURCES:
+    sources = ["factorlab/research/alpha_discovery.py", "factorlab/research/cross_sectional_data.py"]
+    for name in sources:
         path = installed/name.removeprefix('factorlab/')
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text('# installed source '+name)
     monkeypatch.setattr(alpha_workflow, 'package_files', lambda name: installed)
-    monkeypatch.setattr(alpha_workflow, 'ROOT', tmp_path/'absent-checkout')
     config = tmp_path/'config.json'
     config.write_text(json.dumps(dict(data=dict(symbols=[]))))
     data = tmp_path/'data'
@@ -75,11 +75,11 @@ def test_freeze_uses_installed_package_sources_without_checkout(tmp_path, monkey
     (data/'qualification_manifest.json').write_text('{"symbols": []}')
     output = tmp_path/'output'
     alpha_workflow.freeze(SimpleNamespace(config=config, data=data, output=output,
-        terminal_funding=None, commit='installed-commit'))
+        terminal_funding=None, commit='installed-commit', source_names=sources))
     contract = json.loads((output/'contract.json').read_text())
     assert contract['code_commit'] == 'installed-commit'
     assert not (output/'tracker').exists()
-    assert set(contract['source_identity']) == set(alpha_workflow.SOURCES)
+    assert set(contract['source_identity']) == set(sources)
     for name, identity in contract['source_identity'].items():
         assert identity == sha256((installed/name.removeprefix('factorlab/')).read_bytes()).hexdigest()
     monkeypatch.setattr(alpha_workflow, 'load_public_panel', lambda root: 'loaded')
@@ -89,3 +89,13 @@ def test_freeze_uses_installed_package_sources_without_checkout(tmp_path, monkey
     import pytest
     with pytest.raises(ValueError, match='frozen source changed'):
         alpha_workflow.inputs(output)
+
+
+def test_test_stage_rejects_lock_for_another_contract(tmp_path, monkeypatch):
+    import pytest
+    (tmp_path / "contract.json").write_text("{}")
+    (tmp_path / "validation-selection-lock.json").write_text(json.dumps(
+        dict(contract_sha256="different-contract")))
+    monkeypatch.setattr(alpha_workflow, "inputs", lambda *a, **k: ({}, object()))
+    with pytest.raises(ValueError, match="selection lock"):
+        alpha_workflow.test(SimpleNamespace(output=tmp_path))

@@ -32811,12 +32811,15 @@
       "category": "REPRODUCTION_ONLY",
       "planned_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "bytes": 25073,
-      "physical_lines": 421,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 25096,
       "baseline_physical_lines": 421,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "decision_status": "RECORDED",
+      "research_commit": null,
+      "destination": "reproduction/p14-alpha-discovery/snapshot/src/factorlab/research/alpha_workflow.py",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     {
       "path": "src/factorlab/research/automatic.py",
@@ -54251,8 +54254,8 @@
   },
   "unreviewed_count": 648,
   "counts_by_presence": {
-    "BASELINE_RETAINED": 3353,
-    "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 373,
+    "BASELINE_RETAINED": 3352,
+    "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 374,
     "REMOVED_RESEARCH_COMMITTED_PUSHED": 550,
     "NEW": 10
   }

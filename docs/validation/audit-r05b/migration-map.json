@@ -33901,7 +33901,7 @@
     {
       "source": "src/factorlab/experiments/research_batch.py",
       "family": "public-orchestration-operation",
-      "action": "KEEP",
+      "action": "SPLIT",
       "lifecycle": "CORE",
       "reason": "Reusable public capability, active operation, formal algorithm or general example; research location is not migration grounds.",
       "suggested_minimal_adaptations": "Preserve public API and algorithm; update imports to extracted public callables where listed.",
@@ -34014,7 +34014,13 @@
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "14a5201a8df8da16caefe7da427ebefd37b88c50",
       "bytes": 50261,
-      "physical_lines": 846
+      "physical_lines": 846,
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "0269a01d89b15c064adb7f4ca33818e1d3edb5a8",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-alpha-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Registered alpha execution now uses existing alpha_discovery with caller source names and study identity. Strict hashes, locks, reveal order, no test reselection and account qualification retained; original historical controller locally preserved."
     },
     {
       "source": "src/factorlab/experiments/research_catalog.py",
@@ -40269,7 +40275,7 @@
     {
       "source": "src/factorlab/research/alpha_discovery.py",
       "family": "p14-alpha-discovery",
-      "action": "KEEP",
+      "action": "SPLIT",
       "lifecycle": "CORE",
       "reason": "Reusable public capability, active operation, formal algorithm or general example; research location is not migration grounds.",
       "suggested_minimal_adaptations": "Preserve public API and algorithm; update imports to extracted public callables where listed.",
@@ -40348,12 +40354,18 @@
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "d06ff5ed9126928e8cc6c7d666df5cd05a213f98",
       "bytes": 9189,
-      "physical_lines": 164
+      "physical_lines": 164,
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "0269a01d89b15c064adb7f4ca33818e1d3edb5a8",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-alpha-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Registered alpha execution now uses existing alpha_discovery with caller source names and study identity. Strict hashes, locks, reveal order, no test reselection and account qualification retained; original historical controller locally preserved."
     },
     {
       "source": "src/factorlab/research/alpha_workflow.py",
       "family": "p14-alpha-discovery",
-      "action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "research_batch calls execute (385-421), requiring inputs/metrics/make_targets/evaluate_window/screen/test/account/export closure. Extract generic staged alpha research; parameterize p14-04 result labels and NEW-contract source identity. Archive original freeze/source_hash contract unchanged; reproduce old contracts at original commit.",
@@ -40444,8 +40456,12 @@
       "source_blob": "b0374ace04067bffd9abbca93b55983caac33add",
       "bytes": 25096,
       "physical_lines": 421,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "0269a01d89b15c064adb7f4ca33818e1d3edb5a8",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-alpha-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Registered alpha execution now uses existing alpha_discovery with caller source names and study identity. Strict hashes, locks, reveal order, no test reselection and account qualification retained; original historical controller locally preserved."
     },
     {
       "source": "src/factorlab/research/automatic.py",
@@ -63733,6 +63749,42 @@
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-prediction-final-preservation",
       "redistribution_review": "EXCLUDED",
       "consumer_closure": "Generic prediction logic/economics/capacity/fees/replay APIs retained. Historical controllers and contract-rule observations preserved locally only. Current integer-domain, conditional partition and semantic uncertainty assertions use synthetic inputs."
+    },
+    {
+      "source": "tests/research/test_alpha_workflow.py",
+      "source_commit": "4760d813cef412b9ed87dec010fcc73886ee0b36",
+      "source_blob": "f8b0b3c5af4a91aa7e32b03eafa4c5208f0a945b",
+      "action": "SPLIT",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "0269a01d89b15c064adb7f4ca33818e1d3edb5a8",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-alpha-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Registered alpha execution now uses existing alpha_discovery with caller source names and study identity. Strict hashes, locks, reveal order, no test reselection and account qualification retained; original historical controller locally preserved."
+    },
+    {
+      "source": "tests/research/test_alpha_discovery.py",
+      "source_commit": "4760d813cef412b9ed87dec010fcc73886ee0b36",
+      "source_blob": "36e3ca50bb9f65232adc933b4153843241713b27",
+      "action": "SPLIT",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "0269a01d89b15c064adb7f4ca33818e1d3edb5a8",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-alpha-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Registered alpha execution now uses existing alpha_discovery with caller source names and study identity. Strict hashes, locks, reveal order, no test reselection and account qualification retained; original historical controller locally preserved."
+    },
+    {
+      "source": "tests/research/test_audit_inference_boundaries.py",
+      "source_commit": "4760d813cef412b9ed87dec010fcc73886ee0b36",
+      "source_blob": "29e71dcf1d501f217e31fb09f5c609a7a9992ee4",
+      "action": "SPLIT",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "0269a01d89b15c064adb7f4ca33818e1d3edb5a8",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-alpha-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Registered alpha execution now uses existing alpha_discovery with caller source names and study identity. Strict hashes, locks, reveal order, no test reselection and account qualification retained; original historical controller locally preserved."
     }
   ],
   "mixed_registration_closures": {

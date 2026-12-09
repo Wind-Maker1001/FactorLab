@@ -79,16 +79,13 @@ def test_screen_pays_opening_funding_before_exiting_and_terminal_costs():
 
 
 def test_fixed_window_pipeline_produces_net_cost_and_corrected_inference(tmp_path):
-    import json
-    from pathlib import Path
-    from factorlab.research import alpha_workflow as runner
-    root = Path(__file__).resolve().parents[2]
+    from factorlab.research import alpha_discovery as runner
     panel = synthetic_panel(hours=24*150+1, assets=20)
     index = next(iter(panel.bars.values())).index
     eligible = pd.DataFrame(True, index=index, columns=sorted(panel.bars))
     scores, volatility, beta, breadth = mechanism_scores(panel, eligible)
     scores = {key: value.rank(axis=1, pct=True) for key, value in scores.items()}
-    config = json.loads((root/'configs/research/p14_04_alpha_discovery.json').read_text())
+    config = {'portfolio': {'method': 'notional_neutral', 'k': 5, 'gross': 0.8, 'rebalance_days': 3, 'capital_usdt': 10000, 'minimum_distinct_scores': 3, 'all_zero_score_action': 'CASH', 'reserve_trigger': 0.1, 'reserve_restore': 0.2}, 'cost_cases': [{'id': 'base', 'fee_multiplier': 1, 'slippage_multiplier': 1, 'capacity_multiplier': 1, 'fill_ratio': 1, 'delay_bars': 0}, {'id': 'double_cost', 'fee_multiplier': 2, 'slippage_multiplier': 2, 'capacity_multiplier': 1, 'fill_ratio': 1, 'delay_bars': 0}, {'id': 'execution_stress', 'fee_multiplier': 2, 'slippage_multiplier': 2, 'capacity_multiplier': 0.5, 'fill_ratio': 0.5, 'delay_bars': 1}], 'inference': {'confidence_level': 0.95, 'hac_lags': 20, 'bootstrap_block_days': 20, 'bootstrap_repetitions': 2000, 'min_valid_days': 60, 'min_coverage': 0.8, 'random_seed': 1404}, 'mechanisms': [{'id': 'residual_continuation', 'control': 'skip_momentum_168'}, {'id': 'crowding_failed_trend', 'control': 'negative_funding_sum_168'}, {'id': 'isolated_liquidity_reversal', 'control': 'residual_reversal_24'}], 'primary_family': {'candidates': 3, 'metrics': ['ic', 'rank_ic', 'top_bottom', 'net_excess_over_mechanism_control'], 'size_per_selection_window': 12, 'direction': 'PREDECLARED_POSITIVE_NO_SIGN_FLIPS', 'controls_are_not_selectable_candidates': True}, 'execution': {'fee_rate': 0.0005, 'slippage_bps': 3, 'participation': 0.01, 'signal': 'AFTER_COMPLETED_HOURLY_BAR_NEXT_OPEN', 'rules': 'CONDITIONAL_CURRENT_RULES_NOT_HISTORICALLY_CERTIFIED', 'funding': 'OBSERVED_SETTLEMENTS_AND_MARKS_NO_IMPUTATION'}, 'horizon_days': 3, 'decision_hour_utc': 23, 'minimum_assets': 15, 'groups': 5, 'study': 'synthetic-alpha', 'windows': {}}
     config['inference']['bootstrap_repetitions'] = 100
     config['windows']['validation'] = [index[24*75].isoformat(), index[24*145].isoformat()]
     decisions = index[index.hour == 23]

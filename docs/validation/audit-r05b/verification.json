@@ -2596,10 +2596,18 @@
         "tools/evidence/pm04_worker.py"
       ],
       "validation": "Original Git objects readable; original and current file versions written and byte-compared in exclusive local archive before removal. Scoped tracked Python reference search finds only suite-to-benchmark and benchmark-to-worker edges, jointly retired. Saved lifecycle mapping and parsed source responsibilities identify fixed engineering measurement/digest/crosscheck/history scripts. No current implementation or assertion changes; no redundant tests."
+    },
+    {
+      "project": "alpha-consumer-closure",
+      "preservation_record_commit": "0269a01d89b15c064adb7f4ca33818e1d3edb5a8",
+      "public_removed": [
+        "src/factorlab/research/alpha_workflow.py"
+      ],
+      "validation": "Authoritative affected suite20 passed in11.73s after integration with current shared risk metrics."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 923,
+    "removed_paths": 924,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {
