@@ -26,7 +26,7 @@ HISTORY_NODES = [
     'tests/migration/test_market_structure_preservation.py::test_protected_tracked_content_is_unchanged',
 ]
 UPSTREAM_BOUND = {
-    'tests/research/test_c01_preservation.py':'independently pinned upstream control/preimages unavailable',
+    'tests/research/test_c01_preservation.py':'mixed: self-rehashed qualification refusals selected below; preservation needs original upstream controls/preimages',
     'tests/research/test_c01_source_reachability.py':'upstream independent trust/source objects unavailable',
     'tests/evidence/test_pit_archive_verifiers.py':'mixed:33 immutable-verifier synthetic unit cases selected below;75 historical publication controls require original independent root',
     'tests/market_admission/test_revision_contract.py':'module-level upstream independent checker unavailable',
@@ -81,6 +81,7 @@ def runtime_targets():
     files = sorted(files)
     result=[name for name in files if name not in UPSTREAM_BOUND and name not in PUBLISHED_HISTORY]
     result += [
+        'tests/research/test_c01_preservation.py::test_self_rehashed_package_cannot_select_version_or_upgrade_evidence',
         'tests/market_admission/test_p1_review.py::test_mid_calendar_listing_and_pit_change_reach_financial_gate_without_fabricated_rows',
         'tests/market_admission/test_p1_review.py::test_sparse_qualified_keys_still_reject_missing_changed_and_prelisting_rows',
         'tests/research/status_candidate/test_preservation.py::test_source_identity_includes_the_integrated_adapter',
@@ -121,7 +122,9 @@ def main():
     env=dict(os.environ,MPLBACKEND='Agg',PYTHONUTF8='1',COVERAGE_FILE=str(output/'.coverage'),
              FACTORLAB_TEST_JOURNAL=str(output/'phase-observations.jsonl'))
     deselections = ['--deselect='+node for node in HISTORY_NODES] if software else []
-    command=[sys.executable,'-m','pytest',*targets,*deselections,'--continue-on-collection-errors','-q',
+    selection = output/'pytest-selection.args'
+    selection.write_text('\n'.join([*targets, *deselections])+'\n', encoding='utf-8')
+    command=[sys.executable,'-m','pytest','@'+str(selection),'--continue-on-collection-errors','-q',
              '-p','tools.security.journal',
              '--basetemp='+str(temp_parent/'pytest'), '--junitxml='+str(output/'tests.xml'),
              '--cov=factorlab','--cov-report=xml:'+str(output/'coverage.xml')]

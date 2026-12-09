@@ -8,6 +8,14 @@ import socket
 
 import pytest
 
+from tools.ci.run_checks import HISTORY_NODES, runtime_targets
+
+
+def pytest_configure(config):
+    if config.args_source is pytest.Config.ArgsSource.TESTPATHS:
+        config.args[:] = runtime_targets()
+        config.option.deselect = [*(config.option.deselect or []), *HISTORY_NODES]
+
 
 @pytest.fixture(autouse=True, scope="module")
 def synthetic_cli_admission(request):

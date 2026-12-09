@@ -4,9 +4,11 @@ NO LIVE MONEY · PIT_UNVERIFIED · FORMAL_ADMISSION_BLOCKED
 
 ## Acceptance boundaries
 
-Independent software acceptance is `python tools/ci/run_checks.py --suite software`.
-It retains all 3915 previously selected software cases and adds the V1 security
-suite. No existing test body, numerical implementation or Golden is rewritten.
+Default `python -m pytest` and `python tools/ci/run_checks.py --suite software --output <new-directory>`
+select the same current software contract. Historical-only modules are not imported
+by default; mixed modules retain their explicitly selected software assertions.
+Explicit pytest paths/node IDs remain explicit requests, including historical
+controls, and are not filtered by the default selector.
 The explicit legacy selection remains visible in `HISTORY_NODES`,
 `UPSTREAM_BOUND`, and `PUBLISHED_HISTORY`; these are archive obligations, not
 financial exemptions. `--suite runtime` is a compatibility alias.
@@ -22,6 +24,21 @@ paths are retained. Nothing is copied into FactorLab's source namespace or Git
 history. An alternate object store refers to real source objects; it does not
 create missing historical objects. Missing objects remain NOT_RUN/BLOCKED.
 Unrelated submodule gitlinks are recorded and not replayed.
+
+For the retained C01 preservation and revision controls only, use an interpreter
+compatible with the original archive and run:
+
+```text
+python tools/security/archive_replay.py --source <genuine-upstream-repository> --output <new-directory-inside-this-checkout> --tests tests/research/test_c01_preservation.py tests/market_admission/test_revision_contract.py
+```
+
+`--tests` runs unchanged original test bodies in the pinned archive rather than
+rerunning the full historical inventory. An unavailable original source commit
+produces a `NOT_RUN` receipt and exit code 2, never historical verification success.
+Current-layout C01 preservation failures are not repaired by manufacturing a
+workflow or copying new-layout files into the archive; their original inputs
+belong to that historical acceptance. The self-rehashed qualification refusal
+cases in the mixed C01 module remain in current software acceptance.
 
 The original tests intentionally create clearly synthetic attacker repositories
 and commits in their temporary fixtures. Those are attack inputs and are never
