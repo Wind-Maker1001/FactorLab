@@ -31,7 +31,7 @@ def run_target_positions(targets, bars, calendar, config=None, fee_schedule=None
     if not pd.DatetimeIndex(targets.date).equals(dates) or targets.symbol.nunique() != 1:
         raise SchemaError("targets must contain one security and one row per session")
     symbol = targets.symbol.iloc[0]
-    size_rule = engine._size_rule(symbol)
+    size_rule = engine._size_rule(symbol, entry_exit=True)
     if set(prepared.symbol) != {symbol} or len(dates.difference(prepared.date)):
         raise SchemaError("target execution bars must cover the security/calendar")
     weights = pd.to_numeric(targets.target_weight, errors="coerce")

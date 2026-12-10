@@ -24,6 +24,21 @@ def sample():
     return bars, dates, configuration
 
 
+@pytest.mark.parametrize('cash', [1500., 25000.])
+def test_all_six_mandates_honor_custom_lot(sample, cash):
+    bars, dates, config = sample
+    config['common'].update(board_lot=1000, initial_cash=cash)
+    result = compare(bars, dates, config)
+    for name in NAMES:
+        trades = result['legs'][name]['trades']
+        if cash == 1500:
+            assert trades.empty
+        else:
+            if name == 'buy_hold':
+                assert not trades.empty
+            assert trades.executed_shares.mod(1000).eq(0).all()
+
+
 def test_shared_execution_costs_and_reconciliation(sample):
     bars, dates, config = sample
     result = compare(bars, dates, config)
