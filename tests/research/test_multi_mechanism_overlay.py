@@ -7,14 +7,39 @@ import pandas as pd
 import pytest
 
 from factorlab.research.multi_mechanism_overlay import (
-    calibrate, freeze, scalar_targets, _weights, _write,
+    calibrate, freeze, scalar_targets, _weights,
 )
 from factorlab.research.multi_mechanism_signals import candidates, target_weights
-from factorlab.research.supplement_metrics import execution_metrics, return_metrics
 
 
 ROOT = Path(__file__).resolve().parents[2]
-SPEC = json.loads((ROOT / 'configs/research/p11_03_f01_overlay_frozen.json').read_text())
+SPEC = dict(
+    bases=[c['id'] for c in candidates() if c['mechanism'] in
+           {'dual_ma', 'vol_deviation', 'relative_strength'}],
+    arms=['A', 'B', 'C', 'D', 'E', 'static_B', 'static_C', 'static_D', 'static_E'],
+    public_risk_ceiling=.15, additional_volatility_ceiling=.10,
+    market_state=dict(positive_multiplier=1., nonpositive_multiplier=.5),
+    funding=dict(nonpositive_multiplier=1., positive_multiplier=.5, missing_active_rate_multiplier=0.),
+    expected_folds=10, expected_symbols=3, expected_cost_cases=3,
+    expected_cells=1620, primary_case='base', primary_family_size=48,
+    primary_contrasts=['B-A', 'C-A', 'D-A', 'E-A', 'B-static_B', 'C-static_C', 'D-static_D', 'E-static_E'],
+    inference=dict(confidence=.95, block_days=10, resamples=100, seed=42, periods_per_year=365))
+
+
+def synthetic_definition():
+    return dict(candidate_registry=candidates(), symbols=['BTC', 'ETH', 'SOL'],
+        folds=[dict(id=f'synthetic-{i}', train=['2019-01-01', '2019-06-01'],
+                    test=['2020-01-01', '2020-02-01']) for i in range(10)],
+        cost_cases=[dict(id=name, fee_multiplier=1, slippage_multiplier=1,
+            capacity_multiplier=1, fill_ratio=1., delay_bars=delay)
+            for name, delay in [('base', 0), ('cost', 0), ('delay', 1)]],
+        rebalance_hours=24, initial_capital_usdt=10000.,
+        execution=dict(fee_rate=.0005, slippage_bps=3., participation=.01),
+        rules={s: dict(stepSize='.001', minQty='.001', minNotional='1', tickSize='.01')
+               for s in ['BTC', 'ETH', 'SOL']},
+        state_diagnostics=dict(volatility_lookback_days=20,
+            high_volatility_train_quantile=.75, direction_lookback_days=30,
+            bull_threshold=.05, bear_threshold=-.05))
 
 
 def panel():
@@ -66,8 +91,9 @@ def test_static_calibration_excludes_future_and_missing_funding_reduces():
 
 def test_freeze_embeds_original_and_cannot_overwrite(tmp_path):
     output = tmp_path / 'frozen.json'
-    original = ROOT / 'configs/research/p11_03_multi_mechanism_frozen.json'
-    spec = ROOT / 'configs/research/p11_03_f01_overlay_frozen.json'
+    original, spec = tmp_path / 'original.json', tmp_path / 'spec.json'
+    original.write_text(json.dumps(synthetic_definition()))
+    spec.write_text(json.dumps(SPEC))
     frozen = freeze(original, spec, output, 'frozen-code')
     assert len(frozen['original']['folds']) == 10
     assert frozen['overlay']['primary_family_size'] == 48
@@ -76,32 +102,12 @@ def test_freeze_embeds_original_and_cannot_overwrite(tmp_path):
         freeze(original, spec, output, 'later-code')
 
 
-def test_fractional_tail_and_fill_metrics(tmp_path):
-    metrics = return_metrics([-.10, .02, .01, 0.])
-    assert metrics['cvar95'] == pytest.approx(.1)
-    assert metrics['cvar99'] == pytest.approx(.1)
-    dates = pd.date_range('2020-01-01', periods=3, freq='h', tz='UTC')
-    bars = {'BTC': pd.DataFrame({'open': [100, 105, 110], 'close': [100, 105, 110]}, index=dates)}
-    fills = pd.DataFrame([
-        dict(timestamp=dates[0], symbol='BTC', quantity=2., price=101., reference_price=100., side='BUY', reason='target'),
-        dict(timestamp=dates[2], symbol='BTC', quantity=2., price=109., reference_price=110., side='SELL', reason='final_liquidation')])
-    daily = pd.DataFrame({'return': [.001, .002], 'gross': [.5, 0.]}, index=dates[[0, 2]])
-    hourly = pd.DataFrame({'phase': ['open'] * 3, 'gross': [0., 200., 210.], 'equity': [1000., 1000., 1000.]}, index=dates)
-    hourly['entry_collateral'], hourly['pending'] = [0., 202., 202.], 0.
-    result = dict(daily=daily, fills=fills, hourly=hourly, residuals={}, metrics={'fees': 1., 'funding': -2.})
-    measured = execution_metrics(result, bars, 1000.)
-    assert measured['holding_duration_hours'] == 2.
-    assert measured['slippage_usdt'] == 4.
-    assert measured['turnover_notional_usdt'] == 420.
-    assert measured['max_exposure'] == .21
-    _write(tmp_path / 'metrics.json', measured)
-    assert json.loads((tmp_path / 'metrics.json').read_text())['funding'] == -2.
 
 
 def test_runner_persists_complete_synthetic_cells(tmp_path, monkeypatch):
     from factorlab.research import multi_mechanism_overlay as module
     close = panel()
-    original = json.loads((ROOT / 'configs/research/p11_03_multi_mechanism_frozen.json').read_text())
+    original = synthetic_definition()
     original['symbols'] = list(close.columns)
     original['folds'] = [dict(id='synthetic', train=[close.index[0].isoformat(), close.index[750].isoformat()], test=[close.index[768].isoformat(), close.index[840].isoformat()])]
     original['cost_cases'] = original['cost_cases'][:1]
@@ -134,18 +140,6 @@ def test_runner_persists_complete_synthetic_cells(tmp_path, monkeypatch):
     assert not json.loads((output / 'failures.json').read_text())
 
 
-def test_hourly_mean_not_weighted_by_execution_event_count():
-    dates = pd.date_range('2020-01-01', periods=3, freq='h', tz='UTC')
-    daily = pd.DataFrame({'return': [.001, .002], 'gross': [.2, .4]}, index=dates[[0, 2]])
-    hourly = pd.DataFrame(dict(timestamp=[dates[0], dates[0], dates[0], dates[0], dates[1], dates[2]], phase=['open', 'submit', 'fill', 'funding', 'open', 'open'], gross=[0., 800., 900., 700., 200., 400.], equity=1000.)).set_index('timestamp')
-    hourly['entry_collateral'], hourly['pending'] = [0., 800., 900., 700., 200., 400.], 0.
-    result = dict(daily=daily, fills=pd.DataFrame(), hourly=hourly, residuals={}, metrics=dict(fees=0., funding=0.))
-    targets = pd.DataFrame({'BTC': [.5]}, index=[dates[0]-pd.Timedelta(hours=1)])
-    metrics = execution_metrics(result, {'BTC': pd.DataFrame()}, 1000., targets)
-    assert metrics['mean_exposure'] == pytest.approx(.2)
-    assert metrics['max_exposure'] == pytest.approx(.9)
-    assert metrics['exposure_hours'] == 3
-    assert metrics['exposure_utilization'] == pytest.approx(.4)
 
 
 @pytest.mark.parametrize('delay', [0, 1])

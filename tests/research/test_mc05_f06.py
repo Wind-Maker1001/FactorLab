@@ -11,7 +11,16 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def definition():
-    return study.load_definition(ROOT/'configs/research/mc05_f06.json', ROOT)
+    from tests.research.test_mc_grid_tail_convergence import settings
+    value, _, _ = settings()
+    value.update(protocol=study.PROTOCOL, seeds=[1729,2718,31415,57721,65537],
+        sizes=[10000,100000,1000000], horizons=[168,720,2160],
+        generation_chunk_size=1000, execution_batch_size=1000, generator_batch_size=128,
+        bootstrap_block_size=24, audit_random_paths=2,
+        rng=dict(version='F06-U32-PERMUTATION-v1',multiplier=2654435761,
+            increment=1013904223,chunk_bits=20,seed_slots=8,horizon_slots=4,
+            interpretation='unique effective seed identities, not a proof of disjoint RNG subsequences'))
+    return value
 
 
 def test_stream_allocation_at_million_scale():
@@ -75,7 +84,7 @@ def test_invalid_requests_do_not_create_success_output(tmp_path, monkeypatch, se
     monkeypatch.setattr(study, 'scenario_models', lambda *args, **kwargs: ({}, None))
     request = selection.copy()
     if request.pop('invalid_start', False):
-        config['start'] = '2026-11-13T00:00:00Z'
+        config['start'] = '2051-07-01T00:00:00Z'
     with pytest.raises(ValueError):
         study.run_study(tmp_path/'invalid', definition=config, snapshot='unused', root=ROOT, **request)
     assert not (tmp_path/'invalid').exists()
@@ -125,3 +134,20 @@ def test_cell_evidence_is_complete_only_after_audit(tmp_path, monkeypatch, audit
     manifest = json.loads((output / 'manifest.json').read_text())
     assert manifest['status'] == ('FAILED' if audit_fails else 'COMPLETE')
     assert ('audit' in manifest) == (not audit_fails)
+
+
+def test_self_contained_caller_definition_preserves_execution_and_rng(tmp_path):
+    import json
+    path = tmp_path / 'study.json'
+    supplied = definition()
+    supplied['capital'] = 2000
+    path.write_text(json.dumps(supplied))
+    loaded = study.load_definition(path)
+    assert study.batch_configuration(loaded).capital == 2000
+    for model in supplied['models']:
+        assert study.stream_seed(loaded, model, supplied['seeds'][0], 168, 3) == study.stream_seed(
+            supplied, model, supplied['seeds'][0], 168, 3)
+    supplied['rng']['version'] = 'unsupported'
+    path.write_text(json.dumps(supplied))
+    with pytest.raises(ValueError, match='RNG allocation'):
+        study.load_definition(path)

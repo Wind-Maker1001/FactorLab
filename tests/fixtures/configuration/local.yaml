@@ -1,0 +1,72 @@
+project:
+  name: synthetic-local-smoke-test-only
+seed: 42
+live_trading: false
+paths:
+  data_root: data/synthetic
+  results_root: results/synthetic
+  market_input_root: data/synthetic-inputs
+data:
+  start: '2024-01-02'
+  end: '2024-05-17'
+  provider: local_parquet
+  benchmark: 000905.SH
+  adjustment: hfq
+  calendar_source: benchmark
+  warmup_trading_days: 130
+universe:
+  name: SYNTHETIC
+  index_symbol: 000905.SH
+  provider: local
+  status_provider: local
+  point_in_time: true
+  expected_member_count: 500
+  min_listed_days: 120
+factors:
+- REV1
+- REV5
+- MOM20
+- MOM60
+- VOL5
+- VOL20
+- VOL60
+- TURN5
+- TURN20
+- VOLUME_RATIO
+- AMIHU20
+- PRICE_MA20
+- MA5_MA20
+- MA20_MA60
+models:
+  factor_score:
+    weights:
+      REV1: 1.0
+      REV5: 1.0
+      MOM20: 1.0
+      MOM60: 1.0
+      VOL5: 1.0
+      VOL20: 1.0
+      VOL60: 1.0
+      TURN5: 1.0
+      TURN20: 1.0
+      VOLUME_RATIO: 1.0
+      AMIHU20: 1.0
+      PRICE_MA20: 1.0
+      MA5_MA20: 1.0
+      MA20_MA60: 1.0
+evaluation:
+  quantiles: 5
+  min_cross_section: 20
+portfolio:
+  top_k: 20
+market_regime:
+  enabled: false
+forward:
+  enabled: false
+validation:
+  initial_train_months: 2
+  validation_months: 1
+  test_months: 1
+  step_months: 1
+  purge_days: 5
+  embargo_days: 5

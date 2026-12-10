@@ -292,16 +292,6 @@ def test_strategy_c_extreme_vol_guard_blocks_entry(tmp_path: Path):
     assert m_c["residual_inventory"] == 0.0
 
 
-def test_predeclared_configs_load_cleanly():
-    from factorlab.experiments.grid_r10_study import load_strategy_configs
-
-    repo_root = Path(__file__).resolve().parents[2]
-    cfgs, b_policies, c_policies = load_strategy_configs(repo_root)
-    assert cfgs["A"]["strategy_id"] == "A_FIXED_GRID"
-    assert len(b_policies) == 6
-    assert len(c_policies) == 6
-    assert cfgs["B"]["causality_contract"]["future_rate_forbidden"] is True
-    assert cfgs["C"]["causality_contract"]["validation_refit_forbidden"] is True
 
 
 def test_multi_overlay_matches_single_runs(tmp_path: Path):

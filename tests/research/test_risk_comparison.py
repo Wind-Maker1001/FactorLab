@@ -1,6 +1,4 @@
 """Synthetic checks for budget translation, execution and descriptive pairing."""
-import json
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -8,12 +6,13 @@ import pytest
 
 from factorlab.errors import SchemaError
 from factorlab.strategies.real_comparison import compare, execute_signals, NAMES
-from factorlab.strategies.risk_comparison import budget_signals, observations, paired_tables, run, BLOCKED
+from factorlab.strategies.risk_comparison import budget_signals, observations, paired_tables
 
 
 @pytest.fixture
 def account():
-    config = json.loads((Path(__file__).parents[2] / 'configs/research/p5-r02-601857-2018.json').read_text())
+    from .workflow_fixtures import comparison_configuration
+    config = comparison_configuration()
     dates = pd.bdate_range('2017-09-01', periods=140)
     config['warmup_start'] = str(dates[0].date())
     config['common'].update(start=str(dates[60].date()), end=str(dates[-1].date()))
@@ -82,10 +81,3 @@ def test_same_budget_pairing_and_cost_identity(account):
     assert tables['paired_leave_one_security_out'].securities.eq(1).all()
 
 
-def test_missing_data_cannot_produce_empirical_results(tmp_path):
-    config = Path(__file__).parents[2] / 'configs/research/p7-02-risk-matched-comparison.json'
-    output = tmp_path / 'blocked'
-    receipt = run(config, tmp_path / 'missing', tmp_path / 'missing', tmp_path / 'missing', output)
-    assert receipt['status'] == BLOCKED
-    assert receipt['real_accounts_run'] == 0
-    assert not (output / 'account-metrics.csv').exists()

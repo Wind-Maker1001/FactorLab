@@ -1,4 +1,4 @@
-from pathlib import Path
+from datetime import datetime, timedelta, timezone
 import json
 
 from factorlab.strategies.package import install_package
@@ -6,9 +6,22 @@ from factorlab.strategies.loader import LoadedStrategy
 from tools.prepare_p11_01_binance import prepare
 
 
+def synthetic_market():
+    start = datetime(2024, 1, 1, tzinfo=timezone.utc)
+    return dict(observed_at=(start + timedelta(hours=49)).isoformat(), symbols={
+        symbol: dict(contract=dict(filters=[
+            dict(filterType='LOT_SIZE', stepSize='0.001', minQty='0.001'),
+            dict(filterType='PRICE_FILTER', tickSize='0.001', minPrice='0.001'),
+            dict(filterType='MIN_NOTIONAL', notional='5')]),
+            closed_bars=[dict(close=str(anchor + (index % 5 - 2) * .001),
+                closed_at=(start + timedelta(hours=index + 1)).isoformat())
+                for index in range(49)])
+        for symbol, anchor in [('DOGEUSDT', 1), ('XRPUSDT', 2)]})
+
+
 def test_research_packages_keep_ownership_and_execute_causal_grid_events(tmp_path):
     from test_demo_adaptive_grid_lifecycle import strategy_event
-    market = json.loads((Path(__file__).parents[2]/'docs/validation/p11-01/binance/market-input.json').read_text())
+    market = synthetic_market()
     bindings = [(family,dict(market='BINANCE_USDM',account_id='account',instance_id=family,
         allocation_id=family+'-capital',strategy_id=family),symbol)
         for family,symbol in [('funding','DOGEUSDT'),('volatility','XRPUSDT')]]
@@ -64,7 +77,7 @@ def test_compute_repair_repackages_without_changing_parameters_or_binding(tmp_pa
     from contextlib import closing
     from tools.prepare_p11_01_binance import rebuild
 
-    market = json.loads((Path(__file__).parents[2]/'docs/validation/p11-01/binance/market-input.json').read_text())
+    market = synthetic_market()
     prepared = tmp_path / 'original'
     prepare(prepared, bindings=[('volatility', dict(market='BINANCE_USDM', account_id='account',
         instance_id='volatility', allocation_id='capital', strategy_id='volatility'), 'XRPUSDT')],
@@ -109,7 +122,7 @@ def test_research_replacement_requires_exact_active_packages_and_preserves_bindi
                         trusted=True, demo_validation=True)) as loaded:
                     DeploymentController(view, OfflineAdapter(), load_strategy=lambda _: loaded).step()
                     assert view.snapshot()['active'] == item['package_id']
-    market = json.loads((Path(__file__).parents[2]/'docs/validation/p11-01/binance/market-input.json').read_text())
+    market = synthetic_market()
     research = tmp_path/'research'
     prepare(research, bindings=[(family,item['binding'],symbol)
         for family,item,symbol in zip(('funding','volatility'), original, ('DOGEUSDT','XRPUSDT'))],

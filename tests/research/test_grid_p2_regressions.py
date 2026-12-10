@@ -1,54 +1,33 @@
 """Frozen source identity and confirmed, bounded risk liquidation regressions."""
 from dataclasses import replace
 import json
-import shutil
 
 import pandas as pd
 import pytest
 
-from factorlab.experiments import grid_independent as study
 from factorlab.experiments.grid_fifo import attribution
-from factorlab.experiments.grid_paper import D, run_experiment
+from factorlab.research.paper import D, run_experiment
 from factorlab.trading.contracts import Market
-from .test_grid_independent import ROOT, hourly_bars
+from factorlab.strategies.grid import GridConfig
+from factorlab.strategies.grid_execution import GridRules
 
 
-@pytest.mark.parametrize('change', ['config', 'config_and_receipt', 'path', 'delete', 'add', 'lf', 'crlf', 'unchanged'])
-def test_frozen_mapping_cannot_be_replaced(tmp_path, change):
-    *_, hashes = study.load_design(ROOT)
-    receipt_path = 'docs/validation/p7-r04a/verified-assets.json'
-    for relative in [*hashes, receipt_path, 'docs/validation/p7-r04a/preregistration-lock.json']:
-        target = tmp_path / relative
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(ROOT / relative, target)
-    path = tmp_path / 'configs/grid_paper_nvda_hourly.json'
-    receipt = json.loads((tmp_path / receipt_path).read_text())
-    sources = receipt['frozen_sources']
-    if change in {'config', 'config_and_receipt'}:
-        path.write_text(path.read_text().replace('163.472', '160'), encoding='utf-8')
-        if change == 'config_and_receipt':
-            sources['configs/grid_paper_nvda_hourly.json']['sha256'] = study.digest(path.read_bytes())
-    elif change == 'path':
-        sources['configs/replaced.json'] = sources.pop('configs/grid_paper_nvda_hourly.json')
-    elif change == 'delete':
-        del sources['configs/grid_paper_nvda_rules.json']
-    elif change == 'add':
-        sources['configs/extra.json'] = sources['configs/grid_paper_nvda_rules.json']
-    elif change in {'lf', 'crlf'}:
-        for relative in hashes:
-            target = tmp_path / relative
-            data = target.read_bytes().replace(b'\r\n', b'\n')
-            target.write_bytes(data if change == 'lf' else data.replace(b'\n', b'\r\n'))
-    (tmp_path / receipt_path).write_text(json.dumps(receipt), encoding='utf-8')
-    if change in {'lf', 'crlf', 'unchanged'}:
-        study.load_design(tmp_path)
-    else:
-        with pytest.raises(study.StudyBlocked, match='digest mismatch'):
-            study.load_design(tmp_path)
+
+
+def hourly_bars(prices, volume=100):
+    return [dict(id=f'fixture-{i}', time=time.isoformat(), price=price, close=price,
+                 high=price+1, low=price-1, volume=volume, completed_bar=True)
+            for i, (time, price) in enumerate(zip(
+                pd.date_range('2050-01-01', periods=len(prices), freq='h', tz='UTC'), prices))]
 
 
 def liquidation(directory, prices, *, volume=100, cap=D('.1')):
-    _, _, config, rules, _ = study.load_design(ROOT)
+    config = GridConfig(lower=164, upper=244, levels=8, initial_cash=1000,
+        initial_inventory=0, initial_price=204, quantity=10, max_inventory=100,
+        max_cash_committed=1000, atr_window=72, atr_multiplier=1,
+        rebuild_threshold=2, min_rebuild_interval=72, max_turnover=10,
+        max_drawdown=.2, fee_bps=4, slippage_bps=6, breakout='pause')
+    rules = GridRules(D('.01'), D('.01'), D('.01'), D('.01'), D(5))
     bars = hourly_bars(prices, volume if isinstance(volume, int) else 100)
     if not isinstance(volume, int):
         for bar, size in zip(bars, volume):
@@ -56,7 +35,7 @@ def liquidation(directory, prices, *, volume=100, cap=D('.1')):
     run_experiment(directory, bars=bars,
         config=replace(config, breakout='exit'), rules=rules,
         capital=1000, fee_rate=D('.0004'), slippage=D('.0006'), participation=D('.01'),
-        market=Market.BINANCE_USDM, instrument_id='BINANCE:USDM:NVDAUSDT', interval='1h',
+        market=Market.BINANCE_USDM, instrument_id='BINANCE:USDM:GRIDUSDT', interval='1h',
         max_exit_quantity=cap)
     result = json.loads((directory / 'result.json').read_text())
     nav = pd.read_csv(directory / 'daily.csv')

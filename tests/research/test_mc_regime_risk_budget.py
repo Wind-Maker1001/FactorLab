@@ -7,8 +7,8 @@ import pandas as pd
 import pytest
 
 from factorlab.experiments.grid_monte_carlo import evaluate_path
-from factorlab.experiments.grid_paper import D, run_experiment
-from factorlab.experiments.grid_regime_budget import make_budget_factory
+from factorlab.research.paper import D, run_experiment
+from factorlab.strategies.grid_budget import make_budget_factory
 from factorlab.experiments.mc_regime_risk_budget import (
     METRICS, account_metrics, calibration_state, execute_account, run_study)
 from factorlab.research.monte_carlo import MonteCarloInput
@@ -31,7 +31,7 @@ def setup():
         initial_inventory=0, initial_cash=1000, quantity=10, max_drawdown=.9,
         max_turnover=100, breakout='pause', fee_bps=4, slippage_bps=6)
     rules = GridRules(D('.01'), D('.01'), D('.01'), D('.01'), D('5'))
-    return dict(inputs=inputs, receipt=receipt, config=config, rules=rules,
+    return dict(inputs=inputs, receipt=receipt, config=config, rules=rules, execution=dict(capital=1000, market='BINANCE_USDM', instrument_id='BINANCE:USDM:NVDAUSDT', costs=dict(fee_rate='.0004', slippage='.0006')),
         start='2025-02-05T00:00:00Z', threshold_as_of=times[299].isoformat(),
         regime_config=RegimeConfig(block_size=5, lookback=6, min_blocks_per_state=2,
                                    min_transitions_per_state=2))
@@ -54,7 +54,7 @@ def test_threshold_matches_observable_mc03_prefix_and_rejects_unavailable():
 def test_default_account_and_neutral_factory_have_identical_financial_exports(tmp_path):
     args = setup()
     prices = np.array([100., 89., 89., 101., 111., 100.])
-    common = {k: args[k] for k in ('config', 'rules', 'start')}
+    common = {k: args[k] for k in ('config', 'rules', 'start', 'execution')}
     original = evaluate_path(prices, output=tmp_path / 'A', capacity='.10', **common)
     factory = make_budget_factory(volatility_threshold=.01, seed_prices=[100.] * 25, policy='neutral')
     neutral = evaluate_path(prices, output=tmp_path / 'neutral', capacity='.10', grid_factory=factory, **common)
@@ -71,11 +71,13 @@ def test_default_account_and_neutral_factory_have_identical_financial_exports(tm
 
 def test_zero_budget_is_retained_with_no_fabricated_execution(tmp_path):
     args = setup()
+    args['execution']['capital'] = 2000
     result, audit, _ = execute_account(np.array([100., 90., 90., 100.]), output=tmp_path / 'account',
         config=args['config'], rules=args['rules'], start=args['start'], capacity='.10',
-        threshold=.01, seed_prices=[100.] * 25, arm='static', static_scale=0.)
+        threshold=.01, seed_prices=[100.] * 25, arm='static', execution=args['execution'], static_scale=0.)
     assert result['zero_fills'] == 1
-    assert result['terminal_nav'] == 1000
+    assert result['terminal_nav'] == 2000
+    assert result['net_return'] == result['capital_utilization'] == 0
     assert result['average_exposure'] == result['fees'] == result['risk_exit_quantity'] == 0
     assert audit['ledger_fills'] == 0
 
@@ -95,7 +97,7 @@ def fake_account(calls):
         scale = 1. if arm == 'A' else .5 if arm == 'B' else static_scale
         terminal = 1000. + (float(prices[-1]) - 100.) * scale
         metrics = {key: 0. for key in METRICS}
-        metrics.update(terminal_nav=terminal, net_return=terminal / 1000 - 1,
+        metrics.update(initial_capital=1000, terminal_nav=terminal, net_return=terminal / 1000 - 1,
             maximum_drawdown=.1 * scale, average_exposure=100. * scale,
             terminal_inventory=0., residual_inventory_loss=0., completed_cycle_net=0.,
             reconciliation_residual=0.)

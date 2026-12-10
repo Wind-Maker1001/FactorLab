@@ -6,7 +6,8 @@ import json
 
 import pytest
 
-from factorlab.experiments.perp_risk import START, paper_frames, synthetic_rule
+from tests.research.perp_risk_fixtures import START, synthetic_rule
+from factorlab.research.perp_risk_inputs import paper_frames
 from factorlab.research.perp_risk import D, Frame, Funding, evaluate
 
 
@@ -208,7 +209,7 @@ def test_multiple_partial_fills_of_one_order_require_full_cumulative_history(tmp
 
 
 def test_actual_hourly_paper_export(tmp_path):
-    from factorlab.experiments.grid_paper import run_experiment
+    from factorlab.research.paper import run_experiment
     from factorlab.strategies.grid import GridConfig
     from factorlab.strategies.grid_execution import GridRules
     from factorlab.trading.contracts import Market

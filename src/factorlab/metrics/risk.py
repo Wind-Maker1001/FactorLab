@@ -37,6 +37,56 @@ def sample_beta(
     return float(np.cov(returns, benchmark, ddof=1)[0, 1] / benchmark_variance)
 
 
+def _loss_tail(losses, confidence):
+    """Linear VaR and fractional-boundary worst-tail mean, including negative losses."""
+    var = float(np.quantile(losses, confidence))
+    n = len(losses)
+    tail_mass = (1 - confidence) * n
+    whole = int(np.floor(tail_mass))
+    fraction = tail_mass - whole
+    needed = whole + (1 if fraction else 0)
+    if needed < n:
+        kth = n - needed
+        descending = np.sort(np.partition(losses, kth)[kth:])[::-1]
+    else:
+        descending = np.sort(losses)[::-1]
+    tail_sum = descending[:whole].sum()
+    if fraction:
+        tail_sum += fraction * descending[whole]
+    return var, float(tail_sum / tail_mass)
+
+
+def performance(returns, market=None):
+    """Crypto daily performance with 365-day annualization and no return filtering.
+
+    Nonfinite returns produce a status-only result; empty returns raise
+    ZeroDivisionError. VaR and CVaR are signed returns, with fractional-boundary
+    tail weighting. Market beta excludes only nonfinite market observations.
+    """
+    r = np.asarray(returns, dtype=float)
+    if not np.isfinite(r).all():
+        return dict(status='NONINVESTABLE_OR_MISSING', days=len(r))
+    nav = compound_nav(r)
+    drawdown = nav_drawdowns(nav)
+    std = r.std(ddof=1) if len(r) > 1 else np.nan
+    downside = downside_rms(r)
+    annual = nav[-1]**(365/len(r))-1 if nav[-1] > 0 else -1.
+    loss_var, loss_es = _loss_tail(-r, .95)
+    var = -loss_var
+    result = dict(status='OK', days=len(r), net_return=float(nav[-1]-1),
+        annual_return=float(annual), max_drawdown=float(-drawdown.min()),
+        sharpe=float(r.mean()/std*np.sqrt(365)) if std else None,
+        sortino=float(r.mean()/downside*np.sqrt(365)) if downside else None,
+        calmar=float(annual/-drawdown.min()) if drawdown.min() else None,
+        var_95=var, cvar_95=-loss_es)
+    if market is not None:
+        m = np.asarray(market, dtype=float)
+        joint = np.isfinite(m)
+        result['market_beta'] = (sample_beta(r[joint], m[joint], np.var(m[joint], ddof=1))
+                                 if joint.sum() > 1 and np.var(m[joint]) else None)
+    return result
+
+
 def _returns(values: Iterable[float]) -> pd.Series:
     series = pd.to_numeric(pd.Series(values, dtype=float), errors="coerce")
     return series.replace([np.inf, -np.inf], np.nan).dropna()
@@ -179,6 +229,7 @@ __all__ = [
     "compound_nav",
     "downside_rms",
     "nav_drawdowns",
+    "performance",
     "sample_beta",
     "drawdown_series",
     "information_ratio",
@@ -187,3 +238,30 @@ __all__ = [
     "sortino_ratio",
     "tracking_error",
 ]
+
+
+def crypto_daily_performance(returns, market=None):
+    """365-day annualization for the original crypto daily observation unit."""
+    r = np.asarray(returns, dtype=float)
+    if not np.isfinite(r).all():
+        return dict(status='NONINVESTABLE_OR_MISSING', days=len(r))
+    nav = compound_nav(r)
+    drawdown = nav_drawdowns(nav)
+    std = r.std(ddof=1) if len(r) > 1 else np.nan
+    downside = downside_rms(r)
+    annual = nav[-1]**(365/len(r))-1 if nav[-1] > 0 else -1.
+    loss_var, loss_es = _loss_tail(-r, .95)
+    var = -loss_var
+    result = dict(status='OK', days=len(r), net_return=float(nav[-1]-1),
+        annual_return=float(annual), max_drawdown=float(-drawdown.min()),
+        sharpe=float(r.mean()/std*np.sqrt(365)) if std else None,
+        sortino=float(r.mean()/downside*np.sqrt(365)) if downside else None,
+        calmar=float(annual/-drawdown.min()) if drawdown.min() else None,
+        var_95=var, cvar_95=-loss_es)
+    if market is not None:
+        m = np.asarray(market, dtype=float)
+        joint = np.isfinite(m)
+        result['market_beta'] = (sample_beta(r[joint], m[joint], np.var(m[joint], ddof=1))
+                                 if joint.sum() > 1 and np.var(m[joint]) else None)
+    return result
+

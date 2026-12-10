@@ -5,7 +5,7 @@
 本功能独立于 ModelFactory、多因子排名及训练流程。原有CLI维持合成验证与正式门禁。
 独立的 [EXPLORATORY_REAL_DATA 入口](EXPLORATORY_REAL_DATA.md) 支持受限真实历史原价研究；
 中国石油2018年已完成价格收益比较，含分红总收益仍不可用。正式资格缺口见
-[数据阻塞报告](DUAL_MA_2018_DATA_STATUS.md)。
+[数据阻塞报告](https://github.com/Wind-Maker1001/FactorLab/blob/32ec677f6ae02249ab8a3a2ae6121451b9a33d6b/docs/strategies/DUAL_MA_2018_DATA_STATUS.md)。
 
 ## 运行
 
@@ -118,4 +118,4 @@ python tools/ci/run_checks.py --suite full --output local-dual-ma/full
 完整历史回归中的已知缺失控制对象、旧身份和证据问题须单独报告；不能用增量通过
 替换完整回归结论。原控制、冻结基线、历史证据、Golden 和金融门禁均不在本次修改范围。
 
-实际软件验收、历史失败及未完成范围见[兼容性验证报告](DUAL_MA_VALIDATION.md)。
+实际软件验收、历史失败及未完成范围见[兼容性验证报告](https://github.com/Wind-Maker1001/FactorLab/blob/32ec677f6ae02249ab8a3a2ae6121451b9a33d6b/docs/strategies/DUAL_MA_VALIDATION.md)。

@@ -6,9 +6,19 @@ import hashlib
 import json
 import math
 
+import numpy as np
+
 from factorlab.evaluation.overfitting import SearchEvidence
-from factorlab.experiments.grid_parameter_study import nondominated
 from factorlab.research.parameter_surface import Candidate, METRICS, SurfaceContext, homogeneous
+
+
+def nondominated(vectors):
+    """Indices of non-dominated rows; each column is a loss to minimize."""
+    vectors = np.asarray(vectors, dtype=float)
+    if vectors.ndim != 2 or not np.isfinite(vectors).all():
+        raise ValueError('finite two-dimensional objective matrix required')
+    return [i for i, row in enumerate(vectors)
+            if not np.any(np.all(vectors <= row, axis=1) & np.any(vectors < row, axis=1))]
 
 
 @dataclass(frozen=True)

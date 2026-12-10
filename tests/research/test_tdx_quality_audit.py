@@ -5,7 +5,7 @@ import struct
 
 import pytest
 
-from examples.research.audit_tdx_quality import (
+from factorlab.data.tdx_evidence import (
     candidate_gbbq, compare_status, exact_ohlc, supplier_frame,
 )
 
@@ -88,7 +88,7 @@ def test_decoder_reference_is_never_executed(tmp_path):
 
 @pytest.mark.parametrize("content", [b"", b"123", struct.pack("<I", 1), struct.pack("<I", 0) + b"x"])
 def test_gbbq_count_length_fails_before_parse(monkeypatch, content):
-    import examples.research.audit_tdx_quality as module
+    import factorlab.data.tdx_evidence as module
 
     source = b"class GbbqReader: pass"
     monkeypatch.setattr(module, "DECODER_SHA", module.digest(source))

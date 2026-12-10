@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from factorlab.experiments.grid_paper import deterministic_bars, run_comparison
+from factorlab.research.paper import deterministic_bars, run_comparison
 from factorlab.strategies.grid import GridConfig
 from factorlab.strategies.grid_execution import GridRules
 from factorlab.trading.contracts import Market

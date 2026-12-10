@@ -135,3 +135,36 @@ def test_unexplained_income_does_not_reconcile_controller(recovery):
         assert all(method == 'GET' for method, _, _ in fake.calls)
     finally:
         controller.store.close()
+
+
+@pytest.mark.parametrize('rounds,late', [(1, False), (3, False), (1, True)])
+def test_gateway_repeated_recovery_preserves_economic_state(tmp_path, rounds, late):
+    from test_binance_futures_trading import gateway_setup
+    fake = FakeTransport()
+    adapter = adapter_at(tmp_path / 'protocol.sqlite', fake)
+    keys = ('cancel-a', 'cancel-b', 'cancel-c')
+    for index, key in enumerate(keys, start=1):
+        historical(adapter, fake, key=key, index=index)
+    gateway, controller = gateway_setup(adapter, tmp_path / 'controller.sqlite')
+    def restore_history():
+        gateway.state.orders.update({key: adapter._load(key)[0] for key in keys})
+    controller._atomic(restore_history)
+    try:
+        assert gateway.recover(controller).reconciled
+        if late:
+            fake.trade_update(keys[0], '2')
+        before_state = controller.store.load()
+        for _ in range(rounds):
+            assert gateway.recover(controller).reconciled
+        after_state = controller.store.load()
+        if late:
+            assert after_state != before_state
+            assert adapter.order(keys[0]).cumulative_fee == D('.2')
+        else:
+            assert after_state == before_state
+        assert gateway.recover(controller).reconciled
+        assert controller.store.load() == after_state
+        assert all(method == 'GET' for method, _, _ in fake.calls)
+    finally:
+        controller.store.close()
+        adapter.store.close()

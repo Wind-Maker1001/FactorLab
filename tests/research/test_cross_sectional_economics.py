@@ -1,4 +1,8 @@
 import json
+from pathlib import Path
+
+from factorlab.dataset.identity import file_hash
+import factorlab.research.cross_sectional_economics as economics
 
 import pandas as pd
 import pytest
@@ -40,6 +44,21 @@ def test_resume_skips_committed_replays_and_preserves_original_journal(tmp_path,
         factors=[dict(id='signal', score='score', direction=1, train_rank_ic=.1)])]))
     output = tmp_path/'output'
     run_economic_validation(panel, definition, factors, output, prepare_only=True)
+    receipt_bytes = (output/'consumption.json').read_bytes()
+    receipt = json.loads(receipt_bytes)
+    binding_path = output/'checkpoint-input-identity.json'
+    binding_bytes = binding_path.read_bytes()
+    binding = json.loads(binding_bytes)
+    implementation = 'cross_sectional_portfolios_frozen.py'
+    expected_identity = file_hash(Path(economics.__file__).with_name(implementation))
+    assert receipt['performance_source_identity'][implementation] == expected_identity
+    assert binding['implementations'][implementation] == expected_identity
+    for identities in (receipt['performance_source_identity'], binding['implementations']):
+        assert 'cross_sectional_neutrality.py' not in identities
+        assert identities['factorlab/metrics/risk.py'] == file_hash(Path(economics.__file__).parents[1]/'metrics/risk.py')
+        assert identities == {name: file_hash(Path(economics.__file__).parents[1]/name.removeprefix('factorlab/'))
+                              if name.startswith('factorlab/') else file_hash(Path(economics.__file__).with_name(name))
+                              for name in identities}
     root = output/'fold-01'
     tasks = json.loads((root/'parallel-task-manifest.json').read_text())['tasks']
     first = tasks[0]
@@ -62,10 +81,25 @@ def test_resume_skips_committed_replays_and_preserves_original_journal(tmp_path,
     assert len(rows) == 2 and not fragments
     run_economic_validation(panel, definition, factors, output, resume=True)
     assert len(seen) == 1
+    assert (output/'consumption.json').read_bytes() == receipt_bytes
+    assert binding_path.read_bytes() == binding_bytes
+    real_hash = economics.file_hash
+    with monkeypatch.context() as changed_source:
+        changed_source.setattr(economics, 'file_hash',
+            lambda path: '0' * 64 if Path(path).name == implementation else real_hash(path))
+        with pytest.raises(ValueError, match='checkpoint input identity changed'):
+            run_economic_validation(panel, definition, factors, output, resume=True)
+    assert binding_path.read_bytes() == binding_bytes
+    assert journal.read_bytes() == original_bytes
+    fresh_output = tmp_path/'fresh-output'
+    run_economic_validation(panel, definition, factors, fresh_output)
+    assert (fresh_output/'execution-progress.json').is_file()
+    assert (fresh_output/'fold-01/economic-validation-lock.json').is_file()
+    seen_before_rejection = list(seen)
     pd.DataFrame(dict(A=-1., B=1.), index=daily).to_parquet(factors/'scores'/'score.parquet')
     with pytest.raises(ValueError, match='checkpoint input identity changed'):
         run_economic_validation(panel, definition, factors, output, resume=True)
-    assert len(seen) == 1
+    assert seen == seen_before_rejection
 
 
 def test_window_starts_cash_and_does_not_consume_old_target():

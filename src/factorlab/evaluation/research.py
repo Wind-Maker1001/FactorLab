@@ -310,3 +310,258 @@ def reprice_costs(trades, scenarios: Mapping[str, FeeSchedule]):
                 "cost_delta": fee.total - row.transaction_cost, **fee.to_dict()})
     return pd.DataFrame(rows, columns=["scenario", "fill", "execution_date", "scope", "recorded_cost",
         "cost_delta", "commission", "stamp_duty", "transfer_fee", "side_fee", "slippage", "transaction_cost"])
+
+
+KEYS = ["date", "symbol"]
+
+
+def common_predictions(parts, *, target):
+    baseline = None
+    for key, part in parts.items():
+        local = part.sort_values(['fold', *KEYS]).reset_index(drop=True)
+        if not np.isfinite(local.score).all():
+            raise ValueError('nonfinite model prediction: ' + key)
+        identity = frame_hash(local[['fold', *KEYS, target]])
+        if baseline is not None and baseline != identity:
+            raise ValueError('models must use identical test keys and labels')
+        baseline = identity
+    return baseline
+
+
+def daily_metrics(predictions, top_k, minimum_cross_section, *, target):
+    rows = []
+    for (model, fold, day), part in predictions.groupby(['model_id', 'fold', 'signal_date'], sort=True):
+        n = len(part)
+        ic = part.prediction.corr(part[target], method='spearman') if n >= minimum_cross_section else np.nan
+        order = part.sort_values(['prediction', 'symbol'], kind='stable')
+        k = min(top_k, n // 2)
+        spread = order[target].iloc[-k:].mean() - order[target].iloc[:k].mean() if k else np.nan
+        rows.append(dict(model_id=model, fold=fold, date=day, year=pd.Timestamp(day).year, rank_ic=ic, top_bottom_raw_price_change=spread, observations=n))
+    return pd.DataFrame(rows)
+
+
+def hac_mean_se(values, lag=20):
+    """Bartlett HAC standard error of the equal-date mean (no IID row test)."""
+    x = np.asarray(values, dtype=float)
+    x = x[np.isfinite(x)]
+    if len(x) < 2:
+        return None
+    centered = x - x.mean()
+    variance = np.dot(centered, centered) / len(x)
+    for k in range(1, min(lag, len(x) - 1) + 1):
+        variance += 2 * (1 - k / (lag + 1)) * np.dot(centered[k:], centered[:-k]) / len(x)
+    return float(np.sqrt(max(variance, 0) / len(x)))
+
+
+def summarize_daily(daily, groups):
+    rows = []
+    for keys, part in daily.groupby(groups, sort=True):
+        keys = keys if isinstance(keys, tuple) else (keys,)
+        valid = part.rank_ic.dropna()
+        sd = valid.std(ddof=1)
+        rows.append(dict(zip(groups, keys), rank_ic=float(valid.mean()),
+            icir=float(valid.mean() / sd) if sd > 0 else None,
+            positive_date_ratio=float(valid.gt(0).mean()), effective_cross_sections=len(valid),
+            security_days=int(part.observations.sum()), missing_rank_ic_dates=int(part.rank_ic.isna().sum()),
+            top_bottom_raw_price_change=float(part.top_bottom_raw_price_change.mean()), hac20_se=hac_mean_se(valid)))
+    return pd.DataFrame(rows)
+
+
+def paired_daily(daily):
+    from itertools import combinations
+    rows = []
+    wide = daily.pivot(index=['fold', 'date'], columns='model_id', values='rank_ic')
+    for left, right in combinations(wide.columns, 2):
+        delta = wide[left] - wide[right]
+        valid = delta.dropna()
+        rows.append(dict(left=left, right=right, paired_dates=len(valid),
+            mean_rank_ic_difference=float(valid.mean()), hac20_se=hac_mean_se(valid),
+            positive_difference_ratio=float(valid.gt(0).mean())))
+    return pd.DataFrame(rows)
+
+
+def verify_predictions(path, *, expected_sha256, expected_models, rows_per_model,
+                       sessions_per_model, folds, target, common_test_hash):
+    """Bind prediction bytes, model coverage and test identities before execution."""
+    from factorlab.dataset.identity import file_hash
+
+    if file_hash(path) != expected_sha256:
+        raise ValueError('PREDICTION_SHA256_DRIFT')
+    predictions = pd.read_parquet(path)
+    if (len(predictions) != rows_per_model * len(expected_models)
+            or set(predictions.model_id) != set(expected_models)):
+        raise ValueError('PREDICTION_IDENTITY_MISMATCH')
+    for _, part in predictions.groupby('model_id'):
+        if (len(part) != rows_per_model or part.signal_date.nunique() != sessions_per_model
+                or set(part.fold) != set(folds)):
+            raise ValueError('FOLD_IDENTITY_MISMATCH')
+        sample = part.rename(columns={'signal_date': 'date'})[['fold', *KEYS, target]]
+        if frame_hash(sample) != common_test_hash:
+            raise ValueError('COMMON_TEST_MISMATCH')
+    return predictions
+
+
+def compare_reconstruction(original, rebuilt):
+    old = original.rename(columns={'signal_date': 'date', 'prediction': 'score'})
+    merged = old[['fold', *KEYS, 'score']].merge(rebuilt[['fold', *KEYS, 'score']],
+        on=['fold', *KEYS], how='outer', validate='one_to_one', suffixes=('_old', '_new'), indicator=True)
+    if not merged._merge.eq('both').all():
+        raise ValueError('RECONSTRUCTION_TEST_KEYS_MISMATCH')
+    rows = []
+    for fold, part in merged.groupby('fold'):
+        delta = np.abs(part.score_old - part.score_new)
+        matched = np.allclose(part.score_old, part.score_new, rtol=1e-10, atol=1e-12)
+        rows.append(dict(fold=int(fold), rows=len(part), maximum_absolute_difference=float(delta.max()), matched=bool(matched)))
+    if not all(row['matched'] for row in rows):
+        raise ValueError('RECONSTRUCTION_PREDICTION_MISMATCH: ' + str(rows))
+    return rows
+
+
+def make_targets(scores, calendar, symbols, config, scheme, *, holding_sessions):
+    """Anchor to Test session zero; only open positions with a full in-Test horizon."""
+    import hashlib
+    from factorlab.portfolio.topk import select_top_k
+    dates = pd.DatetimeIndex(calendar)
+    rows, decisions = [], []
+    for position in range(0, len(dates) - 1, config['rebalance_sessions']):
+        day = dates[position]
+        part = scores.loc[scores.date.eq(day), ['date', 'symbol', 'score']].copy()
+        reason = 'RANKED'
+        if position + holding_sessions + 1 >= len(dates):
+            selected = set()
+            reason = 'TERMINAL_ZERO_TARGET'
+        elif len(part) < config['minimum_cross_section']:
+            selected = set()
+            reason = 'MISSING_OR_SPARSE_SIGNAL_CASH'
+        else:
+            if scheme == 'hash_equal':
+                part['hash'] = part.symbol.map(lambda s: hashlib.sha256(s.encode()).hexdigest())
+                part = part.sort_values(['hash', 'symbol'])
+                part['score'] = np.arange(len(part), 0, -1, dtype=float)
+            selected = set(select_top_k(part, top_k=config['top_k'],
+                minimum_cross_section=config['minimum_cross_section']).symbol)
+        rows.extend(dict(date=day, symbol=symbol, target_weight=config['target_weight'] if symbol in selected else 0.)
+            for symbol in sorted(symbols))
+        decisions.append(dict(date=day, reason=reason, candidates=len(part), selected=len(selected)))
+    return pd.DataFrame(rows), pd.DataFrame(decisions)
+
+
+def execution_bars(bars):
+    data = bars.copy()
+    data['trade_status'] = data.suspended.map({0: 1, 1: 0})
+    data['is_st'] = data.st_status.where(data.st_status.isin([0, 1]))
+    return data
+
+
+def valuation_gaps(result, bars):
+    """Identify actual held-security missing closes, not future candidate exclusions."""
+    marks = result.positions.merge(bars[KEYS + ['raw_close']], on=KEYS, how='left', validate='one_to_one')
+    bad = ~np.isfinite(marks.raw_close) | marks.raw_close.le(0)
+    return marks.loc[bad, KEYS + ['shares', 'mark_price', 'raw_close']].copy()
+
+
+def execute(scores, bars, dates, symbols, config, scheme, output, *, dataset_id,
+            holding_sessions, universe_id, source_kind, valuation_qualifier=None, target_plan=None):
+    from datetime import date
+    from factorlab.backtest.execution import AShareExecutionBacktester, ExecutionBacktestConfig
+    from factorlab.backtest.fees import FeeRule, FeeSchedule
+    from factorlab.strategies.real_shared_portfolio import audit_ledger
+    from factorlab.errors import SchemaError
+    import json
+    output.mkdir()
+    targets, decisions = (make_targets(scores, dates, symbols, config, scheme, holding_sessions=holding_sessions)
+        if target_plan is None else target_plan)
+    targets.to_parquet(output / 'targets.parquet', index=False)
+    decisions.to_csv(output / 'decisions.csv', index=False)
+    engine = AShareExecutionBacktester(ExecutionBacktestConfig(initial_cash=config['initial_cash'],
+        benchmark_open_price_column='raw_open', benchmark_close_price_column='raw_close'),
+        FeeSchedule([FeeRule(effective_from=date(1990, 1, 1), **config['fees'])]))
+    # An explicitly modelled zero-interest cash comparator supplies source sessions;
+    # it is not a manufactured security or a market-index return series.
+    reference = pd.DataFrame(dict(date=dates, raw_open=1., raw_close=1.))
+    result = engine.run_target_weights(targets, bars.loc[bars.date.isin(dates)], reference)
+    for name in ('trades', 'positions', 'nav', 'rejections', 'target_comparison'):
+        getattr(result, name).to_parquet(output / (name + '.parquet'), index=False)
+    gaps = valuation_gaps(result, bars)
+    gaps.to_csv(output / 'valuation-gaps.csv', index=False)
+    qualifications = None
+    if valuation_qualifier is not None:
+        qualifications = valuation_qualifier(result, bars)
+        qualifications.to_parquet(output / 'valuation-qualifications.parquet', index=False)
+    if len(gaps) and qualifications is None:
+        return result, dict(status='PARTIAL', reason='UNOBSERVED_HELD_CLOSE',
+            first_unreliable_date=str(gaps.date.min().date()), affected_security_days=len(gaps),
+            total_return_status='TOTAL_RETURN_UNAVAILABLE', total_return=None), None
+    audit = audit_ledger(result, bars.loc[bars.date.isin(dates)], config['initial_cash'],
+        valuation_prices=qualifications)
+    nav = result.nav.set_index('date').reindex(dates)
+    if not nav.index[nav.strategy_nav.isna()].equals(dates[:1]):
+        raise SchemaError('missing execution sessions other than initial cash day')
+    nav.loc[dates[0], ['strategy_nav', 'portfolio_value', 'cash', 'holdings', 'transaction_cost',
+        'turnover', 'buy_notional', 'sell_notional', 'executed_orders']] = [1., config['initial_cash'], config['initial_cash'], 0, 0., 0., 0., 0., 0]
+    nav['strategy_return'] = nav.strategy_nav.pct_change(fill_method=None).fillna(0.)
+    nav['benchmark_nav'], nav['benchmark_return'], nav['excess_nav'] = 1., 0., nav.strategy_nav
+    nav['exposure'] = 1 - nav.cash / nav.portfolio_value
+    nav = nav.rename_axis('date').reset_index()
+    context = EvaluationContext(dataset_id=dataset_id, universe_id=universe_id,
+        label=config['return_basis'], label_id='RAW_PRICE', benchmark_id='MODEL_CASH_ZERO_RETURN_NOT_INDEX',
+        calendar=tuple(dates.strftime('%Y-%m-%d')), holding_days=holding_sessions, source_kind=source_kind)
+    evaluation = ResearchEvaluation(context).portfolio(scheme, nav, trades=result.trades, positions=result.positions)
+    metrics = {name:metric.value for name,metric in evaluation.metrics.items()}
+    metrics.update(average_exposure=float(nav.exposure.mean()), rejection_count=len(result.rejections),
+        rejection_reasons=result.rejections.reason.value_counts().to_dict(),
+        mean_absolute_target_deviation=float(result.target_comparison.weight_deviation.abs().mean()),
+        maximum_absolute_target_deviation=float(result.target_comparison.weight_deviation.abs().max()),
+        fees={name:float(result.trades[name].sum()) for name in ('commission','stamp_duty','transfer_fee','side_fee','slippage','transaction_cost')},
+        market_index_status='UNAVAILABLE', total_return_status='TOTAL_RETURN_UNAVAILABLE', total_return=None)
+    nav.to_csv(output / 'daily-nav.csv', index=False)
+    fees = metrics['fees']
+    minimum_impact = (result.trades.commission - result.trades.trade_notional * config['fees']['commission_bps'] / 10000).clip(lower=0).sum()
+    partial = result.rejections.merge(result.trades[['signal_date', 'execution_date', 'symbol', 'side']],
+        on=['signal_date', 'execution_date', 'symbol', 'side'], how='inner')
+    terminal = result.positions.loc[result.positions.date.eq(dates[-1])]
+    metrics.update(status='COMPLETED', ledger=audit,
+        average_holdings=float(nav.holdings.mean()), minimum_commission_increment=float(minimum_impact),
+        partial_fill_records=len(partial), cost_over_initial_cash=fees['transaction_cost']/config['initial_cash'],
+        same_fill_gross_price_pnl=float(nav.portfolio_value.iloc[-1] - config['initial_cash'] + fees['transaction_cost']),
+        same_fill_gross_price_return=float(nav.strategy_nav.iloc[-1] - 1 + fees['transaction_cost']/config['initial_cash']),
+        terminal_holdings=len(terminal), terminal_market_value=float(terminal.market_value.sum()),
+        valuation_status='OBSERVED_RAW_CLOSE', trades_count=len(result.trades),
+        target_positive_mean_absolute_deviation=float(result.target_comparison.loc[result.target_comparison.target_weight.gt(0), 'weight_deviation'].abs().mean()))
+    if qualifications is not None:
+        assumed = qualifications.valuation_assumption_used
+        metrics.update(valuation_status=('CONDITIONAL_ON_CONFIRMED_SUSPENSION_CARRY'
+                if assumed.any() else 'OBSERVED_RAW_CLOSE'),
+            valuation_policy=config['valuation_policy'],
+            valuation_assumption_security_days=int(assumed.sum()),
+            valuation_assumption_account_days=int(qualifications.loc[assumed, 'date'].nunique()),
+            valuation_assumption_position_fraction=float(assumed.mean()) if len(assumed) else 0.,
+            valuation_assumption_mean_equity_fraction=float(qualifications.loc[assumed].groupby('date')
+                .affected_portfolio_weight.sum().reindex(dates, fill_value=0).mean()),
+            valuation_assumption_max_equity_fraction=float(qualifications.loc[assumed].groupby('date')
+                .affected_portfolio_weight.sum().max()) if assumed.any() else 0.,
+            suspended_holding_days=int(qualifications.confirmed_suspended.sum()))
+        nav['valuation_status'] = metrics['valuation_status']
+        nav.to_csv(output / 'daily-nav.csv', index=False)
+    (output / 'metrics.json').write_text(json.dumps(metrics, default=str), encoding='utf-8')
+    return result, metrics, nav
+
+
+def verify_execution_evidence(config, identity, reconstruction, prediction_path, *, folds, completed, accounts=()):
+    """Verify saved inference receipts and full-account completion claims."""
+    from factorlab.dataset.identity import json_hash, file_hash
+    if json_hash(config) != identity['config_hash']:
+        raise ValueError('execution configuration identity drift')
+    if file_hash(prediction_path) != identity['candidate_prediction_sha256']:
+        raise ValueError('candidate prediction identity drift')
+    expected = {(model, fold) for model in config['models'] for fold in folds}
+    if ({(row['model_id'], row['fold']) for row in reconstruction} != expected
+            or not all(row['matched'] for row in reconstruction)):
+        raise ValueError('incomplete model reconstruction evidence')
+    if completed:
+        stock_accounts = {(model, fold) for model in config['models'] + config['benchmarks']
+                          if model != 'cash' for fold in folds}
+        if ({(row['model_id'], row['fold']) for row in accounts
+                if row['model_id'] != 'cash' and row['metrics']['status'] == 'COMPLETED'} != stock_accounts
+                or any(row['metrics']['status'] != 'COMPLETED' for row in accounts if row['model_id'] != 'cash')):
+            raise ValueError('completed status requires all predeclared stock accounts')

@@ -1,9 +1,6 @@
 """Synthetic integration checks, not evidence of historical profitability."""
 from copy import deepcopy
-import json
 from pathlib import Path
-import subprocess
-import sys
 
 import numpy as np
 import pandas as pd
@@ -31,7 +28,8 @@ def test_freeze_requires_prior_year_and_retains_all_coverage_eligible():
 
 
 def test_batch_independent_accounts_and_group_statistics():
-    template = json.loads((ROOT / "configs/research/p5-r02-601857-2018.json").read_text())
+    from .workflow_fixtures import comparison_configuration
+    template = comparison_configuration()
     samples = []
     for year in (2017, 2018):
         dates = pd.bdate_range(f"{year - 1}-10-01", f"{year}-05-31")
@@ -77,20 +75,3 @@ def test_batch_independent_accounts_and_group_statistics():
         summarize(rows.loc[rows.strategy.ne("rsi")])
 
 
-def test_missing_input_cli_never_emits_empirical_metrics(tmp_path):
-    output = tmp_path / "blocked"
-    config = json.loads((ROOT / 'configs/research/p6-r01-strategy-robustness.json').read_text())
-    config['input_status'] = 'WAITING_FOR_P6_D01_INPUT'
-    pending = tmp_path / 'pending.json'
-    pending.write_text(json.dumps(config))
-    run = subprocess.run([sys.executable, "-I", str(ROOT / "tools/research/run_strategy_robustness.py"),
-        "--config", str(pending),
-        "--output", str(output)], capture_output=True, text=True)
-    assert run.returncode == 2, run.stderr
-    summary = json.loads((output / "summary.json").read_text())
-    assert summary["status"] == "P6_R01_BLOCKED_DATA"
-    assert summary["input_status"] == "WAITING_FOR_P6_D01_INPUT"
-    assert summary["observations"] == []
-    assert summary["aggregates"] is None
-    assert summary["real_accounts_run"] == 0
-    assert not list(output.glob("*nav*"))

@@ -7,13 +7,13 @@
 
 ## 首个实验与复现
 
-配置 [exploratory_real_601857_2018.json](../../configs/exploratory_real_601857_2018.json) 显式选择
+历史配置 [exploratory_real_601857_2018.json](https://github.com/Wind-Maker1001/FactorLab/blob/52cea66be066a0272fce21dbcdd065f28a74567d/configs/exploratory_real_601857_2018.json) 显式选择
 `CSMAR_PREPARED`，固定既有 `CSMAR_LOCAL_RESEARCH_CANDIDATE_V1` manifest 的SHA256、
 2017年预热、2018年研究、10万元初始现金和费用。必须拥有相同的合法本地prepared输入。
 manifest固定的是2026年准备版本，不是2017年的历史vintage。
 
 ```sh
-python -I -B -X utf8 tools/research/run_exploratory_real.py --config configs/exploratory_real_601857_2018.json --source-root '<CSMAR_PREPARED_V4>' --output '<NEW_PRIVATE_OUTPUT>'
+python -I -B -X utf8 tools/research/run_exploratory_real.py --config '<CALLER_CONFIG.json>' --source-root '<CSMAR_PREPARED_V4>' --output '<NEW_PRIVATE_OUTPUT>'
 ```
 
 也可使用已安装的对应版本：`python -m factorlab.strategies.exploratory_real`，参数相同。

@@ -159,7 +159,7 @@ class GridReplayAdapter:
         return tuple(reasons)
 
     def replay(self, scenario=Scenario(), *, path_id=0):
-        from factorlab.experiments.grid_paper import run_experiment
+        from factorlab.research.paper import run_experiment
         _require(self, scenario)
         bars = [dict(bar) for bar in self.bars]
         if any(c.kind in _MARKET for c in scenario.components):
@@ -179,7 +179,7 @@ class GridReplayAdapter:
         execution = _controls(scenario, self.execution, self._mapping)
         execution.update(in_memory_store=True, return_artifacts=True)
         if self.budget_schedule is not None:
-            from factorlab.experiments.grid_regime_budget import make_schedule_budget_factory
+            from factorlab.strategies.grid_budget import make_schedule_budget_factory
             execution['grid_factory'] = make_schedule_budget_factory(
                 self.budget_schedule, self.seed_prices, research_event_journal=True)
         _, artifacts = run_experiment(None, bars=bars, config=self.config, rules=self.rules, **execution)

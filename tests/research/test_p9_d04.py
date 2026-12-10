@@ -5,7 +5,8 @@ import json
 import pytest
 
 from factorlab.data.evidence import json_bytes, sha256
-from factorlab.data.market_evidence_sidecar import SCHEMA, SAFETY, POLICY, SCOPED_SUSPENSIONS, load_sidecar
+from factorlab.data.market_evidence_sidecar import SCHEMA, SAFETY, POLICY, load_sidecar
+from tests.research.evidence_scope import SCOPED_SUSPENSIONS, SCOPE
 from factorlab.errors import DataQualityError
 
 
@@ -24,7 +25,7 @@ def scoped(request, tmp_path):
             original_value=None, candidate_value='10.25', evidence_class='MODEL_VALUATION_ASSUMPTION',
             source_uri='synthetic://raw-observation', source_document_sha256=sha256(capsule),
             source_publication_time=observed, known_at_status='EX_POST_ONLY',
-            retrospectively_verified_at='2026-11-12', verification_status='OBSERVATION_IDENTITY_BOUND',
+            retrospectively_verified_at='2054-11-12', verification_status='OBSERVATION_IDENTITY_BOUND',
             consumption_scope='RESEARCH_CANDIDATE_ONLY', limitation='No raw price or trading permission',
             valuation_policy=POLICY, valuation_policy_version='1', valuation_status='MODEL_VALUATION_ASSUMPTION',
             nontradable=True, valuation_source_date=observed, valuation_source_price='10.25',
@@ -39,7 +40,7 @@ def scoped(request, tmp_path):
     def load():
         path = tmp_path / 'sidecar.json'
         path.write_bytes(json_bytes(payload))
-        return load_sidecar(path, source_manifest=b'manifest', originals=originals, documents=documents)
+        return load_sidecar(path, scope=SCOPE, source_manifest=b'manifest', originals=originals, documents=documents)
     return symbol, observation, days, resume, payload, documents, load
 
 
@@ -67,7 +68,7 @@ def test_scope_and_document_drift_refused(scoped, mutation):
     elif mutation == 'resume_bytes':
         documents[row['resumption_evidence']['document_sha256']] = b'drift'
     elif mutation == 'resume_date':
-        row['resumption_evidence']['resume_date'] = '2026-11-12'
+        row['resumption_evidence']['resume_date'] = '2054-11-12'
     elif mutation == 'start_date':
         row['suspension_evidence']['start_date'] = row['target_date'] + 'x'
     elif mutation == 'observation_date':

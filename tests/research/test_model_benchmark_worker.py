@@ -1,6 +1,5 @@
 """Synthetic external-matrix worker contracts without a Qlib dependency."""
 import json
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -14,7 +13,19 @@ from factorlab.research.model_benchmark.worker import run_model
 
 @pytest.fixture
 def arm(tmp_path):
-    protocol = json.loads((Path(__file__).parents[2] / 'configs/research/p20_r01_model_benchmark.json').read_text())
+    protocol = dict(
+        status='IMPLEMENTATION_FROZEN_FINANCIAL_PENDING',
+        admission=dict(implementation_test='FROZEN_2026_12_04_BEFORE_NEW_TEST_EXECUTION'),
+        features=['MOM20', 'MOM60', 'VOL20', 'PRICE_MA20'],
+        factor_score_weights=dict(MOM20=1.0),
+        models=dict(
+            ridge=dict(alpha=100.0, fit_intercept=True, solver='auto',
+                       tolerance=0.0001, max_iter=10000, preprocessing='external'),
+            lightgbm=dict(num_boost_round=60, early_stopping_rounds=10,
+                          learning_rate=0.05, max_depth=5, num_leaves=15,
+                          min_child_samples=40, deterministic=True,
+                          force_col_wise=True, threads=2)),
+        seeds=[20261203, 20261204, 20261205], primary_seed=20261203)
     rng = np.random.default_rng(91)
     frames = {}
     for role, year in [('train', 2020), ('valid', 2021), ('test', 2022)]:

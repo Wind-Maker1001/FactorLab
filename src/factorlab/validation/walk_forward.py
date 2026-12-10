@@ -1460,3 +1460,51 @@ __all__ = [
     "WalkForwardRunner",
     "run_walk_forward",
 ]
+
+
+def make_runner(config, model, names, selector=None, *, target):
+    from factorlab.validation.splitter import ExpandingWalkForwardSplitter
+    from factorlab.compute import ComputeConfig
+
+    options = dict(model_name=model, feature_names=names, target_col=target,
+        random_seed=config['seed'], minimum_cross_section=config['minimum_cross_section'],
+        top_k=config['top_k'], factor_selector=selector)
+    p = config['parameters']
+    if model == 'factor_score':
+        options.update(normalize_by_absolute_weight=True)
+        if selector is None:
+            options['factor_weights'] = dict.fromkeys(names, 1.0)
+        else:
+            options['dynamic_factor_score_weighting'] = 'equal'
+    elif model == 'ridge':
+        options.update(ridge_alphas=(p[model]['alpha'],), ridge_fit_intercept=p[model]['fit_intercept'],
+            ridge_max_iter=p[model]['max_iter'], ridge_tolerance=p[model]['tolerance'])
+    else:
+        options[model + '_candidates'] = (p[model],)
+        options[model + '_n_jobs'] = config['threads']
+        if 'compute' in config:
+            options['compute'] = ComputeConfig(**config['compute'])
+    return WalkForwardRunner(ExpandingWalkForwardSplitter(**config['splitter']), **options)
+
+class FittedFoldCapture:
+    """Retain existing runner fit results, including copies made by Train selection."""
+    def __init__(self, runner):
+        self.runner = runner
+        self.fitted = {}
+
+    def run(self, data, calendar):
+        # The runner shallow-copies itself for selected features. A subclass keeps
+        # each fitted model without changing its training or prediction machinery.
+        base = type(self.runner)
+        captured = self.fitted
+
+        class CapturingRunner(base):
+            def _fit_and_select(self, fold, train, validation, **kwargs):
+                result = super()._fit_and_select(fold, train, validation, **kwargs)
+                captured[fold] = (result[0], tuple(self.feature_names))
+                return result
+
+        from copy import copy
+        runner = copy(self.runner)
+        runner.__class__ = CapturingRunner
+        return runner.run(data, calendar=calendar)

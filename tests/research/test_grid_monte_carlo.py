@@ -7,10 +7,14 @@ import pandas as pd
 import pytest
 
 from factorlab.experiments.grid_monte_carlo import close_bars, evaluate_path, historical_input, stress_paths
-from factorlab.experiments.grid_paper import D, _bars, run_experiment
+from factorlab.research.paper import D, _bars, run_experiment
 from factorlab.research.monte_carlo import _loss_tail
 from factorlab.strategies.grid import GridConfig
 from factorlab.strategies.grid_execution import GridRules
+
+
+EXECUTION = dict(capital=1000, market='BINANCE_USDM', instrument_id='BINANCE:USDM:NVDAUSDT',
+    costs=dict(fee_rate='.0004', slippage='.0006'))
 
 
 @pytest.fixture
@@ -29,7 +33,7 @@ def test_close_only_account_capacity_and_replay(tmp_path, setup):
     for name, capacity in [('base', '.10'), ('repeat', '.10'), ('low', '.01')]:
         directory = tmp_path/name
         metrics = evaluate_path(prices, start='2026-11-15T00:00:00Z', config=config,
-            rules=rules, capacity=capacity, output=directory)
+            rules=rules, execution=EXECUTION, capacity=capacity, output=directory)
         outputs.append(metrics)
         nav = pd.read_csv(directory/'daily.csv')
         trades = pd.read_csv(directory/'trades.csv')
@@ -73,7 +77,7 @@ def test_research_wal_preserves_authority(tmp_path, setup, capacity, prices):
     for name, wal in [('delete', False), ('wal', True), ('repeat', True)]:
         directory = tmp_path/name
         metrics = evaluate_path(np.array(prices), start='2026-11-15T00:00:00Z',
-            config=config, rules=rules, capacity=capacity, output=directory,
+            config=config, rules=rules, execution=EXECUTION, capacity=capacity, output=directory,
             research_wal=wal)
         with closing(sqlite3.connect(directory/'paper.sqlite')) as db:
             assert db.execute('PRAGMA journal_mode').fetchone()[0] == ('wal' if wal else 'delete')
@@ -129,7 +133,7 @@ def test_risk_exit_can_remain_partial(tmp_path, setup):
     config, rules = setup
     metrics = evaluate_path(np.array([100., 89., 88., 70., 69.]),
         start='2026-11-15T00:00:00Z', config=replace(config, breakout='exit', quantity=20),
-        rules=rules, capacity='.10', output=tmp_path/'exit')
+        rules=rules, execution=EXECUTION, capacity='.10', output=tmp_path/'exit')
     assert metrics['exit_triggers'] == 1
     assert abs(metrics['reconciliation_residual']) < 1e-8
     assert metrics['final_state'] == 'EXITING'

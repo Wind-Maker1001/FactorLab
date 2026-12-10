@@ -34,13 +34,13 @@ def batches(definition, size, batch_size, seed):
 def scan_inputs(definition_path, prices_path):
     """Load an existing parameter-study definition and explicit frozen path matrix."""
     import re
-    from factorlab.experiments.grid_parameter_space import _build
+    from factorlab.research.grid_simulation.scan import build_configuration
     definition = json.loads(Path(definition_path).read_text(encoding='utf-8'))
     candidates = definition['configurations']
     if not isinstance(candidates, dict) or 'baseline' not in candidates or any(
             not re.fullmatch('[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}', key) for key in candidates):
         raise ValueError('filesystem-safe candidate IDs including baseline are required')
-    configs = [(key, _build(value)) for key, value in candidates.items()]
+    configs = [(key, build_configuration(value)) for key, value in candidates.items()]
     names = ['cash', *[name for key in candidates for name in (key, key + '-hold', key + '-endowed')]]
     if len(names) != len(set(names)):
         raise ValueError('candidate and control artifact names collide')
@@ -58,7 +58,7 @@ def run_scan(definition_path, prices_path, output, *, batch_size, output_level=N
     Explicit output_level supports summary only; omission preserves legacy output.
     Retained NPY matrices contain twelve metrics per path, not execution audits.
     """
-    from factorlab.experiments.grid_parameter_study import run_scan as evaluate
+    from factorlab.research.grid_simulation.scan import run_scan as evaluate
     definition, configs, prices = scan_inputs(definition_path, prices_path)
     def price_batches():
         for begin in range(0, len(prices), batch_size):

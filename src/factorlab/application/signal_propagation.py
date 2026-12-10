@@ -100,3 +100,48 @@ def pairwise_transmission(targets, executions, *, predictions=None, tolerance=1e
         rates[before + '_to_' + after] = dict(numerator=numerator, denominator=denominator,
             rate=numerator / denominator if denominator else None)
     return frame, rates
+
+
+def ranking(frame):
+    """Retain average ties; stable symbol order is presentation, not a tie-break."""
+    result = frame[['date', 'symbol', 'fold']].copy()
+    result['rank'] = frame.groupby('date').score.rank(method='average', ascending=False)
+    return result.sort_values(['date', 'rank', 'symbol']).reset_index(drop=True)
+
+
+def rank_distance(left, right):
+    joined = left.merge(right, on=['date', 'symbol', 'fold'], validate='one_to_one', suffixes=('_left', '_right'))
+    rows = []
+    for date, group in joined.groupby('date', sort=True):
+        difference = (group.rank_left - group.rank_right).abs()
+        rows.append(dict(date=date, securities=len(group),
+            spearman=group.rank_left.corr(group.rank_right),
+            changed_ranks=int((difference > 0).sum()), mean_absolute_rank_distance=float(difference.mean()),
+            max_absolute_rank_distance=float(difference.max())))
+    return pd.DataFrame(rows)
+
+
+def weight_distance(left, right):
+    """L1 security-NAV distance; cash excluded, union support retained."""
+    joined = left.merge(right, on=['date', 'symbol'], how='outer', validate='one_to_one',
+                        suffixes=('_left', '_right')).fillna(0.)
+    joined['distance'] = (joined.target_weight_left - joined.target_weight_right).abs()
+    joined['support_change'] = ((joined.target_weight_left > 1e-8) !=
+                                (joined.target_weight_right > 1e-8)).astype(int)
+    return joined.groupby('date', sort=True).agg(l1=('distance', 'sum'),
+        changed_support=('support_change', 'sum')).reset_index()
+
+
+def compare_feedback(batch_target, batch, target, incremental):
+    pd.testing.assert_frame_equal(batch_target.sort_index(axis=1), target.sort_index(axis=1),
+                                  check_exact=False, atol=1e-10, rtol=1e-10)
+    fields = {}
+    for name in ('trades', 'positions', 'nav', 'rejections', 'target_comparison'):
+        left, right = getattr(batch, name), getattr(incremental, name)
+        columns = sorted((set(left.columns) & set(right.columns)) - {'optimizer_turnover', 'gross_security_turnover'})
+        pd.testing.assert_frame_equal(left[columns].reset_index(drop=True), right[columns].reset_index(drop=True),
+                                      check_exact=False, atol=1e-8, rtol=1e-10)
+        fields[name] = dict(rows=len(left), compared_columns=columns,
+                           feedback_only_columns=sorted(set(right.columns) - set(left.columns)),
+                           feedback_telemetry_columns=sorted(set(right.columns) & {'optimizer_turnover', 'gross_security_turnover'}))
+    return fields

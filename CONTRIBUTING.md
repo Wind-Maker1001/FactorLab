@@ -1,5 +1,21 @@
 # Contributing
 
+## Repository ownership
+
+Research starts in FactorLab-Research and does not modify FactorLab by default.
+Research source, project configuration, experiment results, project-specific tests
+and historical reproduction materials belong in that repository. FactorLab must
+not depend on a specific historical research project.
+
+Extract only the minimum general capability required by an explicit public
+consumer or a concrete capability gap. Deploy research outcomes through existing
+strategy interfaces without the full experiment environment. Public regression
+tests use independent synthetic fixtures, not historical configurations or results.
+Keep implementation goal-driven and minimally sufficient; these boundaries do not
+introduce approval processes, CI gates or management frameworks. See AGENTS.md.
+
+## Development and validation
+
 Use Python 3.14, an isolated environment, and the pinned runtime/dev requirements.
 Use necessary local regression, code review and actual integration acceptance.
 Inspect numerical comparisons, distribution contents and safety refusals as relevant.

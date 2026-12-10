@@ -34,7 +34,7 @@ def _identity(result):
 
 
 def test_default_finite_generation_has_unique_dimensionless_economic_candidates():
-    result = generate_candidates()
+    result = generate_candidates(config=DiscoveryConfig(development_start="2051-07-03", development_end="2051-12-15", seed=17))
     unique = [record for record in result.records if record["status"] == "GENERATED"]
     assert len(result.records) == 40
     assert len(unique) >= 20
@@ -59,8 +59,8 @@ def test_default_finite_generation_has_unique_dimensionless_economic_candidates(
 
 def test_repeated_generation_and_registry_unchanged():
     before = dict(FACTOR_REGISTRY)
-    first = generate_candidates()
-    second = generate_candidates()
+    first = generate_candidates(config=DiscoveryConfig(development_start="2051-07-03", development_end="2051-12-15", seed=17))
+    second = generate_candidates(config=DiscoveryConfig(development_start="2051-07-03", development_end="2051-12-15", seed=17))
     assert _identity(first) == _identity(second)
     assert first.stats == second.stats
     assert FACTOR_REGISTRY == before
@@ -68,7 +68,7 @@ def test_repeated_generation_and_registry_unchanged():
 
 
 def test_commutative_duplicate_is_audited_without_another_computation_task():
-    result = generate_candidates()
+    result = generate_candidates(config=DiscoveryConfig(development_start="2051-07-03", development_end="2051-12-15", seed=17))
     by_id = {record["candidate_id"]: record for record in result.records}
     duplicates = [
         record for record in result.records if record["status"] == "EXACT_DUPLICATE"
@@ -91,8 +91,8 @@ def test_commutative_duplicate_is_audited_without_another_computation_task():
 
 @pytest.mark.parametrize("cap", [1, 20, 25, 40, 50])
 def test_record_budget_truncates_frozen_order_including_duplicate(cap):
-    whole = generate_candidates(replace(DiscoveryConfig(), max_candidates=50))
-    limited = generate_candidates(replace(DiscoveryConfig(), max_candidates=cap))
+    whole = generate_candidates(replace(DiscoveryConfig(development_start="2051-07-03", development_end="2051-12-15", seed=17), max_candidates=50))
+    limited = generate_candidates(replace(DiscoveryConfig(development_start="2051-07-03", development_end="2051-12-15", seed=17), max_candidates=cap))
     assert len(limited.records) == min(cap, len(whole.records))
     assert _identity(limited) == _identity(whole)[:cap]
     assert limited.stats["total_records"] <= cap
@@ -103,11 +103,11 @@ def test_record_budget_truncates_frozen_order_including_duplicate(cap):
 
 def test_whitelist_order_does_not_change_ascending_parameters():
     config = replace(
-        DiscoveryConfig(), windows=(60, 5, 20, 10), lags=(60, 1, 20, 10, 5)
+        DiscoveryConfig(development_start="2051-07-03", development_end="2051-12-15", seed=17), windows=(60, 5, 20, 10), lags=(60, 1, 20, 10, 5)
     )
-    assert _identity(generate_candidates(config)) == _identity(generate_candidates())
+    assert _identity(generate_candidates(config)) == _identity(generate_candidates(config=DiscoveryConfig(development_start="2051-07-03", development_end="2051-12-15", seed=17)))
     assert [
-        record["node"].args[1].param for record in generate_candidates().records[:4]
+        record["node"].args[1].param for record in generate_candidates(config=DiscoveryConfig(development_start="2051-07-03", development_end="2051-12-15", seed=17)).records[:4]
     ] == [5, 10, 20, 60]
 
 
@@ -140,7 +140,7 @@ def test_whitelist_order_does_not_change_ascending_parameters():
 def test_narrower_static_limits_and_whitelists_produce_visible_rejections(
     change, expected_reason
 ):
-    config = replace(DiscoveryConfig(), **change)
+    config = replace(DiscoveryConfig(development_start="2051-07-03", development_end="2051-12-15", seed=17), **change)
     result = generate_candidates(config)
     rejected = [record for record in result.records if record["status"] == "REJECTED"]
     assert rejected
@@ -160,12 +160,12 @@ def test_generator_has_no_data_label_partition_or_filesystem_input(monkeypatch):
         raise AssertionError("generation attempted filesystem access")
 
     monkeypatch.setattr(builtins, "open", forbid_read)
-    result = generate_candidates()
+    result = generate_candidates(config=DiscoveryConfig(development_start="2051-07-03", development_end="2051-12-15", seed=17))
     assert len(result.records) == 40
     assert tuple(inspect.signature(generate_candidates).parameters) == ("config",)
     for prohibited in ("data", "labels", "validation", "test"):
         with pytest.raises(TypeError):
-            generate_candidates(**{prohibited: object()})
+            generate_candidates(**{prohibited: object()}, config=DiscoveryConfig(development_start="2051-07-03", development_end="2051-12-15", seed=17))
 
 
 def test_invalid_config_and_unbounded_candidate_budget_rejected():
@@ -173,4 +173,4 @@ def test_invalid_config_and_unbounded_candidate_budget_rejected():
         generate_candidates({"labels": "future_return"})
     assert raised.value.code == ErrorCode.INVALID_PARAMETER
     with pytest.raises(DiscoveryError):
-        replace(DiscoveryConfig(), max_candidates=51)
+        replace(DiscoveryConfig(development_start="2051-07-03", development_end="2051-12-15", seed=17), max_candidates=51)

@@ -1,4 +1,4 @@
-"""Frozen v1 discovery policy over shared factor expression contracts."""
+"""Bounded discovery policy over shared factor expression contracts."""
 
 from dataclasses import asdict, dataclass
 import math
@@ -18,10 +18,10 @@ GENERATOR_VERSION = "finite-economic-templates-v1"
 
 @dataclass(frozen=True)
 class DiscoveryConfig(ExpressionLimits):
-    development_start: str = "2023-07-03"
-    development_end: str = "2023-12-15"
+    development_start: str
+    development_end: str
+    seed: int
     generator_version: str = GENERATOR_VERSION
-    seed: int = 20261014
     operators: Tuple[str, ...] = OPERATORS
     fields: Tuple[str, ...] = FIELDS
     windows: Tuple[int, ...] = (5, 10, 20, 60)

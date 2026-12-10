@@ -1,7 +1,7 @@
 """Synthetic admission checks, not financial or exchange evidence."""
 from copy import deepcopy
 import json
-from pathlib import Path
+import csv
 
 import pytest
 
@@ -14,7 +14,6 @@ from factorlab.experiments.tracker import ExperimentTracker
 
 FROZEN = '2026-11-15T00:00:00Z'
 NOW = '2026-11-15T00:05:00Z'
-ROOT = Path(__file__).resolve().parents[1]
 
 
 def sample():
@@ -296,20 +295,33 @@ def test_empty_sample_and_naive_time(record):
         evaluate(record, evidence, evaluated_at='2026-11-15T00:05:00')
 
 
-def test_real_m13_pre_freeze_proposal_is_rejected():
-    record = json.loads((ROOT / 'docs/validation/p7-r11/protocol.json').read_text())
-    evidence = read_m13(ROOT / 'docs/validation/p7-m13/real/events.csv',
-                        start='2026-11-15T12:26:00Z', end='2026-11-15T12:30:00Z',
-                        max_quote_gap_seconds=30)
-    evidence['summary'] = json.loads((ROOT / 'docs/validation/p7-m13/real/summary.json').read_text())
-    result = evaluate(record, evidence, evaluated_at='2026-11-15T12:31:00Z')
+def test_synthetic_m13_pre_freeze_proposal_is_rejected(record, tmp_path):
+    deployment = {'map': [['account_id', 'SYNTHETIC_ACCOUNT']]}
+    strategy = json_hash(deployment)
+    rows = [dict(kind='binding', account='SYNTHETIC_ACCOUNT', instrument='NVDAUSDT',
+        strategy=strategy, version='synthetic-code-v1', interval_seconds=60,
+        session_started_at=FROZEN, prior_bar_ids=[]),
+        dict(kind='begin', source='bar-1', market_at='2026-11-14T23:59:00Z', at=FROZEN),
+        dict(kind='capture', source='bar-1', proposals=[dict(id='p-1', source='bar-1',
+            deployment_config=deployment, configuration_hash=strategy, version='synthetic-code-v1',
+            proposed_at=FROZEN, captured_at='2026-11-15T00:00:01Z',
+            market_at='2026-11-14T23:59:00Z', deadline='2026-11-15T00:02:00Z',
+            side='BUY', limit='100', quantity='1')])]
+    path = tmp_path / 'events.csv'
+    with path.open('w', newline='') as stream:
+        writer = csv.writer(stream)
+        writer.writerow(['event'])
+        writer.writerows([[json.dumps(row)] for row in rows])
+    evidence = read_m13(path, start=FROZEN, end='2026-11-15T00:02:00Z', max_quote_gap_seconds=30)
+    evidence['summary'] = dict(proposals=1, books=0, confirmed_exchange_fills=0)
+    result = evaluate(record, evidence, evaluated_at=NOW)
     assert result['diagnostics']['input_proposals'] == 1
     assert {'INVALID_TIMELINE', 'M13_BAR_KNOWLEDGE_NOT_PUBLISHED'} <= codes(result)
     assert 'SOURCE_SUMMARY_MISMATCH' not in codes(result)
     assert result['engineering_metrics'] is None
     assert result['metrics'] is None
     evidence['kind'] = 'DEMO_CONFIRMED'
-    result = evaluate(record, evidence, evaluated_at='2026-11-15T12:31:00Z')
+    result = evaluate(record, evidence, evaluated_at=NOW)
     assert {'SHADOW_CANNOT_BECOME_EXECUTION', 'MISSING_EXCHANGE_CONFIRMATION'} <= codes(result)
 
 

@@ -7,7 +7,7 @@ import re
 
 import pandas as pd
 
-from factorlab.experiments.strategy_stress import StressStudy, run_stress_study, write_json
+from factorlab.research.strategy_stress.study import StressStudy, run_stress_study, write_json
 from factorlab.research.strategy_stress.adapters import FundingCarryReplayAdapter, GridReplayAdapter, IndependentReplayAdapter
 from factorlab.research.strategy_stress.scenarios import Scenario, StressComponent
 

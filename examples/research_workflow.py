@@ -41,16 +41,25 @@ def main(argv=None):
     research_root = root / 'research-input'
     prepare(preparation, source, raw, research_root)
     strategy = ROOT / 'examples/custom_strategy/ma_strategy.py'
-    template = json.loads((ROOT / 'configs/research/p5-r02-601857-2018.json').read_text())
+    fees = dict(commission_bps=3.0, minimum_commission_cny=5.0,
+                slippage_bps=5.0, transfer_fee_bps=0.0)
+    strategies = dict(
+        dual_ma=dict(short_window=5, long_window=20),
+        bollinger=dict(window=20, deviations=2.0, mode='mean_reversion'),
+        rsi=dict(window=14, oversold=30.0, overbought=70.0, exit_rule='overbought'),
+        macd=dict(fast=12, slow=26, signal_window=9, zero_filter=False),
+        cta=dict(entry_window=20, exit_window=10, atr_window=14, trend_window=50,
+                 atr_multiple=3.0, risk_fraction=0.01),
+        buy_hold={})
     base = dict(schema_version=1, task='custom_daily', execution=deepcopy(EXECUTION), boundary=deepcopy(BOUNDARY),
-        data=dict(id='synthetic-offline-example', manifest_sha256=file_hash(research_root / 'manifest.json'), source_kind='SYNTHETIC'), fees=template['fees'])
+        data=dict(id='synthetic-offline-example', manifest_sha256=file_hash(research_root / 'manifest.json'), source_kind='SYNTHETIC'), fees=fees)
     common = dict(initial_cash=100000.0, max_weight=1.0, board_lot=100)
     custom = save(root / 'custom.json', dict(base, research=dict(common, symbol='601857.SH', start='2018-01-01', end='2018-04-30',
         warmup_start=warmup, strategy={'class': 'MyStrategy', 'parameters': {'window': 5}, 'sha256': file_hash(strategy)})))
     window = dict(symbol='601857.SH', industry='synthetic', year=2018, start='2018-01-01', end='2018-04-30',
         warmup_start=warmup, query_start=warmup, query_end='2018-04-30')
     multi = save(root / 'multi.json', dict(base, task='p6_r01', research=dict(windows=[window, dict(window, symbol='601398.SH', industry='synthetic-bank')], common=common,
-        strategies=template['strategies'], signal_price_column='raw_close')))
+        strategies=strategies, signal_price_column='raw_close')))
     runtime = save(root / 'runtime.json', dict(research_root=str(research_root), source_root=str(source), strategy_file=str(strategy)))
     multi_runtime = save(root / 'multi-runtime.json', dict(research_root=str(research_root), source_root=str(source)))
     store = root / 'tracker'

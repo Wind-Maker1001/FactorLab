@@ -4,7 +4,11 @@ from decimal import Decimal
 
 import numpy as np
 
-from factorlab.research.binance_model_study import dataset, partitions, quality, risk_summary, ScoreStrategy, ledger_summary
+from factorlab.trading.strategy_replay import (
+    model_dataset as dataset, temporal_partitions as partitions,
+    prediction_quality as quality, replay_risk_summary as risk_summary,
+    ScoreStrategy, ledger_summary,
+)
 from factorlab.trading.strategy import ClosedBar
 from factorlab.trading.strategy_replay import SOURCE
 

@@ -1,11 +1,4 @@
-"""Binance USD-M NVDAUSDT 1x LIMIT long-only automatic research engine.
-
-Reuses FactorLab's existing Paper execution authority (PaperBroker,
-TradingController, PaperStore, execution_candidate, GridExecution), R09
-complete offline F11/F08 lifecycle guardrails, R10 causal funding settlement
-tie rule (fill_time < funding_time), S01 decision protocol, S02 Champion
-Selector, ExperimentTracker, and S03 StrategyPackage / release adapter.
-"""
+"""Hourly USD-M unlevered LIMIT long-only financial simulation engine."""
 from __future__ import annotations
 
 from concurrent.futures import ProcessPoolExecutor
@@ -26,8 +19,7 @@ import numpy as np
 import pandas as pd
 
 from factorlab.dataset.identity import file_hash, json_hash
-from factorlab.forward.integrity import workflow_lock
-from factorlab.experiments.grid_f11_f08_offline import (
+from factorlab.research.paper_execution import (
     DEFAULT_PAPER_FEE_RATE,
     DEFAULT_PAPER_SLIPPAGE,
     MODEL_BASELINE,
@@ -41,14 +33,12 @@ from factorlab.experiments.grid_f11_f08_offline import (
     _synthetic_book,
     execution_profile,
 )
-from factorlab.experiments.grid_funding import (
+from factorlab.trading.funding import (
     cashflow as funding_cashflow,
     position_settlements,
 )
-from factorlab.experiments.grid_funding_adaptive import (
-    DEMO_OBSERVED_HOURLY_FUNDING_BPS,
+from factorlab.strategies.grid_adaptive import (
     FundingSensitiveGrid,
-    NORMAL_PERP_HOURLY_FUNDING_BPS,
     VolatilityAdaptiveGrid,
     adaptive_half_width,
     causal_realized_vol_1h,
@@ -58,7 +48,6 @@ from factorlab.experiments.grid_funding_adaptive import (
     validate_hourly_timeline,
 )
 from factorlab.research.champion import (
-    OOS_ELIGIBILITY_VALUES,
     SelectionPolicy,
     objective,
 )
@@ -84,18 +73,7 @@ from factorlab.trading.storage import PaperStore
 from factorlab.trading.target import target_quantity
 
 D = Decimal
-BINANCE_EXECUTION = "binance_usdm_demo_nvda_limit_long_only"
 FUNDING_TIE_RULE = "settlement_before_exact_tie_fill"
-OOS_REGISTRY_SCHEMA = "FACTORLAB_OOS_CONSUMPTION_REGISTRY_V1"
-# Audited historical range already consumed by prior R04B/R07/R08/R09/R10/R11 studies.
-# Any REAL_CANDIDATE test window whose start <= known_end can NEVER claim FRESH_UNCONSUMED_OOS.
-KNOWN_CONSUMED_HISTORY_END_UTC: dict[tuple[str, str], str] = {
-    ("BINANCE_USDM", "NVDAUSDT"): "2026-11-22",
-}
-KNOWN_PRIOR_STUDIES: dict[tuple[str, str], list[str]] = {
-    ("BINANCE_USDM", "NVDAUSDT"): ["P7-R04B", "P7-R09", "P8-R07", "P8-R08", "P8-R09", "P8-R10"],
-}
-
 
 class CollateralDepletedError(ValueError):
     """Raised ONLY when authoritative PaperBroker ledger proves equity <= 0."""
@@ -167,28 +145,22 @@ def _ceil_step(value: Decimal, step: Decimal) -> Decimal:
     return (value / step).to_integral_value(rounding=ROUND_CEILING) * step
 
 
-def validate_binance_config(config: dict[str, Any]) -> SelectionPolicy:
-    """Validate Stage-1 Binance USD-M NVDAUSDT 1x LIMIT long-only research contract."""
-    policy = SelectionPolicy(**config["policy"])
-    common = config["common"]
+def validate_execution_common(common: dict[str, Any]) -> None:
+    """Validate supported unlevered hourly USD-M LIMIT execution inputs."""
     if not isinstance(common, dict) or set(common) != REQUIRED_COMMON_KEYS:
         missing = sorted(REQUIRED_COMMON_KEYS - set(common or {}))
         extra = sorted(set(common or {}) - REQUIRED_COMMON_KEYS)
         raise ValueError(f"invalid Binance research contract keys (missing={missing}, extra={extra})")
-    if common["execution"] != BINANCE_EXECUTION:
-        raise ValueError("unsupported Binance execution contract")
-    if common["symbol"] != "NVDAUSDT":
-        raise ValueError("Stage-1 Binance research is strictly scoped to NVDAUSDT")
     if common["market"] != "BINANCE_USDM":
-        raise ValueError("Stage-1 Binance research requires BINANCE_USDM market")
+        raise ValueError("USD-M simulation requires BINANCE_USDM market")
     if common["interval"] != "1h":
-        raise ValueError("Stage-1 Binance research requires 1h UTC bars")
+        raise ValueError("USD-M simulation requires 1h UTC bars")
     if common["position_mode"] != "ONE_WAY_LONG_ONLY":
-        raise ValueError("Stage-1 Binance research requires ONE_WAY_LONG_ONLY position mode")
+        raise ValueError("USD-M simulation requires ONE_WAY_LONG_ONLY position mode")
     if common["order_type"] != "LIMIT":
-        raise ValueError("Stage-1 Binance research requires LIMIT orders only")
+        raise ValueError("USD-M simulation requires LIMIT orders only")
     if type(common["leverage"]) is not int or common["leverage"] != 1:
-        raise ValueError("Stage-1 Binance research requires leverage == 1 (no leverage)")
+        raise ValueError("USD-M simulation requires leverage == 1 (no leverage)")
     if common["funding_tie_rule"] != FUNDING_TIE_RULE:
         raise ValueError("funding_tie_rule must be settlement_before_exact_tie_fill (R10 rule)")
     if common["funding_mode"] not in {"historical_events", "constant_hourly_bps", "regime_switch"}:
@@ -247,24 +219,6 @@ def validate_binance_config(config: dict[str, Any]) -> SelectionPolicy:
     if type(g["window_seconds"]) is not int or g["window_seconds"] < 1:
         raise ValueError("window_seconds must be >= 1")
 
-    data = config["data"]
-    allowed_data_keys = {"bars", "sha256", "funding", "funding_sha256", "source_kind", "oos_eligibility", "prior_studies"}
-    required_data_keys = {"bars", "sha256", "funding", "funding_sha256", "source_kind", "oos_eligibility"}
-    if not isinstance(data, dict) or not required_data_keys <= set(data) or not set(data) <= allowed_data_keys:
-        raise ValueError("pinned bars, funding, checksums, source_kind and oos_eligibility required")
-    if data["source_kind"] not in {"SYNTHETIC", "REAL_CANDIDATE"}:
-        raise ValueError("invalid source_kind")
-    if data["oos_eligibility"] not in OOS_ELIGIBILITY_VALUES:
-        raise ValueError("invalid oos_eligibility")
-    if data["oos_eligibility"] == "HISTORICAL_REUSE_PSEUDO_OOS":
-        prior = data.get("prior_studies")
-        if not isinstance(prior, list) or not prior or not all(isinstance(x, str) and x for x in prior):
-            raise ValueError("HISTORICAL_REUSE_PSEUDO_OOS requires non-empty prior_studies list")
-    for hash_key in ("sha256", "funding_sha256"):
-        if not isinstance(data[hash_key], str) or not re.fullmatch(r"[a-f0-9]{64}", data[hash_key]):
-            raise ValueError(f"explicit 64-hex {hash_key} required")
-    return policy
-
 
 def _load_class(file_path: Path, class_name: str, expected_sha256: str) -> Any:
     raw = file_path.read_bytes()
@@ -279,46 +233,6 @@ def _load_class(file_path: Path, class_name: str, expected_sha256: str) -> Any:
     if not hasattr(module, class_name):
         raise ValueError(f"strategy class {class_name} not found in {file_path.name}")
     return getattr(module, class_name)
-
-
-def register_binance_candidate(
-    item: dict[str, Any],
-    base: Path,
-    common: dict[str, Any],
-) -> tuple[dict[str, Any], dict[str, Any]]:
-    """Verify code hash, instantiate candidate, normalize parameters, and return identity + compatibility."""
-    spec = dict(item["strategy"], parameters=dict(item["parameters"]))
-    file_path = (base / spec["file"]).resolve()
-    if not re.fullmatch(r"[a-f0-9]{64}", str(spec.get("sha256", ""))):
-        raise ValueError("explicit strategy SHA256 code version required")
-    cls = _load_class(file_path, spec["class"], spec["sha256"])
-    instance = cls(**spec["parameters"])
-    if not hasattr(instance, "describe") or not hasattr(instance, "normalized_parameters"):
-        raise ValueError("Binance candidate must implement describe() and normalized_parameters()")
-    proto_spec = instance.describe()
-    if common["symbol"] not in proto_spec.symbols or 3600 not in proto_spec.intervals:
-        raise ValueError(f"candidate {item['strategy_id']} incompatible with NVDAUSDT 1h contract")
-    normalized_params = json.loads(json.dumps(instance.normalized_parameters(), allow_nan=False))
-    spec["file"] = str(file_path)
-    spec["parameters"] = normalized_params
-    identity = dict(
-        strategy_id=item["strategy_id"],
-        code_version=spec["sha256"],
-        class_name=spec["class"],
-        parameters=normalized_params,
-    )
-    candidate = dict(identity, candidate_id="c-" + json_hash(identity)[:24], strategy=spec)
-    compatibility = dict(
-        strategy_family=getattr(instance, "strategy_family", "unknown"),
-        decision_kind=proto_spec.decision_kind,
-        spec=asdict(proto_spec),
-        s03_compatible=bool(getattr(instance, "s03_compatible", False)),
-        s03_protocol=getattr(instance, "s03_protocol", None),
-        s03_entrypoint=getattr(instance, "s03_entrypoint", None),
-        s04_requirements=getattr(instance, "s04_requirements", None),
-        source_filename=file_path.name,
-    )
-    return candidate, compatibility
 
 
 def validate_funding_coverage(
@@ -378,170 +292,6 @@ def validate_funding_coverage(
         "max_internal_gap_hours": round(max_gap_h, 4),
         "zero_rate_events": zero_rate_events,
     }
-
-
-def _atomic_write_json(path: Path, payload: Any) -> None:
-    import tempfile
-
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp = tempfile.mkstemp(dir=path.parent, suffix=".tmp")
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8") as stream:
-            json.dump(payload, stream, sort_keys=True, indent=2, allow_nan=False)
-            stream.write("\n")
-            stream.flush()
-            os.fsync(stream.fileno())
-        os.replace(tmp, path)
-    finally:
-        if os.path.exists(tmp):
-            os.unlink(tmp)
-
-
-def evaluate_and_reserve_oos_freshness(
-    *,
-    market: str,
-    symbol: str,
-    test_window: list[str],
-    source_kind: str,
-    declared_oos_eligibility: str,
-    declared_prior_studies: list[str],
-    study_id: str,
-    bars_sha256: str,
-    funding_sha256: str,
-    registry_path: Path | None,
-    audit: bool = False,
-) -> tuple[str, list[str], dict[str, Any]]:
-    """Verify OOS freshness against known history and cross-study consumption registry.
-
-    Rules:
-    1. REAL_CANDIDATE overlapping KNOWN_CONSUMED_HISTORY_END_UTC can NEVER claim FRESH_UNCONSUMED_OOS.
-    2. REAL_CANDIDATE overlapping any previously consumed [test_start, test_end] in the shared registry
-       (even partial overlap, new state_path, new study_id, or re-exported files) is downgraded to
-       HISTORICAL_REUSE_PSEUDO_OOS.
-    3. Non-audit REAL_CANDIDATE runs atomically record a TEST_RESERVED entry BEFORE test execution.
-    4. audit=True (independent replay) NEVER mutates the consumption registry.
-    """
-    test_start, test_end = str(test_window[0]), str(test_window[1])
-    ts_start, ts_end = pd.Timestamp(test_start), pd.Timestamp(test_end)
-    effective = declared_oos_eligibility
-    prior_studies = list(declared_prior_studies)
-    blocked_reasons: list[str] = []
-    overlapping_entries: list[dict[str, Any]] = []
-
-    if source_kind == "REAL_CANDIDATE":
-        known_end = KNOWN_CONSUMED_HISTORY_END_UTC.get((market, symbol))
-        if known_end is not None and ts_start <= pd.Timestamp(known_end):
-            if effective == "FRESH_UNCONSUMED_OOS":
-                effective = "HISTORICAL_REUSE_PSEUDO_OOS"
-            blocked_reasons.append(f"overlaps_known_consumed_history_through_{known_end}")
-            for s in KNOWN_PRIOR_STUDIES.get((market, symbol), []):
-                if s not in prior_studies:
-                    prior_studies.append(s)
-
-    registry_recorded = False
-    if not audit and source_kind == "REAL_CANDIDATE" and registry_path is not None:
-        reg_path = Path(registry_path).resolve()
-        reg_path.parent.mkdir(parents=True, exist_ok=True)
-        with workflow_lock(reg_path.with_suffix(reg_path.suffix + ".lock")):
-            if reg_path.exists():
-                reg = json.loads(reg_path.read_text(encoding="utf-8"))
-                if reg.get("schema") != OOS_REGISTRY_SCHEMA or not isinstance(reg.get("entries"), list):
-                    raise ValueError("corrupt cross-study OOS consumption registry")
-            else:
-                reg = {"schema": OOS_REGISTRY_SCHEMA, "entries": []}
-
-            for entry in reg["entries"]:
-                if entry.get("market") != market or entry.get("symbol") != symbol:
-                    continue
-                if entry.get("source_kind") != "REAL_CANDIDATE":
-                    continue
-                e_start = pd.Timestamp(entry["test_start"])
-                e_end = pd.Timestamp(entry["test_end"])
-                if e_start <= ts_end and ts_start <= e_end:
-                    overlapping_entries.append(
-                        {
-                            "study_id": entry["study_id"],
-                            "test_start": entry["test_start"],
-                            "test_end": entry["test_end"],
-                            "status": entry.get("status"),
-                        }
-                    )
-            if overlapping_entries:
-                if effective == "FRESH_UNCONSUMED_OOS":
-                    effective = "HISTORICAL_REUSE_PSEUDO_OOS"
-                blocked_reasons.append("overlaps_prior_consumed_oos_registry_entry")
-                for ov in overlapping_entries:
-                    if ov["study_id"] not in prior_studies:
-                        prior_studies.append(ov["study_id"])
-
-            reg["entries"].append(
-                {
-                    "market": market,
-                    "symbol": symbol,
-                    "test_start": test_start,
-                    "test_end": test_end,
-                    "study_id": study_id,
-                    "source_kind": source_kind,
-                    "status": "TEST_RESERVED",
-                    "declared_oos_eligibility": declared_oos_eligibility,
-                    "effective_oos_eligibility": effective,
-                    "bars_sha256": bars_sha256,
-                    "funding_sha256": funding_sha256,
-                    "reserved_at_utc": datetime.now(timezone.utc).isoformat(),
-                }
-            )
-            _atomic_write_json(reg_path, reg)
-            registry_recorded = True
-
-    audit_info = {
-        "declared_oos_eligibility": declared_oos_eligibility,
-        "effective_oos_eligibility": effective,
-        "downgraded": effective != declared_oos_eligibility,
-        "blocked_reasons": blocked_reasons,
-        "known_consumed_through": KNOWN_CONSUMED_HISTORY_END_UTC.get((market, symbol)) if source_kind == "REAL_CANDIDATE" else None,
-        "overlapping_registry_entries": overlapping_entries,
-        "registry_path": str(Path(registry_path).resolve()) if (registry_path is not None and not audit) else None,
-        "registry_recorded": registry_recorded,
-        "audit_mode": bool(audit),
-    }
-    return effective, prior_studies, audit_info
-
-
-def complete_oos_registry_entry(
-    *,
-    registry_path: Path | None,
-    study_id: str,
-    market: str,
-    symbol: str,
-    test_window: list[str],
-    promoted: bool,
-    verdict: str,
-    audit: bool = False,
-) -> None:
-    """Mark the reserved OOS registry entry as COMPLETED without deleting history."""
-    if audit or registry_path is None:
-        return
-    reg_path = Path(registry_path).resolve()
-    if not reg_path.exists():
-        return
-    with workflow_lock(reg_path.with_suffix(reg_path.suffix + ".lock")):
-        reg = json.loads(reg_path.read_text(encoding="utf-8"))
-        for entry in reversed(reg.get("entries", [])):
-            if (
-                entry.get("study_id") == study_id
-                and entry.get("market") == market
-                and entry.get("symbol") == symbol
-                and entry.get("test_start") == str(test_window[0])
-                and entry.get("test_end") == str(test_window[1])
-                and entry.get("status") == "TEST_RESERVED"
-            ):
-                entry["status"] = "COMPLETED"
-                entry["promoted"] = bool(promoted)
-                entry["verdict"] = str(verdict)
-                entry["completed_at_utc"] = datetime.now(timezone.utc).isoformat()
-                break
-        _atomic_write_json(reg_path, reg)
 
 
 def load_binance_bars_and_funding(
@@ -604,32 +354,6 @@ def load_binance_bars_and_funding(
         events.append((t_utc, mark, rate, kind))
     events.sort(key=lambda e: e[0])
     return bars, events
-
-
-def slice_stage_bars(
-    all_bars: list[dict[str, Any]],
-    start_date: str,
-    end_date: str,
-) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """Return (warmup_bars_before_start, stage_bars_inclusive_utc_dates)."""
-    start_ts = pd.Timestamp(start_date, tz="UTC")
-    end_excl = pd.Timestamp(end_date, tz="UTC") + pd.Timedelta(days=1)
-    warmup = []
-    stage = []
-    for b in all_bars:
-        t = pd.Timestamp(b["time"])
-        if t < start_ts:
-            warmup.append(b)
-        elif start_ts <= t < end_excl:
-            stage.append(b)
-    if len(stage) < 48:
-        raise ValueError(f"window [{start_date}, {end_date}] has insufficient hourly observations ({len(stage)})")
-    # Ensure boundary dates exist as complete UTC days
-    first_day = pd.Timestamp(stage[0]["time"]).tz_convert("UTC").normalize()
-    last_day = pd.Timestamp(stage[-1]["time"]).tz_convert("UTC").normalize()
-    if first_day != start_ts or last_day != pd.Timestamp(end_date, tz="UTC"):
-        raise ValueError(f"window boundaries [{start_date}, {end_date}] not fully observed in hourly bars")
-    return warmup, stage
 
 
 def _fit_reference_vol_train_only(train_bars: list[dict[str, Any]]) -> float:
@@ -2222,39 +1946,19 @@ def run_risk_stress_suite(
     funding_events: list[tuple[datetime, Decimal, Decimal, str]],
     common: dict[str, Any],
     policy: SelectionPolicy,
+    regimes: list[tuple[str, dict[str, Any] | None, int | None]],
 ) -> dict[str, Any]:
-    """Run funding & tail-risk stress evaluations (explicitly NOT OOS promotion evidence).
+    """Evaluate explicit (name, funding override, trailing-hour horizon) regimes.
 
-    Demo high-funding stress (22.97 bps/h) and 48h burst switch use the 7-day (168h)
-    horizon matching R08/R09/R10; 5x historical Mainnet funding runs on the full window.
+    Stress outcomes are not OOS promotion evidence. A None horizon uses the full window.
     """
-    stress_168_bars = stage_bars[-168:] if len(stage_bars) > 168 else stage_bars
-    stress_168_warmup = (warmup_bars + stage_bars[:-168]) if len(stage_bars) > 168 else warmup_bars
-    regimes = [
-        ("mainnet_historical_full", stage_bars, warmup_bars, None),
-        ("mainnet_5x_funding_full", stage_bars, warmup_bars, {"mode": "scaled_historical", "scale": 5.0}),
-        (
-            "demo_high_funding_22_97bps_h_168h",
-            stress_168_bars,
-            stress_168_warmup,
-            {"mode": "constant_hourly_bps", "hourly_bps": DEMO_OBSERVED_HOURLY_FUNDING_BPS},
-        ),
-        (
-            "funding_regime_switch_48h_168h",
-            stress_168_bars,
-            stress_168_warmup,
-            {
-                "mode": "regime_switch",
-                "switch_hour": 48,
-                "pre_bps_h": NORMAL_PERP_HOURLY_FUNDING_BPS,
-                "post_bps_h": DEMO_OBSERVED_HOURLY_FUNDING_BPS,
-            },
-        ),
-    ]
     tasks: list[tuple[str, dict[str, Any]]] = []
     meta_by_tag: dict[str, tuple[dict[str, Any], str]] = {}
     for cand, src_path in candidates_to_stress:
-        for regime_name, r_bars, r_warmup, override in regimes:
+        for regime_name, override, horizon in regimes:
+            offset = max(0, len(stage_bars) - horizon) if horizon is not None else 0
+            r_bars = stage_bars[offset:]
+            r_warmup = warmup_bars + stage_bars[:offset]
             tag = f"{cand['candidate_id']}::{regime_name}"
             meta_by_tag[tag] = (cand, regime_name)
             tasks.append(
@@ -2360,143 +2064,13 @@ def run_risk_stress_suite(
     return {
         "evidence_classification": "RISK_STRESS_ONLY_NOT_OOS_EVIDENCE",
         "note": (
-            "Funding stress regimes (5x Mainnet, Demo 22.97 bps/h over 168h, and 48h burst switch over 168h) "
+            "Explicit funding stress regimes "
             "test downside resilience only; they NEVER substitute for fresh unseen OOS qualification. "
             "Program/data/strategy exceptions are classified as SIMULATION_FAILED (net_return=None) and excluded from financial risk summaries."
         ),
-        "regimes": [name for name, _, _, _ in regimes],
+        "regimes": [name for name, _, _ in regimes],
         "summary": summary,
         "results": rows,
     }
 
 
-def build_s03_release_envelope(
-    selection: dict[str, Any],
-    *,
-    compatibility_by_id: dict[str, dict[str, Any]],
-    source_dir: Path,
-    output_dir: Path,
-    code_commit: str,
-    expected_active: str | None = None,
-    migration: str = "wait_flat",
-) -> dict[str, Any]:
-    """Build native S04 FACTORLAB_DECISION_V1 StrategyPackage & verify via adapt_selection + LoadedStrategy."""
-    import tempfile
-
-    from factorlab.integrations.binance_futures_trading.champion_release_adapter import adapt_selection
-    from factorlab.integrations.binance_futures_trading.strategy_deployment import LEGACY
-    from factorlab.integrations.binance_futures_trading.strategy_package import (
-        DECISION_INTERFACE,
-        build_package,
-        digest,
-        install_package,
-    )
-    from factorlab.strategies.loader import LoadedStrategy
-
-    if expected_active is None:
-        expected_active = LEGACY
-
-    output_dir = Path(output_dir)
-    output_dir.mkdir(parents=True, exist_ok=True)
-    selected = selection["selected"]
-    cid = selected["candidate_id"]
-    compat = compatibility_by_id.get(cid, {})
-
-    if selection.get("promoted") is not True:
-        assert adapt_selection(selection, {}) is None
-        envelope = {"selection": selection}
-        envelope_path = output_dir / f"{selection['study_id']}.candidate.json"
-        envelope_path.write_text(json.dumps(envelope, sort_keys=True, indent=2, allow_nan=False) + "\n", encoding="utf-8")
-        return {
-            "status": "RETAIN_ENVELOPE_WRITTEN",
-            "promoted": False,
-            "s03_adapter_result": None,
-            "envelope_path": str(envelope_path),
-            "package_id": None,
-        }
-
-    if (
-        not compat.get("s03_compatible")
-        or not compat.get("s03_entrypoint")
-        or compat.get("s03_entrypoint") == "LEGACY_DEMO_GRID_BRIDGE"
-        or compat.get("s03_protocol") != DECISION_INTERFACE
-    ):
-        return {
-            "status": "PROMOTED_REQUIRES_S04_RUNTIME_BRIDGE",
-            "promoted": True,
-            "s03_compatible": False,
-            "s04_requirements": compat.get("s04_requirements") or "Native FACTORLAB_DECISION_V1 strategy bridge required",
-            "package_id": None,
-        }
-
-    spec = compat.get("spec") or {}
-    interval_seconds = int(selected["parameters"].get("interval_seconds", 3600))
-    if not spec.get("strategy_id") or not spec.get("version") or not spec.get("decision_kind"):
-        raise ValueError("missing StrategySpec metadata for native FACTORLAB_DECISION_V1 release package")
-    if interval_seconds not in (spec.get("intervals") or []):
-        raise ValueError("selected interval_seconds is not declared in frozen StrategySpec.intervals")
-
-    evidence_entry = next(c for c in selection["candidates"] if c["candidate"]["candidate_id"] == cid)
-    test_stage = evidence_entry["stages"]["test"]
-    source_name = selected["strategy"]["file"].replace("\\", "/").rsplit("/", 1)[-1]
-    manifest_draft = {
-        "schema_version": 1,
-        "interface": DECISION_INTERFACE,
-        "environment": "BINANCE_USDM_DEMO",
-        "symbol": selection["common"]["symbol"],
-        "code_commit": code_commit,
-        "strategy_id": str(spec["strategy_id"]),
-        "strategy_version": str(spec["version"]),
-        "state_version": str(spec.get("state_version", "1")),
-        "execution_mode": str(spec["decision_kind"]),
-        "interval_seconds": interval_seconds,
-        "entrypoint": compat["s03_entrypoint"],
-        "files": [source_name],
-        "dependencies": [],
-        "configuration": selected["parameters"],
-        "migration": migration,
-        "evidence": {
-            "selection_sha256": digest(selection),
-            "candidate_id": cid,
-            "run_id": test_stage["run_id"],
-            "record_sha256": test_stage["record_sha256"],
-            "financial_admission": selection["financial_admission"],
-            "expected_active": expected_active,
-        },
-    }
-    archive_name = f"{selection['study_id']}-{cid}.zip"
-    archive_path = output_dir / archive_name
-    if archive_path.exists():
-        archive_path.unlink()
-    manifest = build_package(source_dir, manifest_draft, archive_path)
-    adapted = adapt_selection(selection, manifest)
-
-    # Verify the built package loads cleanly through the real S04 isolated worker & matches StrategySpec.
-    with tempfile.TemporaryDirectory(prefix="factorlab-s04-pkg-verify-") as staging:
-        release_dir, installed = install_package(archive_path, Path(staging) / "releases")
-        loaded = LoadedStrategy.from_strategy_package(release_dir, installed, trusted=True)
-        loaded.spec.require(
-            symbol=selection["common"]["symbol"],
-            interval_seconds=interval_seconds,
-            data_types=["closed_bar"],
-        )
-
-    envelope = {
-        "archive": archive_name,
-        "selection": selection,
-        "manifest": manifest,
-    }
-    envelope_path = output_dir / f"{selection['study_id']}.candidate.json"
-    envelope_path.write_text(json.dumps(envelope, sort_keys=True, indent=2, allow_nan=False) + "\n", encoding="utf-8")
-    return {
-        "status": "PROMOTE_PACKAGE_BUILT_AND_VERIFIED",
-        "promoted": True,
-        "s03_compatible": True,
-        "protocol": DECISION_INTERFACE,
-        "interval_seconds": interval_seconds,
-        "execution_mode": str(spec["decision_kind"]),
-        "package_id": manifest["package_id"],
-        "archive_path": str(archive_path),
-        "envelope_path": str(envelope_path),
-        "s03_adapter_result": adapted,
-    }

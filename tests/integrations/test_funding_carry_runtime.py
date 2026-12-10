@@ -118,14 +118,15 @@ def test_missing_quote_volume_remains_null_and_fails_research_observation(config
     json.dumps(live.state, allow_nan=False)
 
 
-def test_actual_official_conflicts_preserve_null_and_frozen_eligibility(config):
+def test_conflicting_null_observations_preserve_frozen_eligibility(config):
     from factorlab.research.cross_sectional_data import ResearchPanel, eligibility
     from factorlab.trading.storage import decode
 
-    records = json.loads((Path(__file__).parents[2] /
-        'docs/validation/p16-04/p16-04-official-conflicts.json').read_text())
-    originals = [decode(record['original']) for record in records]
-    now = pd.Timestamp('2026-12-03T00:00Z')
+    now = pd.Timestamp('2024-03-01T00:00Z')
+    originals = [dict(symbol=symbol, opened_at=now-pd.Timedelta(hours=hour),
+        closed_at=now-pd.Timedelta(hours=hour-1), close='101', quote_volume=None)
+        for symbol in FundingCarryStrategy('paper', config).describe().symbols[:2]
+        for hour in (2, 3)]
     hours = pd.date_range(now-pd.Timedelta(hours=1440), periods=1440, freq='h')
     strategy = FundingCarryStrategy('paper', config)
     state = strategy.decide(dict(event_time=now, data_type='funding_settlement', symbols={}), {}).state

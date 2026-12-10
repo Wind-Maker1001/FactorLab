@@ -45,7 +45,7 @@ def test_real_native_stress_preserves_qualification_and_full_runs(portable_input
 
 
 def test_real_native_grid(portable_inputs, tmp_path):
-    from factorlab.experiments.grid_paper import deterministic_bars
+    from factorlab.research.paper import deterministic_bars
     pd.DataFrame(deterministic_bars()).to_parquet(portable_inputs['bars'])
     portable_inputs['rules'].write_text(json.dumps(dict(quantity_unit='1', step_size='.1',
         tick_size='.1', min_quantity='.1', min_notional='1')))

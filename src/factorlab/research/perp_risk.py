@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
 
-from factorlab.experiments.grid_funding import cashflow
+from factorlab.trading.funding import cashflow
 from factorlab.trading.contracts import Position, decimal_value, utc
 
 D = Decimal

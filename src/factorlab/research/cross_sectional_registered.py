@@ -7,7 +7,7 @@ import pandas as pd
 
 from factorlab.dataset.identity import file_hash
 from factorlab.research.cross_sectional_parallel import bounded_results, stage_inputs
-from factorlab.research.multi_mechanism import load_panel
+from factorlab.research.cross_sectional_data import load_panel
 
 
 def run_registered(definition_path, data_path, output, *, device, commit, workers=1,

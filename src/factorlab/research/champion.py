@@ -284,3 +284,18 @@ class ChampionSelector:
         winner = ranked[0] if ranked else incumbent
         return dict(selected=winner["candidate"], promoted=bool(ranked), decisions=decisions,
                     reason="qualified_oos_improvement" if ranked else "retain_champion_no_qualified_challenger")
+
+
+def benchmark_contrast(left, right, policy, family_size):
+    """Refuse investment inference for a terminated benchmark's retained calendar."""
+    from factorlab.research.supplement_metrics import return_metrics
+
+    if not np.isfinite(right.strategy_return).all():
+        return dict(status='NONINVESTABLE_TERMINATED_BENCHMARK', family_size=family_size,
+            reason='Full calendar retained; unresolved obligation valuations are not executable investment returns')
+    evidence = paired_evidence(left, right, policy, family_size)
+    lm, rm = return_metrics(left.strategy_return), return_metrics(right.strategy_return)
+    return dict(compounded_return_difference=lm['net_return']-rm['net_return'],
+        max_drawdown_difference=lm['max_drawdown']-rm['max_drawdown'],
+        objective_difference=objective(left.strategy_return, policy)-objective(right.strategy_return, policy),
+        evidence=evidence)

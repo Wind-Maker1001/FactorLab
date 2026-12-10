@@ -8,7 +8,7 @@ import numpy as np
 
 from factorlab.compute import ComputeConfig
 from factorlab.experiments.grid_monte_carlo import historical_input, _peak_rss_bytes
-from factorlab.experiments.grid_paper import _write
+from factorlab.research.paper import _write
 from factorlab.experiments.provenance import capture_provenance
 from factorlab.research.monte_carlo import MonteCarloConfig, MonteCarloRunner
 

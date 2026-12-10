@@ -1,13 +1,10 @@
 """Differential target, selection, and immutable freeze regressions."""
-import json
-
-import numpy as np
 import pandas as pd
 import pytest
 
-from factorlab.research.cross_sectional_remediation import (
-    _commit, compare_targets, freeze_remediation, rank_valid, verify_binding,
-)
+from factorlab.portfolio.construction import compare_targets, rank_valid
+from factorlab.dataset.identity import verify_binding
+from factorlab.research.cross_sectional_checkpoint import commit_records as _commit
 from factorlab.research.cross_sectional_checkpoint import load_completed
 from factorlab.dataset.identity import file_hash
 
@@ -55,32 +52,6 @@ def test_journal_recovers_to_disjoint_segment(tmp_path):
     assert fragments == {'validation-resume.jsonl': b'{"id":'}
 
 
-def test_freeze_requires_explicit_family_and_locks_target_arrays(tmp_path):
-    def save(name, value):
-        (tmp_path/name).write_text(json.dumps(value))
-    source = tmp_path/'external'
-    source.write_text('fixed')
-    save('input-binding.json', {str(source): file_hash(source)})
-    save('impact-manifest.json', {'folds': [{'fold': {'id': 'f1'}, 'members': [
-        {'id': 'a', 'changed': True}, {'id': 'b', 'changed': False}]}]})
-    save('definition.json', {})
-    (tmp_path/'impact-matrix.parquet').write_bytes(b'matrix')
-    for name in ('beta', 'volatility', 'market', 'open'):
-        (tmp_path/(name+'.parquet')).write_bytes(name.encode())
-    root = tmp_path/'f1'/'new'
-    root.mkdir(parents=True)
-    np.save(root/'target.npy', np.array([[.4, -.4]]))
-    save('family.json', [])
-    with pytest.raises(ValueError, match='unique explicit'):
-        freeze_remediation(tmp_path, tmp_path/'family.json')
-    save('family.json', [dict(id='paired-return', category='A_vs_B', metric='mean_return')])
-    frozen = freeze_remediation(tmp_path, tmp_path/'family.json')
-    assert frozen['affected'] == [dict(fold='f1', id='a')]
-    assert str((root/'target.npy').resolve()) in frozen['artifact_binding']
-    assert freeze_remediation(tmp_path, tmp_path/'family.json') == frozen
-    np.save(root/'target.npy', np.array([[.3, -.3]]))
-    with pytest.raises(ValueError, match='frozen input changed'):
-        verify_binding(frozen['artifact_binding'])
 
 
 def test_axis_mismatch_is_not_silently_aligned():

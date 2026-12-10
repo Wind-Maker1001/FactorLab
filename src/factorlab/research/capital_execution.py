@@ -20,6 +20,18 @@ from factorlab.trading.storage import PaperStore, decode, dumps
 ZERO = D(0)
 
 
+def validate_quote_coverage(dates, source, execution, symbols):
+    """Missing required raw observations terminate selection, never remove interior dates."""
+    for day in dates:
+        previous = source.benchmark.index[source.benchmark.index < day][-1]
+        active = [s for s in symbols if source.bars[s].loc[:previous, 'close'].notna().any()]
+        for session, field in ((previous, 'close'), (day, 'open'), (day, 'close')):
+            observed = execution.prices(session, active, field)
+            missing = set(active) - observed.keys()
+            if missing:
+                raise ValueError(f'missing raw {field} on {session}: {sorted(missing)}')
+
+
 def converted_delta(current, delta, *, mode, fractionable, day):
     """C truncates the delta; D preserves fractional long inventory only."""
     if mode == 'C':

@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 
 from factorlab.experiments.grid_monte_carlo import historical_input
-from factorlab.experiments.grid_paper import D
+from factorlab.research.paper import D
 from factorlab.experiments.mc_grid_tail_convergence import run_study
 from factorlab.strategies.grid import GridConfig
 from factorlab.strategies.grid_execution import GridRules

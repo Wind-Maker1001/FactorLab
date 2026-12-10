@@ -1,0 +1,64 @@
+project:
+  name: synthetic-full-smoke-test-only
+seed: 42
+live_trading: false
+paths:
+  data_root: data/synthetic
+  results_root: results/synthetic
+data:
+  start: '2020-01-02'
+  end: '2025-12-31'
+  provider: akshare
+  benchmark: 000905.SH
+  adjustment: hfq
+  calendar_source: benchmark
+  warmup_trading_days: 130
+universe:
+  name: SYNTHETIC
+  index_symbol: 000905.SH
+  provider: baostock
+  status_provider: baostock
+  point_in_time: true
+  expected_member_count: 500
+  min_listed_days: 120
+factors:
+- REV1
+- REV5
+- MOM20
+- MOM60
+- VOL5
+- VOL20
+- VOL60
+- TURN5
+- TURN20
+- VOLUME_RATIO
+- AMIHU20
+- PRICE_MA20
+- MA5_MA20
+- MA20_MA60
+models:
+  factor_score:
+    weights:
+      REV1: 1.0
+      REV5: 1.0
+      MOM20: 1.0
+      MOM60: 1.0
+      VOL5: 1.0
+      VOL20: 1.0
+      VOL60: 1.0
+      TURN5: 1.0
+      TURN20: 1.0
+      VOLUME_RATIO: 1.0
+      AMIHU20: 1.0
+      PRICE_MA20: 1.0
+      MA5_MA20: 1.0
+      MA20_MA60: 1.0
+evaluation:
+  quantiles: 5
+  min_cross_section: 20
+portfolio:
+  top_k: 20
+market_regime:
+  enabled: true
+forward:
+  enabled: false

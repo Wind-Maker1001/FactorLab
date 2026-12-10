@@ -15,10 +15,23 @@ from factorlab.research.config import EXECUTION, BOUNDARY
 from tests.research.workflow_fixtures import ROOT, research_inputs, write_json
 
 
+def test_documented_synthetic_example_cli(tmp_path):
+    output = tmp_path / 'example'
+    result = subprocess.run([sys.executable, '-I', str(ROOT / 'examples/research_workflow.py'),
+                             '--output', str(output)], capture_output=True, text=True)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert json.loads(result.stdout.splitlines()[-1])['status'] == 'SYNTHETIC_EXAMPLE_COMPLETED'
+    receipt = json.loads((output / 'example-receipt.json').read_text())
+    assert all(receipt[name]['status'] == 'SUCCEEDED' for name in ('custom-a', 'custom-b', 'multi'))
+    assert receipt['comparison']['comparable']
+    assert all(receipt[name]['verified'] for name in ('verify', 'replay', 'multi-replay'))
+
+
 @pytest.fixture
 def workflow_case(tmp_path):
     inputs = research_inputs(tmp_path)
-    template = json.loads((ROOT / "configs/research/p5-r02-601857-2018.json").read_text())
+    from .workflow_fixtures import comparison_configuration
+    template = comparison_configuration()
     common = dict(initial_cash=100000.0, max_weight=1.0, board_lot=100)
     base = dict(schema_version=1, task="custom_daily", execution=deepcopy(EXECUTION), boundary=deepcopy(BOUNDARY), data=dict(id="synthetic-workflow-seam",
         manifest_sha256=inputs["manifest_hash"], source_kind="SYNTHETIC"), fees=template["fees"])

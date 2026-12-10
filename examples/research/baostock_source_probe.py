@@ -38,8 +38,6 @@ from factorlab.reproducibility import RunManifest, set_random_seed
 SDK_VERSION = "0.9.4"
 SDK_CLIENT_VERSION = "00.9.40"
 PUBLISHED_WHEEL_SHA256 = "0bf71c6069ab5890ff3596632f9c3f8f1fbc6bfcac582c2f9d6a5c11ab2cfaf8"
-DEFAULT_WHEEL = "data/research/diagnostics/baostock-sdk/baostock-0.9.4-py3-none-any.whl"
-DEFAULT_DATES = ("2023-12-08", "2023-12-11", "2024-01-02")
 PUBLIC_HOST = "public-api.baostock.com"
 PUBLIC_PORT = 10030
 SOURCE_URLS = ("https://pypi.org/project/baostock/0.9.4/",
@@ -227,7 +225,7 @@ def _write_diagnostic(path: Path, payload: Dict[str, Any]) -> str:
 
 
 def run_probe(config: ResearchConfig, *, sdk_wheel: Path,
-              dates: Sequence[str] = DEFAULT_DATES, timeout_seconds: float = 20.0) -> Dict[str, Any]:
+              dates: Sequence[str], timeout_seconds: float = 20.0) -> Dict[str, Any]:
     """Read-only source diagnostic; subprocess injection belongs only in tests."""
     selected_dates = _dates(dates)
     if (isinstance(timeout_seconds, bool) or not isinstance(timeout_seconds, (int, float))
@@ -302,15 +300,15 @@ def run_probe(config: ResearchConfig, *, sdk_wheel: Path,
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--config", default="configs/research/csi500_smoke.yaml")
-    parser.add_argument("--sdk-wheel", default=DEFAULT_WHEEL)
-    parser.add_argument("--date", action="append", dest="dates")
+    parser.add_argument("--config")
+    parser.add_argument("--sdk-wheel", required=True)
+    parser.add_argument("--date", action="append", dest="dates", required=True)
     parser.add_argument("--timeout-seconds", type=float, default=20.0)
     parser.add_argument("--child", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     if args.child:
         try:
-            response = _child_probe(Path(os.path.abspath(args.sdk_wheel)), _dates(args.dates or DEFAULT_DATES))
+            response = _child_probe(Path(os.path.abspath(args.sdk_wheel)), _dates(args.dates))
             print(json.dumps(response, ensure_ascii=False, allow_nan=False))
             return 0
         except Exception:
@@ -319,7 +317,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     try:
         result = run_probe(load_config(args.config), sdk_wheel=Path(args.sdk_wheel),
-                           dates=args.dates or DEFAULT_DATES, timeout_seconds=args.timeout_seconds)
+                           dates=args.dates, timeout_seconds=args.timeout_seconds)
     except (FactorLabError, OSError) as exc:
         LOGGER.error("Source probe failed (%s); not a PIT universe", type(exc).__name__)
         return 1

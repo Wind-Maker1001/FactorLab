@@ -242,23 +242,8 @@ def test_real_candidate_pipeline_enters_exploratory_builder(tmp_path, damage):
     assert builder.build_chunked.call_args.kwargs == dict(output_dir=config.output / 'dataset', config=config.chunked)
 
 
-def load_cli():
-    spec = importlib.util.spec_from_file_location('p4_01_cli', ROOT / 'tools/data/audit_p4_01_pipeline_inputs.py')
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
 
 
-def test_fixed_aggregate_identity_and_tampering_rejection(tmp_path):
-    module = load_cli()
-    path = ROOT / 'docs/validation/p3-d07/real-multisource.json'
-    report = module.d07_reference(path)
-    assert report['raw_consumption'] == 'NOT_RUN'
-    assert len(report['sources']) == 4
-    changed = tmp_path / 'receipt.json'
-    changed.write_bytes(path.read_bytes() + b' ')
-    with pytest.raises(ValueError, match='identity mismatch'):
-        module.d07_reference(changed)
 
 
 @pytest.mark.parametrize('damage', ['hash', 'coverage', 'security_mapping'])
@@ -283,7 +268,8 @@ def test_pipeline_calendar_representation_required(damage):
 
 
 def test_d07_scoped_view_preserves_parent_hash_and_pipeline_calendar():
-    module = load_cli()
+    import importlib
+    module = importlib.import_module("factorlab.diagnostics.pipeline_preflight")
     sources, pins, options = fixture()
     original = sources[pins['bars'][0].query.source].result
     original = replace(original, metadata=replace(original.metadata,
@@ -291,7 +277,7 @@ def test_d07_scoped_view_preserves_parent_hash_and_pipeline_calendar():
     calendar = pd.DataFrame({'date': original.data.date})
     calendar_result = QueryResult(calendar, replace(original.metadata,
         provenance={'research_table_sha256': content_identity(calendar)}))
-    hub = DataHub({'d07': module._D07ResultAdapter({'daily_bars': original, 'calendar': calendar_result})})
+    hub = DataHub({'d07': module.ScopedResultAdapter({'daily_bars': original, 'calendar': calendar_result})})
     result = hub.read('d07', 'daily_bars', start=options['research_start'],
         end=options['research_end'], symbol=SYMBOLS[0])
     assert len(result.data) == 3
@@ -303,17 +289,3 @@ def test_d07_scoped_view_preserves_parent_hash_and_pipeline_calendar():
     assert response.metadata.provenance['research_table_sha256'] == content_identity(response.data)
 
 
-def test_cli_emits_actual_gap_json_and_chinese_summary(tmp_path):
-    import subprocess
-    import sys
-    output = tmp_path / 'gaps.json'
-    result = subprocess.run([sys.executable, '-I', '-B', '-X', 'utf8',
-        str(ROOT / 'tools/data/audit_p4_01_pipeline_inputs.py'),
-        '--manifest', str(ROOT / 'docs/validation/p4-01/input-definition.json'),
-        '--output', str(output)], capture_output=True, encoding='utf-8')
-    assert result.returncode == 1, result.stderr
-    report = json.loads(output.read_text(encoding='utf-8'))
-    assert report['actual_raw_consumption'] == 'NOT_RUN'
-    assert report['engineering'] == 'FAIL'
-    assert '工程输入预检' in result.stdout
-    assert report['formal_admission'] == 'BLOCKED'

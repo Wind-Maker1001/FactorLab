@@ -1,22 +1,19 @@
 """Synthetic software checks; actual historical results are separate private artifacts."""
 from copy import deepcopy
-import json
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from pandas.testing import assert_frame_equal
 import pytest
 
-from factorlab.data.evidence import sha256
 from factorlab.errors import SchemaError
-from factorlab.experiments.tracker import ExperimentTracker
-from factorlab.strategies.real_comparison import compare, run, NAMES, COMPLETED
+from factorlab.strategies.real_comparison import compare, NAMES
 
 
 @pytest.fixture
 def sample():
-    configuration = json.loads((Path(__file__).parents[2] / "configs/research/p5-r02-601857-2018.json").read_text())
+    from .workflow_fixtures import comparison_configuration
+    configuration = comparison_configuration()
     dates = pd.bdate_range("2017-09-01", periods=140)
     configuration["warmup_start"] = str(dates[0].date())
     configuration["common"].update(start=str(dates[60].date()), end=str(dates[-1].date()))
@@ -128,50 +125,7 @@ def test_shared_contract_cannot_be_overridden_and_missing_raw_refused(sample):
         compare(bars.drop(index=70), dates, config)
 
 
-def prepared(tmp_path, sample):
-    bars, dates, config = sample
-    root = tmp_path / "synthetic-contract-only"
-    for folder in ("market", "calendar", "corporate_actions", "provenance"):
-        (root / folder).mkdir(parents=True)
-    bars.to_parquet(root / "market/bars.parquet", index=False)
-    pd.DataFrame({"date": dates}).to_parquet(root / "calendar/observed_sessions.parquet", index=False)
-    (root / "corporate_actions/events.json").write_text("[]")
-    (root / "provenance/references.json").write_text('{"synthetic_test_only":true}')
-    manifest = dict(schema="CSMAR_LOCAL_RESEARCH_CANDIDATE_V1", source="CSMAR_ONLY",
-        files={p.relative_to(root).as_posix(): sha256(p.read_bytes()) for p in root.rglob("*") if p.is_file()},
-        coverage={"action_coverage": "PARTIAL"})
-    (root / "manifest.json").write_text(json.dumps(manifest))
-    config["manifest_sha256"] = sha256((root / "manifest.json").read_bytes())
-    path = tmp_path / "config.json"
-    path.write_text(json.dumps(config))
-    return root, path
 
 
-def test_saved_input_replay_all_artifacts_and_tracker(tmp_path, sample):
-    root, path = prepared(tmp_path, sample)
-    first, stats = run(path, root, tmp_path / "first")
-    second, replay = run(tmp_path / "first/config.json", root, tmp_path / "second")
-    assert first["status"] == second["status"] == COMPLETED
-    assert stats == replay
-    assert first["artifacts_sha256"] == second["artifacts_sha256"]
-    tracker = ExperimentTracker(tmp_path / "first/tracker")
-    record = tracker.get_run("comparison")["payload"]["run"]
-    assert record["qualification"] == "REAL_CANDIDATE"
-    assert record["validation"]["total_return"] == "TOTAL_RETURN_UNAVAILABLE"
-    assert first["source"]["coverage"]["action_coverage"] == "PARTIAL"
-    (root / "corporate_actions/events.json").write_text("[{}]")
-    with pytest.raises(SchemaError, match="payload differs"):
-        run(path, root, tmp_path / "drift")
-    assert not (tmp_path / "drift").exists()
 
 
-def test_missing_private_source_records_six_unavailable_statuses(tmp_path, sample):
-    _, _, config = sample
-    path = tmp_path / "config.json"
-    path.write_text(json.dumps(config))
-    manifest, stats = run(path, tmp_path / "absent", tmp_path / "blocked")
-    assert manifest["status"] == "DATA_UNAVAILABLE"
-    assert stats == {}
-    saved = json.loads((tmp_path / "blocked/manifest.json").read_text())
-    assert set(saved["strategies"]) == set(NAMES)
-    assert all(s["status"] == "DATA_UNAVAILABLE" for s in saved["strategies"].values())

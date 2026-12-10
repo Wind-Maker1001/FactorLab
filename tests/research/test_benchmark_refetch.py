@@ -198,10 +198,10 @@ def test_main_success_and_failure_exit_codes(inputs, monkeypatch):
     config, _, _ = inputs
     monkeypatch.setattr(example, "load_config", lambda path: config)
     monkeypatch.setattr(example, "run_refetch", lambda *args, **kwargs: {"manifest": {"status": "success"}})
-    assert example.main([]) == 0
+    assert example.main(["--config", "synthetic.yaml"]) == 0
     monkeypatch.setattr(example, "run_refetch", lambda *args, **kwargs: {"manifest": {"status": "failed"}})
-    assert example.main([]) == 1
-    assert example.main(["--destination", "somewhere"]) == 1
+    assert example.main(["--config", "synthetic.yaml"]) == 1
+    assert example.main(["--config", "synthetic.yaml", "--destination", "somewhere"]) == 1
 
 
 def test_weekend_in_required_range_rejected_not_silently_removed(inputs):

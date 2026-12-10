@@ -3,8 +3,7 @@
 Run from an importable repository (the YAML path is repository-root-relative)::
 
     python -m examples.research.real_factor_label_smoke \
-        --config configs/research/csi500_smoke.yaml \
-        --start 2023-06-01 --end 2024-01-12 --symbol 600000.SH
+        --config <config.yaml> --start <start> --end <end> --symbol <symbol>
 
 ``--start`` and ``--end`` delimit the actual diagnostic download window. There
 is no hidden pre-start download: initial rolling-factor warm-up values remain
@@ -50,7 +49,7 @@ LOGGER = logging.getLogger(__name__)
 WARNING = (
     "DIAGNOSTIC ONLY: no point-in-time CSI500 membership or security-status "
     "verification; no RankIC, research conclusion, model, or order. "
-    "600000.SH is a connectivity example, not a CSI500 membership claim."
+    "The requested symbol is not a verified index membership claim."
 )
 
 
@@ -179,7 +178,7 @@ def run_smoke(
     *,
     start: Union[str, date],
     end: Union[str, date],
-    symbol: str = "600000.SH",
+    symbol: str,
     retry_count: Optional[int] = None,
     timeout_seconds: Optional[float] = None,
     force_refresh: bool = False,
@@ -375,8 +374,8 @@ def run_smoke(
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--config", default="configs/research/csi500_smoke.yaml")
-    parser.add_argument("--symbol", default="600000.SH", help="Canonical symbol; not a CSI500 membership claim")
+    parser.add_argument("--config", required=True)
+    parser.add_argument("--symbol", required=True, help="Canonical symbol; not a CSI500 membership claim")
     parser.add_argument("--start", required=True, help="Actual diagnostic window start, YYYY-MM-DD")
     parser.add_argument("--end", required=True, help="Actual diagnostic window end, YYYY-MM-DD")
     parser.add_argument("--retry-count", type=int, default=None, help="Retries after initial request (0 permitted)")

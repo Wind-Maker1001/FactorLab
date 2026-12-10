@@ -90,7 +90,7 @@ def test_explicit_mark_adjustment(account):
 
 
 def test_real_paper_journal(tmp_path):
-    from factorlab.experiments.grid_paper import deterministic_bars, run_experiment
+    from factorlab.research.paper import deterministic_bars, run_experiment
     from factorlab.strategies.grid import GridConfig
     from factorlab.strategies.grid_execution import GridRules
     config = GridConfig(lower=80, upper=120, levels=4, initial_cash=1000,

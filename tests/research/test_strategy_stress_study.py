@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from factorlab.experiments.strategy_stress import StressStudy, run_stress_study
+from factorlab.research.strategy_stress.study import StressStudy, run_stress_study
 from factorlab.research.strategy_stress.adapters import ReplayResult
 from factorlab.research.strategy_stress.scenarios import Scenario, StressComponent, transform_ohlcv
 

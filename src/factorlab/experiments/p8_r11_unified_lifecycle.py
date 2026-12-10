@@ -21,7 +21,6 @@ from dataclasses import asdict, replace
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 import math
-from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -47,7 +46,6 @@ from factorlab.experiments.grid_funding_adaptive import (
     VolatilityPolicy,
     compute_equal_bh_benchmark,
     parse_utc,
-    sha256_file,
     synthetic_hourly_funding_events,
 )
 from factorlab.research.monte_carlo import _loss_tail
@@ -192,6 +190,7 @@ def cash_reference_result(
     lifecycle_id: str,
     execution_profile_name: str,
     funding_label: str,
+    opening_wallet: Decimal,
     historical_funding_events: list[tuple[datetime, Decimal, Decimal, str]] | None = None,
 ) -> dict[str, Any]:
     """Zero-exposure CASH reference arm aligned to the exact same window and denominator."""
@@ -207,10 +206,10 @@ def cash_reference_result(
         "initial_half_width_pct": 0.0,
         "bars": len(bars),
         "interval": "1h",
-        "opening_wallet_usdt": str(DEFAULT_DEMO_WALLET),
+        "opening_wallet_usdt": str(opening_wallet),
         "strategy_cap_usdt": str(strategy_cap_usdt),
-        "final_wallet_usdt": str(DEFAULT_DEMO_WALLET),
-        "final_equity_usdt": str(DEFAULT_DEMO_WALLET),
+        "final_wallet_usdt": str(opening_wallet),
+        "final_equity_usdt": str(opening_wallet),
         "final_nav_account": 1.0,
         "net_pnl_usdt": 0.0,
         "net_return_pct": 0.0,
@@ -328,6 +327,7 @@ def run_unified_lifecycle(
     funding_regime: str = "MAINNET_ACTUAL",
     strategy_cap_usdt: Decimal = DEFAULT_STRATEGY_CAP,
     opening_wallet: Decimal = DEFAULT_DEMO_WALLET,
+    instrument_id: str = "NVDAUSDT",
     funding_policy: FundingPolicy | None = None,
     vol_policy: VolatilityPolicy | None = None,
     warmup_closes: list[float] | None = None,
@@ -349,6 +349,7 @@ def run_unified_lifecycle(
     if strategy_id == "CASH":
         return cash_reference_result(
             bars=bars,
+            opening_wallet=opening_wallet,
             strategy_cap_usdt=strategy_cap_usdt,
             lifecycle_id=lifecycle_id,
             execution_profile_name=execution_profile_name,
@@ -382,7 +383,7 @@ def run_unified_lifecycle(
         opening_wallet=opening_wallet,
         strategy_cap_usdt=strategy_cap_usdt,
         interval="1h",
-        instrument_id="NVDAUSDT",
+        instrument_id=instrument_id,
         account_id=account_id,
         family_prefix=family_prefix,
         store_path=":memory:",
@@ -587,149 +588,4 @@ def summarize_unified_windows(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "max_fifo_residual_usdt": max(abs(float(r["reconciliation_residual_usdt"])) for r in rows),
         "max_simultaneous_exit_orders": max(int(r.get("max_simultaneous_exit_orders", 0)) for r in rows),
         "risk_adjusted_objective": round(float(np.mean(rets) - 0.5 * cvar95), 6),
-    }
-
-
-def build_s02_handoff_contract(
-    *,
-    repo_root: Path,
-    conclusions: dict[str, Any],
-    historical_oos_summary: dict[str, Any],
-    mc_key_summary: list[dict[str, Any]],
-    data_audit: dict[str, Any],
-    paired_ablations: list[dict[str, Any]] | None = None,
-    engineering_verification_scope: dict[str, Any] | None = None,
-    b2_b5_equivalence_boundary: dict[str, Any] | None = None,
-    mc_tail_convergence_notice: dict[str, Any] | None = None,
-) -> dict[str, Any]:
-    """Build machine-readable S02-F01 consumer contract without duplicating ChampionSelector."""
-    cfg_paths = {
-        "study": repo_root / "configs" / "research" / "p8_r11_unified_lifecycle_study.json",
-        "A": repo_root / "configs" / "research" / "p8_r10_strategy_a_fixed.json",
-        "B": repo_root / "configs" / "research" / "p8_r10_strategy_b_funding_sensitive.json",
-        "C": repo_root / "configs" / "research" / "p8_r10_strategy_c_vol_adaptive.json",
-    }
-    config_manifest = {
-        k: {
-            "path": str(p.relative_to(repo_root)).replace("\\", "/"),
-            "sha256": sha256_file(p) if p.is_file() else None,
-        }
-        for k, p in cfg_paths.items()
-    }
-    default_eng_scope = {
-        "fifo_zero_residual_scope": "FULL_STUDY_AND_TARGETED_RECOMPUTES",
-        "exit_peak_monitoring_method": EXIT_PEAK_MONITORING_METHOD,
-        "event_level_exit_peak_verified_scope": "TARGETED_UNIT_STRESS_HISTORICAL_AND_MC_VERIFICATION_BATCHES",
-        "legacy_bar_end_only_notice": (
-            "Original 60,240 historical+MC runs used bar-end sampling for max_simultaneous_exit_orders; "
-            "event-level full-lifecycle peak verification covers all post-fix unit/regression tests, "
-            "the full 338-run deterministic stress suite, historical mechanism-ablation recomputes, "
-            "and representative MC verification runs."
-        ),
-    }
-    default_b2_b5 = {
-        "historical_l1_l2_paired_cells_executed": 36,
-        "historical_l1_l2_full_matrix_cells": 50,
-        "uncovered_cells_count": 14,
-        "covered_regimes_and_profiles": {
-            "MAINNET_ACTUAL": list(ALL_EXECUTION_PROFILES),
-            "SWITCH_48H": list(ALL_EXECUTION_PROFILES),
-            "DEMO_HIGH_FUNDING_22.97BPS": list(ALL_EXECUTION_PROFILES),
-            "EX_FUNDING": ["L1:IDEAL_LIMIT_FILL", "L2:IDEAL_LIMIT_FILL", "L2:DELAYED_EXIT_FILL"],
-            "NORMAL_SYNTHETIC_0.125BPS": ["L1:IDEAL_LIMIT_FILL", "L2:IDEAL_LIMIT_FILL", "L2:DELAYED_EXIT_FILL"],
-        },
-        "uncovered_combinations": (
-            "EX_FUNDING and NORMAL_SYNTHETIC_0.125BPS under L1 (DELAYED_EXIT_FILL, "
-            "LIMITED_CAPACITY_PARTIAL, UNFILLED_EXIT_TIMEOUT, GAP_AND_CANCEL_FAULT) and "
-            "L2 (LIMITED_CAPACITY_PARTIAL, UNFILLED_EXIT_TIMEOUT, GAP_AND_CANCEL_FAULT)."
-        ),
-        "deterministic_counterexample_preserved": (
-            "Under zero slippage with in-band open inventory before breakout, B5 funding exit "
-            "triggers ahead of BREAKOUT through the single authoritative F11 limit exit; "
-            "equivalence is scoped strictly to the 36 executed single-level 2-bps-slippage historical cells."
-        ),
-    }
-    default_mc_tail = {
-        "effective_historical_oos_tail_samples_95": 0.9,
-        "historical_tail_certified": False,
-        "mc_missing_comparison_semantics": {
-            "missing_numeric_value": None,
-            "status_when_insufficient": "COMPARISON_UNAVAILABLE",
-            "reason_when_insufficient": "PAIRED_BASELINE_INSUFFICIENT",
-            "downstream_rule": "Consumers MUST NOT coerce null comparison deltas to 0.0 (no fillna(0)).",
-        },
-        "unconverged_heavy_tail_notice": (
-            "moving_block_bootstrap_24h SWITCH_48H L2/DELAYED B5 CVaR95 remains wide across seeds "
-            "(n=256 cross-seed 8.98% vs 16.56%, n=512 CI width 8.79 pp) and is not certified as converged."
-        ),
-    }
-    ablation_summary = {
-        "fixed_param_mechanism_ablations": [
-            r for r in (paired_ablations or []) if r.get("comparison_type") == "FIXED_PARAM_MECHANISM_ABLATION"
-        ],
-        "reoptimized_pipeline_comparisons": [
-            r
-            for r in (paired_ablations or [])
-            if r.get("comparison_type") == "LIFECYCLE_REOPTIMIZED_PIPELINE_COMPARISON"
-        ],
-        "within_lifecycle_strategy_comparisons": [
-            r
-            for r in (paired_ablations or [])
-            if r.get("comparison_type") == "WITHIN_LIFECYCLE_STRATEGY_COMPARISON"
-        ],
-    }
-    return {
-        "schema_version": 2,
-        "producer": "P8-R11",
-        "consumer": "P8-S02-F01",
-        "execution_model_version": UNIFIED_EXECUTION_MODEL_VERSION,
-        "supported_lifecycles": LIFECYCLE_LABELS,
-        "supported_execution_profiles": list(ALL_EXECUTION_PROFILES),
-        "supported_funding_regimes": list(ALL_FUNDING_REGIMES),
-        "entry_points": {
-            "python_callable": "factorlab.experiments.p8_r11_unified_lifecycle:run_unified_lifecycle",
-            "study_cli": "tools/research/run_p8_r11_study.py",
-        },
-        "candidate_configs": config_manifest,
-        "engineering_verification_scope": engineering_verification_scope or default_eng_scope,
-        "funding_entry_time_recovery": {
-            "origin": "PREEXISTING_R10_DEFECT",
-            "status": "FIXED_IN_PR252_CHECKPOINT_WITH_LEGACY_EVENT_FALLBACK",
-            "checkpoint_persisted_fields": [
-                "entry_time_utc",
-                "entry_price_dec",
-                "entry_time_unrecoverable",
-                "buy_blocked",
-                "last_funding_bps_h",
-                "exit_reasons",
-                "funding_exit_triggers",
-                "blocked_hours",
-                "total_observed_hours",
-            ],
-            "legacy_checkpoint_policy": (
-                "Reconstructs open-lot entry_time_utc strictly from authoritative PaperStore fill events; "
-                "when authoritative events cannot reliably explain open inventory, leaves entry_time_utc=None "
-                "and sets entry_time_unrecoverable=True without fabricating current time or zero age."
-            ),
-        },
-        "b2_b5_equivalence_boundary": b2_b5_equivalence_boundary or default_b2_b5,
-        "mc_tail_convergence_and_missingness": mc_tail_convergence_notice or default_mc_tail,
-        "data_independence_and_qualification": {
-            "historical_dataset_coverage": data_audit.get("coverage", {}),
-            "windows_reused_from_r10": True,
-            "independent_unseen_oos_available": False,
-            "oos_advantage_supported": False,
-            "champion_eligible_from_r11_evidence": False,
-            "financial_admission": "FORMAL_ADMISSION_BLOCKED",
-            "qualification_rule": (
-                "P8-R11 reuses the R10 193-day 27-window / 18-OOS historical dataset for comparable "
-                "lifecycle re-validation. S02-F01 MUST NOT grant Champion promotion or "
-                "OOS_ADVANTAGE_SUPPORTED on these reused windows; a fresh, non-overlapping future "
-                "holdout window audited after 2026-11-23T00:00:00Z is required."
-            ),
-        },
-        "conclusions": conclusions,
-        "historical_oos_cost_and_risk": historical_oos_summary,
-        "historical_paired_ablations_separated": ablation_summary,
-        "monte_carlo_key_risk_summary": mc_key_summary,
     }

@@ -44,11 +44,11 @@ def _lag_one_autocorrelation(values):
     return correlation if np.isfinite(correlation) else None
 
 
-def account_metrics(prices, *, start, config, rules, capacity, output, provenance=None,
+def account_metrics(prices, *, start, config, rules, capacity, output, execution, provenance=None,
                     accounting_evidence=False, diagnostic=None, latent=None,
                     account_id='research-grid'):
     metrics = evaluate_path(prices, start=start, config=config, rules=rules,
-                            capacity=capacity, output=output, research_wal=True, provenance=provenance,
+                            capacity=capacity, output=output, execution=execution, research_wal=True, provenance=provenance,
                             accounting_evidence=accounting_evidence, account_id=account_id)
     nav = pd.read_csv(Path(output) / 'daily.csv')
     inventory = nav.inventory.abs()
@@ -57,7 +57,7 @@ def account_metrics(prices, *, start, config, rules, capacity, output, provenanc
     pending_exit = any(o['purpose'] == 'RISK_EXIT' and
         o['status'] not in ('FILLED', 'REJECTED', 'CANCELED') for o in result['orders'].values())
     row = metrics | dict(
-        initial_capital=1000, minimum_nav=float(nav.equity.min()),
+        initial_capital=metrics['initial_capital'], minimum_nav=float(nav.equity.min()),
         terminal_mark_unrealized_pnl=float(nav.unrealized.iloc[-1]),
         terminal_realized_gross_pnl=float(nav.realized_gross.iloc[-1]),
         fifo_realized_pnl=metrics['normal_sell_net'] + metrics['risk_exit_net'],
@@ -70,13 +70,13 @@ def account_metrics(prices, *, start, config, rules, capacity, output, provenanc
         inventory_cap=bool((inventory >= float(config.max_inventory * rules.quantity_unit)).any()),
         risk_exit=bool(metrics['exit_triggers']),
         incomplete_exit=bool(pending_exit or (metrics['final_state'] == 'EXITING' and metrics['terminal_inventory'])),
-        loss=bool(metrics['terminal_nav'] < 1000), zero_fills=not bool(metrics['fills']),
+        loss=bool(metrics['terminal_nav'] < metrics['initial_capital']), zero_fills=not bool(metrics['fills']),
         capital_utilization_mean=float(exposure.mean()/float(config.initial_cash)),
         capital_utilization_peak=float(exposure.max()/float(config.initial_cash)),
         inventory_mean=float(inventory.mean()), holding_hours=int(inventory.ne(0).sum()),
         exposure_mean=float(exposure.mean()), exposure_peak=float(exposure.max()),
-        exposure_initial_capital_mean=float(exposure.mean()/1000),
-        exposure_initial_capital_peak=float(exposure.max()/1000),
+        exposure_initial_capital_mean=float(exposure.mean()/metrics['initial_capital']),
+        exposure_initial_capital_peak=float(exposure.max()/metrics['initial_capital']),
         exposure_nav_mean=float((exposure/nav.equity).mean()),
         exposure_nav_peak=float((exposure/nav.equity).max()))
     if diagnostic is not None:
@@ -85,12 +85,12 @@ def account_metrics(prices, *, start, config, rules, capacity, output, provenanc
 
 
 def _replay_account(prices, latent, *, start, config, rules, capacity, temporary,
-                    include_path_evidence, provenance, diagnostic=None):
+                    include_path_evidence, provenance, execution, diagnostic=None):
     wall, cpu = perf_counter(), process_time()
     with tempfile.TemporaryDirectory(dir=temporary, prefix='account-') as directory:
         account = Path(directory)/'paper'
         row = account_metrics(prices, start=start, config=config, rules=rules,
-                              capacity=capacity, output=account, provenance=provenance,
+                              capacity=capacity, output=account, execution=execution, provenance=provenance,
                               accounting_evidence=diagnostic is not None, diagnostic=diagnostic, latent=latent)
         if diagnostic is not None:
             row['price_sha256'] = price_digest(prices)
@@ -181,7 +181,7 @@ def grouped_statistics(rows, *, resamples=999, bootstrap_seed=0):
         if not n:
             output[group] = result | dict(status='INSUFFICIENT_DATA')
             continue
-        statistics = summarize_paths([1-r['terminal_nav']/1000 for r in sample],
+        statistics = summarize_paths([1-r['terminal_nav']/r['initial_capital'] for r in sample],
             [r['maximum_drawdown'] for r in sample], resamples=resamples,
             bootstrap_seed=bootstrap_seed)
         output[group] = result | dict(statistics=statistics,
@@ -310,7 +310,7 @@ def run_study(output, *, inputs, receipt, config, rules, definition, code=None, 
     with tempfile.TemporaryDirectory(prefix='factorlab-mc05-') as temporary, ExitStack() as stack:
         executor = (stack.enter_context(ProcessPoolExecutor(max_workers=max_workers, mp_context=get_context('spawn')))
                     if max_workers > 1 else None)
-        replay = partial(_replay_account, start=definition['start'], config=config, rules=rules,
+        replay = partial(_replay_account, start=definition['start'], config=config, rules=rules, execution=definition,
             capacity=definition['capacity'], temporary=temporary,
             include_path_evidence=settings.get('path_evidence', False),
             provenance=provenance, diagnostic=diagnostic)
@@ -452,7 +452,7 @@ def run_study(output, *, inputs, receipt, config, rules, definition, code=None, 
             'COMPLETED' if completed_by_model[m] == settings['sizes'][-1] else
             'RESOURCE_NOT_ADMITTED') for m in definition['models']},
         deterministic_in_probability_distribution=False, deterministic=deterministic,
-        cash_benchmark=dict(initial_nav=1000, terminal_nav=1000, exposure=0),
+        cash_benchmark=dict(initial_nav=float(definition['capital']), terminal_nav=float(definition['capital']), exposure=0),
         completed_paths_per_seed_by_model=completed_by_model,
         seed_dispersion=seed_dispersion(cells, settings['seeds']),
         convergence=convergence_differences(cells),

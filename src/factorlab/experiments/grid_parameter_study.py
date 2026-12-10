@@ -2,7 +2,6 @@
 from dataclasses import replace
 import json
 from pathlib import Path
-from time import perf_counter
 
 import numpy as np
 
@@ -275,28 +274,3 @@ def run_scan(output, *, configs, price_batches, paths, batch_size, backend='cpu'
                                    ('endowed', key + '-endowed'))} for key, _ in configs})
 
 
-def run_cell(output, *, configs, model, stage, replicate, settings, inputs, generator,
-             backend='cuda'):
-    """A price batch is frozen once, then evaluated by every candidate and comparator."""
-    directory = Path(output) / f'{stage}-{model}-r{replicate}'
-    directory.mkdir(parents=True, exist_ok=False)
-    n = settings[stage]['paths']
-    seed = stream_seed(settings, stage, model, replicate)
-    started = perf_counter()
-    price_batches = ((begin, freeze_prices(raw))
-        for begin, raw, _ in batches(model, inputs, generator, seed=seed, begin=0, end=n,
-            batch_size=settings['batch_size'], steps=settings['steps'],
-            block_size=settings['bootstrap_block_size']))
-    try:
-        summary = run_scan(directory, configs=configs, price_batches=price_batches,
-                           paths=n, batch_size=settings['batch_size'], backend=backend,
-                           output_level=settings.get('output_level'))
-    except Exception as exc:
-        write_json(directory / 'status.json', {'status': 'FAILED', 'error': str(exc),
-                   'model': model, 'stage': stage, 'replicate': replicate, 'seed': seed})
-        raise
-    result = {'status': 'COMPLETE', 'model': model, 'stage': stage, 'replicate': replicate,
-              'seed': seed, 'batch_size': settings['batch_size'],
-              'seconds': perf_counter() - started, **summary}
-    write_json(directory / 'status.json', result)
-    return result

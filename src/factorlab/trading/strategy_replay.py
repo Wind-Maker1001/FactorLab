@@ -1,9 +1,12 @@
 """Bounded real-history strategy replay with explicitly hypothetical paper liquidity."""
-from dataclasses import asdict
+from collections import Counter
+from contextlib import closing
+from dataclasses import asdict, dataclass
 from datetime import timedelta
 from decimal import Decimal
 import hashlib
 import json
+import sqlite3
 from pathlib import Path
 
 import numpy as np
@@ -16,7 +19,7 @@ from .frozen_strategy import (FrozenFeature, FrozenDeploymentBinding, FixedScore
                               FrozenModelStrategy, deployment_contract_sha256)
 from .realtime import RealtimeAccount
 from .simulation import PAPER_SIMULATION
-from .strategy import ClosedBar
+from .strategy import ClosedBar, StrategySignal
 
 SOURCE = 'BINANCE_USDM_PUBLIC_REST'
 FEATURES = (FrozenFeature('return_1', 'return', 1),
@@ -192,3 +195,117 @@ def replay_history(path, strategy, bars, public_symbol, *, start_index=0):
                     liquidity='HYPOTHETICAL_PAPER_LIQUIDITY_NOT_OBSERVED_TRADES')
     finally:
         account.close()
+
+
+MODEL_FEATURE_COLUMNS = [feature.column for feature in FEATURES]
+
+
+def model_dataset(bars):
+    rows = []
+    for i in range(max(f.required_bars for f in FEATURES) - 1, len(bars) - 2):
+        rows.append(dict(bar_index=i, signal_time=bars[i].closed_at,
+                         exit_time=bars[i + 2].opened_at,
+                         target=float(bars[i + 2].open / bars[i + 1].open - 1),
+                         **{f.column: f.value(bars[i + 1-f.required_bars:i+1]) for f in FEATURES}))
+    frame = pd.DataFrame(rows)
+    frame['date'] = frame.signal_time.map(lambda t: t.date().isoformat())
+    frame['exit_date'] = frame.exit_time.map(lambda t: t.date().isoformat())
+    return frame
+
+
+
+def temporal_partitions(frame):
+    validation = pd.Timestamp(frame.iloc[int(len(frame)*.6)].signal_time).ceil('D')
+    test = pd.Timestamp(frame.iloc[int(len(frame)*.8)].signal_time).ceil('D')
+    return {
+        'train': frame[(frame.signal_time < validation) & (frame.exit_time < validation)],
+        'validation': frame[(frame.signal_time >= validation) & (frame.exit_time < test)],
+        'test': frame[frame.signal_time >= test],
+    }
+
+
+
+def prediction_quality(actual, predicted):
+    actual, predicted = np.asarray(actual), np.asarray(predicted)
+    zero_mse = float(np.mean(actual**2))
+    mse = float(np.mean((predicted-actual)**2))
+    return dict(rows=len(actual), rmse=float(np.sqrt(mse)), mae=float(np.mean(abs(predicted-actual))),
+                directional_accuracy=float(np.mean(np.sign(predicted) == np.sign(actual))),
+                zero_rmse=float(np.sqrt(zero_mse)), mse_skill=1-mse/zero_mse if zero_mse else None,
+                correlation=float(np.corrcoef(actual, predicted)[0, 1])
+                if np.std(actual) > 0 and np.std(predicted) > 0 else None,
+                score_quantiles=dict(zip(['min','p01','p25','median','p75','p99','max'],
+                    np.quantile(predicted, [0,.01,.25,.5,.75,.99,1]).tolist())),
+                long_fraction=float(np.mean(predicted > .0001)),
+                exit_fraction=float(np.mean(predicted < -.0001)))
+
+
+
+@dataclass
+class ScoreStrategy:
+    strategy_id: str
+    model: object = None
+    history_limit: int = 25
+    model_parameters: dict | None = None
+
+    def describe(self):
+        return dict(strategy_id=self.strategy_id, strategy_version='fixed-v1', symbol='NVDAUSDT',
+                    interval_seconds=3600, source=SOURCE, history_limit=self.history_limit, threshold=.0001,
+                    weight='.05', features=MODEL_FEATURE_COLUMNS, params=self.model_parameters)
+
+    def signal(self, bars, now):
+        bar = bars[-1]
+        direction, target, status, score = 'HOLD', None, 'INSUFFICIENT_DATA', None
+        if len(bars) >= self.history_limit:
+            values = {f.column: f.value(bars[-f.required_bars:]) for f in FEATURES}
+            score = (float(self.model.predict(pd.DataFrame([values], columns=MODEL_FEATURE_COLUMNS)).iloc[0])
+                     if self.model is not None else values['return_1'])
+            if self.strategy_id == 'no_trade':
+                score = 0.0
+            status = 'NO_SIGNAL'
+            if score > .0001:
+                direction, target, status = 'BUY', Decimal('.05'), 'SIGNAL'
+            elif score < -.0001:
+                direction, target, status = 'SELL', Decimal(0), 'SIGNAL'
+        return StrategySignal(self.strategy_id, 'fixed-v1', bar.symbol, now, bar.closed_at,
+                              direction, target, SOURCE, digest([self.strategy_id, now.isoformat()]),
+                              status=status, score=score)
+
+
+
+def replay_risk_summary(replay):
+    equity = np.array([1000.] + [float(r['equity']) for r in replay['equity_curve']])
+    returns = np.diff(equity)/equity[:-1]
+    return dict(max_drawdown=float(np.min(equity/np.maximum.accumulate(equity)-1)),
+                hourly_volatility=float(np.std(returns, ddof=1)),
+                annualized_sharpe_descriptive=float(np.mean(returns)/np.std(returns, ddof=1)*np.sqrt(24*365))
+                if np.std(returns, ddof=1) > 0 else None,
+                sharpe_status='SHORT_SAMPLE_DESCRIPTIVE_NOT_SIGNIFICANCE',
+                turnover_definition='sum(abs(fill_quantity * fill_price)) / initial_equity')
+
+
+
+def ledger_summary(path, replay):
+    from factorlab.trading.storage import decode
+    with closing(sqlite3.connect(path.resolve().as_uri() + '?mode=ro', uri=True)) as db:
+        events = [decode(json.loads(row[0])) for row in db.execute('SELECT payload FROM events')]
+    rejections = Counter(e['reason'] for e in events if isinstance(e, dict) and e.get('kind') == 'TARGET_REJECTED')
+    fills = replay['fill_confirmations']
+    orders = {r['snapshot']['intent']['client_order_id']: r['snapshot']['intent'] for r in replay['order_records']}
+    previous, quantity, notional, cursor, weights = {}, Decimal(0), Decimal(0), 0, []
+    for point in replay['equity_curve']:
+        while cursor < len(fills) and pd.Timestamp(fills[cursor]['event_time']) <= pd.Timestamp(point['time']):
+            event = fills[cursor]
+            key = event['client_order_id']
+            cumulative = Decimal(event['cumulative_filled_quantity'])
+            delta = cumulative - previous.get(key, Decimal(0))
+            previous[key] = cumulative
+            quantity += delta * (1 if orders[key]['side'] == 'BUY' else -1)
+            notional += delta * Decimal(event['fill_price'])
+            cursor += 1
+        weights.append(quantity != 0)
+    return dict(rejection_reasons=dict(rejections), traded_notional=float(notional),
+                turnover_initial_equity=float(notional/Decimal(1000)), time_in_market=float(np.mean(weights)),
+                final_positions=replay['account']['positions'],
+                fill_time_first=fills[0]['event_time'] if fills else None)
+

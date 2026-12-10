@@ -392,10 +392,10 @@ def ingest_firecrawl_capture(root, envelope_path):
 
 def acquire(
     root,
-    research_start="2025-09-12",
-    research_end="2026-09-11",
-    history_start="2025-01-01",
-    symbols=DEFAULT_SYMBOLS,
+    research_start,
+    research_end,
+    history_start,
+    symbols,
     progress=print,
     akshare_module=None,
     max_passes=3,
@@ -735,9 +735,10 @@ def acquire(
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path)
-    parser.add_argument("--research-start", default="2025-09-12")
-    parser.add_argument("--research-end", default="2026-09-11")
-    parser.add_argument("--history-start", default="2025-01-01")
+    parser.add_argument("--symbols", required=True, nargs="+")
+    parser.add_argument("--research-start", required=True)
+    parser.add_argument("--research-end", required=True)
+    parser.add_argument("--history-start", required=True)
     parser.add_argument("--passes", type=int, default=3)
     parser.add_argument("--benchmark-cache", type=Path, default=None)
     args = parser.parse_args(argv)
@@ -746,6 +747,7 @@ def main(argv=None):
         args.research_start,
         args.research_end,
         args.history_start,
+        symbols=args.symbols,
         progress=lambda message: print(message, flush=True),
         max_passes=args.passes,
         benchmark_cache_root=args.benchmark_cache,

@@ -11,17 +11,12 @@ import pandas as pd
 from factorlab.experiments.grid_empirical import load_hourly
 from factorlab.experiments.grid_fifo import attribution
 from factorlab.experiments.grid_monte_carlo import close_bars
-from factorlab.experiments.grid_paper import _write, run_experiment
+from factorlab.research.paper import _write, run_experiment
 from factorlab.research.grid_simulation import COLUMNS, freeze_prices, simulate
 from factorlab.trading.contracts import Market
 
 
-CERTIFIED_BARS_SHA256 = '16aa66258880efdace966880f59691a29cb74f4f87428240a5ef247ad044a2ab'
-PROVENANCE = ('Task-heldout history after calibration ends at the 2026-07-15T00:00:00Z close endpoint; '
-              'the old frozen baseline and prior research used the full snapshot, so this is not '
-              'historically untouched out-of-sample evidence. The full-calibration pilot was runtime-only, '
-              'not selection. '
-              'Relative close-only replay; no funding; synthetic capacity, not observed liquidity.')
+PROVENANCE = 'Relative close-only replay; no funding; synthetic capacity, not observed liquidity.'
 
 
 def _identity(value):
@@ -29,8 +24,7 @@ def _identity(value):
                                      allow_nan=False).encode()).hexdigest()
 
 
-def freeze_windows(snapshot, start='2026-07-15T00:00:00Z',
-                   end='2026-08-12T00:00:00Z', steps=168):
+def freeze_windows(snapshot, *, expected_identity, start, end, provenance, steps=168):
     """Freeze half-open hourly windows anchored by the preceding bar's close.
 
     Close returns in a window become known only at the end of their bars. State
@@ -45,8 +39,8 @@ def freeze_windows(snapshot, start='2026-07-15T00:00:00Z',
     if begin != begin.floor('h') or finish != finish.floor('h'):
         raise ValueError('hour-aligned boundaries required')
     bars, identity = load_hourly(snapshot)
-    if identity['bars_sha256'] != CERTIFIED_BARS_SHA256:
-        raise ValueError('certified May14-Aug12 snapshot required')
+    if identity != expected_identity:
+        raise ValueError('snapshot identity differs from caller declaration')
     times = pd.DatetimeIndex([b['time'] for b in bars])
     selected = np.flatnonzero((times >= begin) & (times < finish))
     expected = pd.date_range(begin, finish, freq='h', inclusive='left')
@@ -71,12 +65,12 @@ def freeze_windows(snapshot, start='2026-07-15T00:00:00Z',
                       steps=len(indices), prices=raw, market_state=state)
         window['id'] = _identity(window)
         windows.append(window)
-    manifest = dict(study='MC-GRID-OPT-01', identity=identity, start=begin.isoformat(),
+    manifest = dict(identity=identity, start=begin.isoformat(),
                     end=finish.isoformat(), steps=steps, windows=windows,
                     anchoring='preceding bar close at start endpoint, followed by completed hourly closes; rescale each path to grid.initial_price then freeze six decimals',
                     return_boundary='bar times are opens; calibration close endpoints <=start; heldout bars open >=start, first heldout close endpoint=start+1h',
                     calibration_end_close_endpoint=begin.isoformat(),
-                    provenance_warning=PROVENANCE)
+                    provenance_warning=provenance)
     manifest['id'] = _identity(manifest)
     return manifest
 

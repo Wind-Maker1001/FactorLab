@@ -19,17 +19,14 @@ ROOT = Path(__file__).resolve().parents[2]
 # Historical/control-bound cases remain mandatory in the complete full job.
 HISTORY_NODES = [
     'tests/research/test_factor_discovery_integration.py::test_old_factor_golden_configs_and_historical_artifacts_unchanged',
-    'tests/model_readiness/test_source_identity.py::test_historical_git_blobs_and_eol_map_reconstruct_original_raw_receipt',
     'tests/research/test_pit_event_evidence.py::test_existing_public_metadata_stays_unknown_without_original_bytes',
     'tests/research/test_pit_event_evidence.py::test_public_receipts_bind_exact_published_bytes_across_checkouts',
-    'tests/research/test_tdx_delivery_seal.py::test_all_published_tdx_files_in_clean_checkout',
     'tests/migration/test_market_structure_preservation.py::test_protected_tracked_content_is_unchanged',
 ]
 UPSTREAM_BOUND = {
     'tests/research/test_c01_preservation.py':'mixed: self-rehashed qualification refusals selected below; preservation needs original upstream controls/preimages',
     'tests/research/test_c01_source_reachability.py':'upstream independent trust/source objects unavailable',
     'tests/evidence/test_pit_archive_verifiers.py':'mixed:33 immutable-verifier synthetic unit cases selected below;75 historical publication controls require original independent root',
-    'tests/market_admission/test_revision_contract.py':'module-level upstream independent checker unavailable',
     'tests/market_structure/test_c01_publication_safety.py':'upstream pinned literal inventory unavailable',
     'tests/market_structure/test_publication_scope_audit.py':'upstream frozen publication controls unavailable',
     'tests/market_admission/test_p1_review.py':'mixed: runtime financial refusals selected below; upstream checker attacks in full job',

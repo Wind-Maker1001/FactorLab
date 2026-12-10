@@ -2,12 +2,12 @@ from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
-from factorlab.experiments.mc_grid_tail_f04c_windows import candidate_windows, screen_initial_orders
+from factorlab.experiments.mc_grid_tail_f04c_windows import screen_initial_orders
 from factorlab.experiments.mc_grid_tail_f04c_cases import extract_execution_cases
-from factorlab.experiments.mc_grid_tail_f04c_data import MarketData
+from factorlab.integrations.binance.market import MarketData
 from factorlab.experiments.grid_execution_audit import audit_account
 from factorlab.experiments.grid_execution_clock import ResearchExecution
-from factorlab.experiments.grid_paper import run_experiment
+from factorlab.research.paper import run_experiment
 from factorlab.strategies.grid import GridConfig
 from factorlab.strategies.grid_execution import GridRules
 from factorlab.trading.contracts import Market
@@ -17,7 +17,7 @@ D = Decimal
 
 
 def screen_inputs():
-    start = datetime(2026, 5, 14, 23, tzinfo=timezone.utc)
+    start = datetime(2050, 1, 1, 23, tzinfo=timezone.utc)
     hourly = [dict(id=f'hour-{index}', time=(start + timedelta(hours=index)).isoformat(),
         open=D(100), high=D(100), low=D(100), close=D(100), price=D(100),
         volume=D(10), completed_bar=True) for index in range(169)]
@@ -26,7 +26,7 @@ def screen_inputs():
         order_ttl=100, breakout='pause', expiry_reseed_limit=0)
     rules = GridRules(D('.01'), D('.01'), D('.01'), D('.01'), D(5))
     settings = dict(config=config, rules=rules, capital=D(1000), fee_rate=D('.0004'),
-                    market=Market.BINANCE_USDM, instrument_id='BINANCE:USDM:NVDAUSDT')
+                    market=Market.BINANCE_USDM, instrument_id='BINANCE:USDM:GRIDUSDT')
     return hourly, settings
 
 
@@ -66,14 +66,6 @@ def test_screen_stops_after_prior_hour_breakout_cancels_initial_orders():
     assert result['first_potential_touch'] is None
 
 
-def test_independent_and_conditional_windows_do_not_depend_on_prices():
-    windows = candidate_windows()
-    assert len(windows) == 11
-    assert [(row['start'][:10], row['end_exclusive'][:10]) for row in windows[:3]] == [
-        ('2026-05-15', '2026-05-22'), ('2026-05-22', '2026-05-29'),
-        ('2026-05-29', '2026-06-05')]
-    assert windows[-1]['end_exclusive'][:10] == '2026-07-31'
-    assert all(left['end_exclusive'] == right['start'] for left, right in zip(windows, windows[1:]))
 
 
 def test_nonzero_case_reconstructs_native_wallet_and_excludes_terminal_order_touches(tmp_path):
@@ -106,7 +98,7 @@ def test_nonzero_case_reconstructs_native_wallet_and_excludes_terminal_order_tou
         accounts[arm] = audit_account(directory, start=start, end=end, fill_references=clock.fill_references)
     data = MarketData(tuple(hourly), tuple(minutes), (),
                       dict(start=start.isoformat(), end_exclusive=end.isoformat()))
-    cases = extract_execution_cases(accounts, data, D('.0006'))
+    cases = extract_execution_cases(accounts, data, D('.0006'), symbol='GRIDUSDT', capital=1000, fee_rate='.0004')
     assert accounts['A']['metrics']['fills'] == 0
     assert accounts['B']['metrics']['fills'] > 0
     assert cases['first_divergence']['minute_bar']['time'] == start.isoformat()

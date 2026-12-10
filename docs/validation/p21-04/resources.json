@@ -1,8 +1,0 @@
-{
-  "wall_seconds": 269.254016699997,
-  "cpu_seconds": 268.328125,
-  "logical_cpus": 28,
-  "peak_working_set_bytes": 1891082240,
-  "peak_measurement": "WINDOWS_PROCESS_PEAK_WORKING_SET",
-  "output_storage_bytes": 11558226
-}

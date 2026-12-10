@@ -6,10 +6,10 @@ import sqlite3
 import pandas as pd
 import pytest
 
-from factorlab.experiments.grid_temporal_stability import (
-    START, END, load_inputs, control_funding, observed_times,
-)
-from factorlab.experiments.grid_exposure_benchmark import simulate
+from factorlab.experiments.grid_funding import control_funding, observed_times, funding_projection
+from tests.research.grid_control_fixture import simulate
+START = pd.Timestamp('2050-01-01T00:00:00Z')
+END = START + pd.Timedelta(days=90)
 from factorlab.experiments.grid_funding import analyze_account, settlements
 
 
@@ -29,7 +29,7 @@ def test_lagged_prefix_and_completed_hour_funding(tmp_path):
     time = observed_times(fills.execution_date).iloc[0].to_pydatetime()
     events = [(time,D(200),D('.01'),'Regular'),
               (time+timedelta(microseconds=1),D(200),D('.01'),'Special')]
-    result = control_funding(nav, fills, events, tmp_path/'funding')
+    result = control_funding(nav, fills, events, tmp_path/'funding', capital=1000)
     assert result['funding'] == pytest.approx(-.24)
     assert result['adjusted_profit'] == pytest.approx(nav.equity.iloc[-1]-1000-.24)
 
@@ -58,29 +58,20 @@ def test_new_window_residual_funding_not_old_end(tmp_path):
 
 
 def test_new_window_event_boundaries():
-    row = dict(symbol='NVDAUSDT',fundingTime=START.value//1000000,
+    row = dict(symbol='GRIDUSDT',fundingTime=START.value//1000000,
                fundingRate='.001',markPrice='200',rateType='Special')
-    assert settlements([row],START.to_pydatetime(),END.to_pydatetime())
+    assert settlements([row],START.to_pydatetime(),END.to_pydatetime(), symbol="GRIDUSDT")
     with pytest.raises(ValueError,match='duplicate'):
-        settlements([row,row],START.to_pydatetime(),END.to_pydatetime())
+        settlements([row,row],START.to_pydatetime(),END.to_pydatetime(), symbol="GRIDUSDT")
     with pytest.raises(ValueError,match='outside'):
-        settlements([{**row,'fundingTime':END.value//1000000}],START.to_pydatetime(),END.to_pydatetime())
+        settlements([{**row,'fundingTime':END.value//1000000}],START.to_pydatetime(),END.to_pydatetime(), symbol="GRIDUSDT")
 
 
-def test_fixed_window_rejects_other_complete_sample(monkeypatch):
-    import factorlab.experiments.grid_temporal_stability as study
-    monkeypatch.setattr(study,'load_hourly',lambda _: ([{}]*2160,
-        dict(start='2026-05-14T00:00:00Z',end_exclusive=START.isoformat())))
-    with pytest.raises(ValueError,match='fixed complete'):
-        load_inputs('unused','unused')
 
 
 @pytest.mark.parametrize('rate,mark', [('NaN','200'), ('.001','0')])
-def test_invalid_funding_projection_rejected(monkeypatch, rate, mark):
-    import factorlab.experiments.grid_temporal_stability as study
-    monkeypatch.setattr(study,'load_hourly',lambda _: ([{}]*2160,
-        dict(start=START.isoformat(),end_exclusive=END.isoformat())))
-    monkeypatch.setattr(study.pd,'read_parquet',lambda _: pd.DataFrame([
-        dict(funding_time=START,funding_rate=rate,mark_price=mark,rate_type='Regular')]))
-    with pytest.raises(ValueError,match='invalid funding'):
-        load_inputs('unused','unused')
+def test_invalid_funding_projection_rejected(rate, mark):
+    frame = pd.DataFrame([dict(funding_time=START, funding_rate=rate,
+                              mark_price=mark, rate_type='Regular')])
+    with pytest.raises(ValueError, match='invalid funding'):
+        funding_projection(frame, start=START.to_pydatetime(), end=END.to_pydatetime(), symbol='GRIDUSDT')

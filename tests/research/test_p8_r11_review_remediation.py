@@ -1,7 +1,7 @@
 """Targeted regression tests for PR #252 independent review remediation:
 
-- P2-1: MC missing L0 comparison null semantics, path identity matching, serialization & handoff parity.
-- P2-2: Strict separation of fixed-parameter mechanism ablations vs lifecycle-reoptimized pipelines + unrounded Holm.
+- P2-1: MC missing L0 comparison null semantics, path identity matching, serialization.
+- P2-2: Unrounded Holm precision.
 - P2-3: Event-level authoritative exit-order peak monitoring across scenarios A..I (including injected overlap=2).
 - P3-1: Exact 36-cell historical B2/B5 equivalence scope & zero-slippage counterexample preservation.
 - Preexisting R10 defect: FundingSensitiveGrid entry_time_utc & explicit decision state checkpoint recovery
@@ -12,9 +12,7 @@ from __future__ import annotations
 from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
-import gzip
 import json
-import os
 from pathlib import Path
 from typing import Any
 
@@ -51,18 +49,8 @@ from factorlab.trading.paper import Instrument, PaperBroker, Quote
 from factorlab.trading.storage import PaperStore
 
 D = Decimal
-REPO_ROOT = Path(__file__).resolve().parents[2]
-RESTORED_EVIDENCE = os.environ.get("FACTORLAB_P8_R11_EVIDENCE")
-EVIDENCE_ROOT = (
-    Path(RESTORED_EVIDENCE) if RESTORED_EVIDENCE is not None
-    else REPO_ROOT / "tests" / "fixtures" / "p8_r11"
-)
 
 
-def _read_published_json(name):
-    if RESTORED_EVIDENCE is not None:
-        return json.loads((EVIDENCE_ROOT / name).read_text(encoding="utf-8"))
-    return json.loads(gzip.decompress((EVIDENCE_ROOT / f"{name}.gz").read_bytes()))
 
 
 def _make_bars(closes: list[float], volumes: list[float] | None = None, start: str = "2026-11-01T00:00:00+00:00") -> list[dict[str, Any]]:
@@ -189,29 +177,6 @@ def test_p2_1_mc_paired_comparison_all_regimes_and_serialization(tmp_path: Path)
     assert df.loc[2, "delta_return_pp"] == 0.0
 
 
-def test_p2_1_published_artifacts_have_zero_pseudo_zeros_and_handoff_parity():
-    summary = _read_published_json("summary.json")
-    handoff = _read_published_json("s02_handoff.json")
-    assert summary["s02_handoff"] == handoff
-
-    exp_rows = summary["monte_carlo"]["expanded_key_scenarios"]
-    unavail = [r for r in exp_rows if r["n_paths"] == 1024 and r["lifecycle_id"] != "L0"]
-    assert len(unavail) == 8
-    for r in unavail:
-        assert r["comparison_status"] == "COMPARISON_UNAVAILABLE"
-        assert r["comparison_unavailable_reason"] == "PAIRED_BASELINE_INSUFFICIENT"
-        assert r["candidate_n_paths"] == 1024
-        assert r["baseline_n_paths"] == 512
-        assert r["matched_n_paths"] == 0
-        assert r["delta_return_vs_L0_pp"] is None
-        assert r["delta_cvar95_vs_L0_pp"] is None
-
-    df = pd.read_csv(EVIDENCE_ROOT / "mc_expanded_key_scenarios.csv")
-    sub = df[(df["n_paths"] == 1024) & (df["lifecycle_id"] != "L0")]
-    assert len(sub) == 8
-    assert sub["delta_return_vs_L0_pp"].isna().all()
-    assert sub["delta_cvar95_vs_L0_pp"].isna().all()
-    assert (sub["comparison_status"] == "COMPARISON_UNAVAILABLE").all()
 
 
 # ---------------------------------------------------------------------------
@@ -226,36 +191,6 @@ def test_p2_2_ablation_separation_and_unrounded_holm_precision():
     adj_rounded_input = holm_bonferroni_adjust([round(raw_p, 4)] + [0.5] * 12, round_digits=None)
     assert adj_raw[0] == pytest.approx(raw_p * 13, abs=1e-12)
     assert adj_raw[0] < adj_rounded_input[0]
-
-    # Check published paired_ablations.csv strictly separates fixed-param vs reoptimized pipeline
-    out_dir = EVIDENCE_ROOT
-    df = pd.read_csv(out_dir / "paired_ablations.csv")
-    types = set(df["comparison_type"].unique())
-    assert {
-        "FIXED_PARAM_MECHANISM_ABLATION",
-        "LIFECYCLE_REOPTIMIZED_PIPELINE_COMPARISON",
-        "WITHIN_LIFECYCLE_STRATEGY_COMPARISON",
-    }.issubset(types)
-
-    # No B_WF / C_WF cross-lifecycle row may ever be labeled as fixed-param or F11 pure
-    reopt = df[df["comparison_type"] == "LIFECYCLE_REOPTIMIZED_PIPELINE_COMPARISON"]
-    assert len(reopt) > 0
-    assert all("reoptimized pipeline" in c for c in reopt["comparison"])
-    assert not any("F11 pure" in c for c in df["comparison"])
-
-    fixed = df[df["comparison_type"] == "FIXED_PARAM_MECHANISM_ABLATION"]
-    assert {"A_FIXED", "B2", "B5", "C5", "B_FROZEN_L0", "C_FROZEN_L0"}.issubset(
-        {c.split(":")[0] for c in fixed["comparison"]}
-    )
-
-    # Verify MAINNET_ACTUAL / L2 / DELAYED C_WF - A_FIXED uses unrounded raw p-value
-    c_row = df[
-        (df["funding_regime"] == "MAINNET_ACTUAL")
-        & (df["execution_profile"] == "DELAYED_EXIT_FILL")
-        & (df["comparison"] == "L2: C_WF - A_FIXED")
-    ].iloc[0]
-    assert float(c_row["wilcoxon_p_raw"]) == pytest.approx(0.00336456298828125, abs=1e-9)
-    assert float(c_row["delta_mean_return_raw_pp"]) == pytest.approx(1.18881859376, abs=1e-6)
 
 
 # ---------------------------------------------------------------------------

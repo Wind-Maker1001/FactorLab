@@ -1,3 +1,4 @@
+import factorlab.data.parquet_scan as audit
 import importlib.util
 import json
 import zlib
@@ -10,10 +11,6 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
 
-MODULE = Path(__file__).resolve().parents[2] / 'tools/data/dq02_parquet.py'
-spec = importlib.util.spec_from_file_location('dq02_parquet', MODULE)
-audit = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(audit)
 
 
 def test_full_shard_stats_and_exact_private_payload(tmp_path, monkeypatch):

@@ -6,7 +6,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'src'))
 
-from factorlab.research import alpha_workflow
+from factorlab.research import alpha_discovery as alpha_workflow
 
 
 def main():

@@ -56,7 +56,7 @@ def save_account(root, account):
     account.events.to_csv(root / 'events.csv', index=False)
     write(root / 'metrics.json', account.metrics)
     if account.audit is not None:
-        from factorlab.experiments.grid_paper import _write
+        from factorlab.research.paper import _write
         account.audit['daily'].to_csv(root / 'hourly.csv', index=False)
         account.audit['funding_ledger'].to_csv(root / 'funding.csv', index=False)
         _write(root / 'account-audit.json', account.audit['result'])
@@ -263,7 +263,7 @@ def _replay_account(task):
 
 def run_study(data_root, specification, output, *, validation_source=None, workers=1,
               output_level='summary'):
-    from factorlab.experiments.stationary_bootstrap_study import peak_rss
+    from factorlab.experiments.research_resources import peak_rss_bytes as peak_rss
     if type(workers) is not int or not 1 <= workers <= 2:
         raise ValueError('research account workers must be 1 or 2')
     started = perf_counter()

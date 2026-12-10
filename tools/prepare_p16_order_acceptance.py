@@ -9,10 +9,10 @@ from factorlab.strategies.protocol import V2
 from tools.p16_order_acceptance_strategy import Acceptance
 
 
-def prepare(directory, *, binding, revision, quantity, max_notional, min_notional, step_size, tick_size):
+def prepare(directory, *, binding, revision, symbol, quantity, max_notional, min_notional, step_size, tick_size):
     directory.mkdir(parents=True)
     parameters = dict(account_id=binding['account_id'], strategy_id=binding['strategy_id'],
-        symbol='NVDAUSDT', quantity=quantity, max_notional=max_notional,
+        symbol=symbol, quantity=quantity, max_notional=max_notional,
         min_notional=min_notional, step_size=step_size, tick_size=tick_size)
     declaration = Acceptance(**parameters).describe()
     source = directory / 'source'
@@ -40,7 +40,7 @@ if __name__ == '__main__':
     parser.add_argument('--directory', type=Path, required=True)
     parser.add_argument('--binding', type=Path, required=True)
     parser.add_argument('--revision', required=True)
-    for name in ('quantity', 'max-notional', 'min-notional', 'step-size', 'tick-size'):
+    for name in ('symbol', 'quantity', 'max-notional', 'min-notional', 'step-size', 'tick-size'):
         parser.add_argument('--' + name, required=True)
     args = vars(parser.parse_args())
     args['binding'] = json.loads(args['binding'].read_text(encoding='utf-8'))

@@ -83,6 +83,28 @@ def test_invalid_outputs_get_fresh_immutable_attempt(submission, damage):
     assert record.tracker.get_run('simulation') == terminal
 
 
+def test_failed_attempt_log_and_receipts_survive_successful_retry(submission):
+    identity = identity_for(submission)
+    first, failed_record = start(submission, identity)
+    log = first.directory / 'failure.log'
+    log.write_text('original failure', encoding='utf-8')
+    finish_task(failed_record, first.directory, dict(id='simulation', state='FAILED'))
+    original_start = failed_record.tracker.get_run('simulation-start')
+    original_failure = failed_record.tracker.get_run('simulation')
+    retry, record = start(submission, identity, resume=True)
+    assert retry.directory != first.directory
+    assert retry.attempt_id == 'simulation-attempt-2'
+    complete(retry, record)
+    resumed = task_attempt(submission[3], submission[0], identity, resume=True)
+    assert resumed.reused
+    assert resumed.directory == retry.directory
+    assert resumed.attempt_id == retry.attempt_id
+    assert log.read_text(encoding='utf-8') == 'original failure'
+    assert failed_record.tracker.get_run('simulation-start') == original_start
+    assert failed_record.tracker.get_run('simulation') == original_failure
+    assert original_failure['payload']['run']['status'] == 'FAILED'
+
+
 def test_orphaned_start_is_preserved_and_retry_can_finish(submission):
     identity = identity_for(submission)
     _, first = start(submission, identity)

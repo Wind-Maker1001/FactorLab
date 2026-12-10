@@ -4,6 +4,8 @@ from __future__ import annotations
 from datetime import datetime, timezone
 import json
 import math
+import os
+from typing import Any
 from pathlib import Path
 
 import numpy as np
@@ -11,6 +13,7 @@ import pandas as pd
 
 from factorlab.dataset.identity import file_hash, json_hash
 from factorlab.experiments.tracker import ExperimentTracker
+from factorlab.forward.integrity import workflow_lock
 from factorlab.research.automatic import write_json
 from factorlab.research.champion import SelectionPolicy, ChampionSelector, objective
 from factorlab.research.monte_carlo import _loss_tail
@@ -124,7 +127,6 @@ def run_history(definition, data_path, output, commit):
     from factorlab.research.multi_mechanism_signals import target_weights
     output = Path(output)
     bars, funding = load_panel(data_path, definition)
-    from factorlab.research.binance_perpetual import evaluate_and_reserve_oos_freshness, complete_oos_registry_entry
     consumption_window = ([definition['folds'][0]['test'][0],definition['folds'][-1]['test'][1]]
                           if definition['folds'] else None)
     registry_path = output/'oos-consumption-registry.json'
@@ -311,3 +313,176 @@ def run_registered(definition_path, data_path, output, *, stage, device, commit)
     if stage != 'history' or device != 'cpu':
         raise ValueError('Historical Paper execution requires CPU; risk uses existing MonteCarloRunner entries')
     return run_history(definition, data_path, output, commit)
+
+
+# TODO: migrate the campaign ledger with its remaining registered consumers.
+OOS_REGISTRY_SCHEMA = "FACTORLAB_OOS_CONSUMPTION_REGISTRY_V1"
+
+KNOWN_CONSUMED_HISTORY_END_UTC: dict[tuple[str, str], str] = {
+    ("BINANCE_USDM", "NVDAUSDT"): "2026-11-22",
+}
+
+KNOWN_PRIOR_STUDIES: dict[tuple[str, str], list[str]] = {
+    ("BINANCE_USDM", "NVDAUSDT"): ["P7-R04B", "P7-R09", "P8-R07", "P8-R08", "P8-R09", "P8-R10"],
+}
+
+def _atomic_write_json(path: Path, payload: Any) -> None:
+    import tempfile
+
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=path.parent, suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as stream:
+            json.dump(payload, stream, sort_keys=True, indent=2, allow_nan=False)
+            stream.write("\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+
+def evaluate_and_reserve_oos_freshness(
+    *,
+    market: str,
+    symbol: str,
+    test_window: list[str],
+    source_kind: str,
+    declared_oos_eligibility: str,
+    declared_prior_studies: list[str],
+    study_id: str,
+    bars_sha256: str,
+    funding_sha256: str,
+    registry_path: Path | None,
+    audit: bool = False,
+) -> tuple[str, list[str], dict[str, Any]]:
+    """Verify OOS freshness against known history and cross-study consumption registry.
+
+    Rules:
+    1. REAL_CANDIDATE overlapping KNOWN_CONSUMED_HISTORY_END_UTC can NEVER claim FRESH_UNCONSUMED_OOS.
+    2. REAL_CANDIDATE overlapping any previously consumed [test_start, test_end] in the shared registry
+       (even partial overlap, new state_path, new study_id, or re-exported files) is downgraded to
+       HISTORICAL_REUSE_PSEUDO_OOS.
+    3. Non-audit REAL_CANDIDATE runs atomically record a TEST_RESERVED entry BEFORE test execution.
+    4. audit=True (independent replay) NEVER mutates the consumption registry.
+    """
+    test_start, test_end = str(test_window[0]), str(test_window[1])
+    ts_start, ts_end = pd.Timestamp(test_start), pd.Timestamp(test_end)
+    effective = declared_oos_eligibility
+    prior_studies = list(declared_prior_studies)
+    blocked_reasons: list[str] = []
+    overlapping_entries: list[dict[str, Any]] = []
+
+    if source_kind == "REAL_CANDIDATE":
+        known_end = KNOWN_CONSUMED_HISTORY_END_UTC.get((market, symbol))
+        if known_end is not None and ts_start <= pd.Timestamp(known_end):
+            if effective == "FRESH_UNCONSUMED_OOS":
+                effective = "HISTORICAL_REUSE_PSEUDO_OOS"
+            blocked_reasons.append(f"overlaps_known_consumed_history_through_{known_end}")
+            for s in KNOWN_PRIOR_STUDIES.get((market, symbol), []):
+                if s not in prior_studies:
+                    prior_studies.append(s)
+
+    registry_recorded = False
+    if not audit and source_kind == "REAL_CANDIDATE" and registry_path is not None:
+        reg_path = Path(registry_path).resolve()
+        reg_path.parent.mkdir(parents=True, exist_ok=True)
+        with workflow_lock(reg_path.with_suffix(reg_path.suffix + ".lock")):
+            if reg_path.exists():
+                reg = json.loads(reg_path.read_text(encoding="utf-8"))
+                if reg.get("schema") != OOS_REGISTRY_SCHEMA or not isinstance(reg.get("entries"), list):
+                    raise ValueError("corrupt cross-study OOS consumption registry")
+            else:
+                reg = {"schema": OOS_REGISTRY_SCHEMA, "entries": []}
+
+            for entry in reg["entries"]:
+                if entry.get("market") != market or entry.get("symbol") != symbol:
+                    continue
+                if entry.get("source_kind") != "REAL_CANDIDATE":
+                    continue
+                e_start = pd.Timestamp(entry["test_start"])
+                e_end = pd.Timestamp(entry["test_end"])
+                if e_start <= ts_end and ts_start <= e_end:
+                    overlapping_entries.append(
+                        {
+                            "study_id": entry["study_id"],
+                            "test_start": entry["test_start"],
+                            "test_end": entry["test_end"],
+                            "status": entry.get("status"),
+                        }
+                    )
+            if overlapping_entries:
+                if effective == "FRESH_UNCONSUMED_OOS":
+                    effective = "HISTORICAL_REUSE_PSEUDO_OOS"
+                blocked_reasons.append("overlaps_prior_consumed_oos_registry_entry")
+                for ov in overlapping_entries:
+                    if ov["study_id"] not in prior_studies:
+                        prior_studies.append(ov["study_id"])
+
+            reg["entries"].append(
+                {
+                    "market": market,
+                    "symbol": symbol,
+                    "test_start": test_start,
+                    "test_end": test_end,
+                    "study_id": study_id,
+                    "source_kind": source_kind,
+                    "status": "TEST_RESERVED",
+                    "declared_oos_eligibility": declared_oos_eligibility,
+                    "effective_oos_eligibility": effective,
+                    "bars_sha256": bars_sha256,
+                    "funding_sha256": funding_sha256,
+                    "reserved_at_utc": datetime.now(timezone.utc).isoformat(),
+                }
+            )
+            _atomic_write_json(reg_path, reg)
+            registry_recorded = True
+
+    audit_info = {
+        "declared_oos_eligibility": declared_oos_eligibility,
+        "effective_oos_eligibility": effective,
+        "downgraded": effective != declared_oos_eligibility,
+        "blocked_reasons": blocked_reasons,
+        "known_consumed_through": KNOWN_CONSUMED_HISTORY_END_UTC.get((market, symbol)) if source_kind == "REAL_CANDIDATE" else None,
+        "overlapping_registry_entries": overlapping_entries,
+        "registry_path": str(Path(registry_path).resolve()) if (registry_path is not None and not audit) else None,
+        "registry_recorded": registry_recorded,
+        "audit_mode": bool(audit),
+    }
+    return effective, prior_studies, audit_info
+
+def complete_oos_registry_entry(
+    *,
+    registry_path: Path | None,
+    study_id: str,
+    market: str,
+    symbol: str,
+    test_window: list[str],
+    promoted: bool,
+    verdict: str,
+    audit: bool = False,
+) -> None:
+    """Mark the reserved OOS registry entry as COMPLETED without deleting history."""
+    if audit or registry_path is None:
+        return
+    reg_path = Path(registry_path).resolve()
+    if not reg_path.exists():
+        return
+    with workflow_lock(reg_path.with_suffix(reg_path.suffix + ".lock")):
+        reg = json.loads(reg_path.read_text(encoding="utf-8"))
+        for entry in reversed(reg.get("entries", [])):
+            if (
+                entry.get("study_id") == study_id
+                and entry.get("market") == market
+                and entry.get("symbol") == symbol
+                and entry.get("test_start") == str(test_window[0])
+                and entry.get("test_end") == str(test_window[1])
+                and entry.get("status") == "TEST_RESERVED"
+            ):
+                entry["status"] = "COMPLETED"
+                entry["promoted"] = bool(promoted)
+                entry["verdict"] = str(verdict)
+                entry["completed_at_utc"] = datetime.now(timezone.utc).isoformat()
+                break
+        _atomic_write_json(reg_path, reg)

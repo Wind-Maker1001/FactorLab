@@ -5,7 +5,7 @@ import pytest
 
 from factorlab.experiments.grid_execution_audit import _order_receipts
 from factorlab.experiments.mc_grid_tail_f04c_cases import (
-    CAPITAL, FEE_RATE, SYMBOL, _replay_receipts,
+    _replay_receipts,
 )
 from factorlab.trading.contracts import Market, OrderIntent, OrderType, Side
 from factorlab.trading.paper import Instrument, PaperBroker, Quote
@@ -13,6 +13,9 @@ from factorlab.trading.storage import PaperStore
 
 
 D = Decimal
+CAPITAL = D(1000)
+FEE_RATE = D(".0004")
+SYMBOL = "SYNTHETIC"
 START = datetime(2026, 5, 15, tzinfo=timezone.utc)
 STEP = timedelta(minutes=1)
 END = START + 6 * STEP
@@ -105,7 +108,7 @@ def test_replay_projects_native_reservations_through_order_lifecycle(tmp_path, l
     for offset, before, after in ((1, 'submitted', 'partial'), (2, 'partial', 'rejected'),
                                   (3, 'rejected', 'canceled'), (4, 'canceled', 'filled')):
         _, snapshots, terminal = _replay_receipts(account, minutes, {}, START, END,
-                                                  START + offset * STEP)
+                                                  START + offset * STEP, symbol=SYMBOL, capital=CAPITAL, fee_rate=FEE_RATE)
         for boundary, expected in (('before', native[before]), ('after', native[after])):
             assert {key: snapshots[boundary][key] for key in expected} == expected
             assert all(order['reservation_price'] == account['orders'][order['order_id']]['reservation_price']
@@ -126,4 +129,4 @@ def test_replay_rejects_missing_or_invalid_native_reservation(tmp_path, bad_pric
     else:
         low['reservation_price'] = bad_price
     with pytest.raises(ValueError, match='reservation_price.*low'):
-        _replay_receipts(account, minutes, {}, START, END, START + STEP)
+        _replay_receipts(account, minutes, {}, START, END, START + STEP, symbol=SYMBOL, capital=CAPITAL, fee_rate=FEE_RATE)

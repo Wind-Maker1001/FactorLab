@@ -5,7 +5,7 @@ import json
 
 import pandas as pd
 
-from factorlab.experiments import grid_paper
+from factorlab.research import paper as grid_paper
 from factorlab.experiments.grid_execution_audit import audit_account
 from factorlab.experiments.grid_execution_clock import ResearchExecution
 from factorlab.strategies.grid import GridConfig

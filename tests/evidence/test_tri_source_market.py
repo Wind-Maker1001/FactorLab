@@ -1,3 +1,4 @@
+import factorlab.data.market_evidence as audit
 """Targeted audit failures; fixtures contain no supplier observations."""
 import importlib.util
 import io
@@ -10,10 +11,6 @@ import numpy as np
 import pandas as pd
 import pytest
 
-SCRIPT = Path(__file__).resolve().parents[2] / 'tools/data/tri_source_market_audit.py'
-spec = importlib.util.spec_from_file_location('tri_source_market_audit', SCRIPT)
-audit = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(audit)
 
 
 def test_native_empty_strings_count_as_missing(tmp_path):

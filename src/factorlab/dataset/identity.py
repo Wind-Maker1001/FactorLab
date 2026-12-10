@@ -136,3 +136,10 @@ def verify_dataset_artifacts(processed_path, features_dir, *, expected_binding,
         return dataset
     except (OSError, ValueError, KeyError, TypeError) as exc:
         raise SchemaError("Invalid/missing V2 dataset sidecar or artifacts: " + str(exc)) from exc
+
+
+def verify_binding(binding):
+    for name, digest in binding.items():
+        if file_hash(Path(name)) != digest:
+            raise ValueError(f'frozen input changed: {name}')
+

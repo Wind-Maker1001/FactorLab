@@ -1,4 +1,0 @@
-.                                                                        [100%]
-1 passed in 34.75s
-
-[exited with code 0]

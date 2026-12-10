@@ -9,9 +9,8 @@ import pandas as pd
 
 from factorlab.portfolio.optimizer import OptimizationInput, OptimizerConfig, PortfolioOptimizer
 from factorlab.portfolio._contracts import OptimizationError
-from factorlab.metrics.robustness import holm_adjust
+from factorlab.metrics.robustness import hac_mean_se, holm_adjust
 from factorlab.research.monte_carlo.resampling import stationary_indices
-from factorlab.research.real_model_study import hac_mean_se
 
 
 @dataclass(frozen=True)

@@ -38,7 +38,7 @@ def test_v1_source_name_cannot_grant_research_admission(tmp_path, source):
 def test_cached_alias_v1_supports_offline_research_without_qualification(tmp_path):
     inputs, dates, stocks, benchmark, root, _ = legacy_bundle(tmp_path, "vipdoc", periods=85)
     repository = Path(__file__).resolve().parents[2]
-    document = yaml.safe_load((repository / "configs/research/csi500_local_smoke.yaml").read_text(encoding="utf-8"))
+    document = yaml.safe_load((repository / "tests/fixtures/configuration/local.yaml").read_text(encoding="utf-8"))
     document["project"]["name"] = "SYNTHETIC_LEGACY_ALIAS_REJECTION"
     document["paths"] = {"data_root": str(tmp_path / "cache"), "results_root": str(tmp_path / "results"),
                          "market_input_root": str(root)}

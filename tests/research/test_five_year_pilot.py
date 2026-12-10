@@ -1,3 +1,4 @@
+SYMBOLS = ('600000.SH', '000001.SZ', '600519.SH', '000002.SZ', '300750.SZ', '688981.SH', '601059.SH', '001289.SZ', '600112.SH', '000961.SZ')
 """SYNTHETIC_TEST_ONLY: offline five-year ingestion and evidence regressions."""
 
 import json
@@ -84,19 +85,19 @@ def synthetic_transport(monkeypatch):
 
 def acquire(root):
     return pilot.acquire_pilot(root, research_end="2021-09-20", akshare_module=SyntheticSDK(),
-                               synthetic_only=True, progress=lambda value: None)
+                               synthetic_only=True, progress=lambda value: None, history_start='2021-03-08', research_start='2021-09-13', symbols=SYMBOLS)
 
 
 def test_frozen_sample_cannot_replace_unavailable_names(tmp_path):
-    frozen = pilot.freeze_pilot(tmp_path, synthetic_only=True)
+    frozen = pilot.freeze_pilot(tmp_path, synthetic_only=True, symbols=SYMBOLS)
     content = (tmp_path / "sample.json").read_bytes()
-    assert frozen["symbols"] == list(pilot.DEFAULT_SYMBOLS)
+    assert frozen["symbols"] == list(SYMBOLS)
     assert {value["identity_status"] for value in frozen["securities"]} == {"UNVERIFIED"}
-    assert pilot.freeze_pilot(tmp_path, synthetic_only=True) == frozen
+    assert pilot.freeze_pilot(tmp_path, synthetic_only=True, symbols=SYMBOLS) == frozen
     with pytest.raises(ValueError, match="pre-frozen"):
-        pilot.freeze_pilot(tmp_path, pilot.DEFAULT_SYMBOLS[:-1], synthetic_only=True)
+        pilot.freeze_pilot(tmp_path, SYMBOLS[:-1], synthetic_only=True)
     with pytest.raises(ValueError, match="pre-frozen"):
-        pilot.freeze_pilot(tmp_path, synthetic_only=False)
+        pilot.freeze_pilot(tmp_path, synthetic_only=False, symbols=SYMBOLS)
     assert (tmp_path / "sample.json").read_bytes() == content
 
 
@@ -108,8 +109,8 @@ def test_partial_pilot_preserves_missing_failed_and_short_history(tmp_path, synt
                                   "formal": "FORMAL_ADMISSION_BLOCKED"}
     root = Path(result["manifest_path"]).parent
     bars = pd.read_parquet(root / "bars.parquet")
-    assert len(bars) == len(DATES) * len(pilot.DEFAULT_SYMBOLS)
-    assert set(bars["symbol"]) == set(pilot.DEFAULT_SYMBOLS)
+    assert len(bars) == len(DATES) * len(SYMBOLS)
+    assert set(bars["symbol"]) == set(SYMBOLS)
     missing = bars.loc[bars["symbol"].eq("000002.SZ") & bars["date"].eq("2021-09-14")].iloc[0]
     assert pd.isna(missing.raw_close) and pd.isna(missing.adj_close)
     assert missing.observation_status == "MISSING_REASON_UNKNOWN"
@@ -218,12 +219,12 @@ def test_cli_freeze_and_invalid_range_do_not_access_network(tmp_path, monkeypatc
         raise AssertionError("network not authorized in freeze or invalid configuration")
 
     monkeypatch.setattr(requests.sessions.Session, "request", no_network)
-    assert pilot.main(["freeze", "--root", str(tmp_path)]) == 0
+    assert pilot.main(["freeze", "--root", str(tmp_path), "--symbols", *SYMBOLS]) == 0
     assert json.loads(capsys.readouterr().out)["pit"] is False
     with pytest.raises(ValueError, match="date range"):
-        pilot.acquire_pilot(tmp_path, research_start="2021-09-20", research_end="2021-09-13")
+        pilot.acquire_pilot(tmp_path, research_start="2021-09-20", research_end="2021-09-13", history_start='2021-03-08', symbols=SYMBOLS)
     with pytest.raises(ValueError, match="zero or one retry"):
-        pilot.acquire_pilot(tmp_path, retry_count=5)
+        pilot.acquire_pilot(tmp_path, retry_count=5, history_start='2021-03-08', research_start='2021-09-13', research_end='2021-09-20', symbols=SYMBOLS)
 
 
 def rebind_local_hashes(result, mutate_manifest=None):
@@ -361,7 +362,7 @@ def test_intraday_calendar_cannot_be_silently_normalized(semantic_snapshot):
 
 
 def test_initial_evidence_corruption_creates_a_blocked_failure_receipt(tmp_path, synthetic_transport):
-    pilot.freeze_pilot(tmp_path, synthetic_only=True)
+    pilot.freeze_pilot(tmp_path, synthetic_only=True, symbols=SYMBOLS)
     sources = tmp_path / "sources"
     sources.mkdir()
     (sources / "0001-broken.bin").write_bytes(b"SYNTHETIC_TEST_ONLY corrupted source")
@@ -409,14 +410,14 @@ def test_explicit_supplier_denial_stops_http_even_with_provider_retry_one(tmp_pa
     calls, mode = synthetic_transport
     mode.update(deny_code="600000", deny_status=http_status)
     result = pilot.acquire_pilot(tmp_path, research_end="2021-09-20", akshare_module=SyntheticSDK(),
-                                  synthetic_only=True, retry_count=1, progress=lambda value: None)
+                                  synthetic_only=True, retry_count=1, progress=lambda value: None, history_start='2021-03-08', research_start='2021-09-13', symbols=SYMBOLS)
     assert len(calls) == 1  # No immediate retry, other security URL, benchmark URL or proxy.
     manifest = pilot.verify_pilot(result["manifest_path"], allow_synthetic=True)
     assert manifest["supplier_access_limit"]["status_code"] == http_status
     root = Path(result["manifest_path"]).parent
     attempts = json.loads((root / "attempts.json").read_text())
     securities = [value for value in attempts if value["symbol"] != "000905.SH"]
-    assert [value["symbol"] for value in securities] == list(pilot.DEFAULT_SYMBOLS)
+    assert [value["symbol"] for value in securities] == list(SYMBOLS)
     assert securities[0]["status"] == "DOWNLOAD_OR_VALIDATION_FAILED"
     assert all(value["status"] == "NOT_ATTEMPTED_ACCESS_LIMIT" for value in securities[1:])
     assert all(value["native_http_responses"] == 0 for value in securities[1:])
@@ -442,7 +443,7 @@ def test_later_supplier_denial_keeps_prior_data_and_reads_local_benchmark_cache(
     result = pilot.acquire_pilot(tmp_path / "pilot", research_end="2021-09-20", akshare_module=SyntheticSDK(),
                                   synthetic_only=True, retry_count=1, benchmark_cache_root=benchmark_cache,
                                   benchmark_evidence_root=benchmark_evidence,
-                                  progress=lambda value: None)
+                                  progress=lambda value: None, history_start='2021-03-08', research_start='2021-09-13', symbols=SYMBOLS)
     assert len(calls) == 9  # Four paired successes, then one preserved denial.
     assert result["statuses"]["data"] == "EXPLORATORY_DATA_AVAILABLE"
     assert result["metrics"]["successful_research_securities"] == 4
@@ -474,7 +475,7 @@ def hold(*args, **kwargs):
     sys.stdin.readline()
     return {}
 pilot._acquire_pilot_locked = hold
-pilot.acquire_pilot(Path(sys.argv[1]))
+pilot.acquire_pilot(Path(sys.argv[1]), history_start='2021-03-08', research_start='2021-09-13', research_end='2021-09-20', symbols=('600000.SH', '000001.SZ', '600519.SH', '000002.SZ', '300750.SZ', '688981.SH', '601059.SH', '001289.SZ', '600112.SH', '000961.SZ'))
 """
     process = subprocess.Popen([sys.executable, "-c", script, str(root), str(ready)],
                                cwd=str(Path(__file__).resolve().parents[2]), stdin=subprocess.PIPE,
@@ -504,7 +505,7 @@ pilot.acquire_pilot(Path(sys.argv[1]))
             process.kill()
             stdout, stderr = process.communicate()
     assert process.returncode == 0, stdout + stderr
-    assert pilot.PILOT_LOCK_SYMBOL not in pilot.DEFAULT_SYMBOLS + ("000905.SH",)
+    assert pilot.PILOT_LOCK_SYMBOL not in SYMBOLS + ("000905.SH",)
     assert not (root / "cache" / (pilot.PILOT_LOCK_SYMBOL + ".metadata.json")).exists()
     second = acquire(root)  # OS ownership released; the next entry resumes safely.
     assert second["manifest_path"] != first["manifest_path"]
@@ -576,7 +577,7 @@ def native_null_snapshot(tmp_path, native_transport):
     """Exercise the real data:null parser; all network/body bytes are mocked."""
     native_transport[1]["stock_null"] = True
     result = pilot.acquire_pilot(tmp_path / "native-null-pilot", research_end="2021-09-20",
-                                  akshare_module=NativeLayoutSDK(), progress=lambda value: None)
+                                  akshare_module=NativeLayoutSDK(), progress=lambda value: None, history_start='2021-03-08', research_start='2021-09-13', symbols=SYMBOLS)
     assert len(native_transport[0]) == 21
     return result
 
@@ -625,7 +626,7 @@ def test_native_data_null_cannot_prove_a_nonempty_cache_after_local_hash_rebindi
 @pytest.fixture
 def native_csi_snapshot(tmp_path, native_transport):
     return pilot.acquire_pilot(tmp_path / "native-csi-layout", research_end="2021-09-20",
-                               akshare_module=NativeLayoutSDK(), progress=lambda value: None)
+                               akshare_module=NativeLayoutSDK(), progress=lambda value: None, history_start='2021-03-08', research_start='2021-09-13', symbols=SYMBOLS)
 
 
 def test_native_csi_layout_binds_dates_prices_units_and_calendar(native_csi_snapshot):
@@ -678,12 +679,12 @@ def test_rehashed_benchmark_cache_and_calendar_must_match_fixed_native_response(
         sessions = pd.DatetimeIndex(benchmark["date"])
         pd.DataFrame({"date": sessions.strftime("%Y-%m-%d")}).to_csv(root / "calendar.csv", index=False)
         old = pd.read_parquet(root / "bars.parquet")
-        frame = pilot.reindex_bars_to_calendar(old[list(pilot.CANONICAL_BAR_COLUMNS)], sessions, pilot.DEFAULT_SYMBOLS)
+        frame = pilot.reindex_bars_to_calendar(old[list(pilot.CANONICAL_BAR_COLUMNS)], sessions, SYMBOLS)
         frame["observation_status"] = frame["raw_close"].map(lambda value: "MISSING_REASON_UNKNOWN" if pd.isna(value) else "OBSERVED_VENDOR_BAR")
         frame["historical_security_state"], frame["hfq_qualification"] = "UNVERIFIED", "HFQ_UNVERIFIED"
         frame["source_version"], frame["calculation_version"] = old["source_version"].iloc[0], pilot.VERSION
         frame.to_parquet(root / "bars.parquet", index=False)
-        coverage, annual = pilot._coverage(frame, sessions, pilot.DEFAULT_SYMBOLS, pd.Timestamp("2021-09-13"), pd.Timestamp("2021-09-20"))
+        coverage, annual = pilot._coverage(frame, sessions, SYMBOLS, pd.Timestamp("2021-09-13"), pd.Timestamp("2021-09-20"))
         (root / "coverage.json").write_text(json.dumps(coverage))
         pd.DataFrame(annual).to_csv(root / "annual_coverage.csv", index=False)
 
@@ -736,7 +737,7 @@ def test_benchmark_cache_without_native_evidence_cannot_supply_calendar(tmp_path
     provider = AKShareProvider(akshare_module=NativeLayoutSDK(), request_interval=0, retry_count=0)
     pilot.ParquetBarCache(cache).update_from_provider(provider, "000905.SH", "2021-03-08", "2021-09-20", is_index=True)
     result = pilot.acquire_pilot(tmp_path / "pilot", research_end="2021-09-20", benchmark_cache_root=cache,
-                                  akshare_module=NativeLayoutSDK(), progress=lambda value: None)
+                                  akshare_module=NativeLayoutSDK(), progress=lambda value: None, history_start='2021-03-08', research_start='2021-09-13', symbols=SYMBOLS)
     report = pilot.verify_pilot(result["manifest_path"], with_verification=True)
     assert result["statuses"]["software"] == "SOFTWARE_SUCCESS"
     assert result["statuses"]["data"] == "EXPLORATORY_DATA_UNAVAILABLE"
@@ -781,7 +782,7 @@ def test_warmup_only_native_benchmark_failure_clears_calendar_after_assignment(t
     """Valid CSI bytes can reconstruct a calendar that has no research sessions."""
     native_transport[1]["index_dates"] = DATES[:2]
     result = pilot.acquire_pilot(tmp_path / "warmup-only", research_end="2021-09-20",
-                                  akshare_module=NativeLayoutSDK(), progress=lambda value: None)
+                                  akshare_module=NativeLayoutSDK(), progress=lambda value: None, history_start='2021-03-08', research_start='2021-09-13', symbols=SYMBOLS)
     root = Path(result["manifest_path"]).parent
     report = pilot.verify_pilot(result["manifest_path"], with_verification=True)
     manifest = report["manifest"]
@@ -811,7 +812,7 @@ def test_later_explicit_run_can_recover_after_stock_access_denial(tmp_path, synt
     calls, mode = synthetic_transport
     mode.update(value="all-valid", deny_code="600000", deny_status=http_status)
     first = pilot.acquire_pilot(tmp_path, research_end="2021-09-20", akshare_module=SyntheticSDK(),
-                                 synthetic_only=True, retry_count=1, progress=lambda value: None)
+                                 synthetic_only=True, retry_count=1, progress=lambda value: None, history_start='2021-03-08', research_start='2021-09-13', symbols=SYMBOLS)
     assert len(calls) == 1
     old_sources = {path.relative_to(tmp_path).as_posix(): path.read_bytes()
                    for path in (tmp_path / "sources").rglob("*") if path.is_file()}
@@ -842,7 +843,7 @@ def test_later_explicit_run_rebuilds_csi_from_latest_success_after_429(tmp_path,
     calls, mode = synthetic_transport
     mode.update(value="all-valid", deny_code="000905", deny_status=429)
     first = pilot.acquire_pilot(tmp_path, research_end="2021-09-20", akshare_module=SyntheticSDK(),
-                                 synthetic_only=True, retry_count=1, progress=lambda value: None)
+                                 synthetic_only=True, retry_count=1, progress=lambda value: None, history_start='2021-03-08', research_start='2021-09-13', symbols=SYMBOLS)
     assert len(calls) == 21  # Twenty stocks, then one CSI denial with no immediate retry.
     first_root = Path(first["manifest_path"]).parent
     old_sources = {path.relative_to(tmp_path).as_posix(): path.read_bytes()

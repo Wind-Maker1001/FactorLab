@@ -13,7 +13,7 @@ from tests.research.test_mc_grid_tail_convergence import settings
 def harness(tmp_path, monkeypatch, *, budget=1.1, models=('gbm', 'moving_block_bootstrap')):
     definition, config, rules = settings()
     row = study.account_metrics(np.full(5, config.initial_price), start=definition['start'],
-        config=config, rules=rules, capacity='0.10', output=tmp_path/'reference')
+        config=config, rules=rules, execution=definition, capacity='0.10', output=tmp_path/'reference')
     definition['models'] = list(models)
     definition['experiment'] |= dict(admission_unit='model_all_seeds', sizes=[8, 16],
         steps=4, resamples=9, budget_seconds=budget)
@@ -105,11 +105,6 @@ def test_nested_stream_prefix_for_every_model(model):
     full = collect(0, 32)
     np.testing.assert_array_equal(collect(0, 16), full[:16])
     np.testing.assert_array_equal(collect(16, 32), full[16:])
-
-
-def test_original_mc05_evidence_remains_frozen():
-    from tests.research.mc05_frozen import verify_frozen
-    verify_frozen(Path(__file__).resolve().parents[2])
 
 
 def test_simulation_cannot_start_before_calibration(tmp_path, monkeypatch):

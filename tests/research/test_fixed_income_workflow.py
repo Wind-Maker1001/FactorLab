@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
-import runpy
+from datetime import date, timedelta
+from math import exp
 
 import pytest
 
@@ -11,9 +12,43 @@ from factorlab.experiments.research_workloads import admission_task
 
 @pytest.fixture
 def prepared(tmp_path):
-    prepare=runpy.run_path(str(Path(__file__).resolve().parents[2]/'tools/research/prepare_fixed_income.py'))['prepare']
-    root=tmp_path/'input'
-    prepare(root,'a'*40)
+    root = tmp_path / 'input'
+    root.mkdir()
+    def save(name, value):
+        (root / name).write_text(json.dumps(value), encoding='utf-8')
+    start, end = date(2052, 1, 1), date(2063, 1, 1)
+    calendar = dict(identity='SYNTHETIC_ALL_DATES', start=start.isoformat(), end=end.isoformat(),
+        business_dates=[(start + timedelta(days=i)).isoformat() for i in range((end-start).days+1)])
+    curve = dict(identity='SYNTHETIC_FLAT_CURVE', as_of='2052-01-01T00:00:00+00:00',
+        built_at='2052-01-01T00:00:00+00:00', source='SYNTHETIC_QUOTES', currency='USD',
+        instruments=['SYNTHETIC_1Y','SYNTHETIC_3Y','SYNTHETIC_10Y'],
+        quote_convention='continuous_zero_decimal_ACT365F', times=[0,1,3,10],
+        discounts=[1,exp(-.035),exp(-.105),exp(-.35)], qualification='CONTROLLED')
+    positions = [dict(bond=dict(identity=identity,currency='USD',face=100,coupon=coupon,
+        frequency=frequency,issue='2052-01-01',maturity=f'{year}-01-01',
+        day_count='ACT/365F' if kind=='zero' else 'ACT/ACT ICMA',kind=kind),quantity=quantity)
+        for identity,year,coupon,frequency,kind,quantity in [
+            ('SYNTHETIC_SHORT',2054,.025,2,'fixed',12),
+            ('SYNTHETIC_MEDIUM',2057,.055,2,'fixed',18),
+            ('SYNTHETIC_ZERO',2060,0,0,'zero',7)]]
+    save('controlled-data.json', dict(calendar=calendar, curve=curve, positions=positions))
+    save('controlled-definition.json', dict(schema_version=1,qualification='CONTROLLED',
+        settlement='2052-03-17', data_identity='SYNTHETIC_FIXED_INCOME',
+        limitations=['Invented inputs, not empirical evidence'], scenarios=[
+            dict(id='parallel-up-100bp',node_shifts=[.01,.01,.01]),
+            dict(id='parallel-down-100bp',node_shifts=[-.01,-.01,-.01]),
+            dict(id='middle-node-up',node_shifts=[0,.0025,0])]))
+    save('qualification-definition.json', dict(schema_version=1,qualification='DATA_LIMITED',
+        settlement=None,scenarios=[],data_identity='SYNTHETIC_UNQUALIFIED',
+        limitations=['Synthetic candidate has no curve or cashflow binding']))
+    save('qualification-data.json', dict(candidates=[dict(source='SYNTHETIC_SOURCE',
+        evidence='synthetic-inventory',status='DATA_LIMITED',detail='No bound curve observations')],
+        missing_requirements=['immutable source/version identity','bond cashflow and curve binding']))
+    tasks = [dict(id=name,entry='fixed_income',parameters={},
+        inputs=dict(definition=name+'-definition.json',data=name+'-data.json'),device='cpu',
+        memory_budget_mb=1024,gpu_memory_limit_mb=None,timeout_seconds=300,
+        outputs=['definition.json','study.json']) for name in ('controlled','qualification')]
+    save('manifest.json',dict(schema_version=1,commit='a'*40,timeout_seconds=900,budget_cu=0,tasks=tasks))
     return root
 
 
@@ -92,7 +127,7 @@ def test_extra_inputs_and_incomplete_calendar_rejected(prepared):
     with pytest.raises(ValueError,match='exactly'):
         validate_inputs(paths|{'extra':paths['data']})
     data=json.loads(paths['data'].read_text())
-    data['calendar']['end']='2025-01-01'
+    data['calendar']['end']='2053-01-01'
     paths['data'].write_text(json.dumps(data))
     with pytest.raises(ValueError,match='coverage'):
         validate_inputs(paths)

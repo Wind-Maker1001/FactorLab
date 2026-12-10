@@ -1,7 +1,5 @@
 """Synthetic execution, causal signals and strict no-fill valuation boundaries."""
 from dataclasses import replace
-import json
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -10,17 +8,21 @@ import pytest
 from factorlab.backtest.execution import AShareExecutionBacktester, ExecutionBacktestConfig, PositionBook
 from factorlab.backtest.fees import FeeSchedule
 from factorlab.errors import ConfigurationError, SchemaError
-from factorlab.strategies.real_shared_portfolio import (
-    InputBlocked, audit_ledger, evaluate, execute, monthly_targets, validate_panel,
-)
+from factorlab.strategies.real_shared_portfolio import InputBlocked, audit_ledger, evaluate, execute, monthly_targets
 
-ROOT = Path(__file__).resolve().parents[2]
 SYMBOLS = ['000001.SZ', '601857.SH']
 
 
 def fixture():
-    config = json.loads((ROOT / 'configs/research/p8-01-shared-portfolio.json').read_text())
-    config['initial_cash'] = 10010
+    config = dict(
+        initial_cash=10010,
+        momentum_lookback=20, momentum_max_holdings=5, momentum_weight_cap=.2,
+        execution_reference_symbol=SYMBOLS[1],
+        bars_sha256='SYNTHETIC_CONSTANT_PRICE_PANEL',
+        return_basis='RAW_PRICE_RETURN_NET_OF_TRADING_COSTS',
+        fees=dict(commission_bps=3, minimum_commission_cny=5, slippage_bps=5,
+                  stamp_duty_bps=10, transfer_fee_bps=0),
+    )
     dates = pd.bdate_range('2016-01-04', periods=25)
     history_dates = pd.bdate_range(end=dates[-1], periods=55)
     history = pd.DataFrame([dict(date=d, symbol=s, raw_open=10., raw_high=10., raw_low=10., raw_close=10.,
@@ -41,7 +43,7 @@ def test_shared_cash_order_lots_fees_and_daily_valuation():
     assert audit['status'] == 'PASSED'
     assert targets.groupby('date').target_weight.sum().eq(1).all()
     assert (result.trades.execution_date > result.trades.signal_date).all()
-    nav, evaluation, metrics = evaluate(result, dates, config, 'equal_weight', source_kind='SYNTHETIC')
+    nav, evaluation, metrics = evaluate(result, dates, dict(config, universe_id='SYNTHETIC_SHARED_UNIVERSE'), 'equal_weight', source_kind='SYNTHETIC')
     assert len(nav) == len(dates)
     assert nav.iloc[0].cash == config['initial_cash']
     assert metrics['market_index_status'] == 'UNAVAILABLE'
@@ -181,11 +183,11 @@ def test_weight_sum_is_rejected_by_existing_engine():
 @pytest.mark.parametrize('artifact', ['nav', 'trades', 'rejections', 'decisions', 'target_comparison'])
 def test_saved_execution_artifact_drift_is_rejected(tmp_path, artifact):
     from factorlab.dataset.identity import file_hash
-    from factorlab.research.cross_sectional_remediation import verify_binding
+    from factorlab.dataset.identity import verify_binding
 
     config, dates, history, reference = fixture()
     result, _, decisions, _ = execute(history, dates, SYMBOLS, reference, 'equal_weight', config)
-    nav, _, metrics = evaluate(result, dates, config, 'equal_weight', source_kind='SYNTHETIC')
+    nav, _, metrics = evaluate(result, dates, dict(config, universe_id='SYNTHETIC_SHARED_UNIVERSE'), 'equal_weight', source_kind='SYNTHETIC')
     frames = dict(nav=nav, trades=result.trades, rejections=result.rejections,
                   decisions=decisions, target_comparison=result.target_comparison)
     for name, frame in frames.items():

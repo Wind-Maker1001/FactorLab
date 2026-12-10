@@ -55,7 +55,7 @@ def test_special_catalog_path_and_connection_release(tmp_path):
 
 
 def test_ledger_uri_special_path_and_query_error_release(tmp_path):
-    from factorlab.research.binance_model_study import ledger_summary
+    from factorlab.trading.strategy_replay import ledger_summary
     path = tmp_path / ('ledger # % 数据.sqlite' if os.name == 'nt' else 'ledger # % ? 数据.sqlite')
     replay = {'fill_confirmations': [], 'order_records': [],
               'equity_curve': [{'time': '2026-01-01T00:00:00Z'}],
@@ -132,7 +132,7 @@ def test_snapshot_quotes_shell_values_and_rejects_tar_escape(tmp_path, monkeypat
     import tarfile
     from pathlib import Path
 
-    source = Path(__file__).parents[1] / 'tools/research/capture_demo_ro_snapshot.py'
+    source = Path(__file__).parents[1] / 'tools/capture_demo_ro_snapshot.py'
     spec = importlib.util.spec_from_file_location('snapshot_capture_test', source)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

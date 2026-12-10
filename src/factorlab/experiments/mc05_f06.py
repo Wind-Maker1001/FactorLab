@@ -26,10 +26,8 @@ AUXILIARY = ('ever_inventory', 'terminal_exposure', 'efficiency_ratio',
              'price_return', 'largest_down_return')
 
 
-def load_definition(path, root):
-    study = json.loads(Path(path).read_text(encoding='utf-8'))
-    definition = json.loads((Path(root) / study['frozen_definition']).read_text(encoding='utf-8'))
-    definition.update(study)
+def load_definition(path):
+    definition = json.loads(Path(path).read_text(encoding='utf-8'))
     if definition['protocol'] != PROTOCOL:
         raise ValueError('unsupported research protocol')
     seeds, sizes = definition['seeds'], definition['sizes']
@@ -55,7 +53,7 @@ def load_definition(path, root):
 def batch_configuration(definition):
     return BatchGridConfig(GridConfig(**definition['grid']),
         GridRules(**{k: Decimal(v) for k, v in definition['rules'].items()}),
-        capital=Decimal(str(definition['grid']['initial_cash'])),
+        capital=Decimal(str(definition['capital'])),
         fee_rate=Decimal(definition['costs']['fee_rate']),
         slippage=Decimal(definition['costs']['slippage']),
         capacity=Decimal(definition['capacity']))

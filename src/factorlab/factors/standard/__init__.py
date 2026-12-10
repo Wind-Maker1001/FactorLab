@@ -215,3 +215,16 @@ def compute(panel: pd.DataFrame, names: Sequence[str] | None = None, *, preset: 
             for name, node in zip(selected, nodes): output.loc[group.index, name] = _evaluate(node, group, cache).to_numpy()
     output.index = panel.index
     return output
+
+
+def feature_subset(preset, fields):
+    return [d.name for d in catalog(preset) if set(d.input_fields) <= set(fields)]
+
+
+def partition_compute(panel, names, *, preset, symbols_per_partition):
+    parts = []
+    symbols = sorted(panel.symbol.unique())
+    for offset in range(0, len(symbols), symbols_per_partition):
+        part = panel.loc[panel.symbol.isin(symbols[offset:offset + symbols_per_partition])]
+        parts.append(compute(part, names, preset=preset))
+    return pd.concat(parts).reindex(panel.index)

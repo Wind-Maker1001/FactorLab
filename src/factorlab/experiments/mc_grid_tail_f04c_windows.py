@@ -1,23 +1,12 @@
-"""Predeclared windows and initial-order screening; no account execution."""
-from datetime import datetime, timedelta, timezone
+"""Initial-order lifetime screening against caller-provided bars and rules."""
+from datetime import datetime
 from decimal import Decimal
 
 from factorlab.strategies.grid_execution import GridAccount, GridExecution
 
 
-WEEK = timedelta(days=7)
-FIRST = datetime(2026, 5, 15, tzinfo=timezone.utc)
 
 
-def candidate_windows():
-    windows = []
-    for index in range(11):
-        start = FIRST + index * WEEK
-        windows.append(dict(id=f'I{index + 1}' if index < 3 else f'C{index - 2}',
-            sample='INDEPENDENT_HISTORICAL_WINDOW' if index < 3
-                   else 'CONDITIONALLY_SELECTED_EXECUTION_CASE',
-            start=start.isoformat(), end_exclusive=(start + WEEK).isoformat()))
-    return windows
 
 
 def screen_initial_orders(hourly, settings):

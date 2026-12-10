@@ -163,7 +163,7 @@ def test_invalid_reference_calendar_refused(tmp_path, dates):
 
 
 def test_cli_audit_only_and_convert(source, tmp_path, capsys):
-    args = ["--vipdoc-root", str(source[0]), "--report-root", str(tmp_path / "report")]
+    args = ["--start", "2020-01-02", "--end", "2026-10-09", "--research-start", "2021-09-13", "--research-end", "2026-09-11", "--vipdoc-root", str(source[0]), "--report-root", str(tmp_path / "report")]
     assert main(args + ["--run-id", "audit-only"]) == 0
     assert main(args + ["--convert", "--staging-root", str(tmp_path / "staging"), "--run-id", "converted"]) == 0
     assert "正式研究合格：False" in capsys.readouterr().out

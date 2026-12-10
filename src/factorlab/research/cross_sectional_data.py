@@ -144,7 +144,6 @@ def load_public_panel(root, version=None, *, preparation=None, symbols=None):
             bars[symbol] = frame
             events = events.rename(columns={'funding_time': 'timestamp', 'funding_rate': 'rate', 'mark_price': 'mark'})
             events['timestamp'] = pd.to_datetime(events.timestamp, utc=True)
-            from .multi_mechanism import funding_events
             events = funding_events(events)
             events[['rate', 'mark']] = events[['rate', 'mark']].astype(float)
             funding[symbol] = events
@@ -185,7 +184,6 @@ def settled_funding(panel, index):
     known, cumulative = {}, {}
     decisions = pd.DatetimeIndex(index) + pd.Timedelta(hours=1)
     for symbol, events in panel.funding.items():
-        from .multi_mechanism import signal_funding_events
         events = signal_funding_events(events)
         timestamps = pd.DatetimeIndex(events.timestamp)
         locations = timestamps.searchsorted(decisions, side='left') - 1
@@ -197,3 +195,41 @@ def settled_funding(panel, index):
         sums[available] = np.cumsum(rates)[locations[available]]
         known[symbol], cumulative[symbol] = values, sums
     return (pd.DataFrame(known, index=index), pd.DataFrame(cumulative, index=index))
+
+
+def funding_events(frame):
+    """Validate observed event identities without assigning missing source types."""
+    from factorlab.integrations.binance.market import _decimal
+
+    frame = frame.copy()
+    frame['timestamp'] = pd.to_datetime(frame['timestamp'], utc=True)
+    if 'rate_type' not in frame:
+        frame['rate_type'] = pd.Series(pd.NA, index=frame.index, dtype='string')
+    if (~frame.rate_type.isna() & ~frame.rate_type.isin(['Regular', 'Special'])).any():
+        raise ValueError('unknown funding source rate_type')
+    if frame.duplicated(['timestamp', 'rate_type']).any():
+        raise ValueError('duplicate funding event identity')
+    for value in frame['rate']:
+        _decimal(str(value))
+    return frame.sort_values('timestamp', kind='stable')
+
+
+def signal_funding_events(frame):
+    frame = funding_events(frame)
+    if frame.timestamp.duplicated().any():
+        # TODO: bind vendor Regular/Special settlement economics before aggregation.
+        raise ValueError('same-time funding signal aggregation requires vendor economic contract')
+    return frame
+
+
+def load_panel(path, definition):
+    with np.load(path, allow_pickle=False) as data:
+        dates = pd.to_datetime(data['timestamps'], utc=True)
+        bars, funding = {}, {}
+        for symbol in definition['symbols']:
+            bars[symbol] = pd.DataFrame(data[f'bars_{symbol}'], index=dates,
+                columns=['open', 'high', 'low', 'close', 'volume'])
+            values = data[f'funding_{symbol}']
+            funding[symbol] = pd.DataFrame({'timestamp':pd.to_datetime(values[:, 0].astype('int64'), unit='ms', utc=True),
+                'rate':values[:, 1], 'mark':values[:, 2]})
+    return bars, funding

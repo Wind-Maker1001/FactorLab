@@ -226,7 +226,7 @@ def run_refetch(config: ResearchConfig, *, deadline_seconds: float = 120.0) -> D
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--config", default="configs/research/csi500_5y.yaml")
+    parser.add_argument("--config", required=True)
     parser.add_argument("--deadline-seconds", type=float, default=120.0)
     parser.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--destination", help=argparse.SUPPRESS)

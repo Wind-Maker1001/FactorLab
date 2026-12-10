@@ -41,7 +41,7 @@ PARAMETERS = {
     'benchmark': {'benchmark', 'first_seed_only', 'statistics', 'workers'},
     'multi_mechanism': {'stage', 'workers', 'output_level'},
     'factor_research': {'stage', 'output_level'},
-    'alpha_discovery': {'stage', 'candidate', 'case', 'window', 'output_level'},
+    'alpha_discovery': {'stage', 'candidate', 'case', 'window', 'output_level', 'source_names'},
     'strategy_replay': {'output_level'},
     'tier2_mc': {'paths', 'steps', 'seed', 'workers', 'model', 'block_size', 'output_level'},
 }
@@ -194,6 +194,24 @@ def validate_manifest(manifest, root=None):
         if task['entry'] == 'alpha_discovery' and params.get('stage') not in ALPHA_STAGES:
             raise ManifestError('Unregistered Alpha discovery stage', path=base + '/parameters/stage',
                                 context={'allowed': list(ALPHA_STAGES)})
+        if task['entry'] == 'alpha_discovery':
+            source_path = base + '/parameters/source_names'
+            if params['stage'] == 'freeze' and 'source_names' not in params:
+                raise ManifestError('Alpha freeze requires source_names', path=source_path, code='MISSING_PARAMETER')
+            if 'source_names' in params:
+                names = params['source_names']
+                if (not isinstance(names, list) or not names
+                        or any(not isinstance(name, str) for name in names)
+                        or len(set(names)) != len(names)):
+                    raise ManifestError('source_names must be a nonempty unique list of source paths', path=source_path)
+                from importlib.resources import files
+                for source_index, name in enumerate(names):
+                    item_path = source_path + '/' + str(source_index)
+                    source = at(item_path, relative_path, name)
+                    if source.parts[0] != 'factorlab' or source.suffix != '.py':
+                        raise ManifestError('Source paths must identify factorlab Python sources', path=item_path)
+                    if not files('factorlab').joinpath(*source.parts[1:]).is_file():
+                        raise ManifestError('Declared package source does not exist', path=item_path)
         if task['entry'] in {'strategy_replay', 'tier2_mc'}:
             from factorlab.experiments.research_contracts import validate_strategy_parameters
             at(base + '/parameters', validate_strategy_parameters, task['entry'], params)

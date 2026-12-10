@@ -77,14 +77,14 @@ def verify_original_quintiles(daily, spread, original):
     )
 
 
-def run(manifest, private_run, publication, output_root):
+def run(manifest, private_run, publication, output_root, *, expected):
     from .report import write_report
 
     code = {"verification_complete": False}
     try:
-        code = code_evidence()
+        code = code_evidence(expected)
         frame, panel, regimes, dates, evidence, original = load_frozen(
-            manifest, private_run, publication
+            manifest, private_run, publication, expected=expected
         )
         descriptors, inference, state_means, comparisons = infer_panel(
             panel, regimes, FACTOR_NAMES
@@ -105,7 +105,7 @@ def run(manifest, private_run, publication, output_root):
             "required frozen private input or statistical contract failed: " + str(exc)
         ]
         destination, exists = audit_destination(
-            output_root, dict(**evidence, reasons=reasons), code
+            output_root, dict(**evidence, reasons=reasons), code, expected=expected
         )
         if not exists:
             (destination / "report.md").write_text(
@@ -113,12 +113,12 @@ def run(manifest, private_run, publication, output_root):
                 + " · ".join(MARKERS)
                 + "\n\n"
                 + "\n".join(reasons)
-                + "\n\n必要输入：冻结manifest及全部源哈希、50股RAW/HFQ/基准/实际日历/名单；v2私有运行及证券级因子标签；对应公开v2收据及每日IC/覆盖/分位；精确冻结计算代码。不得重下载或合成补齐。\n",
+                + "\n\n必要输入：调用者独立声明的manifest及全部源哈希、RAW/HFQ/基准/实际日历/名单；v2私有运行及证券级因子标签；对应公开v2收据及每日IC/覆盖/分位；精确冻结计算代码。不得重下载或合成补齐。\n",
                 encoding="utf-8",
             )
             write_receipt(destination, "BLOCKED", evidence, code, reasons)
         return "BLOCKED", destination
-    destination, exists = audit_destination(output_root, evidence, code)
+    destination, exists = audit_destination(output_root, evidence, code, expected=expected)
     if not exists:
         tables = {
             "daily_input_audit.csv": dates,
@@ -135,7 +135,7 @@ def run(manifest, private_run, publication, output_root):
         write_report(destination, tables, evidence, panel, regimes)
         membership.to_csv(destination / "private_quintile_membership.csv", index=False)
         write_receipt(destination, "SUCCESS", evidence, code, [])
-    verify_audit(destination / "receipt.json")
+    verify_audit(destination / "receipt.json", expected=expected)
     return "SUCCESS", destination
 
 
@@ -155,6 +155,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(
         description="EXPLORATORY statistical audit; frozen inputs only; NO LIVE MONEY"
     )
+    parser.add_argument("--expected", required=True, type=Path)
     parser.add_argument("--manifest", type=Path)
     parser.add_argument("--private-run", type=Path)
     parser.add_argument("--publication", type=Path)
@@ -163,17 +164,18 @@ def main(argv=None):
     parser.add_argument("--verify", type=Path)
     parser.add_argument("--public", action="store_true")
     args = parser.parse_args(argv)
+    expected = json.loads(args.expected.read_text(encoding="utf-8"))
     if args.verify:
-        receipt = verify_audit(args.verify, public=args.public)
+        receipt = verify_audit(args.verify, public=args.public, expected=expected)
         print(json.dumps(dict(verified=True, status=receipt["status"])))
         return 0
     if not all((args.manifest, args.private_run, args.publication)):
         parser.error("--manifest, --private-run and --publication required")
     status, destination = run(
-        args.manifest, args.private_run, args.publication, args.output
+        args.manifest, args.private_run, args.publication, args.output, expected=expected
     )
     if args.publish_to:
-        publish_audit(destination, args.publish_to)
+        publish_audit(destination, args.publish_to, expected=expected)
     print(
         json.dumps(
             dict(

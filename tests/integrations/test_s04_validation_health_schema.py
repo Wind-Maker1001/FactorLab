@@ -1,20 +1,20 @@
 """Acceptance planning consumes the account health's real funds schema."""
 from copy import deepcopy
 from decimal import Decimal as D
-import ast
-import json
 
 import pytest
 
-from test_s04_validation_budget import ROOT, RULES, validation
+from test_s04_validation_budget import RULES, validation
 
 
 @pytest.fixture
 def official_health():
-    evidence = json.loads((ROOT / 'docs/validation/p8-s04/official-demo-acceptance.json').read_text(encoding='utf-8'))
-    health = deepcopy(evidence['before']['health'])
-    health['global_budget']['remaining_posts'] = 2
-    return health
+    return dict(
+        global_budget=dict(state='RUNNING', remaining_posts=2, remaining_notional='80',
+                           opening_equity='230', max_loss='2'),
+        campaign=dict(remaining_posts=4), account_recovered=True, unknown_count=0,
+        open_orders=[], positions=[], nav_usdt='230',
+        equity=dict(walletBalance='230', unrealizedProfit='0', availableBalance='230'))
 
 
 def test_real_health_schema_admits_fully_reserved_pair(official_health):
@@ -34,8 +34,8 @@ def test_real_schema_never_spends_last_post(official_health, posts):
 
 
 def test_real_nav_loss_blocks_entry(official_health):
-    official_health['equity'].update(walletBalance='4998', unrealizedProfit='0', availableBalance='4998')
-    official_health['nav_usdt'] = '4998'
+    official_health['equity'].update(walletBalance='228', unrealizedProfit='0', availableBalance='228')
+    official_health['nav_usdt'] = '228'
     assert validation.acceptance_plan(official_health, RULES, dict(askPrice='150'))['mode'] == 'ZERO_POST_SWITCH_ONLY'
 
 
@@ -76,24 +76,3 @@ def test_tick_quantity_and_total_notional_still_constrain_real_schema(official_h
     assert validation.acceptance_plan(official_health, rules, dict(askPrice='150'))['mode'] == 'ZERO_POST_SWITCH_ONLY'
     official_health['global_budget']['remaining_notional'] = '7'
     assert validation.acceptance_plan(official_health, RULES, dict(askPrice='150'))['mode'] == 'ZERO_POST_SWITCH_ONLY'
-
-
-def test_hold_phases_have_accurate_evidence_and_no_order_claims():
-    source = (ROOT / 'tools/validate_p8_s04_demo.py').read_text(encoding='utf-8')
-    tree = ast.parse(source)
-    phases = {}
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == 'dict':
-            fields = {kw.arg: kw.value for kw in node.keywords}
-            name = fields.get('name')
-            if isinstance(name, ast.Constant) and str(name.value).startswith(('phase2_', 'phase3_')):
-                phases[name.value] = fields
-    hold = phases['phase2_hold_hot_switch_and_restart_recovery']
-    fault = phases['phase3_hot_switch_and_automatic_fault_rollback']
-    assert ast.literal_eval(hold['active_order_restart_verified']) is False
-    assert ast.literal_eval(fault['cancellation_verified']) is False
-    assert 'zero_post_verified' in hold and 'zero_post_verified' in fault
-    assert 'resting_order_before_restart' not in hold
-    assert 'a2-resting-buy' not in source
-    assert "'a2-hold'" in source
-    assert "real_fill_verified=False" in source

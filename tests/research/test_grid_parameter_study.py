@@ -6,10 +6,19 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from factorlab.experiments.grid_parameter_study import (
-    METRICS, calibration_prefix, nondominated, paired, passive_paths, reduce_paths, stream_seed, summarize,
-)
+from factorlab.research.grid_simulation.scan import METRICS, paired, passive_paths, reduce_paths, summarize
+from factorlab.experiments.grid_parameter_study import calibration_prefix, nondominated, stream_seed
 from factorlab.research.grid_simulation import COLUMNS
+
+
+def synthetic_base():
+    from decimal import Decimal
+    from factorlab.research.grid_simulation import BatchGridConfig
+    from tests.research.test_mc_grid_tail_convergence import settings
+    definition, config, rules = settings()
+    return BatchGridConfig(config, rules, capital=Decimal(str(definition['capital'])),
+        fee_rate=Decimal(definition['costs']['fee_rate']),
+        slippage=Decimal(definition['costs']['slippage']), capacity=Decimal(definition['capacity']))
 
 
 def test_trace_reduction_uses_executed_fill_units_and_initial_observation():
@@ -71,7 +80,10 @@ def test_calibration_prefix_does_not_fit_validation_returns():
 
 
 def test_stage_model_replicate_seed_intervals_do_not_overlap():
-    settings = json.loads((Path(__file__).parents[2] / 'configs/research/mc_grid_opt_01.json').read_text())
+    settings = dict(models=['gbm', 'moving_block_bootstrap', 'regime_historical', 'jump_down'],
+        random_domains=dict(A=100000000, B=500000000, C=1000000000, D=2000000000),
+        model_stride=10000000, replicate_stride=1000000, batch_size=128,
+        **{stage: dict(paths=100000) for stage in 'ABCD'})
     seeds = [stream_seed(settings, stage, model, replicate)
              for stage in 'ABCD' for model in settings['models'] for replicate in range(5)]
     assert len(set(seeds)) == len(seeds)
@@ -80,10 +92,9 @@ def test_stage_model_replicate_seed_intervals_do_not_overlap():
 
 
 def test_trace_without_fill_collection_preserves_economics():
-    from factorlab.experiments.grid_parameter_space import load_base
     from factorlab.research.grid_simulation import simulate
-    base = load_base(Path(__file__).parents[2] / 'configs/mc05_grid_tail.json')
-    prices = np.array([[204.34, 180., 190., 180., 200.]])
+    base = synthetic_base()
+    prices = np.array([[200., 180., 190., 180., 200.]])
     full = simulate(prices, base, backend='cpu', trace=True)
     compact = simulate(prices, base, backend='cpu', trace=True, collect_fills=False)
     assert compact.fills is None
@@ -93,7 +104,7 @@ def test_trace_without_fill_collection_preserves_economics():
 
 @pytest.mark.parametrize('level', ['summary'])
 def test_output_levels_reuse_exact_scan_artifacts(tmp_path, monkeypatch, level):
-    from factorlab.experiments import grid_parameter_study as study
+    from factorlab.research.grid_simulation import scan as study
     values = np.arange(48, dtype=float).reshape(4, 12) / 100
     monkeypatch.setattr(study, 'evaluate_prices',
         lambda prices, config, **kwargs: (values.copy(), values / 2, values / 3))
@@ -117,7 +128,7 @@ def test_output_levels_reuse_exact_scan_artifacts(tmp_path, monkeypatch, level):
 
 @pytest.mark.parametrize('level', ['', 'compact', True, 1, []])
 def test_invalid_output_level_fails_before_scan_materialization(tmp_path, level):
-    from factorlab.experiments.grid_parameter_study import run_scan
+    from factorlab.research.grid_simulation.scan import run_scan
     with pytest.raises(ValueError, match='output_level'):
         run_scan(tmp_path, configs=[('baseline', None)], price_batches=[],
                  paths=4, batch_size=4, output_level=level)
@@ -126,7 +137,7 @@ def test_invalid_output_level_fails_before_scan_materialization(tmp_path, level)
 
 @pytest.mark.parametrize('level', ['standard', 'full'])
 def test_unavailable_grid_output_levels_fail_before_materialization(tmp_path, level):
-    from factorlab.experiments.grid_parameter_study import run_scan
+    from factorlab.research.grid_simulation.scan import run_scan
     with pytest.raises(ValueError, match='existing grid scan supports summary only'):
         run_scan(tmp_path, configs=[('baseline', None)], price_batches=[],
                  paths=4, batch_size=4, output_level=level)
@@ -134,10 +145,9 @@ def test_unavailable_grid_output_levels_fail_before_materialization(tmp_path, le
 
 
 def test_fixed_limit_control_matches_existing_r06_execution():
-    from factorlab.experiments.grid_parameter_space import load_base
-    from factorlab.experiments.grid_exposure_benchmark import simulate, stats
-    base = load_base(Path(__file__).parents[2] / 'configs/mc05_grid_tail.json')
-    prices = np.array([[204.34, 210., 200., 220., 180.]])
+    from tests.research.grid_control_fixture import simulate, stats
+    base = synthetic_base()
+    prices = np.array([[200., 210., 200., 220., 180.]])
     bars = [{'time': f'2026-11-15T0{i}:00:00Z', 'close': price, 'volume': 10}
             for i, price in enumerate(prices[0])]
     nav, fills = simulate(bars, quantity='.1')

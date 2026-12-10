@@ -120,7 +120,7 @@ bind the new implementation. The original selection remains
 
 ## Funding-carry prospective observation
 
-[P15-R01](research/p15-r01-funding-carry.md) uses the versioned public-data collector and original shared-account engine. Its isolated daily `run_funding_carry.py tick` binds immutable input vintages, reconstructs a fixed-inception non-liquidating account and its dynamic benchmarks, and evaluates complete UTC days. Candidate consideration requires at least 120 genuinely new days; historical reuse and warmup do not contribute to that count.
+[P15-R01](https://github.com/Wind-Maker1001/FactorLab/blob/32ec677f6ae02249ab8a3a2ae6121451b9a33d6b/docs/research/p15-r01-funding-carry.md) uses the versioned public-data collector and original shared-account engine. Its isolated daily `run_funding_carry.py tick` binds immutable input vintages, reconstructs a fixed-inception non-liquidating account and its dynamic benchmarks, and evaluates complete UTC days. Candidate consideration requires at least 120 genuinely new days; historical reuse and warmup do not contribute to that count.
 
 ## Research output retention
 
@@ -177,12 +177,12 @@ From the checkout, with the existing research dependencies installed:
 python -I examples/research_workflow.py --output '<NEW_PRIVATE_ABSOLUTE_DIRECTORY>'
 ```
 
-This generates synthetic observations for two securities, prepares the existing D01 input contract, executes a custom daily strategy twice and a six-strategy independent-account study, compares compatible runs, verifies identities, and replays both engines. `example-receipt.json` lists the outcomes. Each execution has its own `REPORT.md`, typed evaluation JSON, signals, NAV, trades, rejections, and artifact SHA256 receipts. Generated weekdays are not a certified exchange calendar; every run remains `SYNTHETIC`.
+The example declares its synthetic fees and six strategy parameter sets locally; it needs no historical research configuration or FactorLab-Research installation. It generates synthetic observations for two securities, prepares the existing D01 input contract, executes a custom daily strategy twice and a six-strategy independent-account study, compares compatible runs, verifies identities, and replays both engines. `example-receipt.json` lists the outcomes. Each execution has its own `REPORT.md`, typed evaluation JSON, signals, NAV, trades, rejections, and artifact SHA256 receipts. Generated weekdays are not a certified exchange calendar; every run remains `SYNTHETIC`.
 
 ## Three separate kinds of input
 
 1. **Data preparation configuration** belongs to the existing data-preparation tools. D01 pins its upstream manifest, snapshot, preparation config and quality report. The workflow consumes that contract, not a new data format.
-2. **Portable research specification** binds `schema_version`, task, logical data ID and manifest SHA256, provenance category, parameters, windows, fees, fixed execution constraints, and research/admission boundary. Examples: [`p7-01-custom-daily.json`](../configs/research/p7-01-custom-daily.json) and [`p7-01-multisecurity.json`](../configs/research/p7-01-multisecurity.json). They reference the existing private D01 manifest; using them requires its exact original bytes.
+2. **Portable research specification** binds `schema_version`, task, logical data ID and manifest SHA256, provenance category, parameters, windows, fees, fixed execution constraints, and research/admission boundary. The runnable example writes `custom.json` and `multi.json`, bound to its freshly prepared synthetic D01 manifest.
 3. **Runtime binding** supplies this machine's absolute local paths. It is saved as an artifact, but is not the portable data identity. Output/store paths are CLI arguments. Relocating identical inputs does not change their research identity.
 
 A custom runtime JSON has exactly:
@@ -235,7 +235,7 @@ CLI exit code is 0 for a completed operation and 2 for rejected/unsuccessful ope
 
 ## Real hourly data and shared market features
 
-The Binance observed-history route remains separate from the D01 daily workflow above. Select an immutable version from an external research data store; do not substitute it into a historical frozen contract. Recovery and coverage evidence are recorded in [the data inventory](data/DATA_ASSET_INVENTORY.md).
+The Binance observed-history route remains separate from the D01 daily workflow above. Select an immutable version from an external research data store; do not substitute it into a historical frozen contract. Recovery and coverage evidence are recorded in [the data inventory](https://github.com/Wind-Maker1001/FactorLab/blob/32ec677f6ae02249ab8a3a2ae6121451b9a33d6b/docs/data/DATA_ASSET_INVENTORY.md).
 
 ```sh
 python -I tools/research/update_research_data.py update --root '<EXTERNAL_STORE>' --collect --symbols BTCUSDT ETHUSDT --start 2025-01-01T00:00:00Z --end 2025-02-02T00:00:00Z
@@ -271,7 +271,7 @@ Cache entries bind the dataset version, semantic source/calendar/frequency conte
 
 A session fingerprints its consumed panel once and shares rolling dependencies. Persistent hits validate only the artifacts read; there is no additional whole-warehouse integrity sweep. Entries and data generations are immutable. Retain data versions referenced by experiments; cache retention is explicit at experiment/cache-root granularity rather than automatic deletion of potentially referenced generations.
 
-For measured comparisons, use `tools/research/benchmark_research_feature_cache.py` with explicit `--version`, optional `--parent-version`, new external `--cache`/`--output` roots and a `--shared-load` description. Its cold/hot/fresh-process, single/shared-candidate and full/incremental comparisons include loading, alignment, identity preparation and cache I/O. Exact comparisons apply to same-input full/hot output; bounded-overlap incremental calculations use `rtol=1e-10`, `atol=1e-12`. Network acquisition is reported separately from offline factor timing. Tiny panels can cost less to compute than to deserialize; cache-hit counts alone are not a speedup claim.
+The historical measured comparisons are reproducible from the original FactorLab checkout `3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82` with authorized inputs; the benchmark source is preserved in FactorLab-Research at `archives/engineering/research_workflows/snapshot/tools/research/benchmark_research_feature_cache.py` (preservation commit `857fcc77b802df1a534e4d461597c793c5324c43`). In that checkout, use `tools/research/benchmark_research_feature_cache.py` with explicit `--version`, optional `--parent-version`, new external `--cache`/`--output` roots and a `--shared-load` description. Its cold/hot/fresh-process, single/shared-candidate and full/incremental comparisons include loading, alignment, identity preparation and cache I/O. Exact comparisons apply to same-input full/hot output; bounded-overlap incremental calculations use `rtol=1e-10`, `atol=1e-12`. Network acquisition is reported separately from offline factor timing. Tiny panels can cost less to compute than to deserialize; cache-hit counts alone are not a speedup claim.
 
 Alpaca research continues to use `MarketDataService.history/query/prepare_history` and `MarketCache.update`, with explicit instrument mapping, feed, adjustment and calendar identities. Raw updates revalidate the configured tail; adjusted histories require full-window refresh. Do not relabel single-exchange IEX volume as consolidated market volume or acquisition timestamps as verified historical knowledge times.
 

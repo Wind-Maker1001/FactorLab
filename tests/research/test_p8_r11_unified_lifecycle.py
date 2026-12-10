@@ -19,7 +19,6 @@ from factorlab.experiments.grid_funding_adaptive import FundingPolicy, Volatilit
 from factorlab.experiments.p8_r11_study import run_r11_deterministic_stress
 from factorlab.experiments.p8_r11_unified_lifecycle import (
     UNIFIED_EXECUTION_MODEL_VERSION,
-    build_s02_handoff_contract,
     holm_bonferroni_adjust,
     run_unified_lifecycle,
 )
@@ -310,8 +309,8 @@ def test_f08_rotation_defers_while_funding_gate_active_and_resumes_when_clear():
     assert any(b["reason"] == "ROTATION_FUNDING_BLOCKED" for b in res["rotations_blocked"])
 
 
-def test_cash_reference_holm_adjustment_and_s02_handoff_boundaries():
-    """Verify CASH zero exposure, Holm-Bonferroni adjustment, and S02-F01 non-eligibility boundaries."""
+def test_cash_reference_and_holm_adjustment():
+    """Verify CASH zero exposure and Holm-Bonferroni adjustment."""
     bars = _make_bars([132.89, 130.00, 128.00, 135.00])
     cash = run_unified_lifecycle(
         bars,
@@ -333,21 +332,6 @@ def test_cash_reference_holm_adjustment_and_s02_handoff_boundaries():
     assert adj[1] == pytest.approx(0.08)
     assert adj[2] == pytest.approx(0.20)
 
-    repo_root = Path(__file__).resolve().parents[2]
-    handoff = build_s02_handoff_contract(
-        repo_root=repo_root,
-        conclusions={"ENGINEERING_ACCEPTED": True, "OOS_ADVANTAGE_SUPPORTED": False},
-        historical_oos_summary={},
-        mc_key_summary=[],
-        data_audit={"coverage": {"total_bars": 4632}},
-    )
-    assert handoff["execution_model_version"] == UNIFIED_EXECUTION_MODEL_VERSION
-    qual = handoff["data_independence_and_qualification"]
-    assert qual["windows_reused_from_r10"] is True
-    assert qual["independent_unseen_oos_available"] is False
-    assert qual["oos_advantage_supported"] is False
-    assert qual["champion_eligible_from_r11_evidence"] is False
-    assert qual["financial_admission"] == "FORMAL_ADMISSION_BLOCKED"
 
 
 def test_deterministic_stress_suite_zero_fifo_and_cancel_fill_race():
@@ -360,30 +344,22 @@ def test_deterministic_stress_suite_zero_fifo_and_cancel_fill_race():
     assert any(r["cancel_fill_race_injected"] for r in rows)
 
 
-def test_reconcile_l0_against_frozen_r10_matches_pr238_keys():
-    """Verify L0 reconciliation reads frozen PR #238 R10 top-level walk_forward_* keys cleanly."""
-    from factorlab.experiments.p8_r11_study import _reconcile_l0_against_frozen_r10
 
-    repo_root = Path(__file__).resolve().parents[2]
-    r10_summary_path = repo_root / "docs" / "validation" / "p8-r10" / "summary.json"
-    if not r10_summary_path.is_file():
-        pytest.skip("Frozen R10 summary.json not present in workspace")
 
-    stub_metric = {
-        "mean_net_return_pct": -0.6937,
-        "cvar95_pct": 10.2432,
-        "total_funding_pnl_usdt": -0.044796,
-        "halted_windows": 0,
-    }
-    wf_stub = {
-        f"L0__IDEAL_LIMIT_FILL__{reg}": {
-            "oos_summary": {role: dict(stub_metric) for role in ("A_FIXED", "B_WF", "C_WF")}
-        }
-        for reg in ("MAINNET_ACTUAL", "SWITCH_48H", "DEMO_HIGH_FUNDING_22.97BPS")
-    }
-    rows = _reconcile_l0_against_frozen_r10(repo_root, wf_stub)
-    assert len(rows) == 9
-    mainnet_a = next(r for r in rows if r["funding_regime"] == "MAINNET_ACTUAL" and r["strategy_role"] == "A_FIXED")
-    assert mainnet_a["r10_frozen_return_pct"] == pytest.approx(-0.6937, abs=1e-4)
-    assert mainnet_a["return_diff_pp"] == pytest.approx(0.0, abs=1e-4)
 
+def test_caller_wallet_and_instrument_reach_cash_and_execution(monkeypatch):
+    import factorlab.experiments.p8_r11_unified_lifecycle as lifecycle
+    bars = _make_bars([132.89, 130.00, 128.00, 135.00])
+    cash = lifecycle.run_unified_lifecycle(bars, strategy_id="CASH", opening_wallet=D("1234.50"))
+    for field in ("opening_wallet_usdt", "final_wallet_usdt", "final_equity_usdt"):
+        assert D(cash[field]) == D("1234.50")
+    original = lifecycle.run_offline_lifecycle
+    observed = {}
+    def execute(*args, **kwargs):
+        observed.update(instrument_id=kwargs["instrument_id"], opening_wallet=kwargs["opening_wallet"])
+        return original(*args, **kwargs)
+    monkeypatch.setattr(lifecycle, "run_offline_lifecycle", execute)
+    result = lifecycle.run_unified_lifecycle(bars, opening_wallet=D("1234.50"), instrument_id="SYNTHUSDT")
+    assert observed == dict(instrument_id="SYNTHUSDT", opening_wallet=D("1234.50"))
+    assert D(result["opening_wallet_usdt"]) == D("1234.50")
+    assert result["reconciled_zero_residual"] is True

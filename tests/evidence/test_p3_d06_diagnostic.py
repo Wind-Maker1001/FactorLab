@@ -6,10 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-spec = importlib.util.spec_from_file_location('p3d06', Path(__file__).parents[2] / 'tools/data/audit_p3_d06.py')
-audit = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(audit)
-
+from factorlab.diagnostics import research_coverage as audit
 
 def test_missing_key_is_not_a_present_null_or_identity_successor():
     members = pd.DataFrame({'date': pd.to_datetime(['2025-01-02'] * 2), 'symbol': ['300114.SZ', 'A']})

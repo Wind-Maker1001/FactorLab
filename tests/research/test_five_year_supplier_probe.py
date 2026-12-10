@@ -6,9 +6,9 @@ import pandas as pd
 import pytest
 import requests
 
-from examples.research.five_year_supplier_probe import response_rows
-from examples.research.summarize_five_year_pilot import coverage_table, verified_benchmark_provenance
-from examples.research import five_year_supplier_probe as probe_module
+from factorlab.data.supplier_probe import response_rows
+from factorlab.diagnostics.source_coverage import coverage_table, verified_benchmark_provenance
+import factorlab.data.supplier_probe as probe_module
 from factorlab.exploratory.five_year import freeze_pilot
 
 
@@ -103,12 +103,12 @@ def test_supplier_denials_stop_all_remaining_requests_and_keep_bytes(tmp_path, m
     monkeypatch.setattr(probe_module.requests, "get", denied)
     monkeypatch.setattr(probe_module.time, "sleep", lambda value: None)
     output = checkout / "data/research/supplier"
-    receipt = probe_module.probe(output, pilot_root, calendar_path=calendar)
+    receipt = probe_module.probe(output, pilot_root, calendar_path=calendar, symbols=("600000.SH", "688981.SH", "000961.SZ"), start="2021-03-08", research_start="2021-09-13", end="2026-09-11", private_root=checkout / "data/research")
     assert len(calls) == receipt["http_attempts"] == 2  # one per independent supplier
     assert sum(item["status"] == "NOT_ATTEMPTED_ACCESS_LIMIT" for item in receipt["attempts"]) == 7
     assert len(list(output.rglob("*.bin"))) == 2
     assert all(item.get("response_sha256") for item in receipt["attempts"] if item["status"] == "ACCESS_DENIED_OR_RATE_LIMIT")
     with pytest.raises(ValueError, match="private research root"):
-        probe_module.probe(checkout / "docs/data/research", pilot_root, calendar_path=calendar)
+        probe_module.probe(checkout / "docs/data/research", pilot_root, calendar_path=calendar, symbols=("600000.SH", "688981.SH", "000961.SZ"), start="2021-03-08", research_start="2021-09-13", end="2026-09-11", private_root=checkout / "data/research")
     with pytest.raises(ValueError, match="disjoint"):
-        probe_module.probe(pilot_root, pilot_root, calendar_path=calendar)
+        probe_module.probe(pilot_root, pilot_root, calendar_path=calendar, symbols=("600000.SH", "688981.SH", "000961.SZ"), start="2021-03-08", research_start="2021-09-13", end="2026-09-11", private_root=checkout / "data/research")

@@ -15,7 +15,7 @@ from time import perf_counter, process_time
 import numpy as np
 
 from factorlab.experiments.grid_monte_carlo import close_bars, evaluate_path
-from factorlab.experiments.grid_paper import D, run_experiment
+from factorlab.research.paper import D, run_experiment
 from factorlab.strategies.grid import GridConfig
 from factorlab.strategies.grid_execution import GridRules
 from factorlab.research.grid_simulation import BatchGridConfig, COLUMNS, freeze_prices, simulate
@@ -108,7 +108,7 @@ def capacity_profile(output, profile, backend, repeats, profiled):
 
 def main():
     parser = argparse.ArgumentParser(__doc__)
-    parser.add_argument('--definition', type=Path, default=Path('configs/mc05_grid_tail.json'))
+    parser.add_argument('--definition', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--paths', type=int, default=8)
     parser.add_argument('--path-kind', choices=('gbm', 'oscillating'), default='gbm')

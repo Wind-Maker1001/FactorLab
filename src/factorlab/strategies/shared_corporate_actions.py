@@ -7,7 +7,7 @@ import pandas as pd
 
 from factorlab.backtest.corporate_actions import _dividend_amounts
 from factorlab.errors import SchemaError
-from factorlab.strategies.real_shared_portfolio import audit_accounting
+from factorlab.backtest.accounting import audit_accounting
 
 
 @dataclass(frozen=True)
@@ -167,3 +167,73 @@ def saved_path_accounting(nav, trades, positions, events, *, initial_cash, price
                 entitlements=pd.DataFrame(rights), unresolved=pd.DataFrame(unresolved),
                 total_return=None, total_return_status='TOTAL_RETURN_UNAVAILABLE',
                 scope='BOUNDED_GROSS_CORPORATE_ACTION_SENSITIVITY_NOT_REEXECUTION')
+
+
+def discover_vendor_candidates(stock, positions, start, end, sessions):
+    """Read only overlapping annual event partitions, predicate-filter held symbols.
+
+    The exact record-close intersection is applied after the Parquet predicate.
+    ZIP decompression may read an entire selected member, not the stock archive.
+    Missing registration dates are retained if an event overlaps a held session.
+    """
+    import hashlib
+    import json
+    from io import BytesIO
+    import zipfile
+    held = pd.concat(positions.values(), ignore_index=True)
+    symbols = sorted(held.symbol.unique())
+    keys = set(zip(held.date, held.symbol))
+    account_keys = {account: set(zip(frame.date, frame.symbol)) for account, frame in positions.items()}
+    previous = dict(zip(sessions[1:], sessions[:-1]))
+    candidates, native, sources = [], [], []
+    with zipfile.ZipFile(stock) as archive:
+        for table, ex_field in (('cn_stock_dividend', 'ex_date'), ('cn_stock_allotment', 'exright_date')):
+            for year in range(pd.Timestamp(start).year, pd.Timestamp(end).year + 1):
+                member = f'stock/{table}/{year}-01-01_{year}-12-31.parquet'
+                raw = archive.read(member)
+                frame = pd.read_parquet(BytesIO(raw), filters=[
+                    [('instrument', 'in', symbols), ('register_date', '>=', pd.Timestamp(start)),
+                     ('register_date', '<', pd.Timestamp(end))],
+                    [('instrument', 'in', symbols), (ex_field, '>=', pd.Timestamp(start)),
+                     (ex_field, '<', pd.Timestamp(end))]])
+                sources.append(dict(member=member, sha256=hashlib.sha256(raw).hexdigest(),
+                                    selected_security_rows=len(frame)))
+                for index, row in frame.iterrows():
+                    record, ex = row.register_date, row[ex_field]
+                    if pd.notna(record):
+                        relevant = (record, row.instrument) in keys
+                    else:
+                        relevant = pd.notna(ex) and any((day, row.instrument) in keys for day in
+                            (ex, previous.get(ex)))
+                    if not relevant:
+                        continue
+                    event_id = f'BQ:{table}:{year}:{index}'
+                    identity = dict(source_member=member, filtered_row_index=int(index),
+                                    payload_sha256=sources[-1]['sha256'])
+                    native.append(dict(event_id=event_id, identity=identity,
+                                       record={k: None if pd.isna(v) else str(v) for k, v in row.items()}))
+                    day = lambda v: None if pd.isna(v) else str(pd.Timestamp(v).date())
+                    kind = 'RIGHTS_ISSUE' if table == 'cn_stock_allotment' else 'CASH_DIVIDEND'
+                    if table == 'cn_stock_dividend':
+                        if any(pd.notna(row[k]) and row[k] > 0 for k in ('bonus_rate', 'conversed_rate')):
+                            kind = 'CASH_AND_SHARE_CHANGE'
+                    candidates.append(dict(event_id=event_id, symbol=row.instrument,
+                        event_type=kind, announcement_date=None, vendor_publish_date=day(row.publish_date), public_at=None,
+                        record_date=day(record), ex_date=day(ex), payment_date=None,
+                        cash_per_share=str(row.cash_before_tax) if table == 'cn_stock_dividend' and pd.notna(row.cash_before_tax) else None,
+                        affected_accounts='|'.join(account for account, pairs in account_keys.items()
+                            if (record, row.instrument) in pairs or (pd.isna(record) and
+                                any((d, row.instrument) in pairs for d in (ex, previous.get(ex))))),
+                        source_id=member + ':' + sources[-1]['sha256'],
+                        source_record_identity=json.dumps(identity, sort_keys=True),
+                        confirmation='VENDOR_CANDIDATE_NOT_IMPLEMENTATION_CERTIFIED',
+                        known_at='UNKNOWN', tax_status='TAX_UNVERIFIED',
+                        missing='issuer implementation notice; public timestamp; terms/unit confirmation; actual payment/account settlement; account tax; revision chain'))
+    # Resolve source duplicates explicitly; a row identity is not an economic ID.
+    keys_seen = set()
+    for event in candidates:
+        key = event['symbol'], event['record_date'], event['ex_date'], event['event_type']
+        if key in keys_seen:
+            raise ValueError('duplicate economic event candidates require revision resolution')
+        keys_seen.add(key)
+    return candidates, native, sources

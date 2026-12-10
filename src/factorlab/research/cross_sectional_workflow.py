@@ -127,7 +127,6 @@ def main():
             from factorlab.research.cross_sectional_economic_data import prepare_execution_panel
             _, _, rules, rows = prepare_execution_panel(load_public_panel(args.data),
                 *contract['historical_scope'].split('/'))
-            root = Path(__file__).resolve().parents[3]
             source_names = ['cross_sectional_portfolios.py', 'cross_sectional_combinations.py',
                             'cross_sectional_economic_data.py', 'multi_mechanism_execution.py']
             definition = dict(contract=contract, frozen_utc=datetime.now(timezone.utc).isoformat(),
@@ -137,7 +136,7 @@ def main():
                 combinations=contract['portfolio']['multi_factor'],
                 selection='VALIDATION_NET_NAV_WITH_EXPLICIT_DEFAULT_AND_RESIDUAL_REJECTION',
                 economic_outcomes_consumed=False,
-                source_identity={name: file_hash(root/'src/factorlab/research'/name) for name in source_names})
+                source_identity={name: file_hash(Path(__file__).with_name(name)) for name in source_names})
             args.output.mkdir(parents=True, exist_ok=False)
             save(args.output/'contract.json', definition)
             print(json.dumps(dict(output=str(args.output), assets=len(definition['eligible_symbols']),

@@ -1,5 +1,6 @@
 """Targeted semantic regression tests; synthetic assertions grant no qualification."""
 from __future__ import annotations
+import factorlab.data.settlement_evidence as audit
 
 from io import BytesIO
 import importlib.util
@@ -11,10 +12,6 @@ import pandas as pd
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-SPEC = importlib.util.spec_from_file_location('tri_source_semantics_audit',
-    ROOT / 'tools/data/tri_source_semantics_audit.py')
-audit = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(audit)
 
 
 @pytest.mark.parametrize('missing', [None, '', float('nan'), pd.NA])
@@ -51,7 +48,7 @@ def test_archive_reader_selects_target_without_executing_members(monkeypatch):
         return buffer.getvalue()
 
     monkeypatch.setattr(subprocess, 'check_output', read_member)
-    selected, info = audit.archive_workbook(Path('input.7z'), Path('tar.exe'))
+    selected, info = audit.archive_workbook(Path('input.7z'), Path('tar.exe'), security_code='601857')
     assert len(selected) == 1
     assert selected[0]['ImProgress'] == '停止实施'
     assert selected[0]['_physical_row'] == 3
@@ -74,5 +71,5 @@ def test_unknown_status_is_not_silently_promoted(tmp_path):
         audit.write_csv(tmp_path / name, [dict(source='synthetic', subject='vintage',
             comparison_status='PASS')])
     with pytest.raises(ValueError, match='Unknown comparison status'):
-        audit.summarize(tmp_path, 'test-baseline', {}, {})
+        audit.summarize(tmp_path, 'test-baseline', {}, {}, names=['corporate-actions.csv', 'adjustment-contracts.csv', 'identity-membership.csv', 'pit-evidence.csv', 'financial-semantics.csv'], sources=['synthetic'], scope={})
     assert not (tmp_path / 'summary.json').exists()

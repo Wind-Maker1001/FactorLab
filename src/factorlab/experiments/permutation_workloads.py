@@ -8,7 +8,7 @@ from time import perf_counter
 import numpy as np
 
 from factorlab.dataset.identity import frame_hash
-from factorlab.experiments.grid_monte_carlo import _peak_rss_bytes
+from factorlab.experiments.research_resources import peak_rss_bytes as _peak_rss_bytes
 from factorlab.experiments.strategy_workloads import load_strategy_inputs, _write_json
 from factorlab.metrics.robustness import holm_adjust
 from factorlab.research.external_validation.replay import (

@@ -12,7 +12,7 @@ from factorlab.experiments.grid_batch import batches, configuration
 
 
 def audit(output, definition, config, size, batch_size, seed, terminal, sample_size):
-    from factorlab.experiments.grid_paper import run_experiment
+    from factorlab.research.paper import run_experiment
     from factorlab.experiments.grid_monte_carlo import close_bars
     from factorlab.experiments.grid_fifo import attribution
     from factorlab.trading.contracts import Market
@@ -55,7 +55,7 @@ def audit(output, definition, config, size, batch_size, seed, terminal, sample_s
 
 def main():
     parser = argparse.ArgumentParser(__doc__)
-    parser.add_argument('--definition', type=Path, default=Path('configs/mc05_grid_tail.json'))
+    parser.add_argument('--definition', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--sizes', type=int, nargs='+', default=[100, 1000, 10000, 100000])
     parser.add_argument('--batch-size', type=int, default=4096)

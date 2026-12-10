@@ -1,5 +1,6 @@
 """Exact differential references for the distinct historical and crypto conventions."""
 import math
+import json
 
 import numpy as np
 import pandas as pd
@@ -8,9 +9,10 @@ import pytest
 from factorlab.metrics.risk import (
     compound_nav, downside_rms, nav_drawdowns, sample_beta, sortino_ratio,
 )
-from factorlab.research.cross_sectional_neutrality import performance
+from factorlab.metrics.risk import performance
 from factorlab.research.external_validation.replay import compute_risk_metrics
-from factorlab.research.supplement_metrics import return_metrics
+from factorlab.research.supplement_metrics import execution_metrics, return_metrics
+from factorlab.research.automatic import write_json as _write
 
 
 def historical_reference(returns, benchmark):
@@ -44,13 +46,20 @@ def crypto_reference(returns, market=None):
     std = r.std(ddof=1) if len(r) > 1 else np.nan
     downside = np.sqrt(np.mean(np.minimum(r, 0.)**2))
     annual = nav[-1]**(365/len(r))-1 if nav[-1] > 0 else -1.
-    var = float(np.quantile(r, .05))
+    losses = np.sort(-r)[::-1]
+    mass = (1 - .95) * len(r)
+    whole = int(np.floor(mass))
+    fraction = mass - whole
+    tail_sum = losses[:whole].sum()
+    if fraction:
+        tail_sum += fraction * losses[whole]
+    var = -float(np.quantile(-r, .95))
     result = dict(status='OK', days=len(r), net_return=float(nav[-1]-1),
         annual_return=float(annual), max_drawdown=float(-drawdown.min()),
         sharpe=float(r.mean()/std*np.sqrt(365)) if std else None,
         sortino=float(r.mean()/downside*np.sqrt(365)) if downside else None,
         calmar=float(annual/-drawdown.min()) if drawdown.min() else None,
-        var_95=var, cvar_95=float(r[r <= var].mean()))
+        var_95=var, cvar_95=-float(tail_sum / mass))
     if market is not None:
         m = np.asarray(market, dtype=float)
         joint = np.isfinite(m)
@@ -167,3 +176,38 @@ def test_primitives_keep_observation_and_pairing_policy_in_callers():
     deviation = float(np.sqrt(np.mean(np.square(np.minimum(excess.to_numpy(), 0.)))))
     expected = float(excess.mean() / deviation * math.sqrt(252))
     assert sortino_ratio(raw, .03).hex() == expected.hex()
+
+
+def test_fractional_tail_and_fill_metrics(tmp_path):
+    metrics = return_metrics([-.10, .02, .01, 0.])
+    assert metrics['cvar95'] == pytest.approx(.1)
+    assert metrics['cvar99'] == pytest.approx(.1)
+    dates = pd.date_range('2020-01-01', periods=3, freq='h', tz='UTC')
+    bars = {'BTC': pd.DataFrame({'open': [100, 105, 110], 'close': [100, 105, 110]}, index=dates)}
+    fills = pd.DataFrame([
+        dict(timestamp=dates[0], symbol='BTC', quantity=2., price=101., reference_price=100., side='BUY', reason='target'),
+        dict(timestamp=dates[2], symbol='BTC', quantity=2., price=109., reference_price=110., side='SELL', reason='final_liquidation')])
+    daily = pd.DataFrame({'return': [.001, .002], 'gross': [.5, 0.]}, index=dates[[0, 2]])
+    hourly = pd.DataFrame({'phase': ['open'] * 3, 'gross': [0., 200., 210.], 'equity': [1000., 1000., 1000.]}, index=dates)
+    hourly['entry_collateral'], hourly['pending'] = [0., 202., 202.], 0.
+    result = dict(daily=daily, fills=fills, hourly=hourly, residuals={}, metrics={'fees': 1., 'funding': -2.})
+    measured = execution_metrics(result, bars, 1000.)
+    assert measured['holding_duration_hours'] == 2.
+    assert measured['slippage_usdt'] == 4.
+    assert measured['turnover_notional_usdt'] == 420.
+    assert measured['max_exposure'] == .21
+    _write(tmp_path / 'metrics.json', measured)
+    assert json.loads((tmp_path / 'metrics.json').read_text())['funding'] == -2.
+
+def test_hourly_mean_not_weighted_by_execution_event_count():
+    dates = pd.date_range('2020-01-01', periods=3, freq='h', tz='UTC')
+    daily = pd.DataFrame({'return': [.001, .002], 'gross': [.2, .4]}, index=dates[[0, 2]])
+    hourly = pd.DataFrame(dict(timestamp=[dates[0], dates[0], dates[0], dates[0], dates[1], dates[2]], phase=['open', 'submit', 'fill', 'funding', 'open', 'open'], gross=[0., 800., 900., 700., 200., 400.], equity=1000.)).set_index('timestamp')
+    hourly['entry_collateral'], hourly['pending'] = [0., 800., 900., 700., 200., 400.], 0.
+    result = dict(daily=daily, fills=pd.DataFrame(), hourly=hourly, residuals={}, metrics=dict(fees=0., funding=0.))
+    targets = pd.DataFrame({'BTC': [.5]}, index=[dates[0]-pd.Timedelta(hours=1)])
+    metrics = execution_metrics(result, {'BTC': pd.DataFrame()}, 1000., targets)
+    assert metrics['mean_exposure'] == pytest.approx(.2)
+    assert metrics['max_exposure'] == pytest.approx(.9)
+    assert metrics['exposure_hours'] == 3
+    assert metrics['exposure_utilization'] == pytest.approx(.4)

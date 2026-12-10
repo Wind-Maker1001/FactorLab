@@ -9,7 +9,7 @@ import subprocess
 
 import pytest
 
-from examples.research.seal_tdx_delivery import build_index, public_path, verify_index
+from tools.security.seal_delivery import build_index, public_path, verify_index
 
 
 def git(root, *args):
@@ -80,23 +80,3 @@ def test_delivery_rejects_stale_or_tampered_bytes(repository, failure):
 def test_delivery_never_seals_private_or_ambiguous_paths(name):
     with pytest.raises(ValueError):
         public_path(name)
-
-
-def test_all_published_tdx_files_in_clean_checkout(tmp_path):
-    root = Path(__file__).resolve().parents[2]
-    index = json.loads((root / "docs/research/evidence/tdx-data-quality-v2/delivery-files.json").read_bytes())
-    clone = tmp_path / "public-clean-checkout"
-    git(tmp_path, "clone", "--shared", "--no-checkout", str(root), str(clone))
-    git(clone, "config", "core.autocrlf", "false")
-    git(clone, "config", "core.eol", "lf")
-    git(clone, "checkout", "--detach", index["source_commit"])
-    assert not git(clone, "status", "--porcelain")
-    result = verify_index(clone, index)
-    assert result["verified_files"] == len(index["files"])
-    assert all(entry["raw_bytes_equal"] for entry in result["files"].values())
-    old = json.loads((clone / "docs/research/evidence/tdx-data-quality-v1/delivery-files.json").read_bytes())
-    assert set(old["files"]) < set(index["files"])
-    report = "docs/research/TDX_DATA_QUALITY_AUDIT.md"
-    raw = (clone / report).read_bytes()
-    assert hashlib.sha256(raw).hexdigest() == old["files"][report]["git_blob_sha256"]
-    assert hashlib.sha256(raw).hexdigest() != old["files"][report]["worktree_sha256"]

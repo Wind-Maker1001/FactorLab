@@ -24,7 +24,7 @@ from factorlab.exploratory.factor_discovery.evaluation import (
 )
 from factorlab.exploratory.factor_discovery.generator import generate_candidates
 from factorlab.exploratory.factor_discovery.private_inputs import (
-    load_private_inputs,
+    load_private_inputs as _load_private_inputs,
 )
 from factorlab.exploratory.factor_discovery.publication import (
     PUBLIC_FILES,
@@ -43,10 +43,18 @@ from factorlab.labels.forward_return import build_forward_excess_return_labels
 from factorlab.metrics.factor import evaluate_factors
 
 
+ADMISSION = dict(data_version="a" * 64, manifest_sha256="b" * 64,
+                 receipt_sha256="c" * 64, labels_sha256="d" * 64, sample_count=2)
+
+
+def load_private_inputs(*args):
+    return _load_private_inputs(*args, admission=ADMISSION)
+
+
 @pytest.fixture(scope="module")
 def integrated(tmp_path_factory):
     root = tmp_path_factory.mktemp("factor-discovery")
-    return root, run_synthetic(output_root=root / "runs")
+    return root, run_synthetic(output_root=root / "runs", config=DiscoveryConfig(development_start="2051-07-03", development_end="2051-12-15", seed=17))
 
 
 def test_actual_40_record_full_loop_and_artifacts_verified(integrated):
@@ -93,7 +101,7 @@ def test_actual_40_record_full_loop_and_artifacts_verified(integrated):
 
 def test_actual_repeat_same_hashes_normalized_asts_and_numerical_outputs(integrated):
     root, first = integrated
-    second = run_synthetic(output_root=root / "repeated")
+    second = run_synthetic(output_root=root / "repeated", config=DiscoveryConfig(development_start="2051-07-03", development_end="2051-12-15", seed=17))
     for key in (
         "normalized_expression_set_sha256",
         "development_factor_values_sha256",
@@ -116,29 +124,29 @@ def test_development_outputs_invariant_to_post_development_prices_and_labels(
     bars, benchmark, dates = make_synthetic_data()
     labels = build_forward_excess_return_labels(bars, benchmark, calendar=dates)
     altered = bars.copy()
-    after = altered["date"] > pd.Timestamp(DiscoveryConfig().development_end)
+    after = altered["date"] > pd.Timestamp(DiscoveryConfig(development_start="2051-07-03", development_end="2051-12-15", seed=17).development_end)
     for column in altered:
         if column not in ("date", "symbol", "adj_factor"):
             altered.loc[after, column] *= 3
     labels.loc[
-        labels["date"] > pd.Timestamp(DiscoveryConfig().development_end), "EXCESS_RET5"
+        labels["date"] > pd.Timestamp(DiscoveryConfig(development_start="2051-07-03", development_end="2051-12-15", seed=17).development_end), "EXCESS_RET5"
     ] = 9999
     # Labels that cross the boundary may change too: maturity mask must remove them.
     labels.loc[
-        labels["exit_date"] > pd.Timestamp(DiscoveryConfig().development_end),
+        labels["exit_date"] > pd.Timestamp(DiscoveryConfig(development_start="2051-07-03", development_end="2051-12-15", seed=17).development_end),
         "EXCESS_RET5",
     ] = -8888
     local = altered.loc[~after]
-    engine = ExpressionEngine(local, dates[dates <= DiscoveryConfig().development_end])
+    engine = ExpressionEngine(local, dates[dates <= DiscoveryConfig(development_start="2051-07-03", development_end="2051-12-15", seed=17).development_end])
     frame = engine.panel[["date", "symbol"]].copy()
-    for record in generate_candidates().records:
+    for record in generate_candidates(config=DiscoveryConfig(development_start="2051-07-03", development_end="2051-12-15", seed=17)).records:
         if record["status"] == "GENERATED":
             data = local[["date", "symbol"]].copy()
             data[record["candidate_id"]] = engine.compute(record["compiled"]).values
             frame = frame.merge(
                 data, on=["date", "symbol"], how="left", validate="one_to_one"
             )
-    observed = evaluate_discovery(frame, labels, dates)
+    observed = evaluate_discovery(frame, labels, dates, config=DiscoveryConfig(development_start="2051-07-03", development_end="2051-12-15", seed=17))
     pd.testing.assert_frame_equal(
         observed.daily_ic, baseline.evaluation.daily_ic, check_exact=True
     )
@@ -164,7 +172,7 @@ def test_generic_factor_math_exactly_reused_not_a_second_ic_formula(integrated):
 
 
 def test_signal_quantiles_ignore_missing_future_labels_and_validate_mature_offsets():
-    dates = pd.bdate_range("2023-07-03", periods=12)
+    dates = pd.bdate_range("2051-07-03", periods=12)
     factors = pd.DataFrame(
         {
             "date": np.repeat(dates, 20),
@@ -177,7 +185,7 @@ def test_signal_quantiles_ignore_missing_future_labels_and_validate_mature_offse
     labels["exit_date"] = labels["date"].map(pd.Series(dates, index=dates).shift(-6))
     labels["EXCESS_RET5"] = factors["FD_001"] / 100
     config = replace(
-        DiscoveryConfig(),
+        DiscoveryConfig(development_start="2051-07-03", development_end="2051-12-15", seed=17),
         development_end=str(dates[-1].date()),
         minimum_evaluation_dates=1,
     )
@@ -201,17 +209,17 @@ def test_signal_quantiles_ignore_missing_future_labels_and_validate_mature_offse
 def test_original14_redundancy_independent_daily_pearson_recalculation(integrated):
     _, run = integrated
     bars, _, dates = make_synthetic_data()
-    local = bars.loc[bars["date"] <= DiscoveryConfig().development_end]
+    local = bars.loc[bars["date"] <= DiscoveryConfig(development_start="2051-07-03", development_end="2051-12-15", seed=17).development_end]
     panel = ExpressionEngine(
-        local, dates[dates <= DiscoveryConfig().development_end]
+        local, dates[dates <= DiscoveryConfig(development_start="2051-07-03", development_end="2051-12-15", seed=17).development_end]
     ).panel
     combined = run.factors.copy()
     for name in FACTOR_REGISTRY:
         combined[name] = get_factor(name).compute(panel).to_numpy()
     development = combined.loc[
         combined["date"].between(
-            pd.Timestamp(DiscoveryConfig().development_start),
-            pd.Timestamp(DiscoveryConfig().development_end),
+            pd.Timestamp(DiscoveryConfig(development_start="2051-07-03", development_end="2051-12-15", seed=17).development_start),
+            pd.Timestamp(DiscoveryConfig(development_start="2051-07-03", development_end="2051-12-15", seed=17).development_end),
         )
     ]
     per_day = [cross for _, cross in development.groupby("date")]
@@ -243,7 +251,7 @@ def test_original14_redundancy_independent_daily_pearson_recalculation(integrate
 
 
 def test_redundancy_statuses_and_insufficient_evidence_not_noncorrelation():
-    dates = pd.bdate_range("2023-07-03", periods=61)
+    dates = pd.bdate_range("2051-07-03", periods=61)
     x = np.tile(np.arange(20, dtype=float), 61)
     frame = pd.DataFrame(
         {
@@ -255,23 +263,23 @@ def test_redundancy_statuses_and_insufficient_evidence_not_noncorrelation():
             "D": np.sin(x),
         }
     )
-    summary, _ = diagnose_redundancy(frame, ["A"], ["B", "C", "D"])
+    summary, _ = diagnose_redundancy(frame, ["A"], ["B", "C", "D"], config=DiscoveryConfig(development_start="2051-07-03", development_end="2051-12-15", seed=17))
     assert summary.set_index("right")["status"].to_dict() == {
         "B": "NUMERIC_DUPLICATE",
         "C": "HIGHLY_REDUNDANT",
         "D": "NON_REDUNDANT",
     }
-    short, _ = diagnose_redundancy(frame.loc[frame["date"].eq(dates[0])], ["A"], ["B"])
+    short, _ = diagnose_redundancy(frame.loc[frame["date"].eq(dates[0])], ["A"], ["B"], config=DiscoveryConfig(development_start="2051-07-03", development_end="2051-12-15", seed=17))
     assert short.iloc[0]["status"] == "UNDETERMINED"
     frame.loc[np.tile(np.arange(20) >= 15, 61), "B"] = np.nan
-    missing, _ = diagnose_redundancy(frame, ["A"], ["B"])
+    missing, _ = diagnose_redundancy(frame, ["A"], ["B"], config=DiscoveryConfig(development_start="2051-07-03", development_end="2051-12-15", seed=17))
     assert missing.iloc[0]["status"] == "UNDETERMINED"
     with pytest.raises(DiscoveryError, match="BUDGET_EXCEEDED"):
         diagnose_redundancy(
             frame,
             ["A"],
             ["B", "C"],
-            replace(DiscoveryConfig(), max_diagnostic_records=1),
+            replace(DiscoveryConfig(development_start="2051-07-03", development_end="2051-12-15", seed=17), max_diagnostic_records=1),
         )
 
 
@@ -284,11 +292,15 @@ def test_missing_and_tampered_private_data_statuses_never_synthetic_success(tmp_
     receipt.write_text("{}")
     status, loaded, reason = load_private_inputs(manifest, receipt)
     assert status == "BLOCKED" and loaded is None and "byte hash" in reason
+    admission_path = tmp_path / "admission.json"
+    admission_path.write_text(json.dumps(ADMISSION))
     process = subprocess.run(
         [
             sys.executable,
             "-m",
             "factorlab.exploratory.factor_discovery",
+            "--development-start", "2051-07-03", "--development-end", "2051-12-15", "--seed", "17",
+            "--admission", str(admission_path),
             "--mode",
             "private",
             "--output-root",
@@ -358,45 +370,17 @@ def test_discovery_receipt_rejected_by_actual_formal_forward_and_live_gates(
         load_signal_record(tmp_path, require_completion=False)
 
 
-def test_old_factor_golden_configs_and_historical_artifacts_unchanged():
-    repo = Path(__file__).resolve().parents[2]
-    paths = [
-        "qbot/research/factors",
-        "tests/research/reference",
-        "configs/research",
-        "qbot/research/forward",
-        "qbot/engine",
-        "docs/research/evidence/exploratory-factor-v1",
-        "docs/research/evidence/exploratory-factor-v2",
-        "docs/research/evidence/exploratory-statistical-audit-v3",
-    ]
-    process = subprocess.run(
-        [
-            "git",
-            "diff",
-            "--exit-code",
-            "48ea4dd8c1876c1515f3172c9bb2e812f20ebe82",
-            "--",
-            *paths,
-        ],
-        cwd=repo,
-        capture_output=True,
-    )
-    assert process.returncode == 0, process.stdout.decode("utf-8", errors="replace")
-    assert len(FACTOR_REGISTRY) == 14
-
-
 def test_rejected_templates_and_budget_failure_have_truthful_completion_receipts(
     tmp_path,
 ):
     rejected = run_synthetic(
-        replace(DiscoveryConfig(), max_depth=1), output_root=tmp_path / "rejected"
+        replace(DiscoveryConfig(development_start="2051-07-03", development_end="2051-12-15", seed=17), max_depth=1), output_root=tmp_path / "rejected"
     )
     assert rejected.receipt["status"] == "FAILED"
     assert rejected.receipt["counts"]["rejected"] == 40
     assert rejected.receipt["counts"]["successful"] == 0
     budget = run_synthetic(
-        replace(DiscoveryConfig(), max_diagnostic_records=1),
+        replace(DiscoveryConfig(development_start="2051-07-03", development_end="2051-12-15", seed=17), max_diagnostic_records=1),
         output_root=tmp_path / "budget",
     )
     assert budget.receipt["status"] == "FAILED"
@@ -437,7 +421,7 @@ def test_synthetic_cannot_be_relabelled_as_successful_real_evaluation(tmp_path):
             evidence={"classification": "SYNTHETIC_TEST_ONLY", "synthetic_only": True},
             real_data_status="SUCCESS",
             output_root=tmp_path,
-        )
+         config=DiscoveryConfig(development_start="2051-07-03", development_end="2051-12-15", seed=17), private_input_paths=("manifest", "receipt"), private_admission=ADMISSION)
 
 
 def test_failed_calculation_cannot_retain_successful_private_input_status(
@@ -458,14 +442,14 @@ def test_failed_calculation_cannot_retain_successful_private_input_status(
     monkeypatch.setattr(
         private_inputs,
         "load_private_inputs",
-        lambda *args: (
+        lambda *args, **kwargs: (
             "SUCCESS",
             (bars, benchmark, dates, labels, evidence, universe),
             "adapter stub only",
         ),
     )
     config = replace(
-        DiscoveryConfig(),
+        DiscoveryConfig(development_start="2051-07-03", development_end="2051-12-15", seed=17),
         development_start=str(dates[0].date()),
         development_end=str(dates[-1].date()),
         max_diagnostic_records=1,
@@ -481,7 +465,7 @@ def test_failed_calculation_cannot_retain_successful_private_input_status(
         real_data_status="SUCCESS",
         real_data_reason="adapter stub only",
         output_root=tmp_path,
-    )
+     private_input_paths=("manifest", "receipt"), private_admission=ADMISSION)
     assert run.receipt["status"] == "FAILED"
     assert run.receipt["real_data_status"] == "BLOCKED"
     assert "BUDGET_EXCEEDED" in run.receipt["real_data_reason"]
@@ -510,7 +494,7 @@ def test_self_rehashed_receipt_cannot_redefine_approved_historical_labels(
         private_inputs,
         "file_sha256",
         lambda path: (
-            private_inputs.MANIFEST_SHA256
+            ADMISSION["manifest_sha256"]
             if Path(path) == manifest
             else actual_hash(path)
         ),
@@ -520,15 +504,15 @@ def test_self_rehashed_receipt_cannot_redefine_approved_historical_labels(
         pytest.fail("unanchored private receipt should fail before any dataset read")
 
     monkeypatch.setattr(private_inputs, "load_dataset", forbidden_load)
-    status, loaded, reason = private_inputs.load_private_inputs(manifest, previous)
+    status, loaded, reason = private_inputs.load_private_inputs(manifest, previous, admission=ADMISSION)
     assert status == "BLOCKED" and loaded is None
-    assert "approved v2 receipt byte hash" in reason
+    assert "approved receipt byte hash" in reason
 
 
 def test_redundancy_preserves_near_constant_variation_and_ignores_unpaired_extreme():
     random = np.random.RandomState(11)
     x, y = random.normal(size=20), random.normal(size=20)
-    dates = pd.bdate_range("2023-07-03", periods=61)
+    dates = pd.bdate_range("2051-07-03", periods=61)
     frame = pd.DataFrame(
         {
             "date": np.repeat(dates, 21),
@@ -537,7 +521,7 @@ def test_redundancy_preserves_near_constant_variation_and_ignores_unpaired_extre
             "B": np.tile(np.r_[1 + 1e-10 * y, np.nan], 61),
         }
     )
-    observed, _ = diagnose_redundancy(frame, ["A"], ["B"])
+    observed, _ = diagnose_redundancy(frame, ["A"], ["B"], config=DiscoveryConfig(development_start="2051-07-03", development_end="2051-12-15", seed=17))
     expected = np.corrcoef(1 + 1e-10 * x, 1 + 1e-10 * y)[0, 1]
     assert observed.iloc[0]["mean_pearson"] == pytest.approx(expected, abs=1e-8)
     assert observed.iloc[0]["status"] == "NON_REDUNDANT"
@@ -564,7 +548,7 @@ def test_private_claim_must_bind_actual_values_to_independently_loaded_input(
     monkeypatch.setattr(
         private_inputs,
         "load_private_inputs",
-        lambda *args: (
+        lambda *args, **kwargs: (
             "SUCCESS",
             (bars, benchmark, calendar, labels, evidence, universe),
             "SYNTHETIC_NEGATIVE_TEST_ONLY",
@@ -599,7 +583,7 @@ def test_private_claim_must_bind_actual_values_to_independently_loaded_input(
             **actual,
             real_data_status="SUCCESS",
             output_root=tmp_path / "untrusted"
-        )
+        , config=DiscoveryConfig(development_start="2051-07-03", development_end="2051-12-15", seed=17), private_input_paths=("manifest", "receipt"), private_admission=ADMISSION)
     assert not (tmp_path / "untrusted").exists()
 
 

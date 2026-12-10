@@ -32,16 +32,18 @@
 
 ### 预测市场
 
-按 `docs/research/prediction/pm-03/figures/` 查找图表和原数表，按 `docs/research/prediction/pm-04/evidence/` 查找费用敏感性和完整测量。PM-03 的协议、真实观测样本与摘要保留。PM-04 重放使用 `configs/research/pm04_history_anchor.json` 中冻结的 723 个真实指示成本观测。
+按 `docs/research/prediction/pm-03/figures/` 查找图表和原数表，按 `docs/research/prediction/pm-04/evidence/` 查找费用敏感性和完整测量。PM-03 的协议与摘要、PM-04 冻结的 723 个真实指示成本观测从[原始研究快照](https://github.com/Wind-Maker1001/FactorLab/tree/32ec677f6ae02249ab8a3a2ae6121451b9a33d6b/docs/research/prediction)及其[原始输入配置](https://github.com/Wind-Maker1001/FactorLab/blob/32ec677f6ae02249ab8a3a2ae6121451b9a33d6b/configs/research/pm04_history_anchor.json)恢复；真实观测与私有重放输入仍须满足原始身份和授权要求。
 
 <a id="research-outputs"></a>
 
 ### 研究与复现
 
+历史研究原稿、P16 完整账户族与失败结论按[原始 Git 目录](https://github.com/Wind-Maker1001/FactorLab/tree/32ec677f6ae02249ab8a3a2ae6121451b9a33d6b/docs/research)恢复；该来源提交只定位原稿，不替代各实验执行提交。完整重放仍使用原稿声明的配置、数据身份和获授权私有输入，不用当前实现或合成输入重定历史金融结论。
+
 - P6-B01 的采集发现文件和测试输出按 `docs/validation/p6-b01/` 恢复。Binance 研究配置、真实重放、续采和 Windows 稀疏检出仍使用已发布快照的清单、数据表、原始响应及请求缓存。公共研究控制台使用 P6-R01 的原始报告、逐表数据、图及摘要，策略重放使用冻结样本。
 - P4-D02 的收据绑定整套原始响应与配套文档，回归逐文件读验。资金费研究仍使用 P7-R09 的四张真实输入表，P7-R13 的事件、采集摘要与规范化证据供观察重放和回归使用。
 - P4-04、P8-R09、P8-R10、P9-D02 preflight、P10-03 和 MC-05-F04C-02 的历史结果按各自原目录筛选。P4-04 和 MC-05-F04C-02 的运行入口仍使用原协议。P8-R11 重放和回归继续读取 P8-R10 的 `summary.json`。
-- MC-05-F02 和 MC-05-F03 的冻结运行载荷有下游研究消费者。DQ02B 的分片质量和 DQ03 的一月身份歧义数据仍作为当前数据审计输入。
+- MC-05-F02 和 MC-05-F03 的冻结运行载荷按[原始 Git 快照](https://github.com/Wind-Maker1001/FactorLab/tree/32ec677f6ae02249ab8a3a2ae6121451b9a33d6b/docs/validation)恢复；当前 F04A 入口由调用方提供完整定义及身份匹配的账户输入。DQ02B 的分片质量和 DQ03 的一月身份歧义数据仍作为当前数据审计输入。
 
 <a id="p13-04"></a>
 

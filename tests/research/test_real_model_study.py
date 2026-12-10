@@ -8,17 +8,50 @@ import pytest
 from pandas.testing import assert_frame_equal
 
 from factorlab.models.ridge import RidgeResearchModel
-from factorlab.research.real_model_study import (
-    KEYS, PRICES, TARGET, build_panel, require_raw, check_source_identity,
-    make_runner, common_predictions, daily_metrics, hac_mean_se,
-)
+from factorlab.data.research_input import KEYS, PRICES, require_raw, check_source_identity
+from factorlab.data.research_input import build_panel as build_raw_panel
+from factorlab.evaluation.research import common_predictions as compare_samples, daily_metrics as score_daily, hac_mean_se
+from factorlab.validation.walk_forward import make_runner as build_runner
+from factorlab.exploratory.factor_discovery.contracts import Node
+from factorlab.exploratory.factor_discovery.engine import compile_expression
+from factorlab.factors.registry_v2 import FactorDefinition, FactorRegistrySnapshot
+
+TARGET = 'SYNTHETIC_FWD_OPEN5'
+
+def raw_registry():
+    close = Node('Field', value='raw_close')
+    definitions = tuple(FactorDefinition.from_expression(
+        f'RAW_MOM{window}', 'synthetic-v1', compile_expression(Node('Sub', (
+            Node('SafeDiv', (close, Node('Lag', (close,), param=window))),
+            Node('Const', value=1.0))))) for window in (5, 20, 60))
+    snapshot = FactorRegistrySnapshot(definitions)
+    return snapshot, tuple(definition.ref for definition in definitions)
+
+
+def build_panel(bars, members, calendar, config):
+    snapshot, refs = raw_registry()
+    return build_raw_panel(bars, members, calendar, config, snapshot=snapshot, refs=refs,
+        target=TARGET, history_sessions=61, holding_sessions=5, data_source='SYNTHETIC')
+
+
+def make_runner(config, model, names, selector=None):
+    return build_runner(config, model, names, selector, target=TARGET)
+
+
+def common_predictions(parts):
+    return compare_samples(parts, target=TARGET)
+
+
+def daily_metrics(predictions, top_k, minimum_cross_section):
+    return score_daily(predictions, top_k, minimum_cross_section, target=TARGET)
+
 from factorlab.validation.factor_selection import TrainFactorSelector, FactorSelectionConfig
 from factorlab.validation.splitter import ExpandingWalkForwardSplitter
 
 
 @pytest.fixture
 def fixture():
-    config = json.loads((Path(__file__).resolve().parents[2] / 'configs/research/p8-02-real-models.json').read_text(encoding='utf-8'))
+    config = {'seed': 17, 'minimum_cross_section': 20, 'top_k': 10, 'threads': 1, 'parameters': {'factor_score': {'normalize_by_absolute_weight': True}, 'ridge': {'alpha': 1.0, 'fit_intercept': True, 'max_iter': 10000, 'tolerance': 0.0001}}, 'splitter': {'initial_train_months': 15, 'validation_months': 3, 'test_months': 12, 'step_months': 12, 'purge_days': 6, 'embargo_days': 6}, 'selection': {'k': 4, 'minimum_selected': 1, 'shortfall_policy': 'error', 'minimum_coverage': 0.8, 'maximum_missing_ratio': 0.2, 'maximum_nonfinite_ratio': 0.0, 'minimum_observations': 100, 'minimum_cross_section': 20, 'minimum_dates': 60, 'minimum_abs_rank_ic': 0.0, 'minimum_direction_consistency': 0.0, 'minimum_pair_coverage': 0.8, 'redundancy_threshold': 0.95, 'orient_by_train_ic': True}, 'price_basis': 'RAW_PRICE_EXPLORATORY'}
     config['minimum_cross_section'] = 4
     config['top_k'] = 2
     config['splitter'] = dict(initial_train_months=3, validation_months=1, test_months=2, step_months=12, purge_days=6, embargo_days=6)
@@ -39,6 +72,22 @@ def fixture():
 
 def panel(fixture):
     return build_panel(*fixture)
+
+
+def test_panel_uses_caller_registry_target_history_and_horizon(fixture):
+    bars, members, dates, config = fixture
+    snapshot, refs = raw_registry()
+    data, _, _, actual_refs = build_raw_panel(bars, members, dates, config,
+        snapshot=snapshot, refs=refs[:1], target='caller_target', history_sessions=6,
+        holding_sessions=2, data_source='SYNTHETIC')
+    assert actual_refs == refs[:1]
+    assert 'RAW_MOM20' not in data
+    row = data.iloc[0]
+    position = dates.get_loc(row.date)
+    stock = bars.loc[bars.symbol.eq(row.symbol)].set_index('date')
+    assert row.caller_target == pytest.approx(
+        stock.loc[dates[position + 3], 'raw_open'] / stock.loc[dates[position + 1], 'raw_open'] - 1)
+    assert row.exit_date == dates[position + 3]
 
 
 def test_future_ohlc_cannot_change_historical_features(fixture):

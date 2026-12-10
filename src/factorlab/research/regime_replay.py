@@ -7,7 +7,7 @@ from decimal import Decimal
 import numpy as np
 import pandas as pd
 
-from factorlab.experiments.grid_paper import run_experiment
+from factorlab.research.paper import run_experiment
 from factorlab.research.multi_mechanism_execution import replay
 from factorlab.research.multi_mechanism_signals import candidates, target_weights_batch
 from factorlab.strategies.grid import GridConfig
@@ -105,7 +105,7 @@ class RegimeReplay:
                             termination=result['metrics'].get('termination')), pd.DataFrame())
 
     def _grid(self, schedule, start, end):
-        from factorlab.experiments.grid_regime_budget import make_schedule_budget_factory
+        from factorlab.strategies.grid_budget import make_schedule_budget_factory
         execution, settings = self.spec['execution'], self.spec['grid']
         symbol = self.spec['grid_symbol']
         frame = self.panel.bars[symbol]

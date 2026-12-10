@@ -17,7 +17,7 @@ from tests.research.test_official_sources import Response, detail
 
 @pytest.fixture
 def inputs(tmp_path, monkeypatch):
-    original = load_config("configs/research/csi500_smoke.yaml")
+    original = load_config("tests/fixtures/configuration/short.yaml")
     config = replace(original, paths=PathsConfig(data_root=tmp_path / "data", results_root=tmp_path / "results"))
     object.__setattr__(config, "repo_root", original.repo_root)
     object.__setattr__(config, "config_path", original.config_path)

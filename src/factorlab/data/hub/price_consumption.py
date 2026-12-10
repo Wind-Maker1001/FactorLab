@@ -11,7 +11,9 @@ import pandas as pd
 from factorlab.data.evidence import date, timestamp
 from factorlab.errors import DataQualityError
 from factorlab.universe.csi500 import CANONICAL_SYMBOL
-from .contracts import QueryResult
+from .contracts import QueryResult, SourceMetadata
+from factorlab.data.evidence import sha256
+from factorlab.dataset.identity import json_hash
 
 SCHEMA = "PRICE_CONSUMPTION_V1"
 BASES = frozenset({"OBSERVED_RAW", "ADJUSTED_CANDIDATE", "SUPPLIER_FILLED",
@@ -187,3 +189,84 @@ def execution_bars(result, *, identity, config, unit="CNY/share", cutoff=None):
     output.attrs["price_consumption"] = {"source_id": identity[0], "data_version": identity[1],
                                          "fields": sorted(fields), "purpose": "EXECUTION", "cutoff": cutoff}
     return output
+
+
+
+PRICE_FIELDS = {name: "raw_" + name for name in ("open", "high", "low", "close")}
+
+def price_observation_sha256(day, symbol, prices, volume):
+    """Bind the native binary64 prices and share count to one security session."""
+    price_bits = [float(price).hex() if pd.notna(price) else None for price in prices]
+    share_count = int(volume) if pd.notna(volume) and volume % 1 == 0 else str(volume)
+    return json_hash([day, symbol, *price_bits, share_count])
+
+
+
+def qualified_replay_prices(result, *, identity, source_id, invalid_identity_windows, cutoff=None):
+    """Consume unchanged keys only; code continuity never supplies price evidence."""
+    frame = result.data
+    days = pd.to_datetime(frame.date)
+    invalid = pd.Series(False, index=frame.index)
+    for symbol, start, end in invalid_identity_windows:
+        mask = frame.symbol.eq(symbol)
+        if start is not None:
+            mask &= days.ge(start)
+        if end is not None:
+            mask &= days.lt(end)
+        invalid |= mask
+    if invalid.any():
+        raise PriceConsumptionError(['DATED_SECURITY_IDENTITY_INVALID_OR_EQUITY_SETTLEMENT_UNPROVEN'])
+    for original, field in PRICE_FIELDS.items():
+        semantic = result.metadata.field_semantics.get(field, {})
+        if semantic.get('original_field') != original:
+            raise PriceConsumptionError([field + '/ORIGINAL_FIELD_IDENTITY_UNKNOWN'])
+    admitted = require_fields(result, {field: ('EXECUTION', 'CNY/share')
+                                      for field in PRICE_FIELDS.values()},
+                              identity=identity, cutoff=cutoff)
+    if result.metadata.source_id == source_id:
+        observations = result.metadata.provenance.get('price_observations', {})
+        values = admitted[['symbol', *PRICE_FIELDS.values(), 'volume']]
+        for day, (symbol, *prices, volume) in zip(days.dt.strftime('%Y-%m-%d'),
+                                                values.itertuples(index=False, name=None)):
+            if price_observation_sha256(day, symbol, prices, volume) != observations.get(f'{symbol}/{day}'):
+                raise PriceConsumptionError(['SOURCE_PRICE_PROJECTION_DRIFT'])
+    return admitted
+
+
+
+def replay_source_result(bars, manifest_bytes, *, source_id, contract, source_identities=()):
+    """Attach the reviewed price contracts for members verified by load_source."""
+    version = sha256(manifest_bytes)
+    provenance = {'source_manifest_sha256': version}
+    semantics = {field: {'original_field': original} for original, field in PRICE_FIELDS.items()}
+    if source_identities:
+        evidence = contract
+        if (evidence['source_id'], evidence['data_version']) == (source_id, version):
+            members = {item['member']: item['sha256'] for item in source_identities}
+            observations = {key: item['row_sha256'] for key, item in evidence['observations'].items()
+                            if members.get(item['member']) == evidence['price_members'][item['member']]}
+            if observations:
+                provenance['price_observations'] = observations
+                for field, semantic in evidence['field_semantics'].items():
+                    contract = semantic['consumption']
+                    scope = [item for item in contract['scope']
+                             if f"{item['symbol']}/{item['start']}" in observations]
+                    semantics[field] = {**semantic, 'consumption': {**contract, 'scope': scope}}
+    return QueryResult(bars, SourceMetadata(source_id, version, provenance=provenance,
+                                            field_semantics=semantics))
+
+
+def price_demand(bars):
+    """Describe observations; positive volume is a candidate, not permission."""
+    prices = bars[list(PRICE_FIELDS.values())]
+    finite = prices.notna().all(axis=1) & prices.abs().lt(float('inf')).all(axis=1)
+    suspended = bars.suspended.eq(1)
+    positive = bars.volume.gt(0)
+    return dict(rows=len(bars), symbols=bars.symbol.nunique(),
+        sessions=bars.date.nunique(), complete_finite_ohlc=int(finite.sum()),
+        positive_volume_complete_ohlc_not_suspended_candidates=int((finite & positive & bars.suspended.eq(0)).sum()),
+        suspended_rows=int(suspended.sum()), missing_ohlc_rows=int((~finite).sum()),
+        zero_or_missing_volume_rows=int((~positive).sum()),
+        unknown_suspension_rows=int((~bars.suspended.isin([0, 1])).sum()),
+        meaning='Observed input classes only; neither volume nor supplier state is certified here')
+

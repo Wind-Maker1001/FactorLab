@@ -2,7 +2,8 @@ import numpy as np
 import pandas as pd
 
 from factorlab.metrics.robustness import RobustnessOptions
-from factorlab.research.cross_sectional_neutrality import exposure_episodes, paired_inference, realized_exposure
+from factorlab.portfolio.construction import exposure_episodes, realized_exposure
+from factorlab.metrics.robustness import paired_inference
 
 
 def test_unknown_beta_is_not_a_neutral_observation():

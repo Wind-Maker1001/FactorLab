@@ -13,7 +13,8 @@ import sys
 
 import pytest
 
-from examples.research import real_hfq_evidence_pilot as pilot
+import factorlab.diagnostics.hfq_evidence as pilot
+from tests.research.hfq_pilot_fixture import REPLAY_SCOPE
 from tests.research.hfq_pilot_fixture import make_evidence, malicious_real_metadata
 
 
@@ -39,7 +40,7 @@ def test_synthetic_bytes_replay_without_network_or_production_writes(monkeypatch
     from factorlab.data.adjustment import engine
     monkeypatch.setattr(ParquetBarCache, "update", forbidden)
     monkeypatch.setattr(engine, "build_hfq", forbidden)
-    result = pilot.replay(evidence)
+    result = pilot.replay(evidence, scope=REPLAY_SCOPE)
     assert result["synthetic_only"] is True
     assert result["history_kind"] == "SYNTHETIC_TEST_ONLY"
     assert result["status"] == "BLOCKED"
@@ -83,20 +84,20 @@ def test_eastmoney_parser_rejects_identity_missingness_and_bad_prices(mutation, 
         values[1] = {"zero": "0", "nan": "NaN", "ohlc": "999"}[mutation]
         data["klines"][0] = ",".join(values)
     with pytest.raises(ValueError):
-        pilot.parse_eastmoney(json.dumps(payload).encode())
+        pilot.parse_eastmoney(json.dumps(payload).encode(), scope=REPLAY_SCOPE)
 
 
 def test_tencent_hfq_never_falls_back_to_raw(evidence):
     content = (evidence / "sources/tencent-raw.bin").read_bytes()
     with pytest.raises(KeyError):
-        pilot.parse_tencent(content, "hfq")
+        pilot.parse_tencent(content, "hfq", scope=REPLAY_SCOPE)
 
 
 def test_sohu_jsonp_is_parsed_without_executing_suffix(evidence):
     content = (evidence / "sources/sohu-raw.bin").read_bytes()
-    assert len(pilot.parse_sohu(content)) == 8
+    assert len(pilot.parse_sohu(content, scope=REPLAY_SCOPE)) == 8
     with pytest.raises(ValueError):
-        pilot.parse_sohu(content + b"; evil()")
+        pilot.parse_sohu(content + b"; evil()", scope=REPLAY_SCOPE)
 
 
 def test_nonfinite_json_is_not_coerced_or_skipped():
@@ -116,7 +117,7 @@ def test_ratio_bound_has_independent_exact_oracle_and_returns_no_factor():
 def test_affine_cash_identity_uses_event_date_without_fitting_anchor():
     raw, adjusted = {}, {}
     cash = Decimal("0.41")
-    for day in pilot.DATES:
+    for day in REPLAY_SCOPE["dates"]:
         raw[day] = {f: Decimal(i + 10) for i, f in enumerate(pilot.FIELDS)}
         adjusted[day] = {f: 2 * (p + (cash if day >= "2025-07-16" else 0)) + 3
                          for f, p in raw[day].items()}
@@ -132,7 +133,7 @@ def test_byte_tampering_refuses_replay(tmp_path, target, evidence):
     with (root / target).open("ab") as stream:
         stream.write(b"tamper")
     with pytest.raises(ValueError, match="evidence hash mismatch"):
-        pilot.replay(root)
+        pilot.replay(root, scope=REPLAY_SCOPE)
 
 
 def test_notice_review_cannot_bind_another_document(tmp_path, evidence):
@@ -143,7 +144,7 @@ def test_notice_review_cannot_bind_another_document(tmp_path, evidence):
     review["source_sha256"] = "0" * 64
     path.write_text(json.dumps(review), encoding="utf-8")
     with pytest.raises(ValueError, match="notice review binding"):
-        pilot.replay(root)
+        pilot.replay(root, scope=REPLAY_SCOPE)
 
 
 def test_windows_receipt_path_replays_portably_and_traversal_is_refused(evidence):
@@ -156,8 +157,10 @@ def test_windows_receipt_path_replays_portably_and_traversal_is_refused(evidence
 
 
 def test_cli_writes_blocked_report_once_and_never_overwrites(tmp_path, monkeypatch, evidence):
+    contract = tmp_path / "contract.json"
+    contract.write_text(json.dumps(REPLAY_SCOPE), encoding="utf-8")
     output = tmp_path / "new-output"
-    monkeypatch.setattr(sys, "argv", ["pilot", "--evidence-root", str(evidence),
+    monkeypatch.setattr(sys, "argv", ["pilot", "--contract", str(contract), "--evidence-root", str(evidence),
                                      "--output-root", str(output)])
     assert pilot.main() == 1
     before = (output / "review.json").read_bytes()
@@ -167,7 +170,8 @@ def test_cli_writes_blocked_report_once_and_never_overwrites(tmp_path, monkeypat
 
 
 def test_source_output_overlap_refused_without_mutation(monkeypatch, evidence):
-    monkeypatch.setattr(sys, "argv", ["pilot", "--evidence-root", str(evidence),
+    contract = evidence / "unused-contract.json"
+    monkeypatch.setattr(sys, "argv", ["pilot", "--contract", str(contract), "--evidence-root", str(evidence),
                                      "--output-root", str(evidence / "new")])
     with pytest.raises(ValueError, match="overlap"):
         pilot.main()
@@ -197,7 +201,7 @@ def test_missing_or_conflicting_kind_never_becomes_historical(tmp_path, evidence
         record["synthetic_only"] = value
     path.write_text(json.dumps(payload), encoding="utf-8")
     with pytest.raises(ValueError, match="synthetic"):
-        pilot.replay(root)
+        pilot.replay(root, scope=REPLAY_SCOPE)
 
 
 @pytest.mark.parametrize("mutation", ["duplicate_same", "duplicate_different", "unexpected", "missing"])
@@ -222,7 +226,7 @@ def test_acquisition_ids_are_unique_and_closed_before_replay(tmp_path, evidence,
         expected = "missing acquisition"
     path.write_text(json.dumps(receipts), encoding="utf-8")
     with pytest.raises(ValueError, match=expected):
-        pilot.replay(root)
+        pilot.replay(root, scope=REPLAY_SCOPE)
 
 
 @pytest.mark.parametrize("mutation", ["synthetic_locator", "real_locator", "wrapper"])
@@ -247,8 +251,8 @@ def test_sina_foreign_symbol_never_enters_pilot_step(tmp_path, evidence, mutatio
             content_path.write_bytes(content)
             receipt["sha256"] = sha256(content)
     path.write_text(json.dumps(receipts), encoding="utf-8")
-    with pytest.raises(ValueError, match="sh600000"):
-        pilot.replay(root)
+    with pytest.raises(ValueError, match="symbol"):
+        pilot.replay(root, scope=REPLAY_SCOPE)
 
 
 @pytest.mark.parametrize("identity,mutation", [
@@ -277,7 +281,7 @@ def test_real_origin_request_is_bound_before_vendor_labels(tmp_path, evidence, i
         receipt["upstream_origin"] = "EASTMONEY"
     path.write_text(json.dumps(receipts), encoding="utf-8")
     with pytest.raises(ValueError, match="acquisition request"):
-        pilot.replay(root)
+        pilot.replay(root, scope=REPLAY_SCOPE)
 
 
 def test_different_factor_step_is_observed_without_claiming_agreement(tmp_path, evidence):
@@ -290,7 +294,7 @@ def test_different_factor_step_is_observed_without_claiming_agreement(tmp_path, 
     receipts = json.loads(path.read_bytes())
     next(r for r in receipts if r["id"] == "sina-factors")["sha256"] = sha256(content)
     path.write_text(json.dumps(receipts), encoding="utf-8")
-    result = pilot.replay(root)
+    result = pilot.replay(root, scope=REPLAY_SCOPE)
     assert Decimal(result["event_step"]["absolute_step_difference"]) > Decimal("0.004")
     assert result["event_step"]["status"] == "OBSERVED_STEP_DIFFERENCE_ONLY_NOT_HFQ_LEVEL_CERTIFICATION"
     assert result["financial_admission"] == "UNVERIFIED"

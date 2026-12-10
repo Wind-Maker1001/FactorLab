@@ -57,7 +57,7 @@ def test_acceptance_archive_loads_in_actual_v2_worker(tmp_path):
     binding = dict(market='BINANCE_USDM', account_id='demo', instance_id='validation-instance',
         allocation_id='existing-allocation', strategy_id='validation')
     prepared = tmp_path / 'prepared'
-    prepare(prepared, binding=binding, revision='a'*40, quantity='.04', max_notional='7',
+    prepare(prepared, binding=binding, revision='a'*40, symbol='NVDAUSDT', quantity='.04', max_notional='7',
         min_notional='5', step_size='.01', tick_size='.01')
     release, manifest = install_package(prepared / 'acceptance.zip', tmp_path / 'releases')
     with closing(LoadedStrategy.from_strategy_package(release, trusted=True, demo_validation=True)) as loaded:

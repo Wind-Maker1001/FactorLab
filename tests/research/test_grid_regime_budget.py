@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from factorlab.experiments.grid_regime_budget import BudgetGrid, RegimeBudgetPolicy, make_budget_factory
+from factorlab.strategies.grid_budget import BudgetGrid, RegimeBudgetPolicy, make_budget_factory
 from factorlab.strategies.grid_execution import D
 from factorlab.trading.contracts import Market, OrderStatus as S, Side
 from tests.research.test_grid_execution import setup, event, observe, report, make_controller, paper_observe

@@ -1,4 +1,5 @@
 """UTC market-data normalization; perpetual contracts are not stock sessions."""
+from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 import re
 
@@ -244,3 +245,116 @@ def completeness(frame, start, end, step, cutoff, onboard):
                 calendar='BINANCE_PERPETUAL_UTC_BUCKETS; NOT_SPOT_SESSIONS',
                 complete=not missing,
                 funding_coverage='OBSERVED_EVENTS_ONLY; NO_ASSUMED_SCHEDULE; NO_FILL')
+
+
+OHLCV = ("open", "high", "low", "close", "volume")
+ADDITIVE = ("volume", "quote_volume", "trade_count", "taker_buy_volume", "taker_buy_quote_volume")
+
+@dataclass(frozen=True)
+class MarketData:
+    hourly: tuple[dict, ...]
+    minutes: tuple[dict, ...]
+    daily: tuple[dict, ...]
+    evidence: dict
+
+
+def _iso(ms):
+    import pandas as pd
+    return pd.Timestamp(ms, unit='ms', tz='UTC').isoformat()
+
+
+
+def _records(frame, start, end, interval, cutoff):
+    step = INTERVALS[interval]
+    opened = [value.value // 1_000_000 for value in frame.open_time]
+    if str(frame.open_time.dt.tz) != 'UTC' or opened != list(range(start, end, step)):
+        raise DataQualityError(f'{interval} buckets missing, duplicate, unordered or outside UTC range')
+    records = []
+    for stamp, row in zip(opened, frame.itertuples(index=False), strict=True):
+        closed = row.close_time.value // 1_000_000
+        if closed != stamp + step - 1 or closed >= cutoff:
+            raise DataQualityError(f'{interval} bucket not complete at {_iso(stamp)}')
+        values = {field: Decimal(getattr(row, field)) for field in OHLCV + ADDITIVE[1:]}
+        if (not all(value.is_finite() for value in values.values())
+                or not 0 < values['low'] <= min(values['open'], values['close'])
+                <= max(values['open'], values['close']) <= values['high']
+                or any(values[field] < 0 for field in ADDITIVE)):
+            raise DataQualityError(f'invalid {interval} OHLCV at {_iso(stamp)}')
+        values['trade_count'] = int(row.trade_count)
+        records.append(dict(id=f'{interval}-{stamp}', time=row.open_time.isoformat(),
+                            open_time=row.open_time.isoformat(), close_time=row.close_time.isoformat(),
+                            available_at=_iso(closed + 1), price=values['close'],
+                            completed_bar=True, **values))
+    return tuple(records)
+
+
+
+def _normalize(raw, start, end, interval, cutoff):
+    step = INTERVALS[interval]
+    if [int(row[0]) for row in raw] != list(range(start, end, step)):
+        raise DataQualityError(f'{interval} raw buckets missing, duplicate, unordered or outside UTC range')
+    frame = bars(raw, start, end, step, cutoff)
+    return _records(frame, start, end, interval, cutoff)
+
+
+
+def _aggregate(children, parents, count, name):
+    if len(children) != len(parents) * count:
+        raise DataQualityError(f'{name} aggregation does not cover the same UTC range')
+    differences = {field: 0 for field in ADDITIVE[1:]}
+    examples = []
+    for index, parent in enumerate(parents):
+        rows = children[index * count:(index + 1) * count]
+        if rows[0]['time'] != parent['time'] or rows[-1]['available_at'] != parent['available_at']:
+            raise DataQualityError(f'{name} aggregation UTC boundary mismatch at {parent["time"]}')
+        expected = {field: sum(row[field] for row in rows) for field in ADDITIVE}
+        expected.update(open=rows[0]['open'], close=rows[-1]['close'],
+                        high=max(row['high'] for row in rows), low=min(row['low'] for row in rows))
+        for field in OHLCV:
+            if expected[field] != parent[field]:
+                raise DataQualityError(f'{name} {field} mismatch at {parent["time"]}: '
+                                       f'{expected[field]} vs {parent[field]}')
+        for field in differences:
+            if expected[field] != parent[field]:
+                differences[field] += 1
+                if len(examples) < 5:
+                    examples.append(dict(time=parent['time'], field=field,
+                                         aggregate=str(expected[field]), source=str(parent[field])))
+    return dict(ohlcv_matches=len(parents), auxiliary_mismatches=differences, examples=examples)
+
+
+
+
+def validate_hourly_timeline(
+    values, *, start=None, end=None,
+):
+    """Reject malformed hours in source order; never sort, deduplicate or fill."""
+    import pandas as pd
+
+    stamps = [pd.Timestamp(v) for v in values]
+    if not stamps or any(pd.isna(t) or t.tzinfo is None for t in stamps):
+        raise ValueError("Complete timezone-aware UTC hourly timeline required")
+    times = pd.DatetimeIndex([t.tz_convert("UTC") for t in stamps])
+    if times.has_duplicates:
+        raise ValueError("Duplicate hourly timestamps")
+    if not times.is_monotonic_increasing:
+        raise ValueError("Hourly timestamps must be strictly increasing")
+    if not times.equals(times.floor("h")):
+        raise ValueError("UTC timestamps must align to whole hours")
+    expected = pd.date_range(
+        start if start is not None else times[0],
+        end if end is not None else times[-1] + pd.Timedelta(hours=1),
+        freq="h", inclusive="left",
+    )
+    if not times.equals(expected):
+        raise ValueError("Missing hourly bars or incorrect coverage boundary; no filling permitted")
+    return times
+
+
+
+def read_hourly_cache(path, *, start, end):
+    """Read an exact local cache without acquisition, sorting or gap repair."""
+    import pandas as pd
+    frame = pd.read_parquet(path)
+    validate_hourly_timeline(frame['open_time'], start=start, end=end)
+    return frame

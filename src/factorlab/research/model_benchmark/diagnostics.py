@@ -5,6 +5,27 @@ import numpy as np
 import pandas as pd
 
 
+def differential(actual, reference, names, *, atol=1e-8, rtol=1e-6):
+    """Separate finite arithmetic differences from NaN/Inf representation changes."""
+    actual, reference = np.asarray(actual), np.asarray(reference)
+    if actual.shape != reference.shape or actual.ndim != 2 or actual.shape[1] != len(names):
+        raise ValueError("Aligned two-dimensional feature arrays required")
+    rows = []
+    for i, name in enumerate(names):
+        a, b = actual[:, i], reference[:, i]
+        finite = np.isfinite(a) & np.isfinite(b)
+        delta = np.abs(a[finite] - b[finite])
+        rows.append({"name": name, "joint_finite": int(finite.sum()),
+                     "finite_mask_mismatch": int((np.isfinite(a) != np.isfinite(b)).sum()),
+                     "nan_mask_mismatch": int((np.isnan(a) != np.isnan(b)).sum()),
+                     "positive_inf_mismatch": int((np.isposinf(a) != np.isposinf(b)).sum()),
+                     "negative_inf_mismatch": int((np.isneginf(a) != np.isneginf(b)).sum()),
+                     "outside_tolerance": int((~np.isclose(a[finite], b[finite], atol=atol, rtol=rtol)).sum()),
+                     "max_absolute": float(delta.max()) if len(delta) else None,
+                     "atol": atol, "rtol": rtol})
+    return rows
+
+
 def ordered_scores(frame, *, tie_seed):
     """Descending score, then seeded security identity independent of row order.
 

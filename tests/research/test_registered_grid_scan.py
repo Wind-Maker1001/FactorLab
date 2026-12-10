@@ -6,9 +6,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from factorlab.experiments.grid_batch import batches, configuration
-from factorlab.experiments.grid_parameter_space import describe, load_base
-from factorlab.experiments.grid_parameter_study import METRICS, passive_paths, reduce_paths, summarize
+from factorlab.experiments.grid_batch import batches
+from factorlab.experiments.grid_parameter_space import describe
+from factorlab.research.grid_simulation.scan import METRICS, passive_paths, reduce_paths, summarize
 from factorlab.experiments.research_batch import execute_task
 from factorlab.experiments.research_selection import select_task
 from factorlab.experiments.research_tasks import validate_manifest
@@ -19,7 +19,8 @@ ROOT = Path(__file__).parents[2]
 
 
 def prepare(tmp_path, prices):
-    base = load_base(ROOT / 'configs/mc05_grid_tail.json')
+    from tests.research.test_grid_parameter_study import synthetic_base
+    base = synthetic_base()
     configs = [('baseline', base), ('arithmetic', replace(base, grid=replace(base.grid, mode='arithmetic')))]
     (tmp_path / 'definition.json').write_text(json.dumps({
         'configurations': {key: describe(config) for key, config in configs}}))
@@ -34,11 +35,13 @@ def prepare(tmp_path, prices):
 @pytest.mark.parametrize('source', ['history', 'mc'])
 def test_registered_scan_matches_direct_pathwise_economics(tmp_path, source):
     if source == 'history':
-        prices = np.array([[204.34, 180., 190., 180., 200.],
-                           [204.34, 210., 200., 220., 180.],
-                           [204.34, 205., 206., 207., 208.]])
+        prices = np.array([[200., 180., 190., 180., 200.],
+                           [200., 210., 200., 220., 180.],
+                           [200., 205., 206., 207., 208.]])
     else:
-        definition, _ = configuration(ROOT / 'configs/mc05_grid_tail.json')
+        from tests.research.test_mc_grid_tail_convergence import settings
+        definition, _, _ = settings()
+        definition['dataset'].update(initial_price=200., drift=0., volatility=.01)
         definition['experiment']['steps'] = 12
         prices = np.concatenate([p for _, p in batches(definition, 5, 2, 1729)])
     configs, task = prepare(tmp_path, prices)
@@ -63,7 +66,7 @@ def test_registered_scan_matches_direct_pathwise_economics(tmp_path, source):
 
 
 def test_scan_refuses_accelerators_and_insufficient_memory(tmp_path):
-    _, task = prepare(tmp_path, np.array([[204.34, 180., 200.]]))
+    _, task = prepare(tmp_path, np.array([[200., 180., 200.]]))
     admitted = admission_task(task, tmp_path)
     for device in ('local_gpu', 'colab'):
         with pytest.raises(ValueError, match='CPU-only'):
@@ -76,7 +79,7 @@ def test_scan_refuses_accelerators_and_insufficient_memory(tmp_path):
 
 
 def test_scan_rejects_unfrozen_quotes_and_colliding_ids(tmp_path):
-    _, task = prepare(tmp_path, np.array([[204.34, 180.1234567, 200.]]))
+    _, task = prepare(tmp_path, np.array([[200., 180.1234567, 200.]]))
     output = tmp_path / 'output'
     output.mkdir()
     with pytest.raises(ValueError, match='six-decimal'):

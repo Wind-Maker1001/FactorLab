@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 
 from factorlab.experiments.grid_lifecycle import lifecycle_metrics
-from factorlab.experiments.grid_paper import run_experiment
+from factorlab.research.paper import run_experiment
 from factorlab.strategies.grid import GridConfig
 from factorlab.strategies.grid_execution import GridRules
 from factorlab.trading.contracts import Market

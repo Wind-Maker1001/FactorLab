@@ -213,7 +213,7 @@ def test_future_prices_and_events_leave_builder_features_and_fixed_signal_unchan
     from factorlab.models.factor_score import FactorScoreModel
     from factorlab.universe.filters import UniverseFilterConfig
     artifact = evidence(tmp_path)
-    config = load_config(Path(__file__).resolve().parents[2] / "configs/research/csi500_5y.yaml")
+    config = load_config(Path(__file__).resolve().parents[2] / "tests/fixtures/configuration/full.yaml")
     dates = pd.bdate_range("2024-01-02", periods=150)
     base = raw(dates, 100 + np.sin(np.arange(len(dates)) / 4))
     action_position = 110 if change == "future_event" else 90

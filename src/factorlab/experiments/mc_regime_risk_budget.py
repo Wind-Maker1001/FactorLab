@@ -11,8 +11,8 @@ import pandas as pd
 
 from factorlab.dataset.identity import json_hash
 from factorlab.experiments.grid_monte_carlo import distribution, evaluate_path, stress_paths
-from factorlab.experiments.grid_paper import D, _write
-from factorlab.experiments.grid_regime_budget import RegimeBudgetPolicy, make_budget_factory
+from factorlab.research.paper import D, _write
+from factorlab.strategies.grid_budget import RegimeBudgetPolicy, make_budget_factory
 from factorlab.experiments.mc_regime_jump import scenario_models
 from factorlab.experiments.tracker import ExperimentTracker
 from factorlab.research.regime_jump import PathPlan, RegimeConfig
@@ -78,7 +78,7 @@ def account_metrics(directory, metrics, budget_events=()):
     events = pd.DataFrame(budget_events)
     overshoot = (float((nav.inventory.to_numpy() > events.inventory_cap.astype(float).to_numpy()).mean())
                  if len(events) else 0.)
-    row = dict(metrics, net_return=metrics['terminal_nav'] / 1000 - 1,
+    row = dict(metrics, net_return=metrics['terminal_nav'] / metrics['initial_capital'] - 1,
         traded_quantity=float(trades.executed_shares.sum()),
         buy_quantity=float(trades.loc[trades.side.eq('BUY'), 'executed_shares'].sum()),
         sell_quantity=float(trades.loc[trades.side.eq('SELL'), 'executed_shares'].sum()),
@@ -86,7 +86,7 @@ def account_metrics(directory, metrics, budget_events=()):
         average_inventory=float(nav.inventory.mean()), average_exposure=float(exposure.mean()),
         peak_exposure=float(exposure.max()), average_exposure_nav=float(ratios.mean()),
         peak_exposure_nav=float(ratios.max()), participation_rate=float(nav.inventory.ne(0).mean()),
-        capital_utilization=float(exposure.mean() / 1000),
+        capital_utilization=float(exposure.mean() / metrics['initial_capital']),
         risk_exit_fills=len(exits), risk_exit_quantity=float(exits.executed_shares.sum()),
         unfinished_exit_quantity=incomplete, zero_fills=int(len(trades) == 0),
         budget_overshoot_rate=overshoot,
@@ -106,7 +106,7 @@ def account_metrics(directory, metrics, budget_events=()):
 
 
 def execute_account(prices, *, output, config, rules, start, capacity,
-                    threshold, seed_prices, arm, static_scale=1.):
+                    threshold, seed_prices, arm, execution, static_scale=1.):
     instances = []
     factory = None
     if arm != 'A':
@@ -119,7 +119,7 @@ def execute_account(prices, *, output, config, rules, start, capacity,
             return grid
 
     metrics = evaluate_path(prices, start=start, config=config, rules=rules, capacity=capacity,
-        output=output, research_wal=True, grid_factory=factory)
+        output=output, execution=execution, research_wal=True, grid_factory=factory)
     events = instances[0].budget_events if instances else []
     return account_metrics(output, metrics, events)
 
@@ -165,7 +165,7 @@ def summarize(rows, paired):
         deterministic_in_probability_distribution=False)
 
 
-def run_study(output, *, inputs, receipt, config, rules, start, threshold_as_of,
+def run_study(output, *, inputs, receipt, config, rules, start, threshold_as_of, execution,
               plan=PathPlan(n_paths=16, n_steps=168, batch_size=4, seed=714),
               models=('regime_historical', 'regime_high_persistence', 'jump_down'),
               calibration_seed=10714, calibration_paths=2, static_control=True,
@@ -174,7 +174,7 @@ def run_study(output, *, inputs, receipt, config, rules, start, threshold_as_of,
     if (config.mode == 'atr' or plan.n_paths > 64 or not 2 <= plan.n_steps <= 336
             or not 0 < max_seconds <= 1800 or not 1 <= calibration_paths <= 8):
         raise ValueError('non-ATR study requires bounded paths, steps, calibration and time')
-    if (len(inputs.assets) != 1 or inputs.assets[0] != 'BINANCE:USDM:NVDAUSDT'
+    if (len(inputs.assets) != 1 or inputs.assets[0] != execution['instrument_id']
             or receipt.get('time_unit') != 'hour'
             or float(inputs.initial_prices[0]) != config.initial_price):
         raise ValueError('single-asset hourly Grid and scenario anchor must agree')
@@ -198,7 +198,7 @@ def run_study(output, *, inputs, receipt, config, rules, start, threshold_as_of,
     started = perf_counter()
     generation = {name: generators[name].receipt(plan) for name in models}
     definition = dict(model='p7-r14/regime-risk-budget',
-        parameters=dict(version=VERSION, grid=asdict(config), rules={k: str(v) for k, v in asdict(rules).items()},
+        parameters=dict(version=VERSION, execution=execution, grid=asdict(config), rules={k: str(v) for k, v in asdict(rules).items()},
             policy=POLICY, observable_state=state_identity, plan=asdict(plan),
             models=list(models), capacity=capacity, start=start, max_seconds=max_seconds,
             calibration_plan=asdict(calibrate) if static_control else None,
@@ -207,7 +207,7 @@ def run_study(output, *, inputs, receipt, config, rules, start, threshold_as_of,
             budget_exit='EXISTING_FULL_POSITION_RISK_EXIT; NO_AUTO_RESTART'),
         dataset=receipt, factors=[], label={}, windows=dict(train=receipt['observations'],
             validation=None, test=None), walk_forward=dict(mode='FROZEN_SYNTHETIC_ONLY'),
-        costs=dict(initial_equity=1000, fee_rate='.0004', slippage='.0006', funding='NOT_SIMULATED'))
+        costs=execution['costs'])
     _write(root / 'definition.json', definition)
     _write(root / 'generation.json', generation)
     _write(root / 'status.json', dict(status='RUNNING', qualification=QUALIFICATION))
@@ -229,7 +229,7 @@ def run_study(output, *, inputs, receipt, config, rules, start, threshold_as_of,
             for arm in arms:
                 metrics, audit, evaluation = execute_account(prices, output=account,
                     config=config, rules=rules, start=start, capacity=capacity,
-                    threshold=threshold, seed_prices=seeds, arm=arm,
+                    threshold=threshold, seed_prices=seeds, arm=arm, execution=execution,
                     static_scale=scales.get(model, 1.))
                 shutil.rmtree(account)
                 pair.append(dict(model=model, path_id=path_id, stochastic=stochastic,

@@ -201,9 +201,18 @@ def test_unsettled_oos_leg_blocks_next_fold_without_erasing_liability():
 
 
 def test_saved_config_replays_identical_research_and_tracker(tmp_path):
-    config_path = Path(__file__).parents[2] / "configs/research/p5-b02-pairs-synthetic.json"
-    config = json.loads(config_path.read_text())
-    config["synthetic"]["periods"] = 470
+    config = dict(synthetic=dict(seed=810, periods=470, relationship='cointegrated'),
+        selection=dict(min_observations=120, min_completeness=.95, min_overlap=.9,
+            price_transform='raw', coint_pvalue=.05, adf_pvalue=.05,
+            max_hedge_ratio_drift=.5, max_candidates=20, max_pairs=1),
+        strategy=dict(z_window=30, entry_z=2., exit_z=.5, max_holding_sessions=10,
+            max_loss_fraction=.03, gross_fraction=.5, max_gross_leverage=1.,
+            diagnostic_window=120, diagnostic_interval=20, failure_pvalue=.1,
+            initial_cash=100000., margin_rate=.5, commission_bps=3., minimum_commission=0.),
+        splitter=dict(initial_train_months=12, validation_months=3, test_months=3,
+            step_months=3, purge_days=5, embargo_days=5),
+        borrow={symbol: dict(max_shares=10000, annual_rate=.08) for symbol in ('A', 'B')},
+        entry_grid=[1.5, 2., 2.5])
     first = execute(config, tmp_path / "first")
     saved = json.loads((tmp_path / "first/config.json").read_text())
     replay = execute(saved, tmp_path / "replay")

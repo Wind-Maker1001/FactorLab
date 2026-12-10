@@ -12,7 +12,6 @@ from factorlab.research.automatic import write_json
 from factorlab.research.cross_sectional_data import eligibility
 from factorlab.research.cross_sectional_factors import factors, forward_labels, transform
 from factorlab.research.cross_sectional_statistics import daily_diagnostics, summarize, adjust_family
-from factorlab.research.multi_mechanism import walk_forward_dates
 
 
 def paired_ic(scores, labels, minimum):
@@ -181,3 +180,24 @@ def run_factor_study(panel, contract, output, *, feature_cache=None):
         primary_comparison_family=family, factor_ids=list(scores),
         candidate_portfolio_selection_source='VALIDATION_LOCKS_NOT_TEST_SUMMARY'))
     return summary
+
+
+def walk_forward_dates(start, end, settings):
+    """UTC half-open folds with disjoint scored tests and explicit empty gaps."""
+    start, end = pd.Timestamp(start), pd.Timestamp(end)
+    day = pd.Timedelta(days=1)
+    train_end = start + settings['initial_train_days'] * day
+    folds = []
+    while True:
+        validation_start = train_end + settings['purge_days'] * day
+        validation_end = validation_start + settings['validation_days'] * day
+        test_start = validation_end + settings['embargo_days'] * day
+        test_end = test_start + settings['test_days'] * day
+        if test_end > end:
+            break
+        folds.append(dict(id=f'fold-{len(folds)+1:02d}',
+            train=[start.isoformat(), train_end.isoformat()],
+            validation=[validation_start.isoformat(), validation_end.isoformat()],
+            test=[test_start.isoformat(), test_end.isoformat()]))
+        train_end += settings['step_days'] * day
+    return folds

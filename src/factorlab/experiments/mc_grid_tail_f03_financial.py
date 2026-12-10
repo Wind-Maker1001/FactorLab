@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import binom
 
-from factorlab.experiments.grid_paper import D
+from factorlab.research.paper import D
 from factorlab.research.monte_carlo.reliability import wilson_interval
 
 

@@ -254,3 +254,70 @@ class FeeSchedule:
 
 
 __all__ = ["FeeBreakdown", "FeeRule", "FeeSchedule"]
+
+
+COMPONENTS = ('commission', 'stamp_duty', 'transfer_fee', 'side_fee', 'slippage', 'transaction_cost')
+
+
+def close(actual, expected, field):
+    if not math.isfinite(float(actual)) or not math.isclose(float(actual), float(expected), rel_tol=1e-10, abs_tol=1e-7):
+        raise ValueError('ledger mismatch: ' + field)
+
+
+def compare_fills(trades, *, start, end, schedules, baseline, comparison, cutoff, security_pattern):
+    """Validate each saved fill and return private detail plus public aggregates."""
+    import pandas as pd
+    import re
+    rows = []
+    for trade in trades.to_dict('records'):
+        day = pd.Timestamp(trade['execution_date'])
+        signal = pd.Timestamp(trade['signal_date'])
+        if pd.isna(day) or pd.isna(signal) or day != day.normalize() or not (pd.Timestamp(start) <= day < pd.Timestamp(end)) or signal >= day:
+            raise ValueError('invalid fill date or account window')
+        if not isinstance(trade['symbol'], str) or not re.fullmatch(security_pattern, trade['symbol']):
+            raise ValueError('invalid security')
+        if trade['side'] not in ('buy', 'sell'):
+            raise ValueError('invalid fill side')
+        shares, price, amount = (float(trade[k]) for k in ('executed_shares', 'execution_price', 'trade_notional'))
+        if not all(math.isfinite(v) and v > 0 for v in (shares, price, amount)) or not shares.is_integer():
+            raise ValueError('invalid fill amount')
+        close(amount, shares * price, 'trade_notional')
+        costs = {name: schedule.calculate(day, trade['side'], amount).to_dict()
+                 for name, schedule in schedules.items()}
+        for field in COMPONENTS:
+            close(trade[field], costs[baseline][field], field)
+        close(sum(float(trade[k]) for k in COMPONENTS[:-1]), trade['transaction_cost'], 'fee sum')
+        rows.append(dict(execution_date=str(day.date()), symbol=trade['symbol'], side=trade['side'],
+                         trade_notional=amount,
+                         **{name + '_' + k: value for name, cost in costs.items() for k, value in cost.items()},
+                         minimum_commission_increment=costs[baseline]['commission'] - amount * schedules[baseline].rule_for(day).commission_bps / 10000,
+                         fee_difference=costs[baseline]['transaction_cost'] - costs[comparison]['transaction_cost']))
+    detail = pd.DataFrame(rows)
+    if not rows:
+        return detail, dict(status='NOT_COMPUTABLE', fills=0, fees=None, fee_difference=None,
+                            post_cut_fee_difference=None)
+    post = detail.execution_date.ge(cutoff) & detail.side.eq('sell')
+    return detail, dict(status='SAME_FILL_FEE_DIFFERENCE', fills=len(rows),
+        first_fill=detail.execution_date.min(), last_fill=detail.execution_date.max(),
+        sell_fills=int(detail.side.eq('sell').sum()), post_cut_sell_fills=int(post.sum()),
+        spans_cut=bool(detail.execution_date.min() < cutoff <= detail.execution_date.max()),
+        fees={name: {k: float(detail[name + '_' + k].sum()) for k in COMPONENTS} for name in schedules},
+        minimum_commission_increment=float(detail.minimum_commission_increment.sum()),
+        fee_difference=float(detail.fee_difference.sum()),
+        post_cut_fee_difference=float(detail.loc[post, 'fee_difference'].sum()) if post.any() else None,
+        post_cut_status='SAME_FILL_FEE_DIFFERENCE' if post.any() else 'NOT_COMPUTABLE')
+
+
+def audit_cash(trades, nav, initial_cash):
+    cash = initial_cash
+    for day in nav.itertuples(index=False):
+        fills = trades.loc[trades.execution_date.eq(day.date)]
+        for fill in fills.itertuples(index=False):
+            cash += (fill.trade_notional if fill.side == 'sell' else -fill.trade_notional) - fill.transaction_cost
+            close(fill.cash_after, cash, 'cash_after')
+        close(day.cash, cash, 'daily cash')
+        close(day.transaction_cost, fills.transaction_cost.sum(), 'daily transaction_cost')
+        for side in ('buy', 'sell'):
+            close(getattr(day, side + '_notional'), fills.loc[fills.side.eq(side), 'trade_notional'].sum(), side + '_notional')
+    if not trades.execution_date.isin(nav.date).all():
+        raise ValueError('fill missing from daily ledger')

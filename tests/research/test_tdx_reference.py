@@ -7,7 +7,7 @@ import struct
 import pandas as pd
 import pytest
 
-from examples.research.verify_tdx_samples import REFERENCE_COLUMNS, compare_samples
+from factorlab.data.tdx_reference import REFERENCE_COLUMNS, compare_samples
 from factorlab.data.tdx import TdxError
 from factorlab.data.tdx_staging import run_audit
 

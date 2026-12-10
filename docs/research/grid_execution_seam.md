@@ -281,7 +281,7 @@ execution, latest-state policy inputs, replay idempotency and posting rollback.
 
 ## Economic evidence
 
-The execution seam establishes authoritative event/account semantics, not economic advantage. [Funding and execution evidence](grid-funding-execution-evidence.md) distinguishes historical overlay from feedback-aware replay and incomplete from full F11/F08 lifecycles.
+The execution seam establishes authoritative event/account semantics, not economic advantage. [Funding and execution evidence](https://github.com/Wind-Maker1001/FactorLab/blob/32ec677f6ae02249ab8a3a2ae6121451b9a33d6b/docs/research/grid-funding-execution-evidence.md) distinguishes historical overlay from feedback-aware replay and incomplete from full F11/F08 lifecycles.
 
 
 ## Source and recovery

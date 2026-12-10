@@ -51,3 +51,12 @@ def append_journal(root):
         segment += 1
         path = root/f'validation-resume-{segment:04d}.jsonl'
     return path
+
+
+def commit_records(root, records):
+    journal = append_journal(root)
+    with journal.open('a', encoding='utf-8') as stream:
+        for record in records:
+            stream.write(json.dumps(record, allow_nan=False)+'\n')
+            stream.flush()
+

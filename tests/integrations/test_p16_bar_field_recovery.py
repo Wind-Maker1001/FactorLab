@@ -113,14 +113,23 @@ def test_completed_field_scan_reuses_only_unchanged_committed_window(tmp_path):
         store.close()
 
 
-CONFLICTS = json.loads((Path(__file__).parents[2] / 'docs/validation/p16-04/'
-                       'p16-04-official-conflicts.json').read_text())
-
-
-@pytest.mark.parametrize('record', CONFLICTS,
-    ids=lambda record: record['receipt_id'].split(':')[1][:12])
-def test_actual_official_conflict_requires_receipt_and_revision_without_mutation(tmp_path, record):
-    original = decode(record['original'])
+@pytest.mark.parametrize('quote_volume', [Decimal(12), Decimal(25)])
+def test_conflict_requires_receipt_and_revision_without_mutation(tmp_path, quote_volume):
+    start = datetime(2024, 1, 1, tzinfo=timezone.utc)
+    bar = ClosedBar('SYNTHUSDT', start, start + timedelta(hours=1),
+                    *[Decimal(1)]*5, 3600, SOURCE)
+    original = asdict(bar)
+    revision = asdict(replace(bar, close=Decimal('1.1'), high=Decimal('1.2'),
+                             quote_volume=quote_volume))
+    receipt_id = 'bar-field-acquisition-v2:' + content_identity(
+        (bar.symbol, 3600, ['quote_volume'], original))
+    acquisition = dict(symbol=bar.symbol, interval_seconds=3600,
+        after=round(start.timestamp()*1000), limit=1, fields=['quote_volume'],
+        status='RETURNED', result=dict(opened_at=start, closed_at=bar.closed_at,
+                                      fields=dict(quote_volume=quote_volume)))
+    record = dict(original=json.loads(dumps(original)), receipt_id=receipt_id,
+        receipt=json.loads(dumps(acquisition)),
+        revisions=[json.loads(dumps(dict(original=original, revision=revision)))])
     store = PaperStore(tmp_path / 'conflict.sqlite3')
     try:
         store.db.execute('CREATE TABLE demo_instance_bar_revisions('

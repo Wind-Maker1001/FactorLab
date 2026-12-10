@@ -1,4 +1,4 @@
-include LICENSE NOTICE README.md RELEASE_NOTES.md CONTRIBUTING.md SECURITY.md pyproject.toml MANIFEST.in
+include LICENSE NOTICE README.md RELEASE_NOTES.md CONTRIBUTING.md SECURITY.md pyproject.toml setup.py MANIFEST.in
 recursive-include src/factorlab *.py *.yaml
 recursive-include src/factorlab/research/external_validation *.cpp
 recursive-include src/factorlab/integrations/binance_equity_trading *.md
@@ -14,6 +14,7 @@ prune docs/migration
 prune .github
 prune qbot
 prune tools
+include tools/research/colab_job.py tools/research/colab_resources.py
 recursive-include tools/security *.py
 prune local-cache
 prune local-envs

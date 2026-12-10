@@ -8,9 +8,9 @@ import pandas as pd
 from factorlab.data.schema import CANONICAL_BAR_COLUMNS, validate_bars
 
 
-def make_synthetic_data(seed=20261014, stock_count=40, sessions=320):
+def make_synthetic_data(seed=17, stock_count=40, sessions=320):
     """Explicit synthetic business-day calendar, never an exchange calendar."""
-    dates = pd.bdate_range("2023-01-02", periods=sessions)
+    dates = pd.bdate_range("2051-01-02", periods=sessions)
     frames = []
     for number in range(stock_count):
         random = np.random.RandomState(seed + number)

@@ -40,7 +40,6 @@ def run(args):
         scoped_funding = {s: funding[s] for s in symbols}
         scoped_rules = {s: rules[s] for s in symbols}
         for lifecycle in ('BH-A', 'BH-B'):
-            # P11-05's frozen 80% opening gross applies to both lifecycle policies.
             target = pd.DataFrame(contract['portfolio']['target_gross']/len(symbols),
                                   index=[decision], columns=symbols)
             for case in contract['cost_cases']:
@@ -67,7 +66,7 @@ def run(args):
                     raise ValueError(f'BH independent audit failed: {root}')
         print(json.dumps(dict(fold=fold['id'], case=args.case or 'all')), flush=True)
     (args.output/'summary.json').write_text(json.dumps(dict(paths=reports,
-        adverse_funding_complete=args.case in (None, 'adverse_funding'), initial_gross=.8), indent=2))
+        adverse_funding_complete=args.case in (None, 'adverse_funding'), initial_gross=contract['portfolio']['target_gross']), indent=2))
 
 
 if __name__ == '__main__':
