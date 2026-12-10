@@ -1,4 +1,5 @@
 from io import BytesIO
+from types import SimpleNamespace
 from urllib.error import HTTPError
 
 import pandas as pd
@@ -20,7 +21,7 @@ def test_non_json_http_errors_preserve_headers_and_retry_evidence(monkeypatch, s
     def urlopen(request, timeout):
         requests.append(request)
         raise HTTPError(request.full_url, status, 'gateway error', headers, BytesIO(body))
-    monkeypatch.setattr(client_module, 'urlopen', urlopen)
+    monkeypatch.setattr(client_module, 'build_opener', lambda *handlers: SimpleNamespace(open=urlopen))
     response = client_module.transport('https://data.alpaca.markets/v2/stocks/bars', {}, 20)
     assert response.status == status
     assert response.headers == headers

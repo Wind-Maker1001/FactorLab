@@ -16,7 +16,6 @@ from types import SimpleNamespace
 from factorlab.dataset.identity import file_hash
 from factorlab.experiments.research_tasks import panel_input_root
 from factorlab.metrics.robustness import RobustnessOptions, holm_adjust, mean_uncertainty
-from factorlab.research.automatic import write_json
 from factorlab.research.cross_sectional_data import eligibility, load_public_panel
 from factorlab.research.cross_sectional_economic_data import prepare_execution_panel
 from factorlab.research.cross_sectional_factors import forward_labels, mature_slice
@@ -187,6 +186,7 @@ def records(frame):
     return json.loads(frame.to_json(orient='records', date_format='iso'))
 
 def freeze(args):
+    from factorlab.research.automatic import write_json
     config = json.loads(args.config.read_text(encoding='utf-8'))
     manifest = args.data/'qualification_manifest.json'
     acquired = json.loads(manifest.read_text(encoding='utf-8'))
@@ -274,6 +274,7 @@ def make_targets(panel, config):
     return scores, targets, breadth, qualification
 
 def evaluate_window(output, name, config, panel, scores, targets, breadth):
+    from factorlab.research.automatic import write_json
     start, end = config['windows'][name]
     root = output/name
     root.mkdir()
@@ -352,6 +353,7 @@ def evaluate_window(output, name, config, panel, scores, targets, breadth):
     return inference, summary, diagnostics
 
 def screen(args):
+    from factorlab.research.automatic import write_json
     contract, panel = inputs(args.output, data_root=getattr(args, 'data', None),
         terminal_root=getattr(args, 'terminal_funding', None))
     config = dict(contract['config'])
@@ -392,6 +394,7 @@ def screen(args):
     print(json.dumps(dict(stage='screen', selected=selected)), flush=True)
 
 def test(args):
+    from factorlab.research.automatic import write_json
     contract, panel = inputs(args.output, data_root=getattr(args, 'data', None),
         terminal_root=getattr(args, 'terminal_funding', None))
     lock = json.loads((args.output/'validation-selection-lock.json').read_text(encoding='utf-8'))
@@ -431,6 +434,7 @@ def test(args):
     print(json.dumps(dict(stage='test', candidates=len(config['mechanisms']), selected=lock['selected'])), flush=True)
 
 def account(args):
+    from factorlab.research.automatic import write_json
     from factorlab.research.cross_sectional_audit import audit_replay
     from factorlab.research.cross_sectional_economics import save_replay
     from factorlab.research.multi_mechanism_execution import replay
@@ -467,6 +471,7 @@ def account(args):
 
 def export(args):
     """Use the existing factorlab-research cross_sectional_replay batch entry."""
+    from factorlab.research.automatic import write_json
     contract, panel = inputs(args.output, data_root=getattr(args, 'data', None),
         terminal_root=getattr(args, 'terminal_funding', None))
     json.loads((args.output/'test-reveal.json').read_text(encoding='utf-8'))

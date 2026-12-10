@@ -1,5 +1,7 @@
 """Shared offline runner inputs retain CLI defaults and frozen-data checks."""
 import argparse
+import json
+from decimal import Decimal
 from types import SimpleNamespace
 
 import pytest
@@ -18,7 +20,12 @@ def test_monte_carlo_argument_defaults():
                              output='output', paths=16, steps=168, batch_size=8, seed=710)
 
 
-def test_baseline_inputs_preserve_mode_rules_and_historical_anchor(monkeypatch):
+def test_baseline_inputs_preserve_mode_rules_and_historical_anchor(tmp_path, monkeypatch):
+    baseline_config = dict(mode='arithmetic', initial_price=101., quantity=3)
+    baseline_rules = dict(quantity_unit='1', step_size='1', tick_size='.01',
+                          min_quantity='1', min_notional='5')
+    (tmp_path / 'config.json').write_text(json.dumps(baseline_config), encoding='utf-8')
+    (tmp_path / 'rules.json').write_text(json.dumps(baseline_rules), encoding='utf-8')
     calls = []
     expected = object(), {'data_version': 'frozen'}
 
@@ -27,8 +34,12 @@ def test_baseline_inputs_preserve_mode_rules_and_historical_anchor(monkeypatch):
         return expected
 
     monkeypatch.setattr(monte_carlo, 'historical_input', historical)
-    config, rules, inputs, receipt = monte_carlo.load_grid_inputs('snapshot', '2026-01-01')
+    config, rules, inputs, receipt = monte_carlo.load_grid_inputs(
+        'snapshot', '2026-01-01', root=tmp_path,
+        baseline_config='config.json', baseline_rules='rules.json')
     assert config.mode == 'geometric'
+    assert config.initial_price == 101. and config.quantity == 3
+    assert vars(rules) == {key: Decimal(value) for key, value in baseline_rules.items()}
     assert calls == [('snapshot', '2026-01-01', config.initial_price)]
     assert (inputs, receipt) == expected
 

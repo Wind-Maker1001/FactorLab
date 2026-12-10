@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
 from io import BytesIO
+from types import SimpleNamespace
 from urllib.error import HTTPError
 
 from factorlab.integrations.alpaca.market_data import client as module
@@ -9,7 +10,7 @@ from factorlab.integrations.alpaca.market_data.client import Credentials, Market
 def test_non_json_gateway_response_preserves_http_retry_status(monkeypatch):
     def failed(*args, **kwargs):
         raise HTTPError('https://data.alpaca.markets', 502, 'gateway', {}, BytesIO(b'<html>gateway</html>'))
-    monkeypatch.setattr(module, 'urlopen', failed)
+    monkeypatch.setattr(module, 'build_opener', lambda *handlers: SimpleNamespace(open=failed))
     result = module.transport('https://data.alpaca.markets', {}, 1)
     assert result.status == 502
     assert result.data is None

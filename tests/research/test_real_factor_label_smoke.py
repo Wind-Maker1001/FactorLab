@@ -503,11 +503,15 @@ def test_read_only_gap_in_declared_coverage_is_not_treated_as_fully_covered(inpu
     assert not provider.calls
 
 
-def test_read_only_relative_root_resolves_against_repository_not_cwd(inputs, tmp_path, monkeypatch):
+def test_read_only_relative_root_resolves_against_repository_not_cwd(
+    inputs, tmp_path, repository_tmp_path, monkeypatch,
+):
     import os
+    import shutil
     config, provider, dates = inputs
     first = _run(inputs)
-    absolute_root = _cache_root(first)
+    absolute_root = repository_tmp_path / "cache"
+    shutil.copytree(_cache_root(first), absolute_root)
     # Keep actual repository/Git provenance while resolving a test-owned input
     # outside it; read-only input paths are not required to live in the repo.
     relative_root = Path(os.path.relpath(absolute_root, config.repo_root))

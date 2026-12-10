@@ -29,6 +29,31 @@ def inputs(path):
     return synthetic_bars(config)
 
 
+@pytest.mark.parametrize('cash', [1500., 25000.])
+def test_custom_lot_reaches_strategy_and_benchmark(tmp_path, cash):
+    path = setup_config(tmp_path)
+    configuration = json.loads(path.read_text())
+    configuration['research'].update(board_lot=1000, initial_cash=cash)
+    path.write_text(json.dumps(configuration))
+    bars, calendar = inputs(path)
+    bars['raw_open'] = 10.
+    bars['raw_close'] = 10.
+    bars['adj_close'] = 10.
+    bars['raw_high'] = 10.
+    bars['raw_low'] = 10.
+    source = tmp_path / 'strategy.py'
+    source.write_text('''class MyStrategy:
+    warmup_sessions = 5
+    required_fields = ('adj_close',)
+    def __init__(self, window: int = 5): pass
+    def generate_targets(self, bars, calendar):
+        return bars[['date', 'symbol']].assign(target_weight=1.)
+''')
+    result = run_custom_strategy(bars, calendar, path, source_kind='SYNTHETIC')
+    for name in ('strategy', 'benchmark'):
+        assert result[name]['trades'].executed_shares.tolist() == ([2000] if cash == 25000 else [])
+
+
 def test_execution_and_replay(tmp_path):
     path = setup_config(tmp_path)
     bars, calendar = inputs(path)

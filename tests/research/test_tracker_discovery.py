@@ -75,7 +75,9 @@ def test_comparison_explains_incompatible_fields_and_preserves_failure(tmp_path,
     add(tracker, 'r2', 'e2', status='FAILED', portfolio_metrics={'net_return': -0.1})
     report = tracker.comparison_report(['r1', 'r2'])
     assert not report['comparable']
-    assert {issue['field'] for issue in report['issues']} >= {'/test', '/status', '/walk_forward/qualification'}
+    assert {issue['field'] for issue in report['issues']} >= {
+        '/test/0', '/test/1', '/status', '/walk_forward/qualification',
+    }
     assert report['rows'][1]['portfolio_metrics']['net_return'] == -0.1
     assert report['rows'][1]['financial_qualification']['qualification'] == 'DATA_LIMITED'
     assert 'ranking' not in report

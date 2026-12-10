@@ -123,7 +123,8 @@ def test_real_adjusted_risk_respects_scoped_evidence(tmp_path, monkeypatch, chan
             adjustment_event_dates=[], scope=[dict(symbol=kwargs['symbol'],
                 start=str(frame.date.min().date()), end=str(frame.date.max().date()))])
         if change == 'future_event':
-            contract['adjustment_event_dates'] = ['2025-01-01T15:00:00+08:00']
+            future = frame.date.max() + pd.Timedelta(days=1)
+            contract['adjustment_event_dates'] = [future.tz_localize('Asia/Shanghai').isoformat()]
         elif change == 'wrong_version':
             contract['data_version'] = 'different-source-version'
         return QueryResult(frame, replace(response.metadata,

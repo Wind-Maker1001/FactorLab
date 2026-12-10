@@ -14,7 +14,7 @@ from factorlab.dataset.identity import frame_hash
 from factorlab.metrics.factor import evaluate_factors
 from factorlab.metrics.portfolio import calculate_portfolio_metrics
 from factorlab.metrics.prediction import evaluate_predictions
-from factorlab.metrics.robustness import RobustnessOptions, holm_adjust, mean_uncertainty
+from factorlab.metrics.robustness import RobustnessOptions, hac_mean_se, holm_adjust, mean_uncertainty
 
 
 from factorlab.evaluation.contracts import (
@@ -340,42 +340,45 @@ def daily_metrics(predictions, top_k, minimum_cross_section, *, target):
     return pd.DataFrame(rows)
 
 
-def hac_mean_se(values, lag=20):
-    """Bartlett HAC standard error of the equal-date mean (no IID row test)."""
-    x = np.asarray(values, dtype=float)
-    x = x[np.isfinite(x)]
-    if len(x) < 2:
-        return None
-    centered = x - x.mean()
-    variance = np.dot(centered, centered) / len(x)
-    for k in range(1, min(lag, len(x) - 1) + 1):
-        variance += 2 * (1 - k / (lag + 1)) * np.dot(centered[k:], centered[:-k]) / len(x)
-    return float(np.sqrt(max(variance, 0) / len(x)))
-
-
 def summarize_daily(daily, groups):
+    """Summarize complete supplied trading slots, with NaN for missing IC.
+
+    Dates absent from the input are not inferred. Each fold is independent;
+    within a summary group there must be one row per fold/date slot.
+    """
     rows = []
     for keys, part in daily.groupby(groups, sort=True):
         keys = keys if isinstance(keys, tuple) else (keys,)
+        part = part.sort_values(['fold', 'date'])
+        if part.duplicated(['fold', 'date']).any():
+            raise ValueError('summary requires unique fold/date slots within each group')
         valid = part.rank_ic.dropna()
         sd = valid.std(ddof=1)
         rows.append(dict(zip(groups, keys), rank_ic=float(valid.mean()),
             icir=float(valid.mean() / sd) if sd > 0 else None,
             positive_date_ratio=float(valid.gt(0).mean()), effective_cross_sections=len(valid),
             security_days=int(part.observations.sum()), missing_rank_ic_dates=int(part.rank_ic.isna().sum()),
-            top_bottom_raw_price_change=float(part.top_bottom_raw_price_change.mean()), hac20_se=hac_mean_se(valid)))
+            top_bottom_raw_price_change=float(part.top_bottom_raw_price_change.mean()),
+            hac20_se=hac_mean_se(part.rank_ic, segments=part.fold)))
     return pd.DataFrame(rows)
 
 
 def paired_daily(daily):
+    """Paired IC differences on the supplied union of fold/date trading slots.
+
+    Only jointly observed values contribute; other slots remain NaN. Supply
+    rows for every scheduled trading slot, including dates missing both models.
+    Folds are independent segments, not a single joined observation sequence.
+    """
     from itertools import combinations
     rows = []
-    wide = daily.pivot(index=['fold', 'date'], columns='model_id', values='rank_ic')
+    wide = daily.pivot(index=['fold', 'date'], columns='model_id', values='rank_ic').sort_index()
     for left, right in combinations(wide.columns, 2):
         delta = wide[left] - wide[right]
         valid = delta.dropna()
         rows.append(dict(left=left, right=right, paired_dates=len(valid),
-            mean_rank_ic_difference=float(valid.mean()), hac20_se=hac_mean_se(valid),
+            mean_rank_ic_difference=float(valid.mean()),
+            hac20_se=hac_mean_se(delta, segments=wide.index.get_level_values('fold')),
             positive_difference_ratio=float(valid.gt(0).mean())))
     return pd.DataFrame(rows)
 

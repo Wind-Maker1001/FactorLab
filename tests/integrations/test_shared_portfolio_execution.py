@@ -229,8 +229,11 @@ def test_shared_policy_official_corporate_receipts_and_child_allocations(tmp_pat
                  net_amount='0', qty='2')]
         official.cash = str(D(official.cash) + D('1.01'))
         official.positions[0].update(qty='4', avg_entry_price='50', current_price='50')
-        announcements = [dict(id='split', ca_type='split', initiating_symbol='AAPL',
-            ex_date='2026-11-26', old_rate='1', new_rate='2')]
+        announcements = [
+            dict(id='dividend-announcement', ca_type='dividend', ca_sub_type='cash',
+                 initiating_symbol='AAPL', ex_date='2026-11-25', payable_date='2026-11-25'),
+            dict(id='split', ca_type='split', initiating_symbol='AAPL',
+                 ex_date='2026-11-26', old_rate='1', new_rate='2')]
         receipts = runner.adapter.read_corporate_activities(after='2026-11-24T00:00:00Z')
         journal = CorporateReceiptJournal(store, ACCOUNT)
         for _ in range(2):

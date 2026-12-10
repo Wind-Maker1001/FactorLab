@@ -11,6 +11,7 @@ import pandas as pd
 
 from factorlab.dataset import DatasetBuildOptions, DatasetBuilder
 from factorlab.dataset.identity import IDENTITY_ATTR, file_hash
+from factorlab.exploratory.factor_discovery.contracts import DiscoveryConfig
 from factorlab.exploratory.factor_discovery.generator import generate_candidates
 from factorlab.exploratory.factor_discovery.synthetic import make_synthetic_data
 from factorlab.factors.registry_v2 import FactorDataContext, FactorDefinition, FactorRegistryV2
@@ -39,7 +40,10 @@ def synthetic_inputs(sessions=280, symbols=8):
 def configured_builder():
     registry = FactorRegistryV2.with_builtins()
     # Finite generator is independent of labels and the eventual Test interval.
-    candidate = next(r for r in generate_candidates().records if r["compiled"] is not None)
+    config = DiscoveryConfig(
+        development_start="2051-01-02", development_end="2051-06-30", seed=17,
+    )
+    candidate = next(r for r in generate_candidates(config).records if r["compiled"] is not None)
     discovered = registry.register_expression(candidate["candidate_id"], "1", candidate["compiled"])
     alias = registry.register(FactorDefinition.alias("pinned_reversal", "1", registry.get("REV1", "1")))
     snapshot = registry.freeze()

@@ -94,6 +94,8 @@ class _ResourceReceipt:
             frames.append(dict(file=code.co_filename, line=trace.tb_lineno, function=code.co_name))
             trace = trace.tb_next
         self.failure = dict(type=type(error).__name__, message=str(error), frames=frames)
+        if hasattr(error, 'audit_denial'):
+            self.failure['audit_denial'] = error.audit_denial
 
     @contextlib.contextmanager
     def stage(self, name):
@@ -174,9 +176,13 @@ _NUMERIC_TRIGGER_PREFIXES = (
     'pandas',
     'pyarrow',
     'factorlab.strategies.v69',
+    'factorlab.strategies.v179_v182_runtime',
+    'factorlab.research.',
+    'factorlab.factors.',
     'factorlab.strategies.dual_ma',
     'factorlab.strategies.adaptive_grid_v2',
     'factorlab.strategies.grid_restore',
+    'factorlab.strategies.signal_runtime',
     'factorlab.experiments',
     'factorlab.integrations.alpaca',
     'factorlab.cross_market.calendar',
@@ -184,12 +190,16 @@ _NUMERIC_TRIGGER_PREFIXES = (
 _NUMERIC_SYMBOL_NAMES = frozenset({'DualMAAdapter', 'DualMAStrategy'})
 
 
-def _needs_numeric_preimport(package: Path, manifest: dict) -> bool:
+def _needs_numeric_preimport(
+    package: Path, manifest: dict, *,
+    dependencies=frozenset({'numpy', 'pandas', 'pyarrow'}),
+    prefixes=_NUMERIC_TRIGGER_PREFIXES, symbols=_NUMERIC_SYMBOL_NAMES,
+) -> bool:
     for req in manifest.get('dependencies', ()):
         name = req.split('==', 1)[0].strip().lower()
-        if name in {'numpy', 'pandas', 'pyarrow'}:
+        if name in dependencies:
             return True
-    if manifest.get('class') in _NUMERIC_SYMBOL_NAMES:
+    if manifest.get('class') in symbols:
         return True
     for py_file in sorted(package.rglob('*.py')):
         try:
@@ -199,13 +209,13 @@ def _needs_numeric_preimport(package: Path, manifest: dict) -> bool:
         for node in ast.walk(tree):
             if isinstance(node, ast.Import):
                 for alias in node.names:
-                    if alias.name.startswith(_NUMERIC_TRIGGER_PREFIXES):
+                    if alias.name.startswith(prefixes):
                         return True
             elif isinstance(node, ast.ImportFrom):
-                if node.module and node.module.startswith(_NUMERIC_TRIGGER_PREFIXES):
+                if node.module and node.module.startswith(prefixes):
                     return True
                 for alias in node.names:
-                    if alias.name in _NUMERIC_SYMBOL_NAMES:
+                    if alias.name in symbols:
                         return True
     return False
 
@@ -233,6 +243,14 @@ def _warm_timezones(manifest: dict, *, pandas_module=None):
 
 
 def _install_guard(allowed):
+    def deny(message, event, resource):
+        error = PermissionError(message)
+        error.audit_denial = dict(
+            event=event, resource=resource, pid=os.getpid(), cwd=os.getcwd(),
+            argv=list(sys.argv), allowed_roots=[str(root) for root in allowed],
+        )
+        raise error
+
     def guard(event, args):
         # Python 3.14 audits native calls, including this worker's memory query.
         if (event == 'ctypes.call_function' and _MEMORY_CALL_ACTIVE
@@ -241,16 +259,16 @@ def _install_guard(allowed):
         if event == 'open':
             path, mode, flags = args
             if isinstance(path, int):
-                raise PermissionError('strategy file descriptor access denied')
+                deny('strategy file descriptor access denied', event, str(path))
             resolved = Path(os.fsdecode(path)).resolve()
             if (not any(resolved.is_relative_to(root) for root in allowed)
                     or (isinstance(mode, str) and any(c in mode for c in 'wax+'))
                     or flags & (os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC)):
-                raise PermissionError('strategy filesystem access denied')
+                deny('strategy filesystem access denied', event, str(resolved))
         if (event.startswith(('socket.', 'subprocess.', 'ctypes.', 'winreg.'))
                 or event in {'os.system', 'os.exec', 'os.posix_spawn', 'os.spawn', 'os.fork',
                              'os.remove', 'os.rename', 'os.mkdir', 'os.rmdir', 'os.putenv'}):
-            raise PermissionError('strategy external IO denied')
+            deny('strategy external IO denied', event, repr(args))
 
     sys.addaudithook(guard)
 
@@ -271,8 +289,11 @@ def _prepare_runtime(source_root: Path, package: Path, manifest: dict):
             try:
                 import numpy  # noqa: F401
                 import pandas as pd
-                if any(req.split('==', 1)[0].strip().lower() == 'scipy'
-                       for req in manifest.get('dependencies', ())):
+                if _needs_numeric_preimport(
+                    package, manifest, dependencies=frozenset({'scipy'}),
+                    prefixes=('scipy', 'factorlab.research.', 'factorlab.experiments.'),
+                    symbols=(),
+                ):
                     import scipy.optimize  # noqa: F401
                 _warm_timezones(manifest, pandas_module=pd)
             except ModuleNotFoundError:

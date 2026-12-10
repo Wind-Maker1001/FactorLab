@@ -389,7 +389,7 @@ def test_actual_cross_market_four_constructors_remain_independent_and_match_expl
     names = ['VOLUME_RATIO', 'REV1', 'AMIHU20', 'MOM20']
     for name, cls in CLASSES.items():
         public_name = {'factor_score': 'FactorScore', 'ridge': 'Ridge', 'lightgbm': 'LightGBM', 'xgboost': 'XGBoost'}[name]
-        args = {'weights': {n: -1. if n.startswith(('REV', 'VOL', 'AMIHU')) else 1. for n in names}} if name == 'factor_score' else {'feature_names': names}
+        args = {'weights': {n: -1. if n.startswith(('VOL', 'AMIHU')) else 1. for n in names}} if name == 'factor_score' else {'feature_names': names}
         if name in ('lightgbm', 'xgboost'): args.update(n_estimators=40, n_jobs=1)
         actual = create_legacy_model(request_for(name, args, 'cross_market_fixed_v1'))
         expected = make_model(public_name, names)

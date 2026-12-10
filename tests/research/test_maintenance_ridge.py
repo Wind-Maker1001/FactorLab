@@ -392,13 +392,14 @@ def _fake_ridge_artifact(month, *, slope, commit, provenance=None):
     return validate_ridge_artifact(artifact)
 
 
-def test_signal_coordinator_full_dag_and_interruption_recovery(tmp_path, monkeypatch):
+def test_signal_coordinator_full_dag_and_interruption_recovery(tmp_path, monkeypatch, research_task_receipts):
     from factorlab.experiments import maintenance_signal_data as data
     from factorlab.experiments.maintenance import Coordinator, MaintenanceStore, Registry
     from factorlab.experiments.maintenance_ridge import register
     from factorlab.strategies.package import load_package_sources, verify_packaged_model_artifact
 
     commit = 'a' * 40
+    record_receipts = research_task_receipts(commit)
     now_clock = [datetime(2026, 12, 1, 22, 0, tzinfo=timezone.utc)]
 
     class Clock(datetime):
@@ -440,6 +441,7 @@ def test_signal_coordinator_full_dag_and_interruption_recovery(tmp_path, monkeyp
                                        provenance={k: params[k] for k in ('source_identity', 'input_identity', 'data_revisions')})
         (task_dir / 'ridge_artifact.json').write_text(json.dumps(monthly), encoding='utf-8')
         (task_dir / 'report.json').write_text(json.dumps({'ok': True}), encoding='utf-8')
+        record_receipts(manifest_path, output)
         (Path(output) / 'state.json').write_text(json.dumps({'state': 'SUCCEEDED', 'commit': commit}), encoding='utf-8')
         if interrupt_stage['train']:
             interrupt_stage['train'] = False
@@ -529,13 +531,14 @@ def test_signal_coordinator_full_dag_and_interruption_recovery(tmp_path, monkeyp
     assert merged_artifact['models']['2026-12']['ridge_coef'][0] == 2.5
 
 
-def test_signal_coordinator_revision_and_multimonth_advancement(tmp_path, monkeypatch):
+def test_signal_coordinator_revision_and_multimonth_advancement(tmp_path, monkeypatch, research_task_receipts):
     from factorlab.experiments import maintenance_owner, maintenance_signal_data as data
     from factorlab.experiments.maintenance import Coordinator, MaintenanceStore, Registry
     from factorlab.experiments.maintenance_ridge import register
     from factorlab.strategies.package import load_package_sources, verify_packaged_model_artifact
 
     commit = 'b' * 40
+    record_receipts = research_task_receipts(commit)
     now_clock = [datetime(2026, 12, 1, 22, 0, tzinfo=timezone.utc)]
 
     class Clock(datetime):
@@ -588,6 +591,7 @@ def test_signal_coordinator_revision_and_multimonth_advancement(tmp_path, monkey
                                        provenance={k: params[k] for k in ('source_identity', 'input_identity', 'data_revisions')})
         (task_dir / 'ridge_artifact.json').write_text(json.dumps(monthly), encoding='utf-8')
         (task_dir / 'report.json').write_text(json.dumps({'ok': True}), encoding='utf-8')
+        record_receipts(manifest_path, output)
         (Path(output) / 'state.json').write_text(json.dumps({'state': 'SUCCEEDED', 'commit': commit}), encoding='utf-8')
         return {'state': 'SUCCEEDED'}
 

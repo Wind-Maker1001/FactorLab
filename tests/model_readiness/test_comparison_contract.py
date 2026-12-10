@@ -126,15 +126,14 @@ def test_offline_comparison_does_not_authorize_formal_market_consumption(
     config, _, _ = comparison_bundle
     monkeypatch.setattr(service_data_admission, 'assert_formal_market_admission', assert_formal_market_admission)
 
-    # Comparison verifies sealed historical artifacts, not current market admission.
+    # Comparison reloads execution inputs, so sealed predictions cannot grant admission.
     comparison_run = _Run("unqualified-historical-comparison")
-    service_application_model_comparison.command_compare_models(config, comparison_run)
-    assert comparison_run.outputs
-    assert comparison_run.payload["market_admission"] == {
-        "formal_admission": False, "execution_admission": False, "no_live_money": True,
-    }
+    with pytest.raises(FactorLabError, match="MARKET DATA QUALIFICATION REQUIRED.*no qualification package"):
+        service_application_model_comparison.command_compare_models(config, comparison_run)
+    assert comparison_run.outputs == {}
+    assert not (config.paths.report_dir / comparison_run.run_id).exists()
 
-    # A successful offline report cannot qualify the same inputs for Forward.
+    # The same unqualified inputs must also remain unavailable to Forward.
     _, dataset, _, benchmark = _inputs()
     calendar = pd.DatetimeIndex(benchmark.date.drop_duplicates().sort_values())
     research_calendar = pd.DatetimeIndex(dataset.date.drop_duplicates().sort_values())

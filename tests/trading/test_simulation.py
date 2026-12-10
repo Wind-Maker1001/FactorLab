@@ -102,7 +102,7 @@ def test_public_simulation_uses_official_reader_and_session_not_forged_state(tmp
     def open_read(request, timeout):
         assert request.get_method() == 'GET'
         return Response()
-    reader = ('factorlab.integrations.binance.client' if market == Market.BINANCE_USDM
+    reader = ('factorlab._http' if market == Market.BINANCE_USDM
               else 'factorlab.integrations.binance_equity.client')
     monkeypatch.setattr(reader + '.build_opener', lambda *_: SimpleNamespace(open=open_read))
     if market == Market.BINANCE_EQUITY:

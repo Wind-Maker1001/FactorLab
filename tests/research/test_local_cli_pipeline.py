@@ -261,9 +261,14 @@ def test_import_market_data_refuses_nonlocal_provider_without_network(local_file
 
 
 def test_relative_import_paths_use_repository_root_from_another_cwd(
-    local_files, tmp_path, monkeypatch
+    local_files, tmp_path, repository_tmp_path, monkeypatch
 ):
-    files = local_files
+    import shutil
+    files = local_files.copy()
+    for name in ("config_path", "stock_path", "benchmark_path", "membership_path", "status_path", "listings_path"):
+        destination = repository_tmp_path / files[name].name
+        shutil.copyfile(files[name], destination)
+        files[name] = destination
     config = load_config(files["config_path"])
     relative_files = files.copy()
     for name in (

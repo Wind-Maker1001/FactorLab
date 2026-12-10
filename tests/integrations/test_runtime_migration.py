@@ -446,12 +446,12 @@ def test_compute_closure_can_be_proved_for_installed_framework():
 def test_idle_receive_admission_preserves_full_recovery_and_rejects_readiness_changes():
     import ast
     import subprocess
-    from factorlab.strategies.loader import SOURCE_ROOT
     from factorlab.strategies.runtime_migration import _AUDITED
 
     relative = 'src/factorlab/integrations/alpaca/cloud_runtime.py'
     before = subprocess.check_output(['git', 'show', '40143a9:' + relative]).decode()
-    after = (SOURCE_ROOT.parent / relative).read_text(encoding='utf-8')
+    after = subprocess.check_output([
+        'git', 'show', '38b9f24e00a5ac8ff5721c8676d7afa8fc034ccb:' + relative]).decode()
     expected = before.replace('socket.recv(timeout=min(timeout, supervisor.interval))',
                               'socket.recv(timeout=min(timeout, supervisor.interval, 1))')
     expected = expected.replace(
@@ -508,13 +508,20 @@ def test_audited_host_changes_admit_only_outside_strategy_import_closure(tmp_pat
 @pytest.mark.parametrize('name', [
     'factorlab.integrations.binance_futures_trading.demo_cloud_storage',
     'factorlab.integrations.disaster_recovery'])
-def test_incremental_recovery_admission_preserves_imported_compute_closure(name):
+def test_incremental_recovery_admission_preserves_imported_compute_closure(name, tmp_path):
     import ast
     import json
     import subprocess
-    from factorlab.strategies.loader import SOURCE_ROOT
     from factorlab.strategies.runtime_migration import _AUDITED
-    path = SOURCE_ROOT / (name.replace('.', '/') + '.py')
+    path = tmp_path / 'recovery.py'
+    revision = {
+        'factorlab.integrations.binance_futures_trading.demo_cloud_storage':
+            '31dd310fc9079412ef39f669d40063e89299cf97',
+        'factorlab.integrations.disaster_recovery':
+            '20472893ad236c88bce02388889b0f9f94c73cf6',
+    }[name]
+    path.write_bytes(subprocess.check_output([
+        'git', 'show', revision + ':src/' + name.replace('.', '/') + '.py']))
     old = subprocess.check_output(['git', 'show',
         '44cb49bf499298a27075cebe17b1e667d8aaaba9:src/' + name.replace('.', '/') + '.py'])
     segment = 'audited = ' + _PROBE.split('audited = ', 1)[1].split('# Freeze interpreter,', 1)[0]
@@ -562,7 +569,8 @@ def paired_release_interpreters(tmp_path_factory):
                      '80d22fa23b2bedd557684dd4db9559e6180ffb9e',
                      '2e02729157b1e6a9c277506533d1af1fc1a6a1a0',
                      'e9791e129fb9e0de8a489d17691e959023849e21',
-                     'e451adc3308ae401e8e5bb8cc8dc3f6a930b6d14'):
+                     'e451adc3308ae401e8e5bb8cc8dc3f6a930b6d14',
+                     '88ad2efc00fbf9367466875904f59407c0ff5270'):
         baseline = workspace / revision
         baseline.mkdir()
         archive = subprocess.check_output(['git', '-C', str(root), 'archive', revision, 'src'])
@@ -604,13 +612,14 @@ def paired_release_interpreters(tmp_path_factory):
     for label, sources in (('previous', baselines[0]), ('production', baselines[1]),
                            ('announcements', baselines[2]), ('reliability', baselines[3]),
                            ('policy', baselines[4]), ('capital-policy', reviewed_capital),
-                           ('replacement', SOURCE_ROOT)):
+                           ('replacement', baselines[5])):
         env = workspace / label
         venv.EnvBuilder(with_pip=False).create(env)
         python = env / ('Scripts/python.exe' if sys.platform == 'win32' else 'bin/python')
         site = Path(subprocess.check_output([str(python), '-I', '-c',
             'import sysconfig; print(sysconfig.get_path("purelib"))'], text=True).strip())
-        (site / 'runtime-pair.pth').write_text(str(sources) + '\n' + str(dependencies) + '\n')
+        shutil.copytree(dependencies, site, dirs_exist_ok=True, copy_function=os.link)
+        (site / 'runtime-pair.pth').write_text(str(sources) + '\n')
         interpreters.append(python)
     return workspace, interpreters
 
@@ -619,6 +628,8 @@ def paired_release_interpreters(tmp_path_factory):
 def stability_release_interpreters(paired_release_interpreters):
     import io
     import json
+    import os
+    import shutil
     from pathlib import Path
     import subprocess
     import sys
@@ -643,8 +654,8 @@ def stability_release_interpreters(paired_release_interpreters):
         python = environment / ('Scripts/python.exe' if sys.platform == 'win32' else 'bin/python')
         site = Path(subprocess.check_output([str(python), '-I', '-c',
             'import sysconfig; print(sysconfig.get_path("purelib"))'], text=True).strip())
-        (site / 'runtime-pair.pth').write_text(str(release / 'src') + '\n' +
-                                            str(workspace / 'dependencies') + '\n')
+        shutil.copytree(workspace / 'dependencies', site, dirs_exist_ok=True, copy_function=os.link)
+        (site / 'runtime-pair.pth').write_text(str(release / 'src') + '\n')
         interpreters.append(python)
     return interpreters
 
