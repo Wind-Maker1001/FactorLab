@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 import pandas as pd
-from factorlab.experiments.grid_exposure_benchmark import fifo_control
+from factorlab.trading.fifo import fifo_control
 from factorlab.research.multi_mechanism import load_panel
 from factorlab.research.multi_mechanism_execution import replay
 from factorlab.research.supplement_metrics import execution_metrics

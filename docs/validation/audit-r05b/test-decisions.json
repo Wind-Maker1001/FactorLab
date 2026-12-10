@@ -21,11 +21,11 @@
   "files": [
     {
       "source": ".github/scripts/ci/test_frozen_engineering_migration.py",
-      "category": "HISTORICAL_ENGINEERING",
-      "action": "MIGRATE",
+      "category": "CURRENT_SECURITY_TEST",
+      "action": "KEEP",
       "family": "frozen-engineering-postimages",
-      "reason": "Tests exact registered postimages and pinned migration receipts in the retired engineering migration controller, not runtime financial authorization. Preserve real Git adversaries with the controller.",
-      "status": "SEMANTIC_CONTRACT_INVENTORY",
+      "reason": "Exact freeze controller remains bound by security_admission_revision.py and assert_fixture_functions_equal is consumed by validate_fixture_equivalence. Synthetic real-Git postimage/receipt/body/CRLF attacks protect this current trust chain; preserve controller and receipt identities unchanged.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "Real Git fixtures prove exact migration cannot widen the financial freeze.",
       "fixtures": [],
       "test_functions": [
@@ -466,11 +466,11 @@
     },
     {
       "source": "tests/__init__.py",
-      "category": "TEST_PACKAGE_SUPPORT",
-      "action": "FOLLOW_CONSUMERS",
+      "category": "SHARED_TEST_SUPPORT",
+      "action": "KEEP",
       "family": "test-package-closure",
-      "reason": "Package initializer follows the consuming test partitions; package location does not determine lifecycle.",
-      "status": "SEMANTIC_CONTRACT_INVENTORY",
+      "reason": "Current package identity remains; copy initializer into archived consumer packages where needed.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [],
@@ -625,11 +625,11 @@
     },
     {
       "source": "tests/cross_market/test_exploratory_scenario.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Synthetic baseline equivalence, future-prefix invariance, no fabricated fill/cash and constraint refusal are current scenario contracts.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "Causal order decisions, explicit uncertainty, economic floors and isolation.",
       "fixtures": [],
       "test_functions": [
@@ -1232,11 +1232,11 @@
     },
     {
       "source": "tests/evidence/test_p4_d02_evidence.py",
-      "category": "MIXED_CURRENT_AND_HISTORICAL",
-      "action": "SPLIT",
+      "category": "CURRENT_NUMERICAL_TEST",
+      "action": "KEEP",
       "family": "mixed-public-and-reproduction",
-      "reason": "Five binary64 safety and invalid-input assertions retained against independent synthetic scope; two fixed published-experiment/receipt tests preserved in original complete module.",
-      "status": "SPLIT_VALIDATED",
+      "reason": "Imports data.bounded_evidence.analyze_precision; established historical receipt assertions already separated.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "Evidence follow-up experiments must not certify supplier contracts.",
       "fixtures": [],
       "test_functions": [
@@ -1257,11 +1257,11 @@
     },
     {
       "source": "tests/evidence/test_pit_archive_verifiers.py",
-      "category": "MIXED_CURRENT_AND_HISTORICAL",
-      "action": "SPLIT",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "immutable-archive-verification",
-      "reason": "Synthetic verifier attack cases remain public; original publication controllers require original independent root.",
-      "status": "EXPLICIT_CI_NODE_PARTITION",
+      "reason": "Reuse delivered synthetic immutable archive-verifier attack partition; historical publication root/controller partition already established.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "Run explicitly; preserve the historical tests/research Git tree.",
       "fixtures": [
         "historical_contracts",
@@ -1414,21 +1414,21 @@
     },
     {
       "source": "tests/fixtures/p12_02_stochastic/metadata.json",
-      "category": "HISTORICAL_RESEARCH",
-      "action": "MIGRATE",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "action": "KEEP",
       "family": "grid-stochastic-original-adapters",
-      "reason": "Exact frozen R09/R10/R11 output adapter regression, including AST extraction of the original R10 generator prefix and legacy fixed seed/count contracts; migrate with original campaign machinery and stored paths.",
-      "status": "INSPECTED_ASSERTIONS",
+      "reason": "Authored rng721 synthetic calibration, seed912 and67 paths checks exact seeded generator output at indices adjacent to batch boundaries31/32/33 and63/64/65, receipt/start/schema and calibration failure behavior. baseline_revision binds a mathematical regression oracle, not empirical financial outcome.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "destination": "projects/grid-stochastic-original-adapters/snapshot/tests/fixtures/p12_02_stochastic/metadata.json",
       "fixture_entry_dependency": "tests/research/test_p12_02_stochastic_generation_baseline.py"
     },
     {
       "source": "tests/fixtures/p12_02_stochastic/paths.npz",
-      "category": "HISTORICAL_RESEARCH",
-      "action": "MIGRATE",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "action": "KEEP",
       "family": "grid-stochastic-original-adapters",
-      "reason": "Exact frozen R09/R10/R11 output adapter regression, including AST extraction of the original R10 generator prefix and legacy fixed seed/count contracts; migrate with original campaign machinery and stored paths.",
-      "status": "INSPECTED_ASSERTIONS",
+      "reason": "np.testing.assert_array_equal uses frozen synthetic path vectors for current stochastic compatibility and batch-boundary semantics, including omitted/nonpositive counts and calibration error. Preserve independent expected vectors unchanged.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "destination": "projects/grid-stochastic-original-adapters/snapshot/tests/fixtures/p12_02_stochastic/paths.npz",
       "fixture_entry_dependency": "tests/research/test_p12_02_stochastic_generation_baseline.py"
     },
@@ -5028,11 +5028,11 @@
     },
     {
       "source": "tests/integrations/test_binance_champion_s04_integration.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current release sizing equivalence, feed interval zero-post refusal, account isolation and warmup without historical orders.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "S04 native FACTORLAB_DECISION_V1 integration & equivalence regressions for P8-S02-F01 (F1, F2, F4, F5).\n\nVerifies DualMAUsdmStrategy and CloseMomentumUsdmStrategy through the real S04\nStrategyPackage -> LoadedStrategy -> ReleaseConsumer -> DemoStrategyRuntime ->\nDemoMarketFeed fake-network order execution path (NO legacy evaluate/v1 proxy,\nNO live network calls).",
       "fixtures": [],
       "test_functions": [
@@ -5201,11 +5201,11 @@
     },
     {
       "source": "tests/integrations/test_binance_demo_grid_bridge.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current bridge restart/dedup/partial/unknown recovery, rules binding, budget and inventory financial regressions.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -6130,11 +6130,11 @@
     },
     {
       "source": "tests/integrations/test_demo_adaptive_grid_restore.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current adaptive constructor restore fidelity and no future-funding leakage.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -6173,11 +6173,11 @@
     },
     {
       "source": "tests/integrations/test_demo_adaptive_grid_v2.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current native proposal/confirmation/reversal/restore and isolated package execution with causal funding history.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -8097,11 +8097,11 @@
     },
     {
       "source": "tests/integrations/test_demo_strategy_context.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current causal funding/volatility context, atomic page commit/rollback and instance isolation.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -9636,11 +9636,11 @@
     },
     {
       "source": "tests/integrations/test_p10_12_candle_admission.py",
-      "category": "MIXED_CURRENT_AND_HISTORICAL",
-      "action": "SPLIT",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "mixed-public-and-reproduction",
-      "reason": "Separate historical artifact or exact predecessor identity from current synthetic API assertions.",
-      "status": "EXISTING_NODE_PARTITION",
+      "reason": "Current runtime_migration probe candle admission fixtures; no reason to repeat prior mixed split.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "",
       "fixtures": [
         "migration",
@@ -9692,11 +9692,11 @@
     },
     {
       "source": "tests/integrations/test_p10_12_policy_admission.py",
-      "category": "MIXED_CURRENT_AND_HISTORICAL",
-      "action": "SPLIT",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "mixed-public-and-reproduction",
-      "reason": "Separate historical artifact or exact predecessor identity from current synthetic API assertions.",
-      "status": "EXISTING_NODE_PARTITION",
+      "reason": "Current runtime_migration probe policy admission fixtures; no reason to repeat prior mixed split.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "",
       "fixtures": [
         "transition"
@@ -9809,11 +9809,11 @@
     },
     {
       "source": "tests/integrations/test_p11_01_runtime_admission.py",
-      "category": "MIXED_CURRENT_AND_HISTORICAL",
-      "action": "SPLIT",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "mixed-public-and-reproduction",
-      "reason": "Separate historical artifact or exact predecessor identity from current synthetic API assertions.",
-      "status": "EXISTING_NODE_PARTITION",
+      "reason": "Current runtime_migration probe admission fixtures; no reason to repeat prior mixed split.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "The scoped P11 transition must not admit unrelated source or identity changes.",
       "fixtures": [
         "probes"
@@ -11474,11 +11474,11 @@
     },
     {
       "source": "tests/integrations/test_r13_forward_observation.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current receipt-before-decision, real-time bar boundary, quote-gap refusal, deadline and restart/gap contracts.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -11778,11 +11778,11 @@
     },
     {
       "source": "tests/integrations/test_runtime_migration.py",
-      "category": "MIXED_CURRENT_AND_HISTORICAL",
-      "action": "SPLIT",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "mixed-public-and-reproduction",
-      "reason": "Separate historical artifact or exact predecessor identity from current synthetic API assertions.",
-      "status": "EXISTING_NODE_PARTITION",
+      "reason": "Current runtime compatibility/drain/probe/package/deployment migration contracts against retained runtime owners.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "",
       "fixtures": [
         "paired_release_interpreters",
@@ -13067,11 +13067,11 @@
     },
     {
       "source": "tests/market_admission/test_p1_review.py",
-      "category": "MIXED_CURRENT_AND_HISTORICAL",
-      "action": "SPLIT",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "financial-admission-and-controller",
-      "reason": "Keep runtime financial refusal/source identity assertions public; archive retired upstream controller closure. C01 intranode partition remains governed by intranode_split and C01_current.",
-      "status": "EXPLICIT_CI_AND_EXISTING_SPLIT_RULE",
+      "reason": "Current admission, qualification and corporate-action contracts; retain package refusal assertions under existing C01 partition.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "Changing PIT keys and an independent checker trust boundary; synthetic only.",
       "fixtures": [
         "changing_pit"
@@ -13140,19 +13140,19 @@
     },
     {
       "source": "tests/market_structure/.gitattributes",
-      "category": "TEST_CHECKOUT_POLICY",
-      "action": "FOLLOW_CONSUMERS",
+      "category": "SHARED_BYTE_POLICY",
+      "action": "KEEP",
       "family": "test-byte-preservation",
-      "reason": "Checkout/ignore policy controlling neighboring test/oracle bytes; retain in each relevant closure with the same newline semantics.",
-      "status": "INSPECTED_RESOURCE_ROLE"
+      "reason": "Keep current and archived neighboring fixture newline/byte semantics.",
+      "status": "CURRENT_CONTRACT_REVIEWED"
     },
     {
       "source": "tests/market_structure/test_c01_publication_safety.py",
-      "category": "HISTORICAL_ENGINEERING",
-      "action": "MIGRATE",
+      "category": "CURRENT_SECURITY_TEST",
+      "action": "KEEP",
       "family": "publication-controller",
-      "reason": "upstream pinned literal inventory unavailable",
-      "status": "EXPLICIT_CI_CONTROLLER_SELECTOR",
+      "reason": "Current fail-closed publication/preservation/admission trust chain, including exception nonwidening and exact trusted baseline/source identity. Historical literals or fresh-squash topology do not establish retired ownership; retain current scanner/controller contract unchanged.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "C01 literal false positives are finite; real paths still block publication.",
       "fixtures": [],
       "test_functions": [
@@ -13183,11 +13183,11 @@
     },
     {
       "source": "tests/market_structure/test_minute_gate_compatibility.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "CURRENT_SECURITY_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current fail-closed publication/preservation/admission trust chain, including exception nonwidening and exact trusted baseline/source identity. Historical literals or fresh-squash topology do not establish retired ownership; retain current scanner/controller contract unchanged.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "Cross-module publication scope leaves archived evidence and gates intact.",
       "fixtures": [
         "publication_repo"
@@ -13221,11 +13221,11 @@
     },
     {
       "source": "tests/market_structure/test_publication_scope_audit.py",
-      "category": "HISTORICAL_ENGINEERING",
-      "action": "MIGRATE",
+      "category": "CURRENT_SECURITY_TEST",
+      "action": "KEEP",
       "family": "publication-controller",
-      "reason": "upstream frozen publication controls unavailable",
-      "status": "EXPLICIT_CI_CONTROLLER_SELECTOR",
+      "reason": "Current fail-closed publication/preservation/admission trust chain, including exception nonwidening and exact trusted baseline/source identity. Historical literals or fresh-squash topology do not establish retired ownership; retain current scanner/controller contract unchanged.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "Full publication safety with exact, versioned historical exceptions.",
       "fixtures": [],
       "test_functions": [
@@ -13269,11 +13269,11 @@
     },
     {
       "source": "tests/migration/test_independent_boundary.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current forged PASS, executing-tree identity, synthetic provenance, Git environment/failure and immutable verifier tamper regressions.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "New migration counterexamples. No data qualification is issued by these tests.",
       "fixtures": [],
       "test_functions": [
@@ -13315,11 +13315,11 @@
     },
     {
       "source": "tests/migration/test_market_structure_preservation.py",
-      "category": "MIXED_CURRENT_AND_HISTORICAL",
-      "action": "SPLIT",
+      "category": "CURRENT_SECURITY_TEST",
+      "action": "KEEP",
       "family": "mixed-public-and-reproduction",
-      "reason": "Separate historical artifact or exact predecessor identity from current synthetic API assertions.",
-      "status": "EXISTING_NODE_PARTITION",
+      "reason": "Current fail-closed publication/preservation/admission trust chain, including exception nonwidening and exact trusted baseline/source identity. Historical literals or fresh-squash topology do not establish retired ownership; retain current scanner/controller contract unchanged.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -13334,19 +13334,19 @@
     },
     {
       "source": "tests/minute_data/.gitattributes",
-      "category": "TEST_CHECKOUT_POLICY",
-      "action": "FOLLOW_CONSUMERS",
+      "category": "SHARED_BYTE_POLICY",
+      "action": "KEEP",
       "family": "test-byte-preservation",
-      "reason": "Checkout/ignore policy controlling neighboring test/oracle bytes; retain in each relevant closure with the same newline semantics.",
-      "status": "INSPECTED_RESOURCE_ROLE"
+      "reason": "Keep current and archived neighboring fixture newline/byte semantics.",
+      "status": "CURRENT_CONTRACT_REVIEWED"
     },
     {
       "source": "tests/minute_data/__init__.py",
-      "category": "TEST_PACKAGE_SUPPORT",
-      "action": "FOLLOW_CONSUMERS",
+      "category": "SHARED_TEST_SUPPORT",
+      "action": "KEEP",
       "family": "test-package-closure",
-      "reason": "Package initializer follows the consuming test partitions; package location does not determine lifecycle.",
-      "status": "SEMANTIC_CONTRACT_INVENTORY",
+      "reason": "Current package identity remains; copy initializer into archived consumer packages where needed.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "Independent minute-engineering and publication acceptance suite.",
       "fixtures": [],
       "test_functions": [],
@@ -13404,11 +13404,11 @@
     },
     {
       "source": "tests/minute_data/test_yhh30m_release_review.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "CURRENT_SECURITY_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current fail-closed publication/preservation/admission trust chain, including exception nonwidening and exact trusted baseline/source identity. Historical literals or fresh-squash topology do not establish retired ownership; retain current scanner/controller contract unchanged.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "Release checks reject host paths and raw data without hiding test fragments.",
       "fixtures": [
         "repository"
@@ -13594,11 +13594,11 @@
     },
     {
       "source": "tests/model_readiness/test_source_identity.py",
-      "category": "MIXED_CURRENT_AND_HISTORICAL",
-      "action": "SPLIT",
+      "category": "CURRENT_SECURITY_TEST",
+      "action": "KEEP",
       "family": "mixed-public-and-reproduction",
-      "reason": "Current source-integrity attacks retained unchanged; original 138-file qbot legacy digest and EOL reconstruction node preserved with its one-time forensic helper.",
-      "status": "PHYSICAL_SPLIT_COMPLETED_RESEARCH_PUSHED",
+      "reason": "Current imports only diagnostics.model_readiness.source_identity; reuse existing exact legacy identity partition.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "Adversarial identity tests, independent reference digest and historical replay.",
       "fixtures": [
         "repository"
@@ -13660,11 +13660,11 @@
     },
     {
       "source": "tests/prediction/fixtures/normalized.jsonl",
-      "category": "TEST_RESOURCE",
-      "action": "FOLLOW_CONSUMERS",
+      "category": "CURRENT_TEST_RESOURCE",
+      "action": "KEEP",
       "family": "fixture-closure",
-      "reason": "Tracked test resource; dynamic/path-composed consumers are not resolved by direct AST imports or exact tracked-path literals. Preserve pending consumer closure inspection.",
-      "status": "UNRESOLVED_RESOURCE_CONSUMERS"
+      "reason": "Factor reference metadata binds immutable mathematical source/comparison semantics; prediction normalized resource remains with current fixture closure.",
+      "status": "CURRENT_CONTRACT_REVIEWED"
     },
     {
       "source": "tests/prediction/fixtures/pm02-real-candidates.json",
@@ -14068,19 +14068,19 @@
     },
     {
       "source": "tests/research/.gitattributes",
-      "category": "TEST_CHECKOUT_POLICY",
-      "action": "FOLLOW_CONSUMERS",
+      "category": "SHARED_BYTE_POLICY",
+      "action": "KEEP",
       "family": "test-byte-preservation",
-      "reason": "Checkout/ignore policy controlling neighboring test/oracle bytes; retain in each relevant closure with the same newline semantics.",
-      "status": "INSPECTED_RESOURCE_ROLE"
+      "reason": "Keep current and archived neighboring fixture newline/byte semantics.",
+      "status": "CURRENT_CONTRACT_REVIEWED"
     },
     {
       "source": "tests/research/__init__.py",
-      "category": "TEST_PACKAGE_SUPPORT",
-      "action": "FOLLOW_CONSUMERS",
+      "category": "SHARED_TEST_SUPPORT",
+      "action": "KEEP",
       "family": "test-package-closure",
-      "reason": "Package initializer follows the consuming test partitions; package location does not determine lifecycle.",
-      "status": "SEMANTIC_CONTRACT_INVENTORY",
+      "reason": "Current package identity remains; copy initializer into archived consumer packages where needed.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "Tests for the isolated Qbot FactorLab research package.",
       "fixtures": [],
       "test_functions": [],
@@ -14210,11 +14210,11 @@
     },
     {
       "source": "tests/research/fixtures/adjustment_golden/.gitattributes",
-      "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "action": "KEEP",
       "family": "adjustment-oracle",
-      "reason": "Shared independent arithmetic oracle and historical byte-identity fixture; preserve the numerical oracle for current assertions and migrate historical identity checks under the existing mixed node partition.",
-      "status": "INSPECTED_COMPOSED_PATH_CONSUMER",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "consumers": [
         "tests/research/test_adjustment_foundation.py"
       ],
@@ -14222,11 +14222,11 @@
     },
     {
       "source": "tests/research/fixtures/adjustment_golden/manifest.json",
-      "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "action": "KEEP",
       "family": "adjustment-oracle",
-      "reason": "Shared independent arithmetic oracle and historical byte-identity fixture; preserve the numerical oracle for current assertions and migrate historical identity checks under the existing mixed node partition.",
-      "status": "INSPECTED_COMPOSED_PATH_CONSUMER",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "consumers": [
         "tests/research/test_adjustment_foundation.py"
       ],
@@ -14234,11 +14234,11 @@
     },
     {
       "source": "tests/research/fixtures/adjustment_golden/scenarios.json",
-      "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "action": "KEEP",
       "family": "adjustment-oracle",
-      "reason": "Shared independent arithmetic oracle and historical byte-identity fixture; preserve the numerical oracle for current assertions and migrate historical identity checks under the existing mixed node partition.",
-      "status": "INSPECTED_COMPOSED_PATH_CONSUMER",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "consumers": [
         "tests/research/test_adjustment_foundation.py"
       ],
@@ -14246,11 +14246,11 @@
     },
     {
       "source": "tests/research/fixtures/factor_golden/.gitattributes",
-      "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "action": "KEEP",
       "family": "factor-metrics-oracle",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
-      "status": "INSPECTED_COMPOSED_PATH_CONSUMER",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "consumers": [
         "tests/research/test_factor_metrics_golden.py"
       ],
@@ -14258,11 +14258,11 @@
     },
     {
       "source": "tests/research/fixtures/factor_golden/.gitignore",
-      "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "action": "KEEP",
       "family": "factor-metrics-oracle",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
-      "status": "INSPECTED_COMPOSED_PATH_CONSUMER",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "consumers": [
         "tests/research/test_factor_metrics_golden.py"
       ],
@@ -14270,11 +14270,11 @@
     },
     {
       "source": "tests/research/fixtures/factor_golden/manifest.json",
-      "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "action": "KEEP",
       "family": "factor-metrics-oracle",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
-      "status": "INSPECTED_COMPOSED_PATH_CONSUMER",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "consumers": [
         "tests/research/test_factor_metrics_golden.py"
       ],
@@ -14282,11 +14282,11 @@
     },
     {
       "source": "tests/research/fixtures/factor_golden/normal/autocorrelation.parquet",
-      "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "action": "KEEP",
       "family": "factor-metrics-oracle",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
-      "status": "INSPECTED_COMPOSED_PATH_CONSUMER",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "consumers": [
         "tests/research/test_factor_metrics_golden.py"
       ],
@@ -14294,11 +14294,11 @@
     },
     {
       "source": "tests/research/fixtures/factor_golden/normal/correlation.parquet",
-      "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "action": "KEEP",
       "family": "factor-metrics-oracle",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
-      "status": "INSPECTED_COMPOSED_PATH_CONSUMER",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "consumers": [
         "tests/research/test_factor_metrics_golden.py"
       ],
@@ -14306,11 +14306,11 @@
     },
     {
       "source": "tests/research/fixtures/factor_golden/normal/daily_ic.parquet",
-      "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "action": "KEEP",
       "family": "factor-metrics-oracle",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
-      "status": "INSPECTED_COMPOSED_PATH_CONSUMER",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "consumers": [
         "tests/research/test_factor_metrics_golden.py"
       ],
@@ -14318,11 +14318,11 @@
     },
     {
       "source": "tests/research/fixtures/factor_golden/normal/input.parquet",
-      "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "action": "KEEP",
       "family": "factor-metrics-oracle",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
-      "status": "INSPECTED_COMPOSED_PATH_CONSUMER",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "consumers": [
         "tests/research/test_factor_metrics_golden.py"
       ],
@@ -14330,11 +14330,11 @@
     },
     {
       "source": "tests/research/fixtures/factor_golden/normal/quantile_returns.parquet",
-      "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "action": "KEEP",
       "family": "factor-metrics-oracle",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
-      "status": "INSPECTED_COMPOSED_PATH_CONSUMER",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "consumers": [
         "tests/research/test_factor_metrics_golden.py"
       ],
@@ -14342,11 +14342,11 @@
     },
     {
       "source": "tests/research/fixtures/factor_golden/normal/summary.parquet",
-      "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "action": "KEEP",
       "family": "factor-metrics-oracle",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
-      "status": "INSPECTED_COMPOSED_PATH_CONSUMER",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "consumers": [
         "tests/research/test_factor_metrics_golden.py"
       ],
@@ -14354,11 +14354,11 @@
     },
     {
       "source": "tests/research/fixtures/factor_golden/normal/traces.json",
-      "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "action": "KEEP",
       "family": "factor-metrics-oracle",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
-      "status": "INSPECTED_COMPOSED_PATH_CONSUMER",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "consumers": [
         "tests/research/test_factor_metrics_golden.py"
       ],
@@ -14366,11 +14366,11 @@
     },
     {
       "source": "tests/research/fixtures/factor_golden/normal/turnover.parquet",
-      "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "action": "KEEP",
       "family": "factor-metrics-oracle",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
-      "status": "INSPECTED_COMPOSED_PATH_CONSUMER",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "consumers": [
         "tests/research/test_factor_metrics_golden.py"
       ],
@@ -14378,11 +14378,11 @@
     },
     {
       "source": "tests/research/fixtures/factor_golden/pool_change/autocorrelation.parquet",
-      "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "action": "KEEP",
       "family": "factor-metrics-oracle",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
-      "status": "INSPECTED_COMPOSED_PATH_CONSUMER",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "consumers": [
         "tests/research/test_factor_metrics_golden.py"
       ],
@@ -14390,11 +14390,11 @@
     },
     {
       "source": "tests/research/fixtures/factor_golden/pool_change/correlation.parquet",
-      "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "action": "KEEP",
       "family": "factor-metrics-oracle",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
-      "status": "INSPECTED_COMPOSED_PATH_CONSUMER",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "consumers": [
         "tests/research/test_factor_metrics_golden.py"
       ],
@@ -14402,11 +14402,11 @@
     },
     {
       "source": "tests/research/fixtures/factor_golden/pool_change/daily_ic.parquet",
-      "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "action": "KEEP",
       "family": "factor-metrics-oracle",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
-      "status": "INSPECTED_COMPOSED_PATH_CONSUMER",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "consumers": [
         "tests/research/test_factor_metrics_golden.py"
       ],
@@ -14414,11 +14414,11 @@
     },
     {
       "source": "tests/research/fixtures/factor_golden/pool_change/input.parquet",
-      "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "action": "KEEP",
       "family": "factor-metrics-oracle",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
-      "status": "INSPECTED_COMPOSED_PATH_CONSUMER",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "consumers": [
         "tests/research/test_factor_metrics_golden.py"
       ],
@@ -14426,11 +14426,11 @@
     },
     {
       "source": "tests/research/fixtures/factor_golden/pool_change/quantile_returns.parquet",
-      "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "action": "KEEP",
       "family": "factor-metrics-oracle",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
-      "status": "INSPECTED_COMPOSED_PATH_CONSUMER",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "consumers": [
         "tests/research/test_factor_metrics_golden.py"
       ],
@@ -14438,11 +14438,11 @@
     },
     {
       "source": "tests/research/fixtures/factor_golden/pool_change/summary.parquet",
-      "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "action": "KEEP",
       "family": "factor-metrics-oracle",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
-      "status": "INSPECTED_COMPOSED_PATH_CONSUMER",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "consumers": [
         "tests/research/test_factor_metrics_golden.py"
       ],
@@ -14450,11 +14450,11 @@
     },
     {
       "source": "tests/research/fixtures/factor_golden/pool_change/traces.json",
-      "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "action": "KEEP",
       "family": "factor-metrics-oracle",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
-      "status": "INSPECTED_COMPOSED_PATH_CONSUMER",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "consumers": [
         "tests/research/test_factor_metrics_golden.py"
       ],
@@ -14462,11 +14462,11 @@
     },
     {
       "source": "tests/research/fixtures/factor_golden/pool_change/turnover.parquet",
-      "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "action": "KEEP",
       "family": "factor-metrics-oracle",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
-      "status": "INSPECTED_COMPOSED_PATH_CONSUMER",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "consumers": [
         "tests/research/test_factor_metrics_golden.py"
       ],
@@ -14474,11 +14474,11 @@
     },
     {
       "source": "tests/research/fixtures/factor_golden/ties/autocorrelation.parquet",
-      "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "action": "KEEP",
       "family": "factor-metrics-oracle",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
-      "status": "INSPECTED_COMPOSED_PATH_CONSUMER",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "consumers": [
         "tests/research/test_factor_metrics_golden.py"
       ],
@@ -14486,11 +14486,11 @@
     },
     {
       "source": "tests/research/fixtures/factor_golden/ties/correlation.parquet",
-      "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "action": "KEEP",
       "family": "factor-metrics-oracle",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
-      "status": "INSPECTED_COMPOSED_PATH_CONSUMER",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "consumers": [
         "tests/research/test_factor_metrics_golden.py"
       ],
@@ -14498,11 +14498,11 @@
     },
     {
       "source": "tests/research/fixtures/factor_golden/ties/daily_ic.parquet",
-      "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "action": "KEEP",
       "family": "factor-metrics-oracle",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
-      "status": "INSPECTED_COMPOSED_PATH_CONSUMER",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "consumers": [
         "tests/research/test_factor_metrics_golden.py"
       ],
@@ -14510,11 +14510,11 @@
     },
     {
       "source": "tests/research/fixtures/factor_golden/ties/input.parquet",
-      "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "action": "KEEP",
       "family": "factor-metrics-oracle",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
-      "status": "INSPECTED_COMPOSED_PATH_CONSUMER",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "consumers": [
         "tests/research/test_factor_metrics_golden.py"
       ],
@@ -14522,11 +14522,11 @@
     },
     {
       "source": "tests/research/fixtures/factor_golden/ties/quantile_returns.parquet",
-      "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "action": "KEEP",
       "family": "factor-metrics-oracle",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
-      "status": "INSPECTED_COMPOSED_PATH_CONSUMER",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "consumers": [
         "tests/research/test_factor_metrics_golden.py"
       ],
@@ -14534,11 +14534,11 @@
     },
     {
       "source": "tests/research/fixtures/factor_golden/ties/summary.parquet",
-      "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "action": "KEEP",
       "family": "factor-metrics-oracle",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
-      "status": "INSPECTED_COMPOSED_PATH_CONSUMER",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "consumers": [
         "tests/research/test_factor_metrics_golden.py"
       ],
@@ -14546,11 +14546,11 @@
     },
     {
       "source": "tests/research/fixtures/factor_golden/ties/traces.json",
-      "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "action": "KEEP",
       "family": "factor-metrics-oracle",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
-      "status": "INSPECTED_COMPOSED_PATH_CONSUMER",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "consumers": [
         "tests/research/test_factor_metrics_golden.py"
       ],
@@ -14558,11 +14558,11 @@
     },
     {
       "source": "tests/research/fixtures/factor_golden/ties/turnover.parquet",
-      "category": "MIXED_TEST_FIXTURE",
-      "action": "FOLLOW_CONSUMERS",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "action": "KEEP",
       "family": "factor-metrics-oracle",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
-      "status": "INSPECTED_COMPOSED_PATH_CONSUMER",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "consumers": [
         "tests/research/test_factor_metrics_golden.py"
       ],
@@ -14612,11 +14612,11 @@
     },
     {
       "source": "tests/research/integration/__init__.py",
-      "category": "TEST_PACKAGE_SUPPORT",
-      "action": "FOLLOW_CONSUMERS",
+      "category": "SHARED_TEST_SUPPORT",
+      "action": "KEEP",
       "family": "test-package-closure",
-      "reason": "Package initializer follows the consuming test partitions; package location does not determine lifecycle.",
-      "status": "SEMANTIC_CONTRACT_INVENTORY",
+      "reason": "Current package identity remains; copy initializer into archived consumer packages where needed.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "Opt-in network and cross-system checks for FactorLab.",
       "fixtures": [],
       "test_functions": [],
@@ -14716,19 +14716,19 @@
     },
     {
       "source": "tests/research/reference/.gitattributes",
-      "category": "TEST_CHECKOUT_POLICY",
-      "action": "FOLLOW_CONSUMERS",
+      "category": "SHARED_BYTE_POLICY",
+      "action": "KEEP",
       "family": "test-byte-preservation",
-      "reason": "Checkout/ignore policy controlling neighboring test/oracle bytes; retain in each relevant closure with the same newline semantics.",
-      "status": "INSPECTED_RESOURCE_ROLE"
+      "reason": "Keep current and archived neighboring fixture newline/byte semantics.",
+      "status": "CURRENT_CONTRACT_REVIEWED"
     },
     {
       "source": "tests/research/reference/__init__.py",
-      "category": "TEST_PACKAGE_SUPPORT",
-      "action": "FOLLOW_CONSUMERS",
+      "category": "SHARED_TEST_SUPPORT",
+      "action": "KEEP",
       "family": "test-package-closure",
-      "reason": "Package initializer follows the consuming test partitions; package location does not determine lifecycle.",
-      "status": "SEMANTIC_CONTRACT_INVENTORY",
+      "reason": "Current package identity remains; copy initializer into archived consumer packages where needed.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "Frozen independent research correctness references.",
       "fixtures": [],
       "test_functions": [],
@@ -14759,11 +14759,11 @@
     },
     {
       "source": "tests/research/reference/factor_reference.json",
-      "category": "TEST_RESOURCE",
-      "action": "FOLLOW_CONSUMERS",
+      "category": "CURRENT_TEST_RESOURCE",
+      "action": "KEEP",
       "family": "fixture-closure",
-      "reason": "Tracked test resource; dynamic/path-composed consumers are not resolved by direct AST imports or exact tracked-path literals. Preserve pending consumer closure inspection.",
-      "status": "UNRESOLVED_RESOURCE_CONSUMERS"
+      "reason": "Factor reference metadata binds immutable mathematical source/comparison semantics; prediction normalized resource remains with current fixture closure.",
+      "status": "CURRENT_CONTRACT_REVIEWED"
     },
     {
       "source": "tests/research/reference/factor_reference.py",
@@ -14794,11 +14794,11 @@
     },
     {
       "source": "tests/research/status_candidate/__init__.py",
-      "category": "TEST_PACKAGE_SUPPORT",
-      "action": "FOLLOW_CONSUMERS",
+      "category": "SHARED_TEST_SUPPORT",
+      "action": "KEEP",
       "family": "test-package-closure",
-      "reason": "Package initializer follows the consuming test partitions; package location does not determine lifecycle.",
-      "status": "SEMANTIC_CONTRACT_INVENTORY",
+      "reason": "Current package identity remains; copy initializer into archived consumer packages where needed.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [],
@@ -14878,11 +14878,11 @@
     },
     {
       "source": "tests/research/status_candidate/test_preservation.py",
-      "category": "MIXED_CURRENT_AND_HISTORICAL",
-      "action": "SPLIT",
+      "category": "CURRENT_SECURITY_TEST",
+      "action": "KEEP",
       "family": "financial-admission-and-controller",
-      "reason": "Keep runtime financial refusal/source identity assertions public; archive retired upstream controller closure. C01 intranode partition remains governed by intranode_split and C01_current.",
-      "status": "EXPLICIT_CI_AND_EXISTING_SPLIT_RULE",
+      "reason": "Current fail-closed publication/preservation/admission trust chain, including exception nonwidening and exact trusted baseline/source identity. Historical literals or fresh-squash topology do not establish retired ownership; retain current scanner/controller contract unchanged.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "STATUS version registration preserves predecessor controls and rejections.",
       "fixtures": [],
       "test_functions": [
@@ -15494,11 +15494,11 @@
     },
     {
       "source": "tests/research/test_bh_lifecycle.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current authored lifecycle/default/funding/final-exit and daily-audit regression. Synthetic study observer is not empirical publication evidence; retain existing replay and diagnostic seam.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "Synthetic collateral, settlement and terminal-event lifecycle coverage.",
       "fixtures": [],
       "test_functions": [
@@ -15538,10 +15538,10 @@
     {
       "source": "tests/research/test_binance_champion_research.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP_AFTER_SPLIT",
+      "action": "KEEP",
       "family": "usd-m-financial-execution",
-      "reason": "Financial simulator/funding/partial-fill/budget/halt/exit/stress assertions remain public. Native release integration uses authored selection fixtures. Fixed NVDA selection, OOS history and exporter assertions retained in original archived test.",
-      "status": "PHYSICAL_SPLIT_COMPLETED_RESEARCH_PUSHED",
+      "reason": "Reuse explicit delivered split: current simulator/funding/partial-fill/budget/halt/exit/stress assertions and authored native selections remain; original fixed NVDA selection/OOS/exporter history already preserved. No second split.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "Unit tests & Section 9A synthetic protocol acceptance for P8-S02-F01 Binance Champion Selector.",
       "fixtures": [],
       "test_functions": [
@@ -15733,8 +15733,8 @@
       "category": "CURRENT_SOFTWARE_TEST",
       "action": "KEEP",
       "family": "unresolved",
-      "reason": "Retain all seven synthetic causal, temporal, zero-skill, initial-equity drawdown and Decimal cumulative-fill accounting assertions; bind public trading.strategy_replay rather than fixed historical campaign.",
-      "status": "CURRENT_REPLAY_PRIMITIVES_VALIDATED",
+      "reason": "Current file already imports trading.strategy_replay dataset, temporal_partitions, prediction_quality, replay_risk_summary, ScoreStrategy and ledger_summary; no model-study extraction remains.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "Targeted temporal and metric contracts on synthetic bars.",
       "fixtures": [],
       "test_functions": [
@@ -15880,11 +15880,11 @@
     },
     {
       "source": "tests/research/test_c01_preservation.py",
-      "category": "MIXED_CURRENT_AND_HISTORICAL",
-      "action": "SPLIT",
+      "category": "CURRENT_SECURITY_TEST",
+      "action": "KEEP",
       "family": "financial-admission-and-controller",
-      "reason": "Keep runtime financial refusal/source identity assertions public; archive retired upstream controller closure. C01 intranode partition remains governed by intranode_split and C01_current.",
-      "status": "EXPLICIT_CI_AND_EXISTING_SPLIT_RULE",
+      "reason": "Current fail-closed publication/preservation/admission trust chain, including exception nonwidening and exact trusted baseline/source identity. Historical literals or fresh-squash topology do not establish retired ownership; retain current scanner/controller contract unchanged.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "Executable C01 refusals under Solo governance. NO LIVE MONEY.",
       "fixtures": [
         "candidate",
@@ -15928,11 +15928,11 @@
     },
     {
       "source": "tests/research/test_c01_source_reachability.py",
-      "category": "HISTORICAL_ENGINEERING",
-      "action": "MIGRATE",
+      "category": "CURRENT_SECURITY_TEST",
+      "action": "KEEP",
       "family": "publication-controller",
-      "reason": "upstream independent trust/source objects unavailable",
-      "status": "EXPLICIT_CI_CONTROLLER_SELECTOR",
+      "reason": "Current fail-closed publication/preservation/admission trust chain, including exception nonwidening and exact trusted baseline/source identity. Historical literals or fresh-squash topology do not establish retired ownership; retain current scanner/controller contract unchanged.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "Real squash transfer and pinned-manifest refusals. NO LIVE MONEY.",
       "fixtures": [],
       "test_functions": [
@@ -17666,11 +17666,11 @@
     },
     {
       "source": "tests/research/test_cross_sectional_neutrality.py",
-      "category": "MIXED_CURRENT_AND_HISTORICAL",
-      "action": "SPLIT",
+      "category": "CURRENT_FINANCIAL_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Three current paired-inference, initial-capital drawdown and partial-fill exposure cases retained unchanged; fixed 152-hypothesis registry test preserved with complete four-test original privately.",
-      "status": "SPLIT_VALIDATED",
+      "reason": "Uses metrics.robustness.paired_inference, metrics.risk.crypto_daily_performance and portfolio.construction exposure helpers; no historical neutrality import remains.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -17698,11 +17698,11 @@
     },
     {
       "source": "tests/research/test_cross_sectional_neutrality_review.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "CURRENT_FINANCIAL_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Uses metrics.robustness and portfolio.construction; no historical neutrality source edge remains.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -17855,11 +17855,11 @@
     },
     {
       "source": "tests/research/test_cross_sectional_remediation.py",
-      "category": "MIXED_CURRENT_AND_HISTORICAL",
-      "action": "SPLIT",
+      "category": "CURRENT_FINANCIAL_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Five generic target/ranking/input-binding/journal tests retained unchanged; historical supplemental freeze test and complete original six-test source preserved privately before split.",
-      "status": "SPLIT_VALIDATED",
+      "reason": "Uses public portfolio.construction, dataset.identity and retained cross_sectional_checkpoint; no historical remediation import remains.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "Differential target, selection, and immutable freeze regressions.",
       "fixtures": [],
       "test_functions": [
@@ -17896,11 +17896,11 @@
     },
     {
       "source": "tests/research/test_cross_sectional_remediation_review.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "CURRENT_FINANCIAL_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Uses retained cross_sectional_portfolios.construct_targets and portfolio.construction.realized_exposure; no new extraction.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -18834,11 +18834,11 @@
     },
     {
       "source": "tests/research/test_dataset_registry_v2.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current exact registry/dataset equivalence, executable pins, calendar/PIT/status gates, binding/tamper and training seam.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "P2-06 integration boundaries; no changes to historical financial oracles.",
       "fixtures": [
         "inputs"
@@ -19187,11 +19187,11 @@
     },
     {
       "source": "tests/research/test_evidence_consumption_study.py",
-      "category": "UNRESOLVED",
-      "action": "SPLIT",
+      "category": "CURRENT_FINANCIAL_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Original complete mixed test and observation-like fixtures preserved locally only. Current financial, evidence, rollback, price admission and source-state predicates exercise generic APIs using independent synthetic fixtures. Only three exclusive old recovery-controller tests leave public collection.",
-      "status": "SPLIT_VALIDATED",
+      "reason": "Current file uses market_evidence_sidecar and retained real_shared_portfolio predicates, not historical study controller.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "Policy marks are not raw observations or execution authorization.",
       "fixtures": [
         "evidence_case"
@@ -19648,8 +19648,8 @@
       "category": "HISTORICAL_RESEARCH",
       "action": "MIGRATE",
       "family": "frozen-market-data-publication",
-      "reason": "unredistributed real-derived upstream publication",
-      "status": "EXPLICIT_CI_PUBLICATION_SELECTOR",
+      "reason": "Both parametrized functions exclusively verify original published generations; generic synthetic publication/security tests remain public.",
+      "status": "ARCHIVED_EXCLUSIVE_HISTORICAL",
       "purpose": "Verify shipped derived artifacts; source prices remain private.\n\nThese checks validate receipt integrity and disclosures, not financial\nqualification, historic PIT membership, or the vendor HFQ algorithm.",
       "fixtures": [],
       "test_functions": [
@@ -19665,15 +19665,18 @@
       "consumers": [
         "tools/ci/run_checks.py"
       ],
-      "destination": "projects/frozen-market-data-publication/snapshot/tests/research/test_exploratory_delivery.py"
+      "destination": "projects/frozen-market-data-publication/snapshot/tests/research/test_exploratory_delivery.py",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-last-publication-preservation",
+      "research_commit": "00486e41f353ef503578ddc89daf2274cc37a70c",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT"
     },
     {
       "source": "tests/research/test_exploratory_publication.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current synthetic adversaries prove private market bytes/labels exclusion, synthetic-not-real publication, modified extra file refusal and rehash nonauthorization. Publication API assertions are current security contracts, not historical empirical outputs.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "SYNTHETIC_TEST_ONLY publication checks with zero empirical observations.\n\nThe source run is a truthful BLOCKED missing-input report. Added byte fixtures\nexercise file exclusion only; they are never represented as vendor prices.",
       "fixtures": [
         "blocked_private_run"
@@ -19714,11 +19717,11 @@
     },
     {
       "source": "tests/research/test_exploratory_real.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current authored signal hand calculation/daily reconciliation, no-lookahead/vendor-adjustment invariance, missing-observation refusal, fixture pin/tamper and undefined metric contracts; fixed synthetic pins do not establish historical-only ownership.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "Synthetic hand examples test software contracts, never real-data evidence.",
       "fixtures": [],
       "test_functions": [
@@ -19757,11 +19760,11 @@
     },
     {
       "source": "tests/research/test_exploratory_safety.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current synthetic unit/input/provenance/receipt refusal, PIT/calendar, formal/forward reader nonauthorization, future-prefix and blocked CLI contracts. Preserve current loader/runner safety seam, not another architecture extraction.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "SYNTHETIC_TEST_ONLY adversarial checks, never real financial evidence.\n\nEvery generated price below is an offline software fixture. The real research\nentry point must reject these datasets even when their hashes are correct.",
       "fixtures": [
         "synthetic_dataset"
@@ -20241,11 +20244,11 @@
     },
     {
       "source": "tests/research/test_factor_metrics_golden.py",
-      "category": "CURRENT_SOFTWARE_TEST",
+      "category": "CURRENT_NUMERICAL_TEST",
       "action": "KEEP",
       "family": "factor-metrics-differential-contract",
-      "reason": "All eight functions verify current evaluator mathematics on seeded synthetic inputs, failure contracts, mutation isolation, quantile membership and tie behavior. Immutable predecessor source and generated golden tables are active mathematical test oracles; their checksum binds the regression oracle, not a historical strategy result or publication authority.",
-      "status": "ASSERTION_OWNERSHIP_CONFIRMED",
+      "reason": "Newer explicit decision retains all eight seeded differential mathematical contracts; immutable predecessor/table checksum is active independent oracle binding, not publication authority.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "Differential contract tests against an immutable pre-optimization evaluator.",
       "fixtures": [],
       "test_functions": [
@@ -20374,11 +20377,11 @@
     },
     {
       "source": "tests/research/test_factor_registry_v2.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current metadata/executable integrity, dependency pins, calendar/security future-prefix isolation and mutation/budget contracts.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "Software-only identities, compatibility, and temporal isolation for V2.",
       "fixtures": [
         "data"
@@ -20598,11 +20601,11 @@
     },
     {
       "source": "tests/research/test_financial_risk_primitives.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "CURRENT_FINANCIAL_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Uses metrics.risk primitives and retained external_validation.replay/supplement_metrics; historical cross-sectional primitive import already removed.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "Exact differential references for the distinct historical and crypto conventions.",
       "fixtures": [],
       "test_functions": [
@@ -20643,11 +20646,11 @@
     },
     {
       "source": "tests/research/test_five_year_frozen_baseline.py",
-      "category": "HISTORICAL_RESEARCH",
-      "action": "MIGRATE",
+      "category": "CURRENT_SECURITY_TEST",
+      "action": "KEEP",
       "family": "frozen-market-data-publication",
-      "reason": "original frozen Git tree/receipt",
-      "status": "EXPLICIT_CI_PUBLICATION_SELECTOR",
+      "reason": "Exact470-file freeze, approved engineering/security postimages, unchanged460-file financial closure and fixture-equivalence subprocess are current preservation/admission trust-chain assertions. Trusted baseline hashes must not be retired or rewritten because their names are historical.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "Offline safeguard: this data audit must not rewrite prior research evidence.",
       "fixtures": [],
       "test_functions": [
@@ -21573,11 +21576,11 @@
     },
     {
       "source": "tests/research/test_grid_batch_dynamic.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current dynamic execution/account/event parity and future-prefix invariance.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "",
       "fixtures": [
         "backend"
@@ -21639,11 +21642,11 @@
     },
     {
       "source": "tests/research/test_grid_batch_funding.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current signed/Decimal funding, prefill holdings, multiple settlements and causal decisions.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -21685,11 +21688,11 @@
     },
     {
       "source": "tests/research/test_grid_batch_inputs.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current schedule/missing-vs-zero, timestamp/microsecond, Decimal coefficient and OHLC/warmup input contracts.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "Input contracts independent of compiled CPU/CUDA execution.",
       "fixtures": [],
       "test_functions": [
@@ -21831,11 +21834,11 @@
     },
     {
       "source": "tests/research/test_grid_empirical.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Authored input-quality/time projection and funding-position accounting fixtures test current behavior, not published market performance.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "Snapshot quality and timestamp-matched funding attribution contracts.",
       "fixtures": [],
       "test_functions": [
@@ -21934,11 +21937,11 @@
     },
     {
       "source": "tests/research/test_grid_experiment.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "CURRENT_SOFTWARE_DEMO_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Synthetic four-scenario evaluation/tracker seam and exact saved-event/accounting replay test a current software demo capability. Fixed synthetic scenarios do not establish historical empirical lifecycle. Preserve run_experiment seam; no new extraction is established by this test.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "Exercise the synthetic evaluation/tracker seam and saved-event replay.",
       "fixtures": [],
       "test_functions": [
@@ -22000,11 +22003,11 @@
     },
     {
       "source": "tests/research/test_grid_funding.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current cashflow, exact settlement ties, partial holdings, missing prices and overlay drawdown.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -22071,11 +22074,11 @@
     },
     {
       "source": "tests/research/test_grid_funding_benchmark.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current actual-close labels, signed independent accounts and settlement-before-sale NAV.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -22527,11 +22530,11 @@
     },
     {
       "source": "tests/research/test_grid_parameter_inference.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current seed pairing, multiplicity/negative-direction refusal, Pareto selection and missing/failed seed safety contracts.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -22889,11 +22892,11 @@
     },
     {
       "source": "tests/research/test_grid_weekend.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current DST/calendar anchoring, compounding distinctions, disjoint-session and FIFO/funding double-count prevention.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "Boundary and attribution tests for frozen weekend research.",
       "fixtures": [],
       "test_functions": [
@@ -23992,11 +23995,11 @@
     },
     {
       "source": "tests/research/test_mc05_f02.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current deterministic path/autocorrelation, complete group/account coverage, latent replay/join and frozen-cost admission refusal regressions on authored harness; exact synthetic freeze is a safety input, not empirical history.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -24037,11 +24040,11 @@
     },
     {
       "source": "tests/research/test_mc05_f03.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current complete checkpoint requires all seeds; insufficient tail support cannot claim99percent; complete group cannot bypass admission safety. Exact fixture identity protects current refusal behavior.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "Regression tests for complete prefixes, resource refusals, and thin tail weights.",
       "fixtures": [],
       "test_functions": [
@@ -24245,11 +24248,11 @@
     },
     {
       "source": "tests/research/test_mc05_f04c_execution.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current quote creation/expiry, shared capacity, causal prefix, rejected-proposal and risk-exit financial execution contracts.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "Boundary cases for the hourly Grid and the research-only quote clock.",
       "fixtures": [],
       "test_functions": [
@@ -24349,11 +24352,11 @@
     },
     {
       "source": "tests/research/test_mc05_f06_audit.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current selected CPU-paper FIFO audit and selection independence from terminal outcomes/shapes.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -24390,11 +24393,11 @@
     },
     {
       "source": "tests/research/test_mc05_f06_statistics.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current exact fractional tail, denominator, conditional influence, tie-atom uncertainty and descriptive seed statistics.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -24513,11 +24516,11 @@
     },
     {
       "source": "tests/research/test_mc_grid_account_parallel.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current spawned account seed/order/evidence parity and worker failure prior-group preservation/cleanup; process behavior is a current software contract.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "Exercise the MC-05 scheduler with real spawned Paper accounts.",
       "fixtures": [
         "small_study"
@@ -24620,11 +24623,11 @@
     },
     {
       "source": "tests/research/test_mc_grid_tail_f04a.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current paired direction/significance, resource reserve/underestimate refusal, triplet wrong-path/worker failure and integer tail-mass contracts. No observed frozen empirical fixture requires migration.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "Focused failure and inference cases for the paired TTL study.",
       "fixtures": [],
       "test_functions": [
@@ -25059,11 +25062,11 @@
     },
     {
       "source": "tests/research/test_model_benchmark_workload.py",
-      "category": "HISTORICAL_RESEARCH",
-      "action": "MIGRATE",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "p20-model-benchmark",
-      "reason": "Assertions consume frozen P20 benchmark worker/protocol, checkpoint exchange or receipt upgrade; current generic model training is tested separately.",
-      "status": "CONSUMER_CLOSURE_INSPECTED",
+      "reason": "Already rewritten synthetic-current-study protocol and authored24-row panel exercise caller model protocol/seed validation, declared panel binding, host-memory admission, current ridge dispatch/output, public factor-score submission and invalid executable/undeclared/traversal/GPU/directory binding refusal. No historical benchmark fixture remains.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "Synthetic public submission, admission and current-runtime dispatch.",
       "fixtures": [
         "submission"
@@ -25119,11 +25122,11 @@
     },
     {
       "source": "tests/research/test_model_drift_controlled.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "CURRENT_SYNTHETIC_DIAGNOSTIC_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current authored seed2104 synthetic protocol checks reproducibility, retention of every diagnostic case, unchanged covariates across cost/control and reversal/control, and known_cost_evidence. No historical market fixture or published empirical outcome is asserted; no extraction is needed.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -25761,11 +25764,11 @@
     },
     {
       "source": "tests/research/test_multi_mechanism_campaign.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current synthetic purge/embargo/disjoint folds, no future funding backfill, no paper accelerator and registered-family failure/no-promotion safety; registration fixture alone does not establish historical-only lifecycle.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -26821,11 +26824,11 @@
     },
     {
       "source": "tests/research/test_p16_basis_carry.py",
-      "category": "MIXED_CURRENT_AND_HISTORICAL",
-      "action": "SPLIT",
+      "category": "CURRENT_FINANCIAL_TEST",
+      "action": "KEEP",
       "family": "funding_carry/p16",
-      "reason": "Ten account and reserve safety cases retained with unchanged assertions and independent declared synthetic targets; three frozen strategy-selection cases preserved with complete 13-case original privately.",
-      "status": "SPLIT_VALIDATED",
+      "reason": "Imports replay and replay_paired_targets from retained multi_mechanism_execution; no historical P16 source import remains.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -27370,11 +27373,11 @@
     },
     {
       "source": "tests/research/test_p8_perf01_optimizations.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current byte/economic equivalence, mutation isolation, rollback, fingerprint, ancestor-junction and causal funding-slice regressions.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "P8-PERF-01 correctness, financial semantics, and isolation regression suite.",
       "fixtures": [],
       "test_functions": [
@@ -27475,11 +27478,11 @@
     },
     {
       "source": "tests/research/test_p8_r09_exit_slippage.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current adverse-price accounting, resting exit and partial-exit limit persistence.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "Exercise F11 limit prices and authoritative fills under the offline cost model.",
       "fixtures": [],
       "test_functions": [
@@ -27512,11 +27515,11 @@
     },
     {
       "source": "tests/research/test_p8_r09_f11_f08_offline.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Authored offline lifecycle regression covers expiry/restart/partial/dust/gap/recovery/loss-budget and financial invariance.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "Deterministic tests for P8-R09 offline F11/F08/F10 lifecycle and paired risk comparison.",
       "fixtures": [],
       "test_functions": [
@@ -27571,11 +27574,11 @@
     },
     {
       "source": "tests/research/test_p8_r09_funding.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current elapsed-time and partial-inventory settlement schedule accounting.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -27729,11 +27732,11 @@
     },
     {
       "source": "tests/research/test_p9_02_recovery.py",
-      "category": "UNRESOLVED",
-      "action": "SPLIT",
+      "category": "CURRENT_RECOVERY_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Original complete mixed test and observation-like fixtures preserved locally only. Current financial, evidence, rollback, price admission and source-state predicates exercise generic APIs using independent synthetic fixtures. Only three exclusive old recovery-controller tests leave public collection.",
-      "status": "SPLIT_VALIDATED",
+      "reason": "Uses current backtest execution and retained real_shared_portfolio qualification/audit helpers; old recovery controller import absent.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "P9-02 uses the existing executor, audit and field-scoped sidecar.",
       "fixtures": [],
       "test_functions": [
@@ -27807,11 +27810,11 @@
     },
     {
       "source": "tests/research/test_p9_d05.py",
-      "category": "UNRESOLVED",
-      "action": "SPLIT",
+      "category": "CURRENT_RECOVERY_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Original complete mixed test and observation-like fixtures preserved locally only. Current financial, evidence, rollback, price admission and source-state predicates exercise generic APIs using independent synthetic fixtures. Only three exclusive old recovery-controller tests leave public collection.",
-      "status": "SPLIT_VALIDATED",
+      "reason": "Uses current sidecar/execution/scenario and retained portfolio predicates; old recovery/study controller imports absent.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "Issuer ST evidence and acceptance at the next unqualified close.",
       "fixtures": [
         "issuer_state"
@@ -27851,11 +27854,11 @@
     },
     {
       "source": "tests/research/test_p9_d06.py",
-      "category": "UNRESOLVED",
-      "action": "SPLIT",
+      "category": "CURRENT_RECOVERY_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Original complete mixed test and observation-like fixtures preserved locally only. Current financial, evidence, rollback, price admission and source-state predicates exercise generic APIs using independent synthetic fixtures. Only three exclusive old recovery-controller tests leave public collection.",
-      "status": "SPLIT_VALIDATED",
+      "reason": "Current market identity/evidence, portfolio valuation and corporate-action accounting imports; old recovery controller absent.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "Delisting evidence cannot grant a mark, an A-share alias, or settlement cash.",
       "fixtures": [],
       "test_functions": [
@@ -28033,11 +28036,11 @@
     },
     {
       "source": "tests/research/test_p9_s01.py",
-      "category": "UNRESOLVED",
-      "action": "SPLIT",
+      "category": "CURRENT_RECOVERY_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Original complete mixed test and observation-like fixtures preserved locally only. Current financial, evidence, rollback, price admission and source-state predicates exercise generic APIs using independent synthetic fixtures. Only three exclusive old recovery-controller tests leave public collection.",
-      "status": "SPLIT_VALIDATED",
+      "reason": "Current ScenarioExecutionSession/ScenarioValuation and retained portfolio predicates; old study/recovery controller imports absent.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "Conditional valuation uses the shared account, never executable prices.",
       "fixtures": [],
       "test_functions": [
@@ -28088,11 +28091,11 @@
     },
     {
       "source": "tests/research/test_p9_s01b.py",
-      "category": "UNRESOLVED",
-      "action": "SPLIT",
+      "category": "CURRENT_RECOVERY_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Original complete mixed test and observation-like fixtures preserved locally only. Current financial, evidence, rollback, price admission and source-state predicates exercise generic APIs using independent synthetic fixtures. Only three exclusive old recovery-controller tests leave public collection.",
-      "status": "SPLIT_VALIDATED",
+      "reason": "Current sidecar and retained portfolio predicates; historical study/recovery controller imports absent.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "Bounded issuer status without execution or valuation permission.",
       "fixtures": [
         "bounded"
@@ -28686,11 +28689,11 @@
     },
     {
       "source": "tests/research/test_perp_risk.py",
-      "category": "MIXED_CURRENT_AND_HISTORICAL",
-      "action": "SPLIT",
+      "category": "CURRENT_FINANCIAL_TEST",
+      "action": "KEEP",
       "family": "perpetual-risk",
-      "reason": "Current margin/funding/conservation/rejection tests use synthetic fixture builders from an experiment module; only the fixed seven-scenario delivery test belongs to the historical experiment. Retain all other financial assertions and extract their required fixture closure.",
-      "status": "PHYSICAL_SPLIT_COMPLETED_RESEARCH_PUSHED",
+      "reason": "Synthetic paper_frames already comes from research.perp_risk_inputs, not historical experiments.perp_risk; prior fixture extraction recommendation was stale.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -28962,11 +28965,11 @@
     },
     {
       "source": "tests/research/test_pit_event_evidence.py",
-      "category": "MIXED_CURRENT_AND_HISTORICAL",
-      "action": "SPLIT",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "mixed-public-and-reproduction",
-      "reason": "Separate historical artifact or exact predecessor identity from current synthetic API assertions.",
-      "status": "EXISTING_NODE_PARTITION",
+      "reason": "Current event evidence/source verification APIs and synthetic audit seam; exact historical artifact partition remains governed by established decisions.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "Synthetic evidence attacks and offline public audit; no market certification.",
       "fixtures": [],
       "test_functions": [
@@ -29901,11 +29904,11 @@
     },
     {
       "source": "tests/research/test_redundancy_pair_batches.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current pair-batch invariance of missing masks and daily evidence; public owner already extracted.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -30222,11 +30225,11 @@
     },
     {
       "source": "tests/research/test_regime_optimization_study.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current authored frozen-map selection, persisted search and paired-Holm negative-direction contracts.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "Orchestration tests without accessing the historical payoff panel.",
       "fixtures": [],
       "test_functions": [
@@ -33984,11 +33987,11 @@
     },
     {
       "source": "tests/research/test_strategy_stress_study.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current public strategy_stress.study owner; financial process/shard invariance, overcommit refusal and missing-history contracts.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -34230,11 +34233,11 @@
     },
     {
       "source": "tests/research/test_structured_risk_study.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current authored account/risk seam, gap refusal, failed-arm denominator and future-prefix contracts.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -34332,11 +34335,11 @@
     },
     {
       "source": "tests/research/test_tdx_delivery_seal.py",
-      "category": "MIXED_CURRENT_AND_HISTORICAL",
-      "action": "SPLIT",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "mixed-public-and-reproduction",
-      "reason": "Synthetic current seal/verify tamper, checkout EOL and path rejection contracts remain public; historical V1/V2 delivery clone assertion retained in original test snapshot.",
-      "status": "PHYSICAL_SPLIT_COMPLETED_RESEARCH_PUSHED",
+      "reason": "Reuse delivered synthetic current seal/tamper/path/EOL partition; original V1/V2 history already preserved.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "Commit/checkout byte contracts; these are software delivery tests only.",
       "fixtures": [
         "repository"
@@ -35554,11 +35557,11 @@
     },
     {
       "source": "tests/test_audit_r03_security_boundaries.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "CURRENT_SECURITY_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current ledger helper already imports trading.strategy_replay.ledger_summary; prior proposed model-study fixture extraction was stale.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "Offline regressions for credential and SQLite boundary fixes.",
       "fixtures": [],
       "test_functions": [
@@ -35677,11 +35680,11 @@
     },
     {
       "source": "tests/test_grid_forward.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current authored immutable/versioned protocol, tamper, inadmissible information, historical-shadow/missing-bar refusal, blocked reproducibility, canonical mutation and activation refusal contracts. Freeze identity is current safety, not evidence to retire.",
+      "status": "CURRENT_CONTRACT_REVIEWED",
       "purpose": "Offline engineering receipts are not forward financial samples.",
       "fixtures": [],
       "test_functions": [

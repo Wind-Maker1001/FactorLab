@@ -1,7 +1,5 @@
 """Synthetic execution, causal signals and strict no-fill valuation boundaries."""
 from dataclasses import replace
-import json
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -12,13 +10,19 @@ from factorlab.backtest.fees import FeeSchedule
 from factorlab.errors import ConfigurationError, SchemaError
 from factorlab.strategies.real_shared_portfolio import InputBlocked, audit_ledger, evaluate, execute, monthly_targets
 
-ROOT = Path(__file__).resolve().parents[2]
 SYMBOLS = ['000001.SZ', '601857.SH']
 
 
 def fixture():
-    config = json.loads((ROOT / 'configs/research/p8-01-shared-portfolio.json').read_text())
-    config['initial_cash'] = 10010
+    config = dict(
+        initial_cash=10010,
+        momentum_lookback=20, momentum_max_holdings=5, momentum_weight_cap=.2,
+        execution_reference_symbol=SYMBOLS[1],
+        bars_sha256='SYNTHETIC_CONSTANT_PRICE_PANEL',
+        return_basis='RAW_PRICE_RETURN_NET_OF_TRADING_COSTS',
+        fees=dict(commission_bps=3, minimum_commission_cny=5, slippage_bps=5,
+                  stamp_duty_bps=10, transfer_fee_bps=0),
+    )
     dates = pd.bdate_range('2016-01-04', periods=25)
     history_dates = pd.bdate_range(end=dates[-1], periods=55)
     history = pd.DataFrame([dict(date=d, symbol=s, raw_open=10., raw_high=10., raw_low=10., raw_close=10.,

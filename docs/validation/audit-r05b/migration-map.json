@@ -60410,7 +60410,7 @@
       "category": "HISTORICAL_RESEARCH",
       "action": "MIGRATE",
       "family": "frozen-market-data-publication",
-      "reason": "unredistributed real-derived upstream publication",
+      "reason": "Both parametrized functions exclusively verify original published generations; generic synthetic publication/security tests remain public.",
       "status": "EXPLICIT_CI_PUBLICATION_SELECTOR",
       "purpose": "Verify shipped derived artifacts; source prices remain private.\n\nThese checks validate receipt integrity and disclosures, not financial\nqualification, historic PIT membership, or the vendor HFQ algorithm.",
       "fixtures": [],
@@ -60432,9 +60432,12 @@
       "source_blob": "181dd5e41a9f255aad382bbee11fbcfd3808eadf",
       "bytes": 1725,
       "physical_lines": 47,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED",
-      "redistribution_review": "PENDING"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "public_removal": "REMOVED_WORKTREE",
+      "redistribution_review": "EXCLUDED",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-last-publication-preservation",
+      "research_commit": "00486e41f353ef503578ddc89daf2274cc37a70c",
+      "consumer_closure": "Both parametrized functions exclusively verify original published generations; generic synthetic publication/security tests remain public."
     },
     {
       "source": "tests/research/test_exploratory_statistical_delivery.py",

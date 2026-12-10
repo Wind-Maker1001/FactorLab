@@ -66,15 +66,15 @@
     },
     {
       "path": ".github/scripts/ci/test_frozen_engineering_migration.py",
-      "category": "HISTORICAL_ENGINEERING",
-      "planned_action": "MIGRATE",
-      "reason": "Tests exact registered postimages and pinned migration receipts in the retired engineering migration controller, not runtime financial authorization. Preserve real Git adversaries with the controller.",
+      "category": "CURRENT_SECURITY_TEST",
+      "planned_action": "KEEP",
+      "reason": "Exact freeze controller remains bound by security_admission_revision.py and assert_fixture_functions_equal is consumed by validate_fixture_equivalence. Synthetic real-Git postimage/receipt/body/CRLF attacks protect this current trust chain; preserve controller and receipt identities unchanged.",
       "bytes": 9839,
       "physical_lines": 255,
       "baseline_bytes": 9839,
       "baseline_physical_lines": 255,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "SEMANTIC_CONTRACT_INVENTORY"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": ".github/scripts/ci/validate_fixture_equivalence.py",
@@ -39175,15 +39175,15 @@
     },
     {
       "path": "tests/__init__.py",
-      "category": "TEST_PACKAGE_SUPPORT",
-      "planned_action": "FOLLOW_CONSUMERS",
-      "reason": "Package initializer follows the consuming test partitions; package location does not determine lifecycle.",
+      "category": "SHARED_TEST_SUPPORT",
+      "planned_action": "KEEP",
+      "reason": "Current package identity remains; copy initializer into archived consumer packages where needed.",
       "bytes": 0,
       "physical_lines": 0,
       "baseline_bytes": 0,
       "baseline_physical_lines": 0,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "SEMANTIC_CONTRACT_INVENTORY"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/conftest.py",
@@ -39235,15 +39235,15 @@
     },
     {
       "path": "tests/cross_market/test_exploratory_scenario.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "planned_action": "KEEP",
+      "reason": "Synthetic baseline equivalence, future-prefix invariance, no fabricated fill/cash and constraint refusal are current scenario contracts.",
       "bytes": 8728,
       "physical_lines": 167,
       "baseline_bytes": 8728,
       "baseline_physical_lines": 167,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/cross_market/test_model_factory_equivalence.py",
@@ -39487,27 +39487,27 @@
     },
     {
       "path": "tests/evidence/test_p4_d02_evidence.py",
-      "category": "MIXED_CURRENT_AND_HISTORICAL",
-      "planned_action": "SPLIT",
-      "reason": "Separate historical artifact or exact predecessor identity from current synthetic API assertions.",
+      "category": "CURRENT_NUMERICAL_TEST",
+      "planned_action": "KEEP",
+      "reason": "Imports data.bounded_evidence.analyze_precision; established historical receipt assertions already separated.",
       "bytes": 3228,
       "physical_lines": 69,
       "baseline_bytes": 3228,
       "baseline_physical_lines": 69,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "EXISTING_NODE_PARTITION"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/evidence/test_pit_archive_verifiers.py",
-      "category": "MIXED_CURRENT_AND_HISTORICAL",
-      "planned_action": "SPLIT",
-      "reason": "Synthetic verifier attack cases remain public; original publication controllers require original independent root.",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "planned_action": "KEEP",
+      "reason": "Reuse delivered synthetic immutable archive-verifier attack partition; historical publication root/controller partition already established.",
       "bytes": 26688,
       "physical_lines": 566,
       "baseline_bytes": 26688,
       "baseline_physical_lines": 566,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "EXPLICIT_CI_NODE_PARTITION"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/evidence/test_tri_source_assets.py",
@@ -39547,27 +39547,27 @@
     },
     {
       "path": "tests/fixtures/p12_02_stochastic/metadata.json",
-      "category": "HISTORICAL_RESEARCH",
-      "planned_action": "MIGRATE",
-      "reason": "Exact frozen R09/R10/R11 output adapter regression, including AST extraction of the original R10 generator prefix and legacy fixed seed/count contracts; migrate with original campaign machinery and stored paths.",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "planned_action": "KEEP",
+      "reason": "Authored rng721 synthetic calibration, seed912 and67 paths checks exact seeded generator output at indices adjacent to batch boundaries31/32/33 and63/64/65, receipt/start/schema and calibration failure behavior. baseline_revision binds a mathematical regression oracle, not empirical financial outcome.",
       "bytes": 2275,
       "physical_lines": 102,
       "baseline_bytes": 2275,
       "baseline_physical_lines": 102,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INSPECTED_ASSERTIONS"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/fixtures/p12_02_stochastic/paths.npz",
-      "category": "HISTORICAL_RESEARCH",
-      "planned_action": "MIGRATE",
-      "reason": "Exact frozen R09/R10/R11 output adapter regression, including AST extraction of the original R10 generator prefix and legacy fixed seed/count contracts; migrate with original campaign machinery and stored paths.",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "planned_action": "KEEP",
+      "reason": "np.testing.assert_array_equal uses frozen synthetic path vectors for current stochastic compatibility and batch-boundary semantics, including omitted/nonpositive counts and calibration error. Preserve independent expected vectors unchanged.",
       "bytes": 62917,
       "physical_lines": 503,
       "baseline_bytes": 62917,
       "baseline_physical_lines": 503,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INSPECTED_ASSERTIONS"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/fixtures/p18_alpaca_endpoints.json",
@@ -41764,15 +41764,15 @@
     },
     {
       "path": "tests/integrations/test_binance_champion_s04_integration.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current release sizing equivalence, feed interval zero-post refusal, account isolation and warmup without historical orders.",
       "bytes": 21087,
       "physical_lines": 469,
       "baseline_bytes": 21087,
       "baseline_physical_lines": 469,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/integrations/test_binance_demo_acceptance.py",
@@ -41824,15 +41824,15 @@
     },
     {
       "path": "tests/integrations/test_binance_demo_grid_bridge.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current bridge restart/dedup/partial/unknown recovery, rules binding, budget and inventory financial regressions.",
       "bytes": 15186,
       "physical_lines": 360,
       "baseline_bytes": 15186,
       "baseline_physical_lines": 360,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/integrations/test_binance_demo_grid_network.py",
@@ -42100,27 +42100,27 @@
     },
     {
       "path": "tests/integrations/test_demo_adaptive_grid_restore.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current adaptive constructor restore fidelity and no future-funding leakage.",
       "bytes": 3365,
       "physical_lines": 64,
       "baseline_bytes": 3365,
       "baseline_physical_lines": 64,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/integrations/test_demo_adaptive_grid_v2.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current native proposal/confirmation/reversal/restore and isolated package execution with causal funding history.",
       "bytes": 18690,
       "physical_lines": 286,
       "baseline_bytes": 18690,
       "baseline_physical_lines": 286,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/integrations/test_demo_allocations.py",
@@ -42760,15 +42760,15 @@
     },
     {
       "path": "tests/integrations/test_demo_strategy_context.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current causal funding/volatility context, atomic page commit/rollback and instance isolation.",
       "bytes": 6349,
       "physical_lines": 123,
       "baseline_bytes": 6349,
       "baseline_physical_lines": 123,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/integrations/test_demo_strategy_supervisor.py",
@@ -43252,15 +43252,15 @@
     },
     {
       "path": "tests/integrations/test_p10_12_candle_admission.py",
-      "category": "MIXED_CURRENT_AND_HISTORICAL",
-      "planned_action": "SPLIT",
-      "reason": "Separate historical artifact or exact predecessor identity from current synthetic API assertions.",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current runtime_migration probe candle admission fixtures; no reason to repeat prior mixed split.",
       "bytes": 8434,
       "physical_lines": 164,
       "baseline_bytes": 8434,
       "baseline_physical_lines": 164,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "EXISTING_NODE_PARTITION"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/integrations/test_p10_12_evidence.py",
@@ -43276,15 +43276,15 @@
     },
     {
       "path": "tests/integrations/test_p10_12_policy_admission.py",
-      "category": "MIXED_CURRENT_AND_HISTORICAL",
-      "planned_action": "SPLIT",
-      "reason": "Separate historical artifact or exact predecessor identity from current synthetic API assertions.",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current runtime_migration probe policy admission fixtures; no reason to repeat prior mixed split.",
       "bytes": 3786,
       "physical_lines": 89,
       "baseline_bytes": 3786,
       "baseline_physical_lines": 89,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "EXISTING_NODE_PARTITION"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/integrations/test_p10_12_policy_store_migration.py",
@@ -43324,15 +43324,15 @@
     },
     {
       "path": "tests/integrations/test_p11_01_runtime_admission.py",
-      "category": "MIXED_CURRENT_AND_HISTORICAL",
-      "planned_action": "SPLIT",
-      "reason": "Separate historical artifact or exact predecessor identity from current synthetic API assertions.",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current runtime_migration probe admission fixtures; no reason to repeat prior mixed split.",
       "bytes": 6714,
       "physical_lines": 164,
       "baseline_bytes": 6714,
       "baseline_physical_lines": 164,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "EXISTING_NODE_PARTITION"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/integrations/test_p11_01_runtime_comparison.py",
@@ -43927,15 +43927,15 @@
     },
     {
       "path": "tests/integrations/test_r13_forward_observation.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current receipt-before-decision, real-time bar boundary, quote-gap refusal, deadline and restart/gap contracts.",
       "bytes": 12346,
       "physical_lines": 246,
       "baseline_bytes": 12346,
       "baseline_physical_lines": 246,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/integrations/test_release_retention.py",
@@ -43999,15 +43999,15 @@
     },
     {
       "path": "tests/integrations/test_runtime_migration.py",
-      "category": "MIXED_CURRENT_AND_HISTORICAL",
-      "planned_action": "SPLIT",
-      "reason": "Separate historical artifact or exact predecessor identity from current synthetic API assertions.",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current runtime compatibility/drain/probe/package/deployment migration contracts against retained runtime owners.",
       "bytes": 46686,
       "physical_lines": 849,
       "baseline_bytes": 46686,
       "baseline_physical_lines": 849,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "EXISTING_NODE_PARTITION"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/integrations/test_runtime_preparation.py",
@@ -44347,15 +44347,15 @@
     },
     {
       "path": "tests/market_admission/test_p1_review.py",
-      "category": "MIXED_CURRENT_AND_HISTORICAL",
-      "planned_action": "SPLIT",
-      "reason": "Keep runtime financial refusal/source identity assertions public; archive retired upstream controller closure. C01 intranode partition remains governed by intranode_split and C01_current.",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current admission, qualification and corporate-action contracts; retain package refusal assertions under existing C01 partition.",
       "bytes": 10659,
       "physical_lines": 188,
       "baseline_bytes": 10659,
       "baseline_physical_lines": 188,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "EXPLICIT_CI_AND_EXISTING_SPLIT_RULE"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/market_admission/test_revision_contract.py",
@@ -44374,99 +44374,99 @@
     },
     {
       "path": "tests/market_structure/.gitattributes",
-      "category": "TEST_CHECKOUT_POLICY",
-      "planned_action": "FOLLOW_CONSUMERS",
-      "reason": "Checkout/ignore policy controlling neighboring test/oracle bytes; retain in each relevant closure with the same newline semantics.",
+      "category": "SHARED_BYTE_POLICY",
+      "planned_action": "KEEP",
+      "reason": "Keep current and archived neighboring fixture newline/byte semantics.",
       "bytes": 44,
       "physical_lines": 2,
       "baseline_bytes": 44,
       "baseline_physical_lines": 2,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INSPECTED_RESOURCE_ROLE"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/market_structure/test_c01_publication_safety.py",
-      "category": "HISTORICAL_ENGINEERING",
-      "planned_action": "MIGRATE",
-      "reason": "upstream pinned literal inventory unavailable",
+      "category": "CURRENT_SECURITY_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current fail-closed publication/preservation/admission trust chain, including exception nonwidening and exact trusted baseline/source identity. Historical literals or fresh-squash topology do not establish retired ownership; retain current scanner/controller contract unchanged.",
       "bytes": 4289,
       "physical_lines": 85,
       "baseline_bytes": 4289,
       "baseline_physical_lines": 85,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "EXPLICIT_CI_CONTROLLER_SELECTOR"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/market_structure/test_minute_gate_compatibility.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_SECURITY_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current fail-closed publication/preservation/admission trust chain, including exception nonwidening and exact trusted baseline/source identity. Historical literals or fresh-squash topology do not establish retired ownership; retain current scanner/controller contract unchanged.",
       "bytes": 3392,
       "physical_lines": 94,
       "baseline_bytes": 3392,
       "baseline_physical_lines": 94,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/market_structure/test_publication_scope_audit.py",
-      "category": "HISTORICAL_ENGINEERING",
-      "planned_action": "MIGRATE",
-      "reason": "upstream frozen publication controls unavailable",
+      "category": "CURRENT_SECURITY_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current fail-closed publication/preservation/admission trust chain, including exception nonwidening and exact trusted baseline/source identity. Historical literals or fresh-squash topology do not establish retired ownership; retain current scanner/controller contract unchanged.",
       "bytes": 14845,
       "physical_lines": 324,
       "baseline_bytes": 14845,
       "baseline_physical_lines": 324,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "EXPLICIT_CI_CONTROLLER_SELECTOR"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/migration/test_independent_boundary.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current forged PASS, executing-tree identity, synthetic provenance, Git environment/failure and immutable verifier tamper regressions.",
       "bytes": 4603,
       "physical_lines": 97,
       "baseline_bytes": 4603,
       "baseline_physical_lines": 97,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/migration/test_market_structure_preservation.py",
-      "category": "MIXED_CURRENT_AND_HISTORICAL",
-      "planned_action": "SPLIT",
-      "reason": "Separate historical artifact or exact predecessor identity from current synthetic API assertions.",
+      "category": "CURRENT_SECURITY_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current fail-closed publication/preservation/admission trust chain, including exception nonwidening and exact trusted baseline/source identity. Historical literals or fresh-squash topology do not establish retired ownership; retain current scanner/controller contract unchanged.",
       "bytes": 1578,
       "physical_lines": 39,
       "baseline_bytes": 1578,
       "baseline_physical_lines": 39,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "EXISTING_NODE_PARTITION"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/minute_data/.gitattributes",
-      "category": "TEST_CHECKOUT_POLICY",
-      "planned_action": "FOLLOW_CONSUMERS",
-      "reason": "Checkout/ignore policy controlling neighboring test/oracle bytes; retain in each relevant closure with the same newline semantics.",
+      "category": "SHARED_BYTE_POLICY",
+      "planned_action": "KEEP",
+      "reason": "Keep current and archived neighboring fixture newline/byte semantics.",
       "bytes": 33,
       "physical_lines": 1,
       "baseline_bytes": 33,
       "baseline_physical_lines": 1,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INSPECTED_RESOURCE_ROLE"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/minute_data/__init__.py",
-      "category": "TEST_PACKAGE_SUPPORT",
-      "planned_action": "FOLLOW_CONSUMERS",
-      "reason": "Package initializer follows the consuming test partitions; package location does not determine lifecycle.",
+      "category": "SHARED_TEST_SUPPORT",
+      "planned_action": "KEEP",
+      "reason": "Current package identity remains; copy initializer into archived consumer packages where needed.",
       "bytes": 71,
       "physical_lines": 1,
       "baseline_bytes": 71,
       "baseline_physical_lines": 1,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "SEMANTIC_CONTRACT_INVENTORY"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/minute_data/test_yhh30m.py",
@@ -44482,15 +44482,15 @@
     },
     {
       "path": "tests/minute_data/test_yhh30m_release_review.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_SECURITY_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current fail-closed publication/preservation/admission trust chain, including exception nonwidening and exact trusted baseline/source identity. Historical literals or fresh-squash topology do not establish retired ownership; retain current scanner/controller contract unchanged.",
       "bytes": 3051,
       "physical_lines": 71,
       "baseline_bytes": 3051,
       "baseline_physical_lines": 71,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/minute_data/test_yhh30m_review.py",
@@ -44569,15 +44569,15 @@
     },
     {
       "path": "tests/model_readiness/test_source_identity.py",
-      "category": "MIXED_CURRENT_AND_HISTORICAL",
-      "planned_action": "SPLIT",
-      "reason": "Separate historical artifact or exact predecessor identity from current synthetic API assertions.",
+      "category": "CURRENT_SECURITY_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current imports only diagnostics.model_readiness.source_identity; reuse existing exact legacy identity partition.",
       "bytes": 6817,
       "physical_lines": 133,
       "baseline_bytes": 6817,
       "baseline_physical_lines": 133,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "EXISTING_NODE_PARTITION"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/prediction/fixtures/kalshi_book.json",
@@ -44617,15 +44617,15 @@
     },
     {
       "path": "tests/prediction/fixtures/normalized.jsonl",
-      "category": "TEST_RESOURCE",
-      "planned_action": "FOLLOW_CONSUMERS",
-      "reason": "Tracked test resource; dynamic/path-composed consumers are not resolved by direct AST imports or exact tracked-path literals. Preserve pending consumer closure inspection.",
+      "category": "CURRENT_TEST_RESOURCE",
+      "planned_action": "KEEP",
+      "reason": "Factor reference metadata binds immutable mathematical source/comparison semantics; prediction normalized resource remains with current fixture closure.",
       "bytes": 57210,
       "physical_lines": 12,
       "baseline_bytes": 57210,
       "baseline_physical_lines": 12,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED_RESOURCE_CONSUMERS"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/prediction/fixtures/pm02-real-candidates.json",
@@ -44752,27 +44752,27 @@
     },
     {
       "path": "tests/research/.gitattributes",
-      "category": "TEST_CHECKOUT_POLICY",
-      "planned_action": "FOLLOW_CONSUMERS",
-      "reason": "Checkout/ignore policy controlling neighboring test/oracle bytes; retain in each relevant closure with the same newline semantics.",
+      "category": "SHARED_BYTE_POLICY",
+      "planned_action": "KEEP",
+      "reason": "Keep current and archived neighboring fixture newline/byte semantics.",
       "bytes": 40,
       "physical_lines": 1,
       "baseline_bytes": 40,
       "baseline_physical_lines": 1,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INSPECTED_RESOURCE_ROLE"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/__init__.py",
-      "category": "TEST_PACKAGE_SUPPORT",
-      "planned_action": "FOLLOW_CONSUMERS",
-      "reason": "Package initializer follows the consuming test partitions; package location does not determine lifecycle.",
+      "category": "SHARED_TEST_SUPPORT",
+      "planned_action": "KEEP",
+      "reason": "Current package identity remains; copy initializer into archived consumer packages where needed.",
       "bytes": 62,
       "physical_lines": 1,
       "baseline_bytes": 62,
       "baseline_physical_lines": 1,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "SEMANTIC_CONTRACT_INVENTORY"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/acceptance_colab_linux.py",
@@ -44836,363 +44836,363 @@
     },
     {
       "path": "tests/research/fixtures/adjustment_golden/.gitattributes",
-      "category": "MIXED_TEST_FIXTURE",
-      "planned_action": "FOLLOW_CONSUMERS",
-      "reason": "Shared independent arithmetic oracle and historical byte-identity fixture; preserve the numerical oracle for current assertions and migrate historical identity checks under the existing mixed node partition.",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "planned_action": "KEEP",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
       "bytes": 41,
       "physical_lines": 2,
       "baseline_bytes": 41,
       "baseline_physical_lines": 2,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INSPECTED_COMPOSED_PATH_CONSUMER"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/fixtures/adjustment_golden/manifest.json",
-      "category": "MIXED_TEST_FIXTURE",
-      "planned_action": "FOLLOW_CONSUMERS",
-      "reason": "Shared independent arithmetic oracle and historical byte-identity fixture; preserve the numerical oracle for current assertions and migrate historical identity checks under the existing mixed node partition.",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "planned_action": "KEEP",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
       "bytes": 347,
       "physical_lines": 11,
       "baseline_bytes": 347,
       "baseline_physical_lines": 11,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INSPECTED_COMPOSED_PATH_CONSUMER"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/fixtures/adjustment_golden/scenarios.json",
-      "category": "MIXED_TEST_FIXTURE",
-      "planned_action": "FOLLOW_CONSUMERS",
-      "reason": "Shared independent arithmetic oracle and historical byte-identity fixture; preserve the numerical oracle for current assertions and migrate historical identity checks under the existing mixed node partition.",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "planned_action": "KEEP",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
       "bytes": 2160,
       "physical_lines": 14,
       "baseline_bytes": 2160,
       "baseline_physical_lines": 14,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INSPECTED_COMPOSED_PATH_CONSUMER"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/fixtures/factor_golden/.gitattributes",
-      "category": "MIXED_TEST_FIXTURE",
-      "planned_action": "FOLLOW_CONSUMERS",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "planned_action": "KEEP",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
       "bytes": 130,
       "physical_lines": 3,
       "baseline_bytes": 130,
       "baseline_physical_lines": 3,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INSPECTED_COMPOSED_PATH_CONSUMER"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/fixtures/factor_golden/.gitignore",
-      "category": "MIXED_TEST_FIXTURE",
-      "planned_action": "FOLLOW_CONSUMERS",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "planned_action": "KEEP",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
       "bytes": 94,
       "physical_lines": 2,
       "baseline_bytes": 94,
       "baseline_physical_lines": 2,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INSPECTED_COMPOSED_PATH_CONSUMER"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/fixtures/factor_golden/manifest.json",
-      "category": "MIXED_TEST_FIXTURE",
-      "planned_action": "FOLLOW_CONSUMERS",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "planned_action": "KEEP",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
       "bytes": 2681,
       "physical_lines": 33,
       "baseline_bytes": 2681,
       "baseline_physical_lines": 33,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INSPECTED_COMPOSED_PATH_CONSUMER"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/fixtures/factor_golden/normal/autocorrelation.parquet",
-      "category": "MIXED_TEST_FIXTURE",
-      "planned_action": "FOLLOW_CONSUMERS",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "planned_action": "KEEP",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
       "bytes": 3896,
       "physical_lines": 10,
       "baseline_bytes": 3896,
       "baseline_physical_lines": 10,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INSPECTED_COMPOSED_PATH_CONSUMER"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/fixtures/factor_golden/normal/correlation.parquet",
-      "category": "MIXED_TEST_FIXTURE",
-      "planned_action": "FOLLOW_CONSUMERS",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "planned_action": "KEEP",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
       "bytes": 2766,
       "physical_lines": 7,
       "baseline_bytes": 2766,
       "baseline_physical_lines": 7,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INSPECTED_COMPOSED_PATH_CONSUMER"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/fixtures/factor_golden/normal/daily_ic.parquet",
-      "category": "MIXED_TEST_FIXTURE",
-      "planned_action": "FOLLOW_CONSUMERS",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "planned_action": "KEEP",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
       "bytes": 5190,
       "physical_lines": 16,
       "baseline_bytes": 5190,
       "baseline_physical_lines": 16,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INSPECTED_COMPOSED_PATH_CONSUMER"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/fixtures/factor_golden/normal/input.parquet",
-      "category": "MIXED_TEST_FIXTURE",
-      "planned_action": "FOLLOW_CONSUMERS",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "planned_action": "KEEP",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
       "bytes": 8997,
       "physical_lines": 51,
       "baseline_bytes": 8997,
       "baseline_physical_lines": 51,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INSPECTED_COMPOSED_PATH_CONSUMER"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/fixtures/factor_golden/normal/quantile_returns.parquet",
-      "category": "MIXED_TEST_FIXTURE",
-      "planned_action": "FOLLOW_CONSUMERS",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "planned_action": "KEEP",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
       "bytes": 6534,
       "physical_lines": 21,
       "baseline_bytes": 6534,
       "baseline_physical_lines": 21,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INSPECTED_COMPOSED_PATH_CONSUMER"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/fixtures/factor_golden/normal/summary.parquet",
-      "category": "MIXED_TEST_FIXTURE",
-      "planned_action": "FOLLOW_CONSUMERS",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "planned_action": "KEEP",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
       "bytes": 9517,
       "physical_lines": 47,
       "baseline_bytes": 9517,
       "baseline_physical_lines": 47,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INSPECTED_COMPOSED_PATH_CONSUMER"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/fixtures/factor_golden/normal/traces.json",
-      "category": "MIXED_TEST_FIXTURE",
-      "planned_action": "FOLLOW_CONSUMERS",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "planned_action": "KEEP",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
       "bytes": 14595,
       "physical_lines": 992,
       "baseline_bytes": 14595,
       "baseline_physical_lines": 992,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INSPECTED_COMPOSED_PATH_CONSUMER"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/fixtures/factor_golden/normal/turnover.parquet",
-      "category": "MIXED_TEST_FIXTURE",
-      "planned_action": "FOLLOW_CONSUMERS",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "planned_action": "KEEP",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
       "bytes": 3878,
       "physical_lines": 10,
       "baseline_bytes": 3878,
       "baseline_physical_lines": 10,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INSPECTED_COMPOSED_PATH_CONSUMER"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/fixtures/factor_golden/pool_change/autocorrelation.parquet",
-      "category": "MIXED_TEST_FIXTURE",
-      "planned_action": "FOLLOW_CONSUMERS",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "planned_action": "KEEP",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
       "bytes": 3857,
       "physical_lines": 11,
       "baseline_bytes": 3857,
       "baseline_physical_lines": 11,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INSPECTED_COMPOSED_PATH_CONSUMER"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/fixtures/factor_golden/pool_change/correlation.parquet",
-      "category": "MIXED_TEST_FIXTURE",
-      "planned_action": "FOLLOW_CONSUMERS",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "planned_action": "KEEP",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
       "bytes": 2766,
       "physical_lines": 7,
       "baseline_bytes": 2766,
       "baseline_physical_lines": 7,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INSPECTED_COMPOSED_PATH_CONSUMER"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/fixtures/factor_golden/pool_change/daily_ic.parquet",
-      "category": "MIXED_TEST_FIXTURE",
-      "planned_action": "FOLLOW_CONSUMERS",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "planned_action": "KEEP",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
       "bytes": 5122,
       "physical_lines": 16,
       "baseline_bytes": 5122,
       "baseline_physical_lines": 16,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INSPECTED_COMPOSED_PATH_CONSUMER"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/fixtures/factor_golden/pool_change/input.parquet",
-      "category": "MIXED_TEST_FIXTURE",
-      "planned_action": "FOLLOW_CONSUMERS",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "planned_action": "KEEP",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
       "bytes": 8507,
       "physical_lines": 42,
       "baseline_bytes": 8507,
       "baseline_physical_lines": 42,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INSPECTED_COMPOSED_PATH_CONSUMER"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/fixtures/factor_golden/pool_change/quantile_returns.parquet",
-      "category": "MIXED_TEST_FIXTURE",
-      "planned_action": "FOLLOW_CONSUMERS",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "planned_action": "KEEP",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
       "bytes": 6312,
       "physical_lines": 16,
       "baseline_bytes": 6312,
       "baseline_physical_lines": 16,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INSPECTED_COMPOSED_PATH_CONSUMER"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/fixtures/factor_golden/pool_change/summary.parquet",
-      "category": "MIXED_TEST_FIXTURE",
-      "planned_action": "FOLLOW_CONSUMERS",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "planned_action": "KEEP",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
       "bytes": 9370,
       "physical_lines": 47,
       "baseline_bytes": 9370,
       "baseline_physical_lines": 47,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INSPECTED_COMPOSED_PATH_CONSUMER"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/fixtures/factor_golden/pool_change/traces.json",
-      "category": "MIXED_TEST_FIXTURE",
-      "planned_action": "FOLLOW_CONSUMERS",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "planned_action": "KEEP",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
       "bytes": 13059,
       "physical_lines": 888,
       "baseline_bytes": 13059,
       "baseline_physical_lines": 888,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INSPECTED_COMPOSED_PATH_CONSUMER"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/fixtures/factor_golden/pool_change/turnover.parquet",
-      "category": "MIXED_TEST_FIXTURE",
-      "planned_action": "FOLLOW_CONSUMERS",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "planned_action": "KEEP",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
       "bytes": 3802,
       "physical_lines": 9,
       "baseline_bytes": 3802,
       "baseline_physical_lines": 9,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INSPECTED_COMPOSED_PATH_CONSUMER"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/fixtures/factor_golden/ties/autocorrelation.parquet",
-      "category": "MIXED_TEST_FIXTURE",
-      "planned_action": "FOLLOW_CONSUMERS",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "planned_action": "KEEP",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
       "bytes": 3833,
       "physical_lines": 7,
       "baseline_bytes": 3833,
       "baseline_physical_lines": 7,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INSPECTED_COMPOSED_PATH_CONSUMER"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/fixtures/factor_golden/ties/correlation.parquet",
-      "category": "MIXED_TEST_FIXTURE",
-      "planned_action": "FOLLOW_CONSUMERS",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "planned_action": "KEEP",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
       "bytes": 2613,
       "physical_lines": 7,
       "baseline_bytes": 2613,
       "baseline_physical_lines": 7,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INSPECTED_COMPOSED_PATH_CONSUMER"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/fixtures/factor_golden/ties/daily_ic.parquet",
-      "category": "MIXED_TEST_FIXTURE",
-      "planned_action": "FOLLOW_CONSUMERS",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "planned_action": "KEEP",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
       "bytes": 5096,
       "physical_lines": 27,
       "baseline_bytes": 5096,
       "baseline_physical_lines": 27,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INSPECTED_COMPOSED_PATH_CONSUMER"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/fixtures/factor_golden/ties/input.parquet",
-      "category": "MIXED_TEST_FIXTURE",
-      "planned_action": "FOLLOW_CONSUMERS",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "planned_action": "KEEP",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
       "bytes": 6577,
       "physical_lines": 34,
       "baseline_bytes": 6577,
       "baseline_physical_lines": 34,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INSPECTED_COMPOSED_PATH_CONSUMER"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/fixtures/factor_golden/ties/quantile_returns.parquet",
-      "category": "MIXED_TEST_FIXTURE",
-      "planned_action": "FOLLOW_CONSUMERS",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "planned_action": "KEEP",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
       "bytes": 6304,
       "physical_lines": 33,
       "baseline_bytes": 6304,
       "baseline_physical_lines": 33,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INSPECTED_COMPOSED_PATH_CONSUMER"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/fixtures/factor_golden/ties/summary.parquet",
-      "category": "MIXED_TEST_FIXTURE",
-      "planned_action": "FOLLOW_CONSUMERS",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "planned_action": "KEEP",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
       "bytes": 9338,
       "physical_lines": 74,
       "baseline_bytes": 9338,
       "baseline_physical_lines": 74,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INSPECTED_COMPOSED_PATH_CONSUMER"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/fixtures/factor_golden/ties/traces.json",
-      "category": "MIXED_TEST_FIXTURE",
-      "planned_action": "FOLLOW_CONSUMERS",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "planned_action": "KEEP",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
       "bytes": 14640,
       "physical_lines": 992,
       "baseline_bytes": 14640,
       "baseline_physical_lines": 992,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INSPECTED_COMPOSED_PATH_CONSUMER"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/fixtures/factor_golden/ties/turnover.parquet",
-      "category": "MIXED_TEST_FIXTURE",
-      "planned_action": "FOLLOW_CONSUMERS",
-      "reason": "Stored factor metrics/input/trace tables support the existing mixed golden test; historical checksum/table identity migrates while current numerical assertions retain an independent oracle.",
+      "category": "CURRENT_NUMERICAL_ORACLE",
+      "planned_action": "KEEP",
+      "reason": "Retain every enumerated adjustment/factor independent oracle, provenance/checksum, input, expected table, trace and byte policy. Do not regenerate expectations from tested implementation.",
       "bytes": 3854,
       "physical_lines": 6,
       "baseline_bytes": 3854,
       "baseline_physical_lines": 6,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INSPECTED_COMPOSED_PATH_CONSUMER"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/frozen_reference.py",
@@ -45220,15 +45220,15 @@
     },
     {
       "path": "tests/research/integration/__init__.py",
-      "category": "TEST_PACKAGE_SUPPORT",
-      "planned_action": "FOLLOW_CONSUMERS",
-      "reason": "Package initializer follows the consuming test partitions; package location does not determine lifecycle.",
+      "category": "SHARED_TEST_SUPPORT",
+      "planned_action": "KEEP",
+      "reason": "Current package identity remains; copy initializer into archived consumer packages where needed.",
       "bytes": 60,
       "physical_lines": 1,
       "baseline_bytes": 60,
       "baseline_physical_lines": 1,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "SEMANTIC_CONTRACT_INVENTORY"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/integration/test_real_providers.py",
@@ -45283,27 +45283,27 @@
     },
     {
       "path": "tests/research/reference/.gitattributes",
-      "category": "TEST_CHECKOUT_POLICY",
-      "planned_action": "FOLLOW_CONSUMERS",
-      "reason": "Checkout/ignore policy controlling neighboring test/oracle bytes; retain in each relevant closure with the same newline semantics.",
+      "category": "SHARED_BYTE_POLICY",
+      "planned_action": "KEEP",
+      "reason": "Keep current and archived neighboring fixture newline/byte semantics.",
       "bytes": 107,
       "physical_lines": 2,
       "baseline_bytes": 107,
       "baseline_physical_lines": 2,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INSPECTED_RESOURCE_ROLE"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/reference/__init__.py",
-      "category": "TEST_PACKAGE_SUPPORT",
-      "planned_action": "FOLLOW_CONSUMERS",
-      "reason": "Package initializer follows the consuming test partitions; package location does not determine lifecycle.",
+      "category": "SHARED_TEST_SUPPORT",
+      "planned_action": "KEEP",
+      "reason": "Current package identity remains; copy initializer into archived consumer packages where needed.",
       "bytes": 58,
       "physical_lines": 1,
       "baseline_bytes": 58,
       "baseline_physical_lines": 1,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "SEMANTIC_CONTRACT_INVENTORY"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/reference/compare.py",
@@ -45319,15 +45319,15 @@
     },
     {
       "path": "tests/research/reference/factor_reference.json",
-      "category": "TEST_RESOURCE",
-      "planned_action": "FOLLOW_CONSUMERS",
-      "reason": "Tracked test resource; dynamic/path-composed consumers are not resolved by direct AST imports or exact tracked-path literals. Preserve pending consumer closure inspection.",
+      "category": "CURRENT_TEST_RESOURCE",
+      "planned_action": "KEEP",
+      "reason": "Factor reference metadata binds immutable mathematical source/comparison semantics; prediction normalized resource remains with current fixture closure.",
       "bytes": 393,
       "physical_lines": 8,
       "baseline_bytes": 393,
       "baseline_physical_lines": 8,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED_RESOURCE_CONSUMERS"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/reference/factor_reference.py",
@@ -45358,15 +45358,15 @@
     },
     {
       "path": "tests/research/status_candidate/__init__.py",
-      "category": "TEST_PACKAGE_SUPPORT",
-      "planned_action": "FOLLOW_CONSUMERS",
-      "reason": "Package initializer follows the consuming test partitions; package location does not determine lifecycle.",
+      "category": "SHARED_TEST_SUPPORT",
+      "planned_action": "KEEP",
+      "reason": "Current package identity remains; copy initializer into archived consumer packages where needed.",
       "bytes": 0,
       "physical_lines": 0,
       "baseline_bytes": 0,
       "baseline_physical_lines": 0,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "SEMANTIC_CONTRACT_INVENTORY"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/status_candidate/conftest.py",
@@ -45394,15 +45394,15 @@
     },
     {
       "path": "tests/research/status_candidate/test_preservation.py",
-      "category": "MIXED_CURRENT_AND_HISTORICAL",
-      "planned_action": "SPLIT",
-      "reason": "Keep runtime financial refusal/source identity assertions public; archive retired upstream controller closure. C01 intranode partition remains governed by intranode_split and C01_current.",
+      "category": "CURRENT_SECURITY_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current fail-closed publication/preservation/admission trust chain, including exception nonwidening and exact trusted baseline/source identity. Historical literals or fresh-squash topology do not establish retired ownership; retain current scanner/controller contract unchanged.",
       "bytes": 2947,
       "physical_lines": 63,
       "baseline_bytes": 2947,
       "baseline_physical_lines": 63,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "EXPLICIT_CI_AND_EXISTING_SPLIT_RULE"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/status_candidate/test_toctou.py",
@@ -45574,27 +45574,27 @@
     },
     {
       "path": "tests/research/test_bh_lifecycle.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current authored lifecycle/default/funding/final-exit and daily-audit regression. Synthetic study observer is not empirical publication evidence; retain existing replay and diagnostic seam.",
       "bytes": 9257,
       "physical_lines": 183,
       "baseline_bytes": 9257,
       "baseline_physical_lines": 183,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_binance_champion_research.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "planned_action": "KEEP",
+      "reason": "Reuse explicit delivered split: current simulator/funding/partial-fill/budget/halt/exit/stress assertions and authored native selections remain; original fixed NVDA selection/OOS/exporter history already preserved. No second split.",
       "bytes": 54210,
       "physical_lines": 1215,
       "baseline_bytes": 54210,
       "baseline_physical_lines": 1215,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_binance_client.py",
@@ -45634,15 +45634,15 @@
     },
     {
       "path": "tests/research/test_binance_model_study.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current file already imports trading.strategy_replay dataset, temporal_partitions, prediction_quality, replay_risk_summary, ScoreStrategy and ledger_summary; no model-study extraction remains.",
       "bytes": 4911,
       "physical_lines": 111,
       "baseline_bytes": 4911,
       "baseline_physical_lines": 111,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_binance_windows_checkout.py",
@@ -45670,27 +45670,27 @@
     },
     {
       "path": "tests/research/test_c01_preservation.py",
-      "category": "MIXED_CURRENT_AND_HISTORICAL",
-      "planned_action": "SPLIT",
-      "reason": "Keep runtime financial refusal/source identity assertions public; archive retired upstream controller closure. C01 intranode partition remains governed by intranode_split and C01_current.",
+      "category": "CURRENT_SECURITY_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current fail-closed publication/preservation/admission trust chain, including exception nonwidening and exact trusted baseline/source identity. Historical literals or fresh-squash topology do not establish retired ownership; retain current scanner/controller contract unchanged.",
       "bytes": 8610,
       "physical_lines": 185,
       "baseline_bytes": 8610,
       "baseline_physical_lines": 185,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "EXPLICIT_CI_AND_EXISTING_SPLIT_RULE"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_c01_source_reachability.py",
-      "category": "HISTORICAL_ENGINEERING",
-      "planned_action": "MIGRATE",
-      "reason": "upstream independent trust/source objects unavailable",
+      "category": "CURRENT_SECURITY_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current fail-closed publication/preservation/admission trust chain, including exception nonwidening and exact trusted baseline/source identity. Historical literals or fresh-squash topology do not establish retired ownership; retain current scanner/controller contract unchanged.",
       "bytes": 13093,
       "physical_lines": 351,
       "baseline_bytes": 13093,
       "baseline_physical_lines": 351,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "EXPLICIT_CI_CONTROLLER_SELECTOR"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_cache_generation_publication.py",
@@ -46162,27 +46162,27 @@
     },
     {
       "path": "tests/research/test_cross_sectional_neutrality.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_FINANCIAL_TEST",
+      "planned_action": "KEEP",
+      "reason": "Uses metrics.robustness.paired_inference, metrics.risk.crypto_daily_performance and portfolio.construction exposure helpers; no historical neutrality import remains.",
       "bytes": 2536,
       "physical_lines": 53,
       "baseline_bytes": 2536,
       "baseline_physical_lines": 53,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_cross_sectional_neutrality_review.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_FINANCIAL_TEST",
+      "planned_action": "KEEP",
+      "reason": "Uses metrics.robustness and portfolio.construction; no historical neutrality source edge remains.",
       "bytes": 1922,
       "physical_lines": 38,
       "baseline_bytes": 1922,
       "baseline_physical_lines": 38,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_cross_sectional_parallel.py",
@@ -46222,27 +46222,27 @@
     },
     {
       "path": "tests/research/test_cross_sectional_remediation.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_FINANCIAL_TEST",
+      "planned_action": "KEEP",
+      "reason": "Uses public portfolio.construction, dataset.identity and retained cross_sectional_checkpoint; no historical remediation import remains.",
       "bytes": 4275,
       "physical_lines": 90,
       "baseline_bytes": 4275,
       "baseline_physical_lines": 90,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_cross_sectional_remediation_review.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_FINANCIAL_TEST",
+      "planned_action": "KEEP",
+      "reason": "Uses retained cross_sectional_portfolios.construct_targets and portfolio.construction.realized_exposure; no new extraction.",
       "bytes": 1596,
       "physical_lines": 30,
       "baseline_bytes": 1596,
       "baseline_physical_lines": 30,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_cross_sectional_reports.py",
@@ -46549,15 +46549,15 @@
     },
     {
       "path": "tests/research/test_dataset_registry_v2.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current exact registry/dataset equivalence, executable pins, calendar/PIT/status gates, binding/tamper and training seam.",
       "bytes": 14720,
       "physical_lines": 311,
       "baseline_bytes": 14720,
       "baseline_physical_lines": 311,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_demo_grid_performance.py",
@@ -46648,15 +46648,15 @@
     },
     {
       "path": "tests/research/test_evidence_consumption_study.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_FINANCIAL_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current file uses market_evidence_sidecar and retained real_shared_portfolio predicates, not historical study controller.",
       "bytes": 7898,
       "physical_lines": 140,
       "baseline_bytes": 7898,
       "baseline_physical_lines": 140,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_exchange_history.py",
@@ -46794,49 +46794,52 @@
       "path": "tests/research/test_exploratory_delivery.py",
       "category": "HISTORICAL_RESEARCH",
       "planned_action": "MIGRATE",
-      "reason": "unredistributed real-derived upstream publication",
-      "bytes": 1725,
-      "physical_lines": 47,
+      "reason": "Both parametrized functions exclusively verify original published generations; generic synthetic publication/security tests remain public.",
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 1725,
       "baseline_physical_lines": 47,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "EXPLICIT_CI_PUBLICATION_SELECTOR"
+      "presence": "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "decision_status": "EXPLICIT_CI_PUBLICATION_SELECTOR",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-last-publication-preservation",
+      "research_commit": "00486e41f353ef503578ddc89daf2274cc37a70c",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT"
     },
     {
       "path": "tests/research/test_exploratory_publication.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current synthetic adversaries prove private market bytes/labels exclusion, synthetic-not-real publication, modified extra file refusal and rehash nonauthorization. Publication API assertions are current security contracts, not historical empirical outputs.",
       "bytes": 4517,
       "physical_lines": 112,
       "baseline_bytes": 4517,
       "baseline_physical_lines": 112,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_exploratory_real.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current authored signal hand calculation/daily reconciliation, no-lookahead/vendor-adjustment invariance, missing-observation refusal, fixture pin/tamper and undefined metric contracts; fixed synthetic pins do not establish historical-only ownership.",
       "bytes": 7501,
       "physical_lines": 143,
       "baseline_bytes": 7501,
       "baseline_physical_lines": 143,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_exploratory_safety.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current synthetic unit/input/provenance/receipt refusal, PIT/calendar, formal/forward reader nonauthorization, future-prefix and blocked CLI contracts. Preserve current loader/runner safety seam, not another architecture extraction.",
       "bytes": 31656,
       "physical_lines": 814,
       "baseline_bytes": 31656,
       "baseline_physical_lines": 814,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_exploratory_statistical_audit.py",
@@ -46954,15 +46957,15 @@
     },
     {
       "path": "tests/research/test_factor_metrics_golden.py",
-      "category": "MIXED_CURRENT_AND_HISTORICAL",
-      "planned_action": "SPLIT",
-      "reason": "Separate historical artifact or exact predecessor identity from current synthetic API assertions.",
+      "category": "CURRENT_NUMERICAL_TEST",
+      "planned_action": "KEEP",
+      "reason": "Newer explicit decision retains all eight seeded differential mathematical contracts; immutable predecessor/table checksum is active independent oracle binding, not publication authority.",
       "bytes": 12848,
       "physical_lines": 250,
       "baseline_bytes": 12848,
       "baseline_physical_lines": 250,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "EXISTING_NODE_PARTITION"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_factor_metrics_report_phase1.py",
@@ -46990,15 +46993,15 @@
     },
     {
       "path": "tests/research/test_factor_registry_v2.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current metadata/executable integrity, dependency pins, calendar/security future-prefix isolation and mutation/budget contracts.",
       "bytes": 15354,
       "physical_lines": 308,
       "baseline_bytes": 15354,
       "baseline_physical_lines": 308,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_factors_phase1.py",
@@ -47062,27 +47065,27 @@
     },
     {
       "path": "tests/research/test_financial_risk_primitives.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_FINANCIAL_TEST",
+      "planned_action": "KEEP",
+      "reason": "Uses metrics.risk primitives and retained external_validation.replay/supplement_metrics; historical cross-sectional primitive import already removed.",
       "bytes": 7809,
       "physical_lines": 176,
       "baseline_bytes": 7613,
       "baseline_physical_lines": 169,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_five_year_frozen_baseline.py",
-      "category": "HISTORICAL_RESEARCH",
-      "planned_action": "MIGRATE",
-      "reason": "original frozen Git tree/receipt",
+      "category": "CURRENT_SECURITY_TEST",
+      "planned_action": "KEEP",
+      "reason": "Exact470-file freeze, approved engineering/security postimages, unchanged460-file financial closure and fixture-equivalence subprocess are current preservation/admission trust-chain assertions. Trusted baseline hashes must not be retired or rewritten because their names are historical.",
       "bytes": 3367,
       "physical_lines": 65,
       "baseline_bytes": 3367,
       "baseline_physical_lines": 65,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "EXPLICIT_CI_PUBLICATION_SELECTOR"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_five_year_pilot.py",
@@ -47362,39 +47365,39 @@
     },
     {
       "path": "tests/research/test_grid_batch_dynamic.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current dynamic execution/account/event parity and future-prefix invariance.",
       "bytes": 9380,
       "physical_lines": 182,
       "baseline_bytes": 9380,
       "baseline_physical_lines": 182,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_grid_batch_funding.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current signed/Decimal funding, prefill holdings, multiple settlements and causal decisions.",
       "bytes": 6486,
       "physical_lines": 123,
       "baseline_bytes": 6486,
       "baseline_physical_lines": 123,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_grid_batch_inputs.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current schedule/missing-vs-zero, timestamp/microsecond, Decimal coefficient and OHLC/warmup input contracts.",
       "bytes": 6487,
       "physical_lines": 128,
       "baseline_bytes": 6487,
       "baseline_physical_lines": 128,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_grid_batch_numeric_boundaries.py",
@@ -47422,15 +47425,15 @@
     },
     {
       "path": "tests/research/test_grid_empirical.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "planned_action": "KEEP",
+      "reason": "Authored input-quality/time projection and funding-position accounting fixtures test current behavior, not published market performance.",
       "bytes": 2574,
       "physical_lines": 58,
       "baseline_bytes": 2574,
       "baseline_physical_lines": 58,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_grid_execution.py",
@@ -47446,15 +47449,15 @@
     },
     {
       "path": "tests/research/test_grid_experiment.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_SOFTWARE_DEMO_TEST",
+      "planned_action": "KEEP",
+      "reason": "Synthetic four-scenario evaluation/tracker seam and exact saved-event/accounting replay test a current software demo capability. Fixed synthetic scenarios do not establish historical empirical lifecycle. Preserve run_experiment seam; no new extraction is established by this test.",
       "bytes": 1639,
       "physical_lines": 30,
       "baseline_bytes": 1639,
       "baseline_physical_lines": 30,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_grid_exposure_benchmark.py",
@@ -47470,15 +47473,15 @@
     },
     {
       "path": "tests/research/test_grid_funding.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current cashflow, exact settlement ties, partial holdings, missing prices and overlay drawdown.",
       "bytes": 2020,
       "physical_lines": 48,
       "baseline_bytes": 2020,
       "baseline_physical_lines": 48,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_grid_funding_adaptive_r10.py",
@@ -47494,15 +47497,15 @@
     },
     {
       "path": "tests/research/test_grid_funding_benchmark.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current actual-close labels, signed independent accounts and settlement-before-sale NAV.",
       "bytes": 2870,
       "physical_lines": 53,
       "baseline_bytes": 2870,
       "baseline_physical_lines": 53,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_grid_independent.py",
@@ -47593,15 +47596,15 @@
     },
     {
       "path": "tests/research/test_grid_parameter_inference.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current seed pairing, multiplicity/negative-direction refusal, Pareto selection and missing/failed seed safety contracts.",
       "bytes": 7131,
       "physical_lines": 149,
       "baseline_bytes": 7131,
       "baseline_physical_lines": 149,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_grid_parameter_space.py",
@@ -47689,15 +47692,15 @@
     },
     {
       "path": "tests/research/test_grid_weekend.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current DST/calendar anchoring, compounding distinctions, disjoint-session and FIFO/funding double-count prevention.",
       "bytes": 3438,
       "physical_lines": 73,
       "baseline_bytes": 3438,
       "baseline_physical_lines": 73,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_historical_reuse.py",
@@ -47977,27 +47980,27 @@
     },
     {
       "path": "tests/research/test_mc05_f02.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current deterministic path/autocorrelation, complete group/account coverage, latent replay/join and frozen-cost admission refusal regressions on authored harness; exact synthetic freeze is a safety input, not empirical history.",
       "bytes": 6116,
       "physical_lines": 121,
       "baseline_bytes": 6116,
       "baseline_physical_lines": 121,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_mc05_f03.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current complete checkpoint requires all seeds; insufficient tail support cannot claim99percent; complete group cannot bypass admission safety. Exact fixture identity protects current refusal behavior.",
       "bytes": 2626,
       "physical_lines": 47,
       "baseline_bytes": 2626,
       "baseline_physical_lines": 47,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_mc05_f04c_02.py",
@@ -48040,15 +48043,15 @@
     },
     {
       "path": "tests/research/test_mc05_f04c_execution.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current quote creation/expiry, shared capacity, causal prefix, rejected-proposal and risk-exit financial execution contracts.",
       "bytes": 9026,
       "physical_lines": 181,
       "baseline_bytes": 9026,
       "baseline_physical_lines": 181,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_mc05_f06.py",
@@ -48064,27 +48067,27 @@
     },
     {
       "path": "tests/research/test_mc05_f06_audit.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current selected CPU-paper FIFO audit and selection independence from terminal outcomes/shapes.",
       "bytes": 4204,
       "physical_lines": 79,
       "baseline_bytes": 4204,
       "baseline_physical_lines": 79,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_mc05_f06_statistics.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current exact fractional tail, denominator, conditional influence, tie-atom uncertainty and descriptive seed statistics.",
       "bytes": 6871,
       "physical_lines": 144,
       "baseline_bytes": 6871,
       "baseline_physical_lines": 144,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_mc05_frozen_manifest.py",
@@ -48127,15 +48130,15 @@
     },
     {
       "path": "tests/research/test_mc_grid_account_parallel.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current spawned account seed/order/evidence parity and worker failure prior-group preservation/cleanup; process behavior is a current software contract.",
       "bytes": 5551,
       "physical_lines": 117,
       "baseline_bytes": 5551,
       "baseline_physical_lines": 117,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_mc_grid_tail_convergence.py",
@@ -48151,15 +48154,15 @@
     },
     {
       "path": "tests/research/test_mc_grid_tail_f04a.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current paired direction/significance, resource reserve/underestimate refusal, triplet wrong-path/worker failure and integer tail-mass contracts. No observed frozen empirical fixture requires migration.",
       "bytes": 3801,
       "physical_lines": 89,
       "baseline_bytes": 3801,
       "baseline_physical_lines": 89,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_mc_grid_tail_f04c_data.py",
@@ -48280,27 +48283,27 @@
     },
     {
       "path": "tests/research/test_model_benchmark_workload.py",
-      "category": "HISTORICAL_RESEARCH",
-      "planned_action": "MIGRATE",
-      "reason": "Assertions consume frozen P20 benchmark worker/protocol, checkpoint exchange or receipt upgrade; current generic model training is tested separately.",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "planned_action": "KEEP",
+      "reason": "Already rewritten synthetic-current-study protocol and authored24-row panel exercise caller model protocol/seed validation, declared panel binding, host-memory admission, current ridge dispatch/output, public factor-score submission and invalid executable/undeclared/traversal/GPU/directory binding refusal. No historical benchmark fixture remains.",
       "bytes": 3190,
       "physical_lines": 67,
       "baseline_bytes": 3190,
       "baseline_physical_lines": 67,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "CONSUMER_CLOSURE_INSPECTED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_model_drift_controlled.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_SYNTHETIC_DIAGNOSTIC_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current authored seed2104 synthetic protocol checks reproducibility, retention of every diagnostic case, unchanged covariates across cost/control and reversal/control, and known_cost_evidence. No historical market fixture or published empirical outcome is asserted; no extraction is needed.",
       "bytes": 1163,
       "physical_lines": 18,
       "baseline_bytes": 1163,
       "baseline_physical_lines": 18,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_model_drift_distributions.py",
@@ -48496,15 +48499,15 @@
     },
     {
       "path": "tests/research/test_multi_mechanism_campaign.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current synthetic purge/embargo/disjoint folds, no future funding backfill, no paper accelerator and registered-family failure/no-promotion safety; registration fixture alone does not establish historical-only lifecycle.",
       "bytes": 3857,
       "physical_lines": 67,
       "baseline_bytes": 3857,
       "baseline_physical_lines": 67,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_multi_mechanism_execution.py",
@@ -48820,15 +48823,15 @@
     },
     {
       "path": "tests/research/test_p16_basis_carry.py",
-      "category": "MIXED_CURRENT_AND_HISTORICAL",
-      "planned_action": "SPLIT",
-      "reason": "Candidate signals and basis run wrapper belong to the historical study. Six reserve/spot-funding/USDM-default tests call the public replay authority directly and must remain current.",
+      "category": "CURRENT_FINANCIAL_TEST",
+      "planned_action": "KEEP",
+      "reason": "Imports replay and replay_paired_targets from retained multi_mechanism_execution; no historical P16 source import remains.",
       "bytes": 11494,
       "physical_lines": 218,
       "baseline_bytes": 11494,
       "baseline_physical_lines": 218,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "ASSERTION_BOUNDARY_REVIEWED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_p16_liquidity_carry.py",
@@ -48994,51 +48997,51 @@
     },
     {
       "path": "tests/research/test_p8_perf01_optimizations.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current byte/economic equivalence, mutation isolation, rollback, fingerprint, ancestor-junction and causal funding-slice regressions.",
       "bytes": 26287,
       "physical_lines": 628,
       "baseline_bytes": 26287,
       "baseline_physical_lines": 628,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_p8_r09_exit_slippage.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current adverse-price accounting, resting exit and partial-exit limit persistence.",
       "bytes": 4676,
       "physical_lines": 111,
       "baseline_bytes": 4676,
       "baseline_physical_lines": 111,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_p8_r09_f11_f08_offline.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "planned_action": "KEEP",
+      "reason": "Authored offline lifecycle regression covers expiry/restart/partial/dust/gap/recovery/loss-budget and financial invariance.",
       "bytes": 18367,
       "physical_lines": 371,
       "baseline_bytes": 18367,
       "baseline_physical_lines": 371,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_p8_r09_funding.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current elapsed-time and partial-inventory settlement schedule accounting.",
       "bytes": 3243,
       "physical_lines": 85,
       "baseline_bytes": 3243,
       "baseline_physical_lines": 85,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_p8_r11_review_remediation.py",
@@ -49066,15 +49069,15 @@
     },
     {
       "path": "tests/research/test_p9_02_recovery.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_RECOVERY_TEST",
+      "planned_action": "KEEP",
+      "reason": "Uses current backtest execution and retained real_shared_portfolio qualification/audit helpers; old recovery controller import absent.",
       "bytes": 13285,
       "physical_lines": 239,
       "baseline_bytes": 13285,
       "baseline_physical_lines": 239,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_p9_d04.py",
@@ -49090,27 +49093,27 @@
     },
     {
       "path": "tests/research/test_p9_d05.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_RECOVERY_TEST",
+      "planned_action": "KEEP",
+      "reason": "Uses current sidecar/execution/scenario and retained portfolio predicates; old recovery/study controller imports absent.",
       "bytes": 5837,
       "physical_lines": 106,
       "baseline_bytes": 5837,
       "baseline_physical_lines": 106,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_p9_d06.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_RECOVERY_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current market identity/evidence, portfolio valuation and corporate-action accounting imports; old recovery controller absent.",
       "bytes": 3640,
       "physical_lines": 65,
       "baseline_bytes": 3640,
       "baseline_physical_lines": 65,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_p9_execution_preflight.py",
@@ -49150,27 +49153,27 @@
     },
     {
       "path": "tests/research/test_p9_s01.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_RECOVERY_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current ScenarioExecutionSession/ScenarioValuation and retained portfolio predicates; old study/recovery controller imports absent.",
       "bytes": 7979,
       "physical_lines": 158,
       "baseline_bytes": 7979,
       "baseline_physical_lines": 158,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_p9_s01b.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_RECOVERY_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current sidecar and retained portfolio predicates; historical study/recovery controller imports absent.",
       "bytes": 4566,
       "physical_lines": 85,
       "baseline_bytes": 4566,
       "baseline_physical_lines": 85,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_pairs_account.py",
@@ -49306,15 +49309,15 @@
     },
     {
       "path": "tests/research/test_perp_risk.py",
-      "category": "MIXED_CURRENT_AND_HISTORICAL",
-      "planned_action": "SPLIT",
-      "reason": "Current margin/funding/conservation/rejection tests use synthetic fixture builders from an experiment module; only the fixed seven-scenario delivery test belongs to the historical experiment. Retain all other financial assertions and extract their required fixture closure.",
+      "category": "CURRENT_FINANCIAL_TEST",
+      "planned_action": "KEEP",
+      "reason": "Synthetic paper_frames already comes from research.perp_risk_inputs, not historical experiments.perp_risk; prior fixture extraction recommendation was stale.",
       "bytes": 8326,
       "physical_lines": 162,
       "baseline_bytes": 8072,
       "baseline_physical_lines": 160,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "CURRENT_FIXTURE_CLOSURE_EXTRACTED_HISTORICAL_NODE_PENDING_PUSH"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_perp_risk_paper_funding.py",
@@ -49390,15 +49393,15 @@
     },
     {
       "path": "tests/research/test_pit_event_evidence.py",
-      "category": "MIXED_CURRENT_AND_HISTORICAL",
-      "planned_action": "SPLIT",
-      "reason": "Separate historical artifact or exact predecessor identity from current synthetic API assertions.",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current event evidence/source verification APIs and synthetic audit seam; exact historical artifact partition remains governed by established decisions.",
       "bytes": 12417,
       "physical_lines": 222,
       "baseline_bytes": 12417,
       "baseline_physical_lines": 222,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "EXISTING_NODE_PARTITION"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_pit_generation_publication.py",
@@ -49693,15 +49696,15 @@
     },
     {
       "path": "tests/research/test_redundancy_pair_batches.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current pair-batch invariance of missing masks and daily evidence; public owner already extracted.",
       "bytes": 1877,
       "physical_lines": 41,
       "baseline_bytes": 1877,
       "baseline_physical_lines": 41,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_regime_jump.py",
@@ -49777,15 +49780,15 @@
     },
     {
       "path": "tests/research/test_regime_optimization_study.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current authored frozen-map selection, persisted search and paired-Holm negative-direction contracts.",
       "bytes": 3237,
       "physical_lines": 66,
       "baseline_bytes": 3237,
       "baseline_physical_lines": 66,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_regime_optimization_synthetic.py",
@@ -50773,15 +50776,15 @@
     },
     {
       "path": "tests/research/test_strategy_stress_study.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current public strategy_stress.study owner; financial process/shard invariance, overcommit refusal and missing-history contracts.",
       "bytes": 4934,
       "physical_lines": 85,
       "baseline_bytes": 4846,
       "baseline_physical_lines": 85,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_strategy_target_math.py",
@@ -50833,15 +50836,15 @@
     },
     {
       "path": "tests/research/test_structured_risk_study.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current authored account/risk seam, gap refusal, failed-arm denominator and future-prefix contracts.",
       "bytes": 2962,
       "physical_lines": 64,
       "baseline_bytes": 2962,
       "baseline_physical_lines": 64,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_tdx_audit_preservation.py",
@@ -50869,15 +50872,15 @@
     },
     {
       "path": "tests/research/test_tdx_delivery_seal.py",
-      "category": "MIXED_CURRENT_AND_HISTORICAL",
-      "planned_action": "SPLIT",
-      "reason": "Separate historical artifact or exact predecessor identity from current synthetic API assertions.",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "planned_action": "KEEP",
+      "reason": "Reuse delivered synthetic current seal/tamper/path/EOL partition; original V1/V2 history already preserved.",
       "bytes": 4695,
       "physical_lines": 102,
       "baseline_bytes": 4695,
       "baseline_physical_lines": 102,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "EXISTING_NODE_PARTITION"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/research/test_tdx_quality_audit.py",
@@ -51241,15 +51244,15 @@
     },
     {
       "path": "tests/test_audit_r03_security_boundaries.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_SECURITY_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current ledger helper already imports trading.strategy_replay.ledger_summary; prior proposed model-study fixture extraction was stale.",
       "bytes": 8771,
       "physical_lines": 186,
       "baseline_bytes": 8771,
       "baseline_physical_lines": 186,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/test_core_dependency_analysis.py",
@@ -51277,15 +51280,15 @@
     },
     {
       "path": "tests/test_grid_forward.py",
-      "category": "UNRESOLVED",
-      "planned_action": "REVIEW",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "planned_action": "KEEP",
+      "reason": "Current authored immutable/versioned protocol, tamper, inadmissible information, historical-shadow/missing-bar refusal, blocked reproducibility, canonical mutation and activation refusal contracts. Freeze identity is current safety, not evidence to retire.",
       "bytes": 4533,
       "physical_lines": 115,
       "baseline_bytes": 4533,
       "baseline_physical_lines": 115,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/test_grid_forward_evidence.py",
@@ -57015,7 +57018,7 @@
   "counts_by_category": {
     "CURRENT_RELEASE_LEGAL_BUILD": 18,
     "CURRENT_CI_CONTROLS": 5,
-    "HISTORICAL_ENGINEERING": 7,
+    "CURRENT_SECURITY_TEST": 11,
     "CORE": 500,
     "PUBLIC_RESEARCH_INFRASTRUCTURE": 210,
     "CURRENT_DEPLOYMENT": 75,
@@ -57024,26 +57027,25 @@
     "CURRENT_MIGRATION_SAFETY": 3,
     "CURRENT_SECURITY_BASELINE_AND_REVIEW": 24,
     "CURRENT_OPERATIONAL_VALIDATION": 2,
-    "CURRENT_SOFTWARE_TEST": 936,
+    "CURRENT_SOFTWARE_TEST": 985,
     "PUBLIC_FINANCIAL_DOMAIN": 136,
     "ACTIVE_OPERATION_TOOL": 170,
-    "TEST_PACKAGE_SUPPORT": 6,
+    "SHARED_TEST_SUPPORT": 6,
     "CURRENT_TEST_SUPPORT": 11,
-    "UNRESOLVED": 57,
-    "MIXED_CURRENT_AND_HISTORICAL": 16,
+    "CURRENT_NUMERICAL_TEST": 2,
     "HISTORICAL_RESEARCH": 25,
-    "CURRENT_TEST_RESOURCE": 9,
-    "CURRENT_NUMERICAL_ORACLE": 95,
-    "TEST_CHECKOUT_POLICY": 4,
-    "TEST_RESOURCE": 2,
-    "MIXED_TEST_FIXTURE": 30
+    "CURRENT_TEST_RESOURCE": 11,
+    "CURRENT_NUMERICAL_ORACLE": 125,
+    "SHARED_BYTE_POLICY": 4,
+    "CURRENT_FINANCIAL_TEST": 8,
+    "CURRENT_SOFTWARE_DEMO_TEST": 1,
+    "CURRENT_SYNTHETIC_DIAGNOSTIC_TEST": 1,
+    "CURRENT_RECOVERY_TEST": 5,
+    "HISTORICAL_ENGINEERING": 3
   },
   "counts_by_planned_action": {
-    "KEEP": 2302,
-    "MIGRATE": 10,
-    "FOLLOW_CONSUMERS": 42,
-    "REVIEW": 57,
-    "SPLIT": 16
+    "KEEP": 2421,
+    "MIGRATE": 6
   },
   "test_size": {
     "before": {
