@@ -162,14 +162,16 @@ def test_http_dividend_stays_with_eligible_instances_after_capital_transfer(tmp_
         official.cash = str(D(official.cash) + D(receipt['net_amount']))
         receipts = runner.adapter.read_corporate_activities(after='2026-11-24T00:00:00Z')
         journal = CorporateReceiptJournal(store, ACCOUNT)
-        assert journal.reconcile_account(runner.executor, announcements=(), receipts=receipts) == {}
+        announcements = [dict(id='dividend-announcement', ca_type='dividend', ca_sub_type='cash',
+            initiating_symbol='AAPL', ex_date='2026-11-25', payable_date='2026-11-25')]
+        assert journal.reconcile_account(runner.executor, announcements=announcements, receipts=receipts) == {}
         cash_by_owner = {owner: store.cash(ACCOUNT, owner) for owner in ('A', 'B')}
         assert sum(cash_by_owner.values(), D(0)) == D('601.01')
 
         transferred = capital.change(account_id=ACCOUNT, event_id='rebalance-capital',
             source='A', destination='B', amount=D(100))
         assert transferred.status == 'COMPLETE' and transferred.applied == D(100)
-        assert journal.reconcile_account(runner.executor, announcements=(), receipts=receipts) == {}
+        assert journal.reconcile_account(runner.executor, announcements=announcements, receipts=receipts) == {}
         assert store.cash(ACCOUNT, 'A') == cash_by_owner['A'] - D(100)
         assert store.cash(ACCOUNT, 'B') == cash_by_owner['B'] + D(100)
         assert D(official.cash) - sum((store.cash(ACCOUNT, owner) for owner in ('A', 'B')), D(0)) == D(200)

@@ -159,7 +159,7 @@ def test_accepted_buy_protects_capital_until_prepared_and_reconciled(deployment,
     def unavailable(*args):
         raise FeedPaused('symbol temporarily unavailable')
 
-    def timed_out(*args):
+    def timed_out(*args, read=None):
         raise TimeoutError('order outcome unavailable')
 
     with closing(DemoRuntime(root)) as runtime:

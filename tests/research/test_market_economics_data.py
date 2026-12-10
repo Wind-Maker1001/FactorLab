@@ -63,7 +63,11 @@ def test_preserves_observations_and_current_only_rules(venue_store):
     root, version, symbol, bars, funding = venue_store
     loaded = load_venue(root, version, symbol)
     pd.testing.assert_frame_equal(loaded.bars.drop(columns='symbol'), bars)
-    pd.testing.assert_frame_equal(loaded.funding.drop(columns='symbol'), funding)
+    pd.testing.assert_frame_equal(loaded.funding.drop(columns=['symbol', 'rate_type']), funding)
+    pd.testing.assert_series_equal(
+        loaded.funding['rate_type'],
+        pd.Series(pd.NA, index=funding.index, dtype='string', name='rate_type'),
+    )
     assert loaded.qualification['observed_bars'] == 2
     assert loaded.qualification['observed_funding'] == 3
     assert loaded.qualification['mark_price'] == 'ABSENT'

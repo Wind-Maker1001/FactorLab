@@ -384,7 +384,7 @@ def test_existing_formal_readers_reject_exploratory_dataset(synthetic_dataset):
 def test_existing_forward_readers_reject_exploratory_dataset(synthetic_dataset):
     path = synthetic_dataset[0]
     with pytest.raises(
-        BundleIntegrityError, match="exactly model.pkl and metadata.json"
+        BundleIntegrityError, match="metadata.json is not valid UTF-8 JSON"
     ):
         load_model_bundle(path.parent)
     with pytest.raises(SignalValidationError, match="completion receipt"):

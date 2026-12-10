@@ -22,15 +22,15 @@ def test_registered_execution_matches_cli(tmp_path, monkeypatch, capsys):
                     omit_sndk=False, covered_start='2020-01-01', covered_end='2024-01-31',
                     insufficient_months=[])
 
-    monkeypatch.setattr(ridge, 'train_monthly_ridge_artifact', train)
+    monkeypatch.setattr('factorlab.strategies.qlib_blend_ridge.train_monthly_ridge_artifact', train)
     commits = []
 
     def build(**kwargs):
         commits.append(kwargs['code_commit'])
         return {'package_id': 'package'}
 
-    monkeypatch.setattr(ridge, 'build_v179_package', build)
-    monkeypatch.setattr(ridge, 'build_v182_package', build)
+    monkeypatch.setattr('factorlab.strategies.v179_v182_runtime.build_v179_package', build)
+    monkeypatch.setattr('factorlab.strategies.v179_v182_runtime.build_v182_package', build)
     params = dict(target_month='2024-01', generated_at='2024-02-01T00:00:00+00:00',
                   end='2024-01-31', build_packages=True)
     inputs = {symbol: symbol + '.parquet' for symbol in ridge.TICKERS}
@@ -75,7 +75,7 @@ def test_manifest_and_resources():
         validate_manifest(manifest)
     task['device'] = 'cpu'
     del task['inputs']['SNDK']
-    with pytest.raises(ValueError, match='eight original'):
+    with pytest.raises(ValueError, match='Unexpected or missing registered input'):
         validate_manifest(manifest)
 
 

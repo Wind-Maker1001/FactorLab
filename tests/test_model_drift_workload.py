@@ -64,7 +64,7 @@ def test_input_closure_output_closure_and_duplicate_json(inputs):
         validate_manifest(manifest(value))
     value['outputs'].append('study.json')
     value['inputs']['extra'] = 'extra.json'
-    with pytest.raises(ValueError, match='exactly'):
+    with pytest.raises(ValueError, match='Unexpected or missing registered input'):
         validate_manifest(manifest(value))
     inputs['data'].write_text('{"schema_version":1,"schema_version":1}')
     with pytest.raises(ValueError, match='Duplicate'):

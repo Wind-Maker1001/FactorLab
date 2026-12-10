@@ -40,7 +40,8 @@ def test_cpu_paper_fifo_selected_audit(tmp_path, monkeypatch, unsupported):
                 raise UnsupportedGridSimulation('monetary boundary')
             return simulate(values, config, backend=backend, **kwargs)
         monkeypatch.setattr(mc05_f06_audit, 'simulate', refusing)
-    receipt = audit_selected(tmp_path, definition={'start': '2026-11-15T00:00:00Z'},
+    receipt = audit_selected(tmp_path, definition={'start': '2026-11-15T00:00:00Z',
+        'market': 'BINANCE_SPOT', 'instrument_id': 'SYNTHUSDT'},
         config=config, model='gbm', seed=1729, steps=6, terminal=terminal,
         auxiliary=auxiliary, regenerate=regenerate, backend='cpu')
     assert calls == [0, 1]

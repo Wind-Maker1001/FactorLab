@@ -49,6 +49,7 @@ def host_for(store, clock, source):
     host.control = SimpleNamespace(desired=lambda: 'RUNNING')
     host.runtime = SimpleNamespace(continuous_authorization=lambda: None, _get=lambda key: None)
     host.instance_status = {}
+    host._completed_bar_field_scans = {}
     host._allocation = lambda binding, spec: {}
     host.warmup = DemoHistoryWarmup(host)
     host.delivered = []

@@ -1,0 +1,3138 @@
+{
+  "a03-r04-contract-safety.xml": {
+    "tests": [
+      {
+        "node": "tests.research.test_exploratory_safety::test_software_fixture_is_explicit_and_never_accepted_as_real",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_missing_and_duplicate_price_inputs_fail_explicitly[duplicate]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_missing_and_duplicate_price_inputs_fail_explicitly[missing_raw]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_missing_and_duplicate_price_inputs_fail_explicitly[missing_adj]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_missing_and_duplicate_price_inputs_fail_explicitly[partial_ohlc]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_missing_and_duplicate_price_inputs_fail_explicitly[missing_turnover]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_whole_missing_session_stays_missing_and_is_not_repaired",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_price_index_cannot_be_aliased_to_an_equity_hfq_series[wrong_symbol]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_price_index_cannot_be_aliased_to_an_equity_hfq_series[equity_hfq_index]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_price_index_cannot_be_aliased_to_an_equity_hfq_series[wrong_declared_basis]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_price_index_cannot_be_aliased_to_an_equity_hfq_series[duplicate_date]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_raw_hfq_and_unit_confusion_is_rejected[canonical_is_hfq]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_raw_hfq_and_unit_confusion_is_rejected[wrong_factor]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_raw_hfq_and_unit_confusion_is_rejected[volume_lots]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_raw_hfq_and_unit_confusion_is_rejected[amount_wan]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_raw_hfq_and_unit_confusion_is_rejected[fractional_shares]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_raw_hfq_and_unit_confusion_is_rejected[turnover_percent]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_misdeclared_units_fail_even_when_manifest_rehashed[volume-LOTS]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_misdeclared_units_fail_even_when_manifest_rehashed[amount-WAN_CNY]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_misdeclared_units_fail_even_when_manifest_rehashed[turnover-PERCENT]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_calendar_and_acquisition_dates_are_not_silently_normalized[outside_calendar]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_calendar_and_acquisition_dates_are_not_silently_normalized[time_of_day]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_calendar_and_acquisition_dates_are_not_silently_normalized[future_price]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_calendar_and_acquisition_dates_are_not_silently_normalized[duplicate_calendar]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_calendar_and_acquisition_dates_are_not_silently_normalized[short_warmup]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_convenience_selection_must_be_frozen_and_non_pit[claims_pit]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_convenience_selection_must_be_frozen_and_non_pit[drops_bias_disclosure]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_convenience_selection_must_be_frozen_and_non_pit[frozen_after_fetch]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_convenience_selection_must_be_frozen_and_non_pit[unfrozen_member]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_exploratory_artifacts_cannot_be_routed_to_other_purposes[FORMAL]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_exploratory_artifacts_cannot_be_routed_to_other_purposes[FORWARD]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_exploratory_artifacts_cannot_be_routed_to_other_purposes[LIVE]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_exploratory_artifacts_cannot_be_routed_to_other_purposes[LIVE_TRADING]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_rehash_cannot_upgrade_reconstructed_history_to_formal[formal_admission-True]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_rehash_cannot_upgrade_reconstructed_history_to_formal[qualification-VERIFIED]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_rehash_cannot_upgrade_reconstructed_history_to_formal[historical_status-CONTEMPORANEOUS]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_rehash_cannot_upgrade_reconstructed_history_to_formal[purpose-FORMAL]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_source_and_product_hash_mismatches_fail_before_analysis[bars]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_source_and_product_hash_mismatches_fail_before_analysis[benchmark]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_source_and_product_hash_mismatches_fail_before_analysis[calendar]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_source_and_product_hash_mismatches_fail_before_analysis[sample]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_source_and_product_hash_mismatches_fail_before_analysis[source]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_mixed_source_version_fails_even_when_semantic_hash_is_updated[bars]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_mixed_source_version_fails_even_when_semantic_hash_is_updated[benchmark]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_mixed_source_version_fails_even_when_semantic_hash_is_updated[calendar]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_mixed_source_version_fails_even_when_semantic_hash_is_updated[sample]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_mixed_source_version_fails_even_when_semantic_hash_is_updated[source]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_changed_source_declaration_requires_new_dataset_identity",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_existing_formal_readers_reject_exploratory_dataset",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_existing_forward_readers_reject_exploratory_dataset",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_correct_forward_like_layout_cannot_turn_exploratory_metadata_into_signal",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_label_alignment_uses_actual_session_offsets_and_never_fills_tail",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_all_fourteen_factors_are_invariant_to_future_input_mutation",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_exploratory_quantile_boundaries_exclude_missing_future_labels",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_insufficient_cross_section_has_no_fabricated_ic_or_quintiles",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_real_runner_rejects_synthetic_fixture_and_marks_blocked",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_runner_factors_regimes_and_sample_do_not_depend_on_future_rows",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_runner_reindexes_missing_session_without_skipping_calendar_offsets",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_required_real_inputs_cannot_be_replaced_by_later_window_history[one_warmup_security]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_required_real_inputs_cannot_be_replaced_by_later_window_history[all_turnover]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_required_real_inputs_cannot_be_replaced_by_later_window_history[benchmark_warmup]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_label_eligibility_adapter_keeps_temporal_diagnostics_on_full_calendar",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_receipt_hash_and_exploratory_boundaries_survive_reader_checks[derived_bytes]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_receipt_hash_and_exploratory_boundaries_survive_reader_checks[source_version]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_receipt_hash_and_exploratory_boundaries_survive_reader_checks[new_unhashed_file]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_receipt_hash_and_exploratory_boundaries_survive_reader_checks[formal_flag]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_receipt_hash_and_exploratory_boundaries_survive_reader_checks[forward_flag]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_receipt_hash_and_exploratory_boundaries_survive_reader_checks[live_flag]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_hash_consistent_unreadable_inputs_are_contract_failures[corrupt-bars-parquet]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_hash_consistent_unreadable_inputs_are_contract_failures[corrupt-benchmark-parquet]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_hash_consistent_unreadable_inputs_are_contract_failures[calendar-missing-date]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_hash_consistent_unreadable_inputs_are_contract_failures[calendar-empty-csv]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_hash_consistent_unreadable_inputs_are_contract_failures[sample-malformed-json]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_hash_consistent_unreadable_inputs_are_contract_failures[sample-invalid-utf8]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_hash_consistent_unreadable_inputs_are_contract_failures[sample-json-array]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_hash_consistent_unreadable_inputs_are_contract_failures[sample-json-null]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_unreadable_manifest_has_contract_error_and_cli_blocked_report[malformed-json]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_unreadable_manifest_has_contract_error_and_cli_blocked_report[invalid-utf8]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_unreadable_manifest_has_contract_error_and_cli_blocked_report[non-object-json]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_unreadable_manifest_has_contract_error_and_cli_blocked_report[nonfinite-json]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_cli_turns_deserialization_contract_failure_into_blocked",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_hash_consistent_nested_sample_symbols_fail_as_contract_error",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_research_pipeline::test_four_model_chain_and_actual_evaluation",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_research_pipeline::test_execution_covers_audited_prediction_holding_tail",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_research_pipeline::test_cash_positions_nav_and_unfilled_targets",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_research_pipeline::test_tracker_query_compare_reproduce",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_research_pipeline::test_prediction_adapter_future_risk_isolation[equal]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_research_pipeline::test_prediction_adapter_future_risk_isolation[score]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_research_pipeline::test_prediction_adapter_future_risk_isolation[minimum_variance]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_research_pipeline::test_real_data_requires_adjusted_risk_consumption_evidence",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_research_pipeline::test_real_adjusted_risk_respects_scoped_evidence[qualified]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_research_pipeline::test_real_adjusted_risk_respects_scoped_evidence[future_event]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_research_pipeline::test_real_adjusted_risk_respects_scoped_evidence[wrong_version]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_research_pipeline::test_split_in_warmup_uses_comparable_adjusted_risk[batch]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_research_pipeline::test_split_in_warmup_uses_comparable_adjusted_risk[incremental_feedback]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_research_pipeline::test_future_information_does_not_change_earlier_decisions",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_default_state_and_raw_pickle_match_direct_constructor[legacy_csi500_v1-factor_score]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_default_state_and_raw_pickle_match_direct_constructor[legacy_csi500_v1-ridge]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_default_state_and_raw_pickle_match_direct_constructor[legacy_csi500_v1-lightgbm]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_default_state_and_raw_pickle_match_direct_constructor[legacy_csi500_v1-xgboost]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_default_state_and_raw_pickle_match_direct_constructor[cross_market_fixed_v1-factor_score]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_default_state_and_raw_pickle_match_direct_constructor[cross_market_fixed_v1-ridge]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_default_state_and_raw_pickle_match_direct_constructor[cross_market_fixed_v1-lightgbm]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_default_state_and_raw_pickle_match_direct_constructor[cross_market_fixed_v1-xgboost]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_default_state_and_raw_pickle_match_direct_constructor[research_v2-factor_score]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_default_state_and_raw_pickle_match_direct_constructor[research_v2-ridge]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_default_state_and_raw_pickle_match_direct_constructor[research_v2-lightgbm]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_default_state_and_raw_pickle_match_direct_constructor[research_v2-xgboost]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_omitted_arguments_keep_original_defaults_and_provenance[factor_score]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_omitted_arguments_keep_original_defaults_and_provenance[ridge]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_omitted_arguments_keep_original_defaults_and_provenance[lightgbm]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_omitted_arguments_keep_original_defaults_and_provenance[xgboost]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_compute_default_provenance_does_not_change_legacy_parameter_identity[lightgbm]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_compute_default_provenance_does_not_change_legacy_parameter_identity[xgboost]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_real_loose_acceptance_domain_is_unchanged[factor_score-weights-value0]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_real_loose_acceptance_domain_is_unchanged[factor_score-weights-value1]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_real_loose_acceptance_domain_is_unchanged[factor_score-normalize_by_absolute_weight-value2]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_real_loose_acceptance_domain_is_unchanged[ridge-alpha-0.25]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_real_loose_acceptance_domain_is_unchanged[ridge-tolerance-0.00001]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_real_loose_acceptance_domain_is_unchanged[ridge-fit_intercept-value5]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_real_loose_acceptance_domain_is_unchanged[lightgbm-n_estimators-value6]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_real_loose_acceptance_domain_is_unchanged[xgboost-random_seed-value7]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_real_loose_acceptance_domain_is_unchanged[lightgbm-n_jobs-value8]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_real_loose_acceptance_domain_is_unchanged[xgboost-n_jobs-value9]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_real_loose_acceptance_domain_is_unchanged[ridge-feature_names-value10]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_real_loose_acceptance_domain_is_unchanged[ridge-feature_names-value11]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_real_loose_acceptance_domain_is_unchanged[ridge-feature_names-value12]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_real_loose_acceptance_domain_is_unchanged[ridge-feature_names-ab]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_real_loose_acceptance_domain_is_unchanged[ridge-feature_names-value14]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_real_loose_acceptance_domain_is_unchanged[lightgbm-feature_names-value15]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_real_loose_acceptance_domain_is_unchanged[lightgbm-feature_names-value16]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_real_loose_acceptance_domain_is_unchanged[lightgbm-feature_names-value17]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_real_loose_acceptance_domain_is_unchanged[lightgbm-feature_names-ab]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_real_loose_acceptance_domain_is_unchanged[lightgbm-feature_names-value19]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_real_loose_acceptance_domain_is_unchanged[xgboost-feature_names-value20]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_real_loose_acceptance_domain_is_unchanged[xgboost-feature_names-value21]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_real_loose_acceptance_domain_is_unchanged[xgboost-feature_names-value22]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_real_loose_acceptance_domain_is_unchanged[xgboost-feature_names-ab]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_real_loose_acceptance_domain_is_unchanged[xgboost-feature_names-value24]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_exception_class_message_cause_and_constructor_phase[factor_score-unknown_parameter-1]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_exception_class_message_cause_and_constructor_phase[ridge-unknown_parameter-1]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_exception_class_message_cause_and_constructor_phase[lightgbm-unknown_parameter-1]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_exception_class_message_cause_and_constructor_phase[xgboost-unknown_parameter-1]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_exception_class_message_cause_and_constructor_phase[factor_score-weights-None]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_exception_class_message_cause_and_constructor_phase[factor_score-weights-value5]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_exception_class_message_cause_and_constructor_phase[factor_score-weights-value6]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_exception_class_message_cause_and_constructor_phase[factor_score-weights-value7]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_exception_class_message_cause_and_constructor_phase[factor_score-weights-value8]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_exception_class_message_cause_and_constructor_phase[factor_score-weights-value9]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_exception_class_message_cause_and_constructor_phase[factor_score-weights-value10]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_exception_class_message_cause_and_constructor_phase[factor_score-weights-value11]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_exception_class_message_cause_and_constructor_phase[factor_score-normalize_by_absolute_weight-true]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_exception_class_message_cause_and_constructor_phase[ridge-alpha-True]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_exception_class_message_cause_and_constructor_phase[ridge-alpha--1]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_exception_class_message_cause_and_constructor_phase[ridge-alpha-inf]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_exception_class_message_cause_and_constructor_phase[ridge-random_seed-value16]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_exception_class_message_cause_and_constructor_phase[ridge-random_seed-True]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_exception_class_message_cause_and_constructor_phase[ridge-max_iter-value18]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_exception_class_message_cause_and_constructor_phase[ridge-tolerance-0]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_exception_class_message_cause_and_constructor_phase[ridge-fit_intercept-1]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_exception_class_message_cause_and_constructor_phase[lightgbm-n_estimators-40]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_exception_class_message_cause_and_constructor_phase[lightgbm-n_estimators-True]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_exception_class_message_cause_and_constructor_phase[lightgbm-n_estimators-0]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_exception_class_message_cause_and_constructor_phase[lightgbm-learning_rate-0.03]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_exception_class_message_cause_and_constructor_phase[lightgbm-learning_rate-nan]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_exception_class_message_cause_and_constructor_phase[lightgbm-n_jobs-0]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_exception_class_message_cause_and_constructor_phase[lightgbm-random_seed--1]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_exception_class_message_cause_and_constructor_phase[xgboost-n_estimators-40]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_exception_class_message_cause_and_constructor_phase[xgboost-n_estimators-True]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_exception_class_message_cause_and_constructor_phase[xgboost-n_estimators-0]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_exception_class_message_cause_and_constructor_phase[xgboost-learning_rate-0.03]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_exception_class_message_cause_and_constructor_phase[xgboost-learning_rate-nan]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_exception_class_message_cause_and_constructor_phase[xgboost-n_jobs-0]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_exception_class_message_cause_and_constructor_phase[xgboost-random_seed--1]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_exception_class_message_cause_and_constructor_phase[ridge-feature_names-value35]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_exception_class_message_cause_and_constructor_phase[ridge-feature_names-value36]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_exception_class_message_cause_and_constructor_phase[ridge-feature_names-value37]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_exception_class_message_cause_and_constructor_phase[ridge-feature_names-1]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_exception_class_message_cause_and_constructor_phase[lightgbm-feature_names-value39]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_exception_class_message_cause_and_constructor_phase[lightgbm-feature_names-value40]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_exception_class_message_cause_and_constructor_phase[lightgbm-feature_names-value41]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_exception_class_message_cause_and_constructor_phase[lightgbm-feature_names-1]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_exception_class_message_cause_and_constructor_phase[xgboost-feature_names-value43]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_exception_class_message_cause_and_constructor_phase[xgboost-feature_names-value44]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_exception_class_message_cause_and_constructor_phase[xgboost-feature_names-value45]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_exception_class_message_cause_and_constructor_phase[xgboost-feature_names-1]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_missing_and_non_string_keyword_errors[factor_score]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_missing_and_non_string_keyword_errors[ridge]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_missing_and_non_string_keyword_errors[lightgbm]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_original_missing_and_non_string_keyword_errors[xgboost]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_call_time_spy_binding_full_kwargs_once_and_original_exception[factor_score]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_call_time_spy_binding_full_kwargs_once_and_original_exception[ridge]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_call_time_spy_binding_full_kwargs_once_and_original_exception[lightgbm]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_call_time_spy_binding_full_kwargs_once_and_original_exception[xgboost]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_injection_rejects_import_strings_callables_and_other_model_classes[os.system]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_injection_rejects_import_strings_callables_and_other_model_classes[<lambda>]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_injection_rejects_import_strings_callables_and_other_model_classes[constructor2]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_injection_rejects_import_strings_callables_and_other_model_classes[FactorScoreModel]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_input_snapshots_public_access_and_repeated_requests_are_independent[factor_score]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_input_snapshots_public_access_and_repeated_requests_are_independent[ridge]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_input_snapshots_public_access_and_repeated_requests_are_independent[lightgbm]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_input_snapshots_public_access_and_repeated_requests_are_independent[xgboost]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_numpy_sequence_snapshot_retains_type_and_order",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_opaque_numeric_objects_keep_original_type_conversion_without_copy_hooks",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_effective_spec_does_not_construct_and_keeps_explicit_fields[factor_score]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_effective_spec_does_not_construct_and_keeps_explicit_fields[ridge]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_effective_spec_does_not_construct_and_keeps_explicit_fields[lightgbm]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_effective_spec_does_not_construct_and_keeps_explicit_fields[xgboost]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_unrepresentable_success_keeps_model_and_returns_explicit_compatibility_status[factor_score]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_unrepresentable_success_keeps_model_and_returns_explicit_compatibility_status[ridge]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_unrepresentable_success_keeps_model_and_returns_explicit_compatibility_status[lightgbm]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_unrepresentable_success_keeps_model_and_returns_explicit_compatibility_status[xgboost]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_tree_count_seed_threads_are_explicit_and_profiles_never_rewrite[8-lightgbm]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_tree_count_seed_threads_are_explicit_and_profiles_never_rewrite[8-xgboost]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_tree_count_seed_threads_are_explicit_and_profiles_never_rewrite[40-lightgbm]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_tree_count_seed_threads_are_explicit_and_profiles_never_rewrite[40-xgboost]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_tree_count_seed_threads_are_explicit_and_profiles_never_rewrite[200-lightgbm]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_tree_count_seed_threads_are_explicit_and_profiles_never_rewrite[200-xgboost]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_strict_rules_and_descriptor_freeze_are_unchanged",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_construction_and_inspection_have_no_io_fit_predict_or_rng_effects[factor_score]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_construction_and_inspection_have_no_io_fit_predict_or_rng_effects[ridge]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_construction_and_inspection_have_no_io_fit_predict_or_rng_effects[lightgbm]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_construction_and_inspection_have_no_io_fit_predict_or_rng_effects[xgboost]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_exact_training_preprocessing_predictions_pickle_and_save_load[False-factor_score]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_exact_training_preprocessing_predictions_pickle_and_save_load[False-ridge]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_exact_training_preprocessing_predictions_pickle_and_save_load[False-lightgbm]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_exact_training_preprocessing_predictions_pickle_and_save_load[False-xgboost]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_exact_training_preprocessing_predictions_pickle_and_save_load[True-factor_score]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_exact_training_preprocessing_predictions_pickle_and_save_load[True-ridge]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_exact_training_preprocessing_predictions_pickle_and_save_load[True-lightgbm]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_exact_training_preprocessing_predictions_pickle_and_save_load[True-xgboost]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_actual_cross_market_four_constructors_remain_independent_and_match_explicit_requests",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_fresh_process_adapter_import_and_construction_keep_native_packages_lazy",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_standard_mutable_weight_mapping_snapshots_preserve_original_type[dict]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_standard_mutable_weight_mapping_snapshots_preserve_original_type[OrderedDict]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_standard_mutable_weight_mapping_snapshots_preserve_original_type[UserDict]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_standard_mutable_weight_mapping_snapshots_preserve_original_type[defaultdict]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_alias_identity_and_explicit_default_are_not_inferred[factor_score-FactorScore]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_alias_identity_and_explicit_default_are_not_inferred[ridge-Ridge]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_alias_identity_and_explicit_default_are_not_inferred[lightgbm-LightGBM]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_alias_identity_and_explicit_default_are_not_inferred[xgboost-XGBoost]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_missing_native_package_keeps_original_fit_error_and_phase[lightgbm]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_missing_native_package_keeps_original_fit_error_and_phase[xgboost]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_unknown_metadata_fails_without_any_constructor[model_id-unknown]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_unknown_metadata_fails_without_any_constructor[implementation_version-latest]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_unknown_metadata_fails_without_any_constructor[profile_id-unknown]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_legacy_seed_subclass_is_retained_without_claiming_strict_representability",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_object_array_mutable_elements_are_snapshotted_without_type_or_value_coercion[False-ridge]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_object_array_mutable_elements_are_snapshotted_without_type_or_value_coercion[False-lightgbm]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_object_array_mutable_elements_are_snapshotted_without_type_or_value_coercion[False-xgboost]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_object_array_mutable_elements_are_snapshotted_without_type_or_value_coercion[True-ridge]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_object_array_mutable_elements_are_snapshotted_without_type_or_value_coercion[True-lightgbm]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_object_array_mutable_elements_are_snapshotted_without_type_or_value_coercion[True-xgboost]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_object_array_self_reference_is_copied_without_recursion_or_alias_leak",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_accepted_legacy_huge_integers_are_not_false_strict_specs[ridge-max_iter]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_accepted_legacy_huge_integers_are_not_false_strict_specs[lightgbm-n_estimators]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_accepted_legacy_huge_integers_are_not_false_strict_specs[lightgbm-max_depth]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_accepted_legacy_huge_integers_are_not_false_strict_specs[lightgbm-bagging_freq]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_accepted_legacy_huge_integers_are_not_false_strict_specs[lightgbm-min_child_samples]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_accepted_legacy_huge_integers_are_not_false_strict_specs[xgboost-n_estimators]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_accepted_legacy_huge_integers_are_not_false_strict_specs[xgboost-max_depth]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_mapping_proxy_snapshots_preserve_distinct_mapping_contents",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_realtime::test_strategy_partial_cancel_duplicate_and_restart[BINANCE_USDM]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_realtime::test_strategy_partial_cancel_duplicate_and_restart[BINANCE_EQUITY]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_realtime::test_stock_unknown_gate[rules]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_realtime::test_stock_unknown_gate[session]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_realtime::test_stale_stream_isolation_and_future_timestamp",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_realtime::test_persistence_conflict_and_corruption",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_realtime::test_unknown_without_confirmation_stays_frozen",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_realtime::test_sequence_gap_and_mark_never_executes",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_realtime::test_public_parser_and_equity_identity",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_realtime::test_real_trade_paths_blocked",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_realtime::test_whole_process_recovery[BINANCE_USDM]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_realtime::test_whole_process_recovery[BINANCE_EQUITY]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_realtime::test_public_opt_in_and_disconnect_budget",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_realtime::test_stock_source_time_can_repeat_with_new_server_event[0]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_realtime::test_stock_source_time_can_repeat_with_new_server_event[1]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_realtime::test_stale_quote_rejected_at_shared_risk_gate[BINANCE_USDM]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_realtime::test_stale_quote_rejected_at_shared_risk_gate[BINANCE_EQUITY]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_realtime::test_limit_slippage_and_market_assumptions[BINANCE_USDM]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_realtime::test_limit_slippage_and_market_assumptions[BINANCE_EQUITY]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_realtime::test_market_stock_fixed_notional_and_cancel",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_realtime::test_configuration_rejection_preserves_restartable_state",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_realtime::test_journal_conflict_blocks_restart",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_realtime::test_store_capacity_failure_rolls_back_signal_and_account",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_realtime::test_malformed_public_feed_does_not_cancel_other_market",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_realtime::test_public_subscription_diagnostics[{\"id\":1,\"code\":2,\"msg\":\"rejected\"}-REJECTED-errors0]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_realtime::test_public_subscription_diagnostics[{\"code\":2,\"msg\":\"rejected\"}-REJECTED-errors1]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_realtime::test_public_subscription_diagnostics[{\"id\":1,\"result\":null}-ACKNOWLEDGED-errors2]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_realtime::test_public_mark_diagnostics_and_time_rejection[False]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_realtime::test_public_mark_diagnostics_and_time_rejection[True]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_realtime::test_stale_trade_latency_separates_emission_and_receive_delay[1]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_realtime::test_stale_trade_latency_separates_emission_and_receive_delay[7]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_realtime::test_public_handshake_without_frames",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_realtime::test_restart_invalidates_rules_and_session_even_within_ttl[BINANCE_USDM]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_realtime::test_restart_invalidates_rules_and_session_even_within_ttl[BINANCE_EQUITY]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_realtime::test_source_string_and_serialized_evidence_cannot_authorize_public_orders[BINANCE_USDM]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_realtime::test_source_string_and_serialized_evidence_cannot_authorize_public_orders[BINANCE_EQUITY]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_realtime::test_bounded_public_refresh_receipt_expiry_failure_and_restart",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_realtime::test_official_reader_path_and_stale_account_limits_gate",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_realtime::test_updated_offline_rules_change_admission_without_resetting_quotes",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_simulation::test_simulation_partial_cancel_duplicate_restart_and_accounting[BINANCE_USDM]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_simulation::test_simulation_partial_cancel_duplicate_restart_and_accounting[BINANCE_EQUITY]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_simulation::test_public_simulation_uses_official_reader_and_session_not_forged_state[BINANCE_USDM]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_simulation::test_public_simulation_uses_official_reader_and_session_not_forged_state[BINANCE_EQUITY]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_simulation::test_policy_cannot_bypass_forged_public_provenance[BINANCE_USDM]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_simulation::test_policy_cannot_bypass_forged_public_provenance[BINANCE_EQUITY]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_simulation::test_simulation_unknown_and_stream_isolation",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_simulation::test_simulated_permission_does_not_open_a_closed_or_unknown_session[CLOSED]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_simulation::test_simulated_permission_does_not_open_a_closed_or_unknown_session[UNKNOWN]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_simulation::test_simulation_no_touch_no_fill_and_stale_market_pauses[BINANCE_USDM]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_simulation::test_simulation_no_touch_no_fill_and_stale_market_pauses[BINANCE_EQUITY]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_simulation::test_simulation_cli_requires_explicit_flags_and_bounds",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_simulation::test_simulation_policy_and_signal_are_explicit",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_simulation::test_simulation_state_and_environment_do_not_authorize_real_network[POST-/fapi/v1/order]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_simulation::test_simulation_state_and_environment_do_not_authorize_real_network[DELETE-/fapi/v1/order]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_simulation::test_simulation_state_and_environment_do_not_authorize_real_network[POST-/fapi/v1/leverage]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_simulation::test_simulation_state_and_environment_do_not_authorize_real_network[POST-/fapi/v1/marginType]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_simulation::test_simulation_state_and_environment_do_not_authorize_real_network[POST-/fapi/v1/positionSide/dual]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_simulation::test_simulation_state_and_environment_do_not_authorize_real_network[POST-/sapi/v1/asset/transfer]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_simulation::test_simulation_state_and_environment_do_not_authorize_real_network[POST-/sapi/v1/capital/withdraw/apply]",
+        "result": "passed"
+      }
+    ]
+  },
+  "a03-r04-migration-pinned.xml": {
+    "tests": [
+      {
+        "node": "tests.integrations.test_runtime_migration::test_funding_carry_transition_rejects_unproved_changes[consumer-none]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_funding_carry_transition_rejects_unproved_changes[consumer-source]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_funding_carry_transition_rejects_unproved_changes[consumer-extra]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_funding_carry_transition_rejects_unproved_changes[consumer-dependency]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_funding_carry_transition_rejects_unproved_changes[consumer-closure]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_funding_carry_transition_rejects_unproved_changes[consumer-imported]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_funding_carry_transition_rejects_unproved_changes[consumer-binding]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_funding_carry_transition_rejects_unproved_changes[consumer-package]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_funding_carry_transition_rejects_unproved_changes[warmup-none]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_funding_carry_transition_rejects_unproved_changes[warmup-source]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_funding_carry_transition_rejects_unproved_changes[warmup-extra]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_funding_carry_transition_rejects_unproved_changes[warmup-dependency]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_funding_carry_transition_rejects_unproved_changes[warmup-closure]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_funding_carry_transition_rejects_unproved_changes[warmup-imported]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_funding_carry_transition_rejects_unproved_changes[warmup-binding]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_funding_carry_transition_rejects_unproved_changes[warmup-package]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_four_instance_history_boundary_requires_exact_transition[boundary-none]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_four_instance_history_boundary_requires_exact_transition[boundary-source]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_four_instance_history_boundary_requires_exact_transition[boundary-closure]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_four_instance_history_boundary_requires_exact_transition[boundary-package]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_four_instance_history_boundary_requires_exact_transition[boundary-dependency]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_four_instance_history_boundary_requires_exact_transition[scheduling-none]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_four_instance_history_boundary_requires_exact_transition[scheduling-source]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_four_instance_history_boundary_requires_exact_transition[scheduling-closure]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_four_instance_history_boundary_requires_exact_transition[scheduling-package]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_four_instance_history_boundary_requires_exact_transition[scheduling-dependency]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_four_instance_history_boundary_requires_exact_transition[turnover-none]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_four_instance_history_boundary_requires_exact_transition[turnover-source]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_four_instance_history_boundary_requires_exact_transition[turnover-closure]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_four_instance_history_boundary_requires_exact_transition[turnover-package]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_four_instance_history_boundary_requires_exact_transition[turnover-dependency]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_four_instance_history_boundary_requires_exact_transition[async-none]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_four_instance_history_boundary_requires_exact_transition[async-source]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_four_instance_history_boundary_requires_exact_transition[async-closure]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_four_instance_history_boundary_requires_exact_transition[async-package]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_four_instance_history_boundary_requires_exact_transition[async-dependency]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_four_instance_history_boundary_requires_exact_transition[nullable-none]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_four_instance_history_boundary_requires_exact_transition[nullable-source]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_four_instance_history_boundary_requires_exact_transition[nullable-closure]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_four_instance_history_boundary_requires_exact_transition[nullable-package]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_four_instance_history_boundary_requires_exact_transition[nullable-dependency]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_combined_turnover_recovery_binds_exact_qualified_transition[baseline]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_combined_turnover_recovery_binds_exact_qualified_transition[candidate]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_combined_turnover_recovery_binds_exact_qualified_transition[source]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_combined_turnover_recovery_binds_exact_qualified_transition[dependency]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_combined_turnover_recovery_binds_exact_qualified_transition[runtime]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_original_xrp_worker_retry_requires_exact_execution_free_replay[none]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_original_xrp_worker_retry_requires_exact_execution_free_replay[active]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_original_xrp_worker_retry_requires_exact_execution_free_replay[switch]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_original_xrp_worker_retry_requires_exact_execution_free_replay[reason]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_original_xrp_worker_retry_requires_exact_execution_free_replay[orders]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_original_xrp_worker_retry_requires_exact_execution_free_replay[nondeterministic]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_frozen_boundary_probe_records_absence_without_ignoring_other_imports[absent]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_frozen_boundary_probe_records_absence_without_ignoring_other_imports[present]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_frozen_boundary_probe_records_absence_without_ignoring_other_imports[unreviewed]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_probe_simulation_context_is_explicit",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_ast_identity_ignores_empty_version_fields_but_preserves_semantics",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_generated_entrypoints_verify_interpreter_and_preserve_body",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_migration_registry_retains_installed_predecessor_and_rejects_future_edits",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_same_compute_allows_new_runtime_identity",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_changed_compute_or_environment_is_not_admitted[sources]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_changed_compute_or_environment_is_not_admitted[dependencies]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_changed_compute_or_environment_is_not_admitted[interpreter]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_changed_compute_or_environment_is_not_admitted[manifest]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_identity_check_is_never_bypassed[configuration]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_identity_check_is_never_bypassed[model]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_identity_check_is_never_bypassed[package_id]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_uncommitted_frozen_events_must_drain_but_committed_receipts_survive",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_binance_frozen_inputs_come_from_controller_journal",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_demo_installer_migration_failure_restores_original_active_state[False]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_demo_installer_migration_failure_restores_original_active_state[True]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_alpaca_installer_migration_failure_restores_original_active_state[prepare-default-False]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_alpaca_installer_migration_failure_restores_original_active_state[prepare-default-True]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_alpaca_installer_migration_failure_restores_original_active_state[prepare-p11-review-fixes-False]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_alpaca_installer_migration_failure_restores_original_active_state[prepare-p11-review-fixes-True]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_alpaca_installer_migration_failure_restores_original_active_state[admit-default-False]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_alpaca_installer_migration_failure_restores_original_active_state[admit-default-True]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_alpaca_installer_migration_failure_restores_original_active_state[admit-p11-review-fixes-False]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_alpaca_installer_migration_failure_restores_original_active_state[admit-p11-review-fixes-True]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_compute_closure_can_be_proved_for_installed_framework",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_idle_receive_admission_preserves_full_recovery_and_rejects_readiness_changes",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_audited_host_changes_admit_only_outside_strategy_import_closure",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_incremental_recovery_admission_preserves_imported_compute_closure[factorlab.integrations.binance_futures_trading.demo_cloud_storage]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_incremental_recovery_admission_preserves_imported_compute_closure[factorlab.integrations.disaster_recovery]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_actual_baseline_candidate_probe_preserves_package_and_rejects_economic_upgrade[external]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_actual_baseline_candidate_probe_preserves_package_and_rejects_economic_upgrade[binance-frozen]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_actual_baseline_candidate_probe_preserves_package_and_rejects_economic_upgrade[v69]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_actual_baseline_candidate_probe_preserves_package_and_rejects_economic_upgrade[v179]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_actual_baseline_candidate_probe_preserves_package_and_rejects_economic_upgrade[v182]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_probe_rejects_dynamic_code_loading_before_admission",
+        "result": "passed"
+      }
+    ]
+  },
+  "a03-r04-build-comparison.xml": {
+    "tests": [
+      {
+        "node": "tests.research.test_build_provenance::test_archive_wheel_preserves_independent_commit",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_build_provenance::test_packaged_commit_admission_accepts_identity_and_rejects_mismatch",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_build_provenance::test_sdist_to_wheel_preserves_independent_commit",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_build_provenance::test_unidentified_source_is_rejected",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_build_provenance::test_invalid_archive_identity_is_rejected",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_build_provenance::test_checkout_wheel_identity_comes_from_git_not_resource",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_build_provenance::test_direct_wheel_contains_colab_sibling_resources[False]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_build_provenance::test_direct_wheel_contains_colab_sibling_resources[True]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_build_provenance::test_checkout_sdist_to_wheel_identity",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_build_provenance::test_dirty_build_inputs_are_rejected[src/factorlab/__init__.py]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_build_provenance::test_dirty_build_inputs_are_rejected[pyproject.toml]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_build_provenance::test_dirty_build_inputs_are_rejected[src/factorlab/new_module.py]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_build_provenance::test_dirty_build_inputs_are_rejected[tools/research/colab_job.py]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_build_provenance::test_dirty_build_inputs_are_rejected[tools/research/colab_resources.py]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_build_provenance::test_dirty_sdist_only_input_is_rejected[modified]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_build_provenance::test_dirty_sdist_only_input_is_rejected[deleted]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_build_provenance::test_dirty_sdist_only_input_is_rejected[staged]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_build_provenance::test_dirty_sdist_only_input_is_rejected[staged_deleted]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_build_provenance::test_dirty_sdist_only_input_is_rejected[untracked]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_build_provenance::test_excluded_dirty_documentation_allows_sdist",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_build_provenance::test_unrelated_documentation_does_not_change_build_admission",
+        "result": "passed"
+      },
+      {
+        "node": "tests.model_readiness.test_comparison_contract::test_offline_comparison_does_not_authorize_formal_market_consumption",
+        "result": "passed"
+      }
+    ]
+  },
+  "a03-r04-fixture-regressions.xml": {
+    "tests": [
+      {
+        "node": "tests.research.test_console::test_public_views_and_numeric_values",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_console::test_quality_sha_and_no_admission",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_console::test_quality_public_projection_preserves_source_hash[False]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_console::test_quality_public_projection_preserves_source_hash[True]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_console::test_public_redacts_secret_arguments_but_retains_reproduction_values",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_console::test_null_is_not_zero",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_console::test_readonly_tracker_reuses_queries_compare_and_reproduction",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_console::test_status_is_explicit[SUCCEEDED-UNKNOWN]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_console::test_status_is_explicit[anything_COMPLETED-UNKNOWN]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_console::test_status_is_explicit[NOT_RUN-NOT_RUN]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_console::test_status_is_explicit[SOFTWARE_ACCEPTED-SOFTWARE_ACCEPTED]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_console::test_status_is_explicit[None-UNKNOWN]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_console::test_reports_allowlist_and_missing",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_console::test_symlink_escape_and_replacement",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_console::test_tracker_symlink_escape",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_console::test_http_readonly_security_and_assets",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_console::test_http_experiment_detail_compare",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_console::test_public_redacts_paths_and_nested_credentials",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_registered_ridge::test_registered_execution_matches_cli",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_registered_ridge::test_manifest_and_resources",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_registered_ridge::test_all_original_symbols_required",
+        "result": "passed"
+      },
+      {
+        "node": "tests.test_model_drift_workload::test_registration_admission_and_cpu_contract",
+        "result": "passed"
+      },
+      {
+        "node": "tests.test_model_drift_workload::test_invalid_definition[as_of-2025-01-05]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.test_model_drift_workload::test_invalid_definition[expected_assets-value1]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.test_model_drift_workload::test_invalid_definition[train_end-2026-01-01]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.test_model_drift_workload::test_invalid_definition[schema_version-True]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.test_model_drift_workload::test_invalid_definition[mode-retrain]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.test_model_drift_workload::test_invalid_definition[feature_id-]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.test_model_drift_workload::test_input_closure_output_closure_and_duplicate_json",
+        "result": "passed"
+      },
+      {
+        "node": "tests.test_model_drift_workload::test_run_dispatches_lazy_study_and_preserves_qualification",
+        "result": "passed"
+      },
+      {
+        "node": "tests.test_model_drift_workload::test_admission_reflects_dimensions_and_parsed_source",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_five_year_supplier_probe::test_native_tencent_hfq_key_must_be_explicit",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_five_year_supplier_probe::test_invalid_native_tencent_observations_fail[rows0-duplicate]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_five_year_supplier_probe::test_invalid_native_tencent_observations_fail[rows1-session]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_five_year_supplier_probe::test_invalid_native_tencent_observations_fail[rows2-canonical daily]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_five_year_supplier_probe::test_invalid_native_tencent_observations_fail[rows3-OHLC relationship]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_five_year_supplier_probe::test_invalid_native_tencent_observations_fail[rows4-OHLC]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_five_year_supplier_probe::test_fixed_sohu_wrapper_identity_and_shape",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_five_year_supplier_probe::test_monthly_coverage_uses_actual_sessions_retains_absent_security",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_five_year_supplier_probe::test_legacy_publication_cannot_promote_self_asserted_native_calendar[V1]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_five_year_supplier_probe::test_legacy_publication_cannot_promote_self_asserted_native_calendar[V2]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_five_year_supplier_probe::test_supplier_denials_stop_all_remaining_requests_and_keep_bytes",
+        "result": "failure"
+      },
+      {
+        "node": "tests.research.test_local_cli_pipeline::test_legacy_cli_imports_and_cache_remain_diagnostic_without_qualification",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_local_cli_pipeline::test_import_market_data_refuses_nonlocal_provider_without_network",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_local_cli_pipeline::test_relative_import_paths_use_repository_root_from_another_cwd",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_local_cli_pipeline::test_input_path_resolution_failure_becomes_domain_error[permission]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_local_cli_pipeline::test_input_path_resolution_failure_becomes_domain_error[filesystem]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_local_cli_pipeline::test_input_path_resolution_failure_becomes_domain_error[symlink-loop]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_local_cli_pipeline::test_input_path_resolution_failure_becomes_domain_error[invalid-path]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_real_factor_label_smoke::test_real_core_pipeline_has_14_factors_exact_timing_and_immature_tail",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_real_factor_label_smoke::test_output_and_full_cache_metadata_hashes_bind_consumed_generations",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_real_factor_label_smoke::test_second_run_has_distinct_immutable_outputs_and_verified_cache_hits",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_real_factor_label_smoke::test_force_refresh_really_refetches_and_preserves_existing_outputs",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_real_factor_label_smoke::test_missing_stock_session_is_not_filled_or_removed",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_real_factor_label_smoke::test_missing_benchmark_boundary_fails_and_writes_failed_manifest[first]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_real_factor_label_smoke::test_missing_benchmark_boundary_fails_and_writes_failed_manifest[last]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_real_factor_label_smoke::test_insufficient_within_window_factor_warmup_fails",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_real_factor_label_smoke::test_no_mature_labels_fails",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_real_factor_label_smoke::test_missing_turnover_cannot_claim_all_factors_valid",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_real_factor_label_smoke::test_provider_errors_preserve_original_class_and_failed_manifest[ProviderNetworkError]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_real_factor_label_smoke::test_provider_errors_preserve_original_class_and_failed_manifest[ProviderError]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_real_factor_label_smoke::test_provider_errors_preserve_original_class_and_failed_manifest[SchemaError]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_real_factor_label_smoke::test_provider_errors_preserve_original_class_and_failed_manifest[RuntimeError]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_real_factor_label_smoke::test_changed_source_contract_cannot_reuse_cache",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_real_factor_label_smoke::test_cache_corruption_fails_instead_of_redownloading_or_skipping",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_real_factor_label_smoke::test_invalid_overrides_fail_before_network[kwargs0-canonical]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_real_factor_label_smoke::test_invalid_overrides_fail_before_network[kwargs1-non-negative]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_real_factor_label_smoke::test_invalid_overrides_fail_before_network[kwargs2-non-negative]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_real_factor_label_smoke::test_invalid_overrides_fail_before_network[kwargs3-finite and positive]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_real_factor_label_smoke::test_invalid_overrides_fail_before_network[kwargs4-finite and positive]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_real_factor_label_smoke::test_invalid_overrides_fail_before_network[kwargs5-finite and positive]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_real_factor_label_smoke::test_invalid_overrides_fail_before_network[kwargs6-finite and positive]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_real_factor_label_smoke::test_retry_timeout_overrides_are_explicit_and_no_proxy_mutation",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_real_factor_label_smoke::test_main_from_other_cwd_resolves_repo_relative_config",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_real_factor_label_smoke::test_main_returns_nonzero_for_provider_failure_and_keeps_manifest",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_real_factor_label_smoke::test_force_refresh_empty_response_does_not_use_old_cache_to_claim_success",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_real_factor_label_smoke::test_read_only_mode_never_fetches_updates_or_changes_existing_cache",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_real_factor_label_smoke::test_read_only_missing_root_or_cache_directory_fails_without_creating_it[root]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_real_factor_label_smoke::test_read_only_missing_root_or_cache_directory_fails_without_creating_it[daily]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_real_factor_label_smoke::test_read_only_missing_root_or_cache_directory_fails_without_creating_it[benchmark]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_real_factor_label_smoke::test_read_only_empty_symbol_cache_fails_without_provider_fallback",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_real_factor_label_smoke::test_read_only_partial_coverage_fails_without_silent_fetch[daily]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_real_factor_label_smoke::test_read_only_partial_coverage_fails_without_silent_fetch[benchmark]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_real_factor_label_smoke::test_read_only_gap_in_declared_coverage_is_not_treated_as_fully_covered",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_real_factor_label_smoke::test_read_only_relative_root_resolves_against_repository_not_cwd",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_real_factor_label_smoke::test_read_only_rejects_force_refresh_without_endpoint_calls",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_real_factor_label_smoke::test_read_only_wrong_source_identity_is_fatal_without_endpoint_calls",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_real_factor_label_smoke::test_read_only_missing_committed_file_fails_without_repairing_it[metadata-stock]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_real_factor_label_smoke::test_read_only_missing_committed_file_fails_without_repairing_it[metadata-benchmark]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_real_factor_label_smoke::test_read_only_missing_committed_file_fails_without_repairing_it[data-stock]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_real_factor_label_smoke::test_read_only_missing_committed_file_fails_without_repairing_it[data-benchmark]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_real_factor_label_smoke::test_process_no_proxy_all_flag_is_boolean_only_and_environment_unchanged[False]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_real_factor_label_smoke::test_process_no_proxy_all_flag_is_boolean_only_and_environment_unchanged[True]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_market_economics_data::test_preserves_observations_and_current_only_rules[gate]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_market_economics_data::test_preserves_observations_and_current_only_rules[bitget]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_market_economics_data::test_portable_store_without_archived_sources[gate]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_market_economics_data::test_portable_store_without_archived_sources[bitget]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_market_economics_data::test_tampered_rule_evidence_is_rejected[gate]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_market_economics_data::test_tampered_rule_evidence_is_rejected[bitget]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_market_economics_data::test_tampered_partition_is_rejected[gate]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_market_economics_data::test_tampered_partition_is_rejected[bitget]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_market_economics_data::test_requires_explicit_version[gate]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_market_economics_data::test_requires_explicit_version[bitget]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_tracker_discovery::test_page_filters_before_limit_and_bounds_authoritative_reads",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_tracker_discovery::test_large_index_page_does_not_open_unselected_records_or_artifacts",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_tracker_discovery::test_readonly_missing_store_does_not_create_it",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_tracker_discovery::test_readonly_publication_creates_no_record",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_tracker_discovery::test_comparison_explains_incompatible_fields_and_preserves_failure",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_tracker_discovery::test_comparison_prediction_identity_and_financial_unknowns",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_tracker_discovery::test_invalid_page_limit[0]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_tracker_discovery::test_invalid_page_limit[-1]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_tracker_discovery::test_invalid_page_limit[True]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_tracker_discovery::test_invalid_page_limit[1001]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_tracker_discovery::test_invalid_page_limit[1.5]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_alpaca_review_fixes::test_non_json_http_errors_preserve_headers_and_retry_evidence[<html>Bad gateway</html>-502]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_alpaca_review_fixes::test_non_json_http_errors_preserve_headers_and_retry_evidence[<html>Bad gateway</html>-503]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_alpaca_review_fixes::test_non_json_http_errors_preserve_headers_and_retry_evidence[-502]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_alpaca_review_fixes::test_non_json_http_errors_preserve_headers_and_retry_evidence[-503]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_alpaca_review_fixes::test_prepare_history_generator_matches_list",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_alpaca_http_recovery::test_non_json_gateway_response_preserves_http_retry_status",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_alpaca_http_recovery::test_http_date_retry_after_uses_received_time",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_binance_dynamic_capital::test_demo_http_funding_margin_and_capital_survive_restart",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_binance_dynamic_capital::test_accepted_buy_protects_capital_until_prepared_and_reconciled",
+        "result": "passed"
+      }
+    ]
+  },
+  "a03-r04-discovery-contracts.xml": {
+    "tests": [
+      {
+        "node": "tests.research.test_unified_market_compute::test_frozen_42_formulas_and_24_candidates_exact",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_unified_market_compute::test_alpha_scores_frozen_reference",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_unified_market_compute::test_array_rolling_reference_and_cpu_policy",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_unified_market_compute::test_scoped_source_reuse_and_snapshot_isolation",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_unified_market_compute::test_registry_market_contract_and_daily_identity",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_unified_market_compute::test_legacy_single_artifact_read",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_unified_market_compute::test_funding_rank_boundaries_and_neighboring_prices_exact",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_unified_market_compute::test_incremental_references_immutable_prefix",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_factor_registry_v2::test_legacy_fourteen_public_interfaces_and_exact_v2_results",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_factor_registry_v2::test_stable_hash_content_version_and_atomic_conflict",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_factor_registry_v2::test_dependency_order_pins_missing_cycles_and_output_selection",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_factor_registry_v2::test_illegal_metadata_rejected[change0]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_factor_registry_v2::test_illegal_metadata_rejected[change1]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_factor_registry_v2::test_illegal_metadata_rejected[change2]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_factor_registry_v2::test_illegal_metadata_rejected[change3]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_factor_registry_v2::test_illegal_metadata_rejected[change4]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_factor_registry_v2::test_illegal_metadata_rejected[change5]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_factor_registry_v2::test_illegal_metadata_rejected[change6]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_factor_registry_v2::test_illegal_metadata_rejected[change7]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_factor_registry_v2::test_illegal_metadata_rejected[change8]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_factor_registry_v2::test_illegal_metadata_rejected[change9]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_factor_registry_v2::test_illegal_metadata_rejected[change10]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_factor_registry_v2::test_illegal_metadata_rejected[change11]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_factor_registry_v2::test_illegal_metadata_rejected[change12]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_factor_registry_v2::test_illegal_metadata_rejected[change13]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_factor_registry_v2::test_metadata_cannot_override_executable_semantics[change0]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_factor_registry_v2::test_metadata_cannot_override_executable_semantics[change1]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_factor_registry_v2::test_metadata_cannot_override_executable_semantics[change2]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_factor_registry_v2::test_metadata_cannot_override_executable_semantics[change3]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_factor_registry_v2::test_metadata_cannot_override_executable_semantics[change4]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_factor_registry_v2::test_controlled_adapter_revalidates_all_compiled_metadata_and_defends_mutation",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_factor_registry_v2::test_missing_suspended_rows_and_warmup_do_not_compress_calendar",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_factor_registry_v2::test_future_prefix_and_cross_security_isolation_for_every_builtin_and_expression",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_factor_registry_v2::test_bad_inputs_fail_closed[duplicate]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_factor_registry_v2::test_bad_inputs_fail_closed[null_key]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_factor_registry_v2::test_bad_inputs_fail_closed[bad_date]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_factor_registry_v2::test_bad_inputs_fail_closed[outside]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_factor_registry_v2::test_bad_inputs_fail_closed[intraday]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_factor_registry_v2::test_bad_inputs_fail_closed[columns]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_factor_registry_v2::test_bad_inputs_fail_closed[numeric_field]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_factor_registry_v2::test_bad_inputs_fail_closed[inf_field]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_factor_registry_v2::test_bad_inputs_fail_closed[missing_field]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_factor_registry_v2::test_budget_failure_is_explicit_and_run_evidence_is_not_definition_identity",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_factor_registry_v2::test_invalid_calendar_rejected[reversed]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_factor_registry_v2::test_invalid_calendar_rejected[duplicate]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_factor_registry_v2::test_invalid_calendar_rejected[null]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_factor_registry_v2::test_invalid_calendar_rejected[numeric]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_factor_registry_v2::test_invalid_calendar_rejected[timezone]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_factor_registry_v2::test_hundred_approved_definitions_batch_and_receipt",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_factor_registry_v2::test_nullable_numeric_missing_values_remain_numeric_and_unfilled",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_redundancy_pair_batches::test_pair_batch_boundaries_preserve_missing_masks_and_daily_evidence",
+        "result": "passed"
+      }
+    ]
+  },
+  "a03-r04-workers-preimports.xml": {
+    "tests": [
+      {
+        "node": "tests.integrations.test_signal_runtime::test_packages_with_same_private_module_names_use_fresh_workers[top_level]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_signal_runtime::test_packages_with_same_private_module_names_use_fresh_workers[nested_regular]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_signal_runtime::test_packages_with_same_private_module_names_use_fresh_workers[nested_namespace]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_research_handoff::test_build_install_and_isolated_describe[False-None]",
+        "result": "failure"
+      },
+      {
+        "node": "tests.integrations.test_research_handoff::test_build_install_and_isolated_describe[False-1000]",
+        "result": "failure"
+      },
+      {
+        "node": "tests.integrations.test_research_handoff::test_build_install_and_isolated_describe[True-None]",
+        "result": "failure"
+      },
+      {
+        "node": "tests.integrations.test_research_handoff::test_build_install_and_isolated_describe[True-1000]",
+        "result": "failure"
+      },
+      {
+        "node": "tests.integrations.test_research_handoff::test_demo_admission_preserves_experimental_evidence[True]",
+        "result": "failure"
+      },
+      {
+        "node": "tests.research.test_strategy_package_compatibility::test_native_blend_package_numerical_weekly_checkpoint_and_financial_refusal[v179]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_strategy_package_compatibility::test_native_blend_package_numerical_weekly_checkpoint_and_financial_refusal[v182]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_strategy_package_compatibility::test_funding_package_decision_state_parity_and_financial_refusal",
+        "result": "failure"
+      },
+      {
+        "node": "tests.integrations.test_alpaca_v179_v182_runtime::test_v179_v182_packages_coexist_with_v69_isolated_state_restart_upgrade_and_missing_benchmark",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_composed_predictions::test_composed_receipt_prediction_workflow[on_time]",
+        "result": "failure"
+      },
+      {
+        "node": "tests.research.test_composed_predictions::test_composed_receipt_prediction_workflow[missing]",
+        "result": "failure"
+      },
+      {
+        "node": "tests.research.test_composed_predictions::test_composed_receipt_prediction_workflow[late]",
+        "result": "failure"
+      },
+      {
+        "node": "tests.research.test_composed_predictions::test_composed_receipt_prediction_workflow[manual_stale]",
+        "result": "failure"
+      },
+      {
+        "node": "tests.research.test_composed_predictions::test_composed_receipt_prediction_workflow[manual_undated]",
+        "result": "failure"
+      },
+      {
+        "node": "tests.integrations.test_p10_12_alpaca_preparation::test_preparation_builds_frozen_packages_without_training_or_promoting_v69",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_research_to_execution::test_frozen_research_package_to_persistent_paper",
+        "result": "failure"
+      }
+    ]
+  },
+  "a03-r04-maintenance.xml": {
+    "tests": [
+      {
+        "node": "tests.research.test_maintenance_models::test_binary_maintenance_reuses_existing_train_and_infer_jobs",
+        "result": "failure"
+      },
+      {
+        "node": "tests.research.test_maintenance_models::test_two_cycles_share_training_and_repeated_tick",
+        "result": "failure"
+      },
+      {
+        "node": "tests.research.test_maintenance_models::test_factor_score_initializes_without_training_worker",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_maintenance_models::test_inference_cannot_renew_frozen_model_validity",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_maintenance_models::test_selection_missing_current_waits_without_consuming_attempt",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_maintenance_models::test_missing_cycle_data_waits_without_retry",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_maintenance_models_delivery::test_independent_fusions_and_shared_training_consumers",
+        "result": "failure"
+      },
+      {
+        "node": "tests.research.test_maintenance_ridge::test_january_2027_holiday_calendar",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_maintenance_ridge::test_snapshot_freeze_and_train_identity",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_maintenance_ridge::test_signal_consumer_reuses_monthly_dag_without_yahoo_history",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_maintenance_ridge::test_signal_package_follows_activated_monthly_baseline",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_maintenance_ridge::test_deployment_pins_packaged_baseline",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_maintenance_ridge::test_registered_training_preserves_actual_input_vintage",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_maintenance_ridge::test_actual_history_revisions_are_new_vintage",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_maintenance_ridge::test_actual_snapshot_publication_recovers_without_acquisition",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_maintenance_ridge::test_actual_transport_waits_for_unavailable_monthly_bars",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_maintenance_ridge::test_actual_history_rejects_source_identity_change",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_maintenance_ridge::test_contract_separate_consumer_packages",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_maintenance_ridge::test_package_preserves_instance_configuration",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_maintenance_ridge::test_signal_coordinator_full_dag_and_interruption_recovery",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_maintenance_ridge::test_signal_coordinator_revision_and_multimonth_advancement",
+        "result": "passed"
+      }
+    ]
+  },
+  "a03-r04-contracts-deps.xml": {
+    "tests": [
+      {
+        "node": "tests.research.test_model_factory_legacy_adapter::test_actual_cross_market_four_constructors_remain_independent_and_match_explicit_requests",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_idle_receive_admission_preserves_full_recovery_and_rejects_readiness_changes",
+        "result": "failure"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_incremental_recovery_admission_preserves_imported_compute_closure[factorlab.integrations.binance_futures_trading.demo_cloud_storage]",
+        "result": "failure"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_incremental_recovery_admission_preserves_imported_compute_closure[factorlab.integrations.disaster_recovery]",
+        "result": "failure"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_actual_baseline_candidate_probe_preserves_package_and_rejects_economic_upgrade[external]",
+        "result": "failure"
+      },
+      {
+        "node": "tests.research.test_exploratory_safety::test_existing_forward_readers_reject_exploratory_dataset",
+        "result": "failure"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_actual_baseline_candidate_probe_preserves_package_and_rejects_economic_upgrade[binance-frozen]",
+        "result": "failure"
+      },
+      {
+        "node": "tests.integrations.test_runtime_migration::test_actual_baseline_candidate_probe_preserves_package_and_rejects_economic_upgrade[v69]",
+        "result": "failure"
+      },
+      {
+        "node": "tests.model_readiness.test_comparison_contract::test_offline_comparison_does_not_authorize_formal_market_consumption",
+        "result": "error"
+      },
+      {
+        "node": "tests.research.test_real_factor_label_smoke::test_read_only_relative_root_resolves_against_repository_not_cwd",
+        "result": "failure"
+      },
+      {
+        "node": "tests.research.test_factor_registry_v2::test_budget_failure_is_explicit_and_run_evidence_is_not_definition_identity",
+        "result": "passed"
+      },
+      {
+        "node": "tests.trading.test_realtime::test_official_reader_path_and_stale_account_limits_gate",
+        "result": "failure"
+      },
+      {
+        "node": "tests.trading.test_simulation::test_public_simulation_uses_official_reader_and_session_not_forged_state[BINANCE_USDM]",
+        "result": "failure"
+      },
+      {
+        "node": "tests.research.test_console::test_public_views_and_numeric_values",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_console::test_quality_sha_and_no_admission",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_console::test_null_is_not_zero",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_console::test_reports_allowlist_and_missing",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_console::test_http_readonly_security_and_assets",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_maintenance_ridge::test_signal_coordinator_full_dag_and_interruption_recovery",
+        "result": "failure"
+      },
+      {
+        "node": "tests.research.test_maintenance_ridge::test_signal_coordinator_revision_and_multimonth_advancement",
+        "result": "failure"
+      },
+      {
+        "node": "tests.evidence.test_dq01_asset_coverage::test_actual_7z_directory_only",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_research_pipeline::test_real_adjusted_risk_respects_scoped_evidence[future_event]",
+        "result": "failure"
+      },
+      {
+        "node": "tests.research.test_five_year_supplier_probe::test_supplier_denials_stop_all_remaining_requests_and_keep_bytes",
+        "result": "failure"
+      },
+      {
+        "node": "tests.research.test_tracker_discovery::test_comparison_explains_incompatible_fields_and_preserves_failure",
+        "result": "failure"
+      },
+      {
+        "node": "tests.research.test_market_economics_data::test_preserves_observations_and_current_only_rules[gate]",
+        "result": "failure"
+      },
+      {
+        "node": "tests.research.test_market_economics_data::test_preserves_observations_and_current_only_rules[bitget]",
+        "result": "failure"
+      },
+      {
+        "node": "tests.test_model_drift_workload::test_input_closure_output_closure_and_duplicate_json",
+        "result": "failure"
+      },
+      {
+        "node": "tests.research.test_unified_market_compute::test_registry_market_contract_and_daily_identity",
+        "result": "failure"
+      },
+      {
+        "node": "tests.research.test_local_cli_pipeline::test_relative_import_paths_use_repository_root_from_another_cwd",
+        "result": "failure"
+      },
+      {
+        "node": "tests.research.test_maintenance_models::test_binary_maintenance_reuses_existing_train_and_infer_jobs",
+        "result": "failure"
+      },
+      {
+        "node": "tests.research.test_maintenance_models::test_two_cycles_share_training_and_repeated_tick",
+        "result": "failure"
+      },
+      {
+        "node": "tests.research.test_maintenance_models::test_factor_score_initializes_without_training_worker",
+        "result": "failure"
+      },
+      {
+        "node": "tests.integrations.test_alpaca_review_fixes::test_non_json_http_errors_preserve_headers_and_retry_evidence[<html>Bad gateway</html>-502]",
+        "result": "failure"
+      },
+      {
+        "node": "tests.integrations.test_alpaca_review_fixes::test_non_json_http_errors_preserve_headers_and_retry_evidence[<html>Bad gateway</html>-503]",
+        "result": "failure"
+      },
+      {
+        "node": "tests.integrations.test_alpaca_review_fixes::test_non_json_http_errors_preserve_headers_and_retry_evidence[-502]",
+        "result": "failure"
+      },
+      {
+        "node": "tests.integrations.test_alpaca_review_fixes::test_non_json_http_errors_preserve_headers_and_retry_evidence[-503]",
+        "result": "failure"
+      },
+      {
+        "node": "tests.integrations.test_shared_portfolio_execution::test_shared_policy_official_corporate_receipts_and_child_allocations",
+        "result": "failure"
+      },
+      {
+        "node": "tests.research.test_research_cli_inputs::test_baseline_inputs_preserve_mode_rules_and_historical_anchor",
+        "result": "failure"
+      },
+      {
+        "node": "tests.integrations.test_alpaca_dynamic_capital::test_http_dividend_stays_with_eligible_instances_after_capital_transfer",
+        "result": "failure"
+      },
+      {
+        "node": "tests.integrations.test_p18_bar_gap_recovery::test_collector_empty_gap_backoff_restart_and_original_warmup_recovery",
+        "result": "failure"
+      },
+      {
+        "node": "tests.integrations.test_p18_bar_gap_recovery::test_collector_pending_none_does_not_complete_acquisition_or_block_other_symbol",
+        "result": "failure"
+      },
+      {
+        "node": "tests.research.test_mc05_f06_audit::test_cpu_paper_fifo_selected_audit[False]",
+        "result": "failure"
+      },
+      {
+        "node": "tests.research.test_mc05_f06_audit::test_cpu_paper_fifo_selected_audit[True]",
+        "result": "failure"
+      },
+      {
+        "node": "tests.integrations.test_alpaca_http_recovery::test_non_json_gateway_response_preserves_http_retry_status",
+        "result": "failure"
+      },
+      {
+        "node": "tests.integrations.test_binance_dynamic_capital::test_accepted_buy_protects_capital_until_prepared_and_reconciled",
+        "result": "failure"
+      },
+      {
+        "node": "tests.research.test_registered_ridge::test_registered_execution_matches_cli",
+        "result": "failure"
+      },
+      {
+        "node": "tests.research.test_registered_ridge::test_manifest_and_resources",
+        "result": "failure"
+      },
+      {
+        "node": "tests.research.test_maintenance_models_delivery::test_independent_fusions_and_shared_training_consumers",
+        "result": "failure"
+      },
+      {
+        "node": "tests.research.test_redundancy_pair_batches::test_pair_batch_boundaries_preserve_missing_masks_and_daily_evidence",
+        "result": "passed"
+      }
+    ]
+  },
+  "a03-r04-worker-lazy.xml": {
+    "tests": [
+      {
+        "node": "tests.integrations.test_research_handoff::test_frozen_research_evidence_preserves_negative_financial_outcome",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_research_handoff::test_rejects_changed_configuration_and_artifacts",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_research_handoff::test_build_install_and_isolated_describe[False-None]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_research_handoff::test_build_install_and_isolated_describe[False-1000]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_research_handoff::test_build_install_and_isolated_describe[True-None]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_research_handoff::test_build_install_and_isolated_describe[True-1000]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_research_handoff::test_demo_admission_preserves_experimental_evidence[False]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_research_handoff::test_demo_admission_preserves_experimental_evidence[True]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_research_handoff::test_original_json_byte_receipt_is_not_a_canonical_json_hash",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_research_handoff::test_rejects_missing_or_failed_account_audit",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_research_handoff::test_unsupported_strategy_is_not_implicitly_compiled",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_strategy_package_compatibility::test_daily_dualma_package_preserves_crossovers_hold_and_next_open_accounting",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_strategy_package_compatibility::test_native_blend_package_numerical_weekly_checkpoint_and_financial_refusal[v179]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_strategy_package_compatibility::test_native_blend_package_numerical_weekly_checkpoint_and_financial_refusal[v182]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_strategy_package_compatibility::test_funding_package_decision_state_parity_and_financial_refusal",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_strategy_package_compatibility::test_actual_adaptive_grid_package_parity_and_financial_refusal[funding]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_strategy_package_compatibility::test_actual_adaptive_grid_package_parity_and_financial_refusal[volatility]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_five_year_supplier_probe::test_native_tencent_hfq_key_must_be_explicit",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_five_year_supplier_probe::test_invalid_native_tencent_observations_fail[rows0-duplicate]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_five_year_supplier_probe::test_invalid_native_tencent_observations_fail[rows1-session]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_five_year_supplier_probe::test_invalid_native_tencent_observations_fail[rows2-canonical daily]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_five_year_supplier_probe::test_invalid_native_tencent_observations_fail[rows3-OHLC relationship]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_five_year_supplier_probe::test_invalid_native_tencent_observations_fail[rows4-OHLC]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_five_year_supplier_probe::test_fixed_sohu_wrapper_identity_and_shape",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_five_year_supplier_probe::test_monthly_coverage_uses_actual_sessions_retains_absent_security",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_five_year_supplier_probe::test_legacy_publication_cannot_promote_self_asserted_native_calendar[V1]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_five_year_supplier_probe::test_legacy_publication_cannot_promote_self_asserted_native_calendar[V2]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_five_year_supplier_probe::test_supplier_denials_stop_all_remaining_requests_and_keep_bytes",
+        "result": "passed"
+      }
+    ]
+  },
+  "a03-r04-maintenance-clocks.xml": {
+    "tests": [
+      {
+        "node": "tests.research.test_maintenance_models::test_binary_maintenance_reuses_existing_train_and_infer_jobs",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_maintenance_models::test_two_cycles_share_training_and_repeated_tick",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_maintenance_models::test_factor_score_initializes_without_training_worker",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_maintenance_models::test_inference_cannot_renew_frozen_model_validity",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_maintenance_models::test_selection_missing_current_waits_without_consuming_attempt",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_maintenance_models::test_missing_cycle_data_waits_without_retry",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_maintenance_models_delivery::test_independent_fusions_and_shared_training_consumers",
+        "result": "passed"
+      }
+    ]
+  },
+  "a03-r04-persistent.xml": {
+    "tests": [
+      {
+        "node": "tests.research.test_composed_predictions::test_composed_receipt_prediction_workflow[on_time]",
+        "result": "failure"
+      },
+      {
+        "node": "tests.research.test_composed_predictions::test_composed_receipt_prediction_workflow[missing]",
+        "result": "failure"
+      },
+      {
+        "node": "tests.research.test_composed_predictions::test_composed_receipt_prediction_workflow[late]",
+        "result": "failure"
+      },
+      {
+        "node": "tests.research.test_composed_predictions::test_composed_receipt_prediction_workflow[manual_stale]",
+        "result": "failure"
+      },
+      {
+        "node": "tests.research.test_composed_predictions::test_composed_receipt_prediction_workflow[manual_undated]",
+        "result": "failure"
+      },
+      {
+        "node": "tests.integrations.test_research_to_execution::test_frozen_research_package_to_persistent_paper",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_alpaca_v179_v182_runtime::test_alpaca_benchmark_capability_and_yahoo_offline_http",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_alpaca_v179_v182_runtime::test_v179_v182_packages_coexist_with_v69_isolated_state_restart_upgrade_and_missing_benchmark",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_alpaca_v179_v182_runtime::test_small_paper_account_fractional_shares_and_equity_scaling",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_alpaca_v179_v182_runtime::test_benchmark_advancing_clock_http_delay_explicit_received_at_pit_and_isolation",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_alpaca_v179_v182_runtime::test_position_preserving_monthly_model_refresh_rollback_recovery_and_guards",
+        "result": "passed"
+      }
+    ]
+  },
+  "a03-r04-dividends.xml": {
+    "tests": [
+      {
+        "node": "tests.integrations.test_shared_portfolio_execution::test_http_partial_sell_reservations_cancel_pause_and_restart_leave_b_unchanged",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_shared_portfolio_execution::test_shared_buys_then_a_sells_only_its_inventory",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_shared_portfolio_execution::test_registered_other_instance_waits_while_independent_symbol_proceeds",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_shared_portfolio_execution::test_shared_policy_official_corporate_receipts_and_child_allocations",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_shared_portfolio_execution::test_response_loss_restart_recovers_original_order_and_fee_reservations",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_alpaca_dynamic_capital::test_http_partial_buy_cancel_then_staged_transfer_after_own_sell",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_alpaca_dynamic_capital::test_http_dividend_stays_with_eligible_instances_after_capital_transfer",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_alpaca_dynamic_capital::test_http_sell_then_partially_prepare_buy_legs_before_releasing_unused_capital",
+        "result": "passed"
+      }
+    ]
+  },
+  "a03-r04-composed.xml": {
+    "tests": [
+      {
+        "node": "tests.research.test_composed_predictions::test_composed_receipt_prediction_workflow[on_time]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_composed_predictions::test_composed_receipt_prediction_workflow[missing]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_composed_predictions::test_composed_receipt_prediction_workflow[late]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_composed_predictions::test_composed_receipt_prediction_workflow[manual_stale]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_composed_predictions::test_composed_receipt_prediction_workflow[manual_undated]",
+        "result": "passed"
+      }
+    ]
+  },
+  "a03-r04-explicit-inputs.xml": {
+    "tests": [
+      {
+        "node": "tests.research.test_research_cli_inputs::test_monte_carlo_argument_defaults",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_research_cli_inputs::test_baseline_inputs_preserve_mode_rules_and_historical_anchor",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_research_cli_inputs::test_frozen_input_mismatch_rejected[data_version]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_research_cli_inputs::test_frozen_input_mismatch_rejected[bars_sha256]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_research_cli_inputs::test_frozen_inputs_keep_extra_receipt_fields",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_mc05_f06_audit::test_cpu_paper_fifo_selected_audit[False]",
+        "result": "failure"
+      },
+      {
+        "node": "tests.research.test_mc05_f06_audit::test_cpu_paper_fifo_selected_audit[True]",
+        "result": "failure"
+      },
+      {
+        "node": "tests.research.test_mc05_f06_audit::test_random_selection_is_independent_of_terminal_and_shapes",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_p18_bar_gap_recovery::test_collector_empty_gap_backoff_restart_and_original_warmup_recovery",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_p18_bar_gap_recovery::test_collector_pending_none_does_not_complete_acquisition_or_block_other_symbol",
+        "result": "passed"
+      },
+      {
+        "node": "tests.integrations.test_p18_bar_gap_recovery::test_acquisition_exact_request_replacement_and_capped_backoff",
+        "result": "passed"
+      }
+    ]
+  },
+  "a03-r04-audit-inputs.xml": {
+    "tests": [
+      {
+        "node": "tests.research.test_mc05_f06_audit::test_cpu_paper_fifo_selected_audit[False]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_mc05_f06_audit::test_cpu_paper_fifo_selected_audit[True]",
+        "result": "passed"
+      },
+      {
+        "node": "tests.research.test_mc05_f06_audit::test_random_selection_is_independent_of_terminal_and_shapes",
+        "result": "passed"
+      }
+    ]
+  }
+}

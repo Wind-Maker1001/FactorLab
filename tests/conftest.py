@@ -5,6 +5,8 @@ boundary. Their numerical, provenance, temporal and failure assertions remain
 unchanged. Admission tests are unmarked and always execute the real gate.
 """
 import socket
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import pytest
 
@@ -15,6 +17,44 @@ def pytest_configure(config):
     if config.args_source is pytest.Config.ArgsSource.TESTPATHS:
         config.args[:] = runtime_targets()
         config.option.deselect = [*(config.option.deselect or []), *HISTORY_NODES]
+
+
+@pytest.fixture
+def repository_tmp_path():
+    """Keep relative-path fixtures on the checkout volume on Windows."""
+    with TemporaryDirectory(prefix=".test-relative-", dir=Path(__file__).resolve().parents[1]) as directory:
+        yield Path(directory)
+
+
+@pytest.fixture
+def research_task_receipts(tmp_path, monkeypatch):
+    """Bind in-process orchestration doubles to real Runner recovery receipts."""
+    import json
+    from factorlab.experiments import research_batch
+    from factorlab.experiments.research_records import start_task, finish_task
+    from factorlab.experiments.research_recovery import installed_identity, task_identity
+
+    def configure(commit):
+        package = tmp_path / 'synthetic-installed-package'
+        resources = package / 'resources'
+        resources.mkdir(parents=True)
+        (resources / 'research-build.json').write_text(
+            json.dumps(dict(commit=commit)), encoding='utf-8')
+        monkeypatch.setattr(research_batch, 'files', lambda name: package)
+
+        def record(manifest_path, output):
+            manifest_path, output = Path(manifest_path), Path(output)
+            manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
+            installed = installed_identity(research_batch.installed_commit(manifest['commit']))
+            identities = {}
+            for task in manifest['tasks']:
+                directory = output / task['id']
+                recovery = task_identity(task, manifest, manifest_path, installed, identities)
+                started = start_task(task, manifest, manifest_path, output, identities,
+                    directory=directory, recovery_identity=recovery)
+                finish_task(started, directory, dict(state='SUCCEEDED'))
+        return record
+    return configure
 
 
 @pytest.fixture(autouse=True, scope="module")

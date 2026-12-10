@@ -20,7 +20,7 @@ def test_pair_batch_boundaries_preserve_missing_masks_and_daily_evidence():
     frame = pd.DataFrame(values, columns=names)
     frame['date'] = pd.Timestamp('2020-01-02')
     frame['symbol'] = [f's{i}' for i in range(len(frame))]
-    config = DiscoveryConfig(development_start='2020-01-01', development_end='2020-01-31')
+    config = DiscoveryConfig(development_start='2020-01-01', development_end='2020-01-31', seed=4)
     summary, daily = diagnose_redundancy(frame, names[:65], names[65:], config)
     compact, no_daily = diagnose_redundancy(frame, names[:65], names[65:], config, summary_only=True)
     pd.testing.assert_frame_equal(summary, compact, check_exact=True)
