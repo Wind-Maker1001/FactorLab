@@ -47270,6 +47270,7 @@
     },
     "semantic_classification_complete": false,
     "tracked_tests_records": 1063,
-    "missing_tracked_scope_paths": []
+    "missing_tracked_scope_paths": [],
+    "final_inventory_status": "DELIVERED_AWAITING_EXTERNAL_REVIEW"
   }
 }

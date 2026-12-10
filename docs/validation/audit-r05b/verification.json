@@ -1,8 +1,8 @@
 {
-  "status": "IN_PROGRESS",
+  "status": "DELIVERED_AWAITING_EXTERNAL_REVIEW",
   "public_baseline": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
   "research_baseline": "88cb5c2fb15104aebd9b5d8e568f9b3b9498aa95",
-  "public_removal": "PARTIAL_ONE_PREEXISTING_DIRTY_SOURCE_BOUNDARY",
+  "public_removal": "COMPLETE",
   "research_preservation": "RESEARCH_FIRST_PUSHED_WITH_RESTRICTED_LOCAL_ARCHIVE_EXCLUSIONS",
   "checks": [
     {
@@ -192,20 +192,20 @@
     "failure": "Historical revision controller requires missing .github/workflows/market-admission.yml",
     "disposition": "Lifecycle separation pending; do not fabricate a workflow or discard assertions."
   },
-  "installed_public_acceptance": "NOT_RUN",
-  "installed_research_acceptance": "NOT_RUN",
-  "post_migration_default_collection": "NOT_RUN",
-  "independent_diff_review": "NOT_RUN",
+  "installed_public_acceptance": "PASSED_REUSE_FINAL_INSTALLED_VALIDATION",
+  "installed_research_acceptance": "PASSED_REUSE_FINAL_INSTALLED_VALIDATION",
+  "post_migration_default_collection": "PASSED_REUSE_FINAL_COLLECTION",
+  "independent_diff_review": "SCOPED_INTERNAL_REVIEW_COMPLETED_EXTERNAL_REVIEW_PENDING",
   "counting": "Checks overlap; passed counts must not be summed as unique test coverage.",
   "redistribution_screening": {
-    "status": "IN_PROGRESS",
+    "status": "COMPLETE_WITH_RECORDED_EXCLUSIONS",
     "method": "Credential-shaped and account-field pattern search; matching account values inspected structurally without publishing values. Pattern absence is not license or credential clearance.",
     "account_field_candidates": [
       "docs/validation/p7-r04b-e01/exploratory-history/reconciliation.json",
       "docs/validation/p23-r01/research-workflow.json",
       "docs/validation/p22-06/positive-comparison.json"
     ],
-    "candidate_status": "PROVENANCE_REVIEW_REQUIRED_BEFORE_PUSH",
+    "candidate_status": "ALL_CANDIDATES_DISPOSITIONED",
     "confirmed_exclusion": "docs/validation/p17-05/evidence.json",
     "raw_vendor_inputs": "Previously excluded unconfirmed-license input paths remain excluded.",
     "account_candidate_dispositions": {
@@ -962,18 +962,12 @@
     "failures": [],
     "qualification": "Validates copied original bytes, not permission clearance, project closure or pushed preservation."
   },
-  "pending_preservation_reconciliation": {
-    "unset_records": 608,
-    "keep_records": 598,
-    "relocate_public_records": 10,
-    "historical_copy_backlog_in_unset_records": 0,
-    "qualification": "Counts reflect existing mapping decisions, not completion of semantic classification."
-  },
   "automatic_binance_preservation": {
     "source": "src/factorlab/research/automatic.py",
     "destination": "reproduction/binance_perpetual/snapshot/src/factorlab/research/automatic.py",
-    "status": "COPIED_NOT_YET_COMMITTED",
-    "public_removal": "NOT_STARTED"
+    "status": "RESEARCH_COMMITTED_PUSHED",
+    "public_removal": "HISTORICAL_NODES_REMOVED_CURRENT_CONTRACT_RETAINED",
+    "research_commit": "3bceb66779ae7ecab87a2cfdca4c6e8895beaebc"
   },
   "delivered_batches": [
     {
@@ -3966,10 +3960,18 @@
       ],
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p8r11-parity-final-preservation",
       "validation": "Patch preparation preserved AST of all other test functions; synthetic Holm prefix retained. No test execution recorded by this helper."
+    },
+    {
+      "project": "final-funding-report-controller",
+      "research_commit": "acfc81978004315d7b028fa3634baa17032f28cf",
+      "public_removed": [
+        "tools/research/summarize_funding_carry.py"
+      ],
+      "validation": "AST identical except performance import; original and worktree both retain fixed10000 denominator. Archived files are complete exact bytes."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 1858,
+    "removed_paths": 1861,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {
@@ -3980,17 +3982,6 @@
     "seconds": 47.44,
     "error": "Existing historical revision_contract loads missing .github/workflows/market-admission.yml; unchanged from baseline failure.",
     "scope": "All public tests after first35 engineering workflow removals; no new collection error."
-  },
-  "pending_source_identity_validation": {
-    "status": "PASSED_AFTER_COHERENT_EXTRACTION_COMMIT",
-    "passed": 13,
-    "failed": 1,
-    "node": "tests/research/status_candidate/test_preservation.py::test_source_identity_includes_the_integrated_adapter",
-    "cause": "Seven legitimate untracked public primitive source files are not part of HEAD; strict committed-source identity correctly rejects the working tree.",
-    "default_collection": "RUNNING",
-    "resolution": "Commit coherent primitive extractions and consumers; retain strict identity checks, then rerun only failed gate.",
-    "resolution_commit": "b7ca6427",
-    "rerun": "1 passed in 4.35s"
   },
   "default_collection_after_revision_migration": {
     "status": "FAILED",
@@ -5149,11 +5140,46 @@
     ],
     "research_noneditable_install": true,
     "research_synthetic_diagnostic_tests": 8,
-    "python_isolated": true
+    "python_isolated": true,
+    "installed_surfaces": "PASSED_FIVE_CONSOLES_THREE_PROVIDERS_RESOURCES_DEPLOYMENT_IMPORTS"
   },
-  "remaining_blocker": {
+  "resolved_final_boundary": {
     "source": "tools/research/summarize_funding_carry.py",
     "reason": "Pre-existing uncommitted import change remains untouched; historical report denominator10000 requires preserved-source ownership closure.",
-    "status": "TODO_UNRESOLVED"
+    "status": "RESOLVED",
+    "research_commit": "acfc81978004315d7b028fa3634baa17032f28cf",
+    "destination": "archives/engineering/funding-carry-report-controller",
+    "resolution": "Original Git file, full inherited worktree file and binary-capable diff preserved separately; public source removed after research push. Fixed10000 semantics unchanged."
+  },
+  "preservation_reconciliation": {
+    "unset_records": 608,
+    "keep_records": 598,
+    "relocate_public_records": 10,
+    "historical_copy_backlog_in_unset_records": 0,
+    "qualification": "Original608 unset records reconciled as598KEEP and10public relocations; not a preservation backlog."
+  },
+  "source_identity_validation": {
+    "status": "PASSED_AFTER_COHERENT_EXTRACTION_COMMIT",
+    "passed": 13,
+    "failed": 1,
+    "node": "tests/research/status_candidate/test_preservation.py::test_source_identity_includes_the_integrated_adapter",
+    "cause": "Initial uncommitted source identity refusal; resolved at the recorded coherent commit.",
+    "default_collection": "PASSED_REUSE_FINAL_COLLECTION",
+    "resolution": "Coherent source commit and exact failed-node rerun completed.",
+    "resolution_commit": "b7ca6427",
+    "rerun": "1 passed in 4.35s"
+  },
+  "final_inventory": {
+    "retained_paths": 2425,
+    "counts_by_planned_action": {
+      "KEEP": 2425
+    },
+    "unreviewed": 0,
+    "historical_research_residue": 0,
+    "removed_paths": 1861
+  },
+  "final_category_reconciliation": {
+    "retained_label_corrections": 19,
+    "basis": "Existing delivered KEEP consumer decisions; no new ownership review or source change."
   }
 }

@@ -1,5 +1,5 @@
 {
-  "status": "IN_PROGRESS",
+  "status": "DELIVERED_AWAITING_EXTERNAL_REVIEW",
   "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
   "projects": [
     {
@@ -26242,6 +26242,27 @@
         }
       ],
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p8r11-parity-final-preservation"
+    },
+    {
+      "project": "funding-carry-report-controller",
+      "status": "FROZEN_ORIGINAL_AND_INHERITED_WORKTREE_PRESERVED",
+      "assets": [
+        {
+          "source": "tools/research/summarize_funding_carry.py",
+          "source_commit": "d6eb7d2858c7ff70b626474ec89787c39eac6eee",
+          "source_blob": "3367c0f8b136d9e623c889a38603e6e1d658becb",
+          "original_introduction": "85622afae9bd2e981d77c56405d383dd8c25af2b",
+          "worktree_blob": "e0d2910549c014b353cef836c5666d2c0440c4be",
+          "destination": "archives/engineering/funding-carry-report-controller",
+          "redistribution_review": "REVIEWED_MIT_SOURCE_AND_INHERITED_IMPORT_DIFF_NO_EMBEDDED_ACCOUNTS_CREDENTIALS_OR_VENDOR_OBSERVATIONS",
+          "modification_provenance": "Inherited uncommitted diff redirects performance from research.cross_sectional_neutrality to metrics.risk, the delivered public primitive. No author identity can be inferred from an uncommitted diff.",
+          "semantic_validation": "AST identical except performance import; original and worktree both retain fixed10000 denominator. Archived files are complete exact bytes.",
+          "reproduction": "Use original recorded public checkout and authorized historical replay inputs. Worktree snapshot additionally requires recorded inherited import patch; do not repin historical receipts.",
+          "consumer_closure": "Bounded source/test/tool/deploy/CI/docs references and existing incoming edges contain only old migration-document references; no current executable consumer.",
+          "research_commit": "acfc81978004315d7b028fa3634baa17032f28cf"
+        }
+      ],
+      "research_commit": "acfc81978004315d7b028fa3634baa17032f28cf"
     }
   ]
 }

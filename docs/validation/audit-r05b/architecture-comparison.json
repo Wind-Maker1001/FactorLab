@@ -1,5 +1,5 @@
 {
-  "status": "MEASURED_CURRENT_WORKTREE",
+  "status": "FINAL_SOURCE_METRICS",
   "baseline_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
   "current_identity": "553b58871178937340a6f5891ebddafe059f2e6f",
   "method": "Static resolved imports, including local imports, excluding TYPE_CHECKING; no synthesized parent initialization. target_precise chooses actual imported child modules; r06_inclusive also retains ImportFrom base edges. SCC uses the existing R06 components function.",

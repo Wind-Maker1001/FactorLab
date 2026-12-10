@@ -1,7 +1,7 @@
 {
-  "status": "IN_PROGRESS",
+  "status": "DELIVERED_AWAITING_EXTERNAL_REVIEW",
   "public_baseline": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
-  "historical_removal": "PARTIAL_ONE_PREEXISTING_DIRTY_SOURCE_BOUNDARY",
+  "historical_removal": "COMPLETE",
   "evidence_directory": "Excluded from its own recursive inventory; validation evidence is not product source.",
   "files": [
     {
@@ -48271,7 +48271,7 @@
     },
     {
       "path": "tests/research/test_model_benchmark_worker.py",
-      "category": "HISTORICAL_RESEARCH",
+      "category": "CURRENT_SOFTWARE_TEST",
       "planned_action": "KEEP",
       "reason": "Closed historical lifecycle, cross-sectional, model benchmark and economics campaign configurations retire. Current model worker tests independently declare synthetic features, model parameters, seed set and existing pre-execution implementation admission, retaining checkpoint, prediction availability, identity rejection and nonuniform-weight safety assertions.",
       "bytes": 4840,
@@ -48787,7 +48787,7 @@
     },
     {
       "path": "tests/research/test_p12_02_stochastic_generation_baseline.py",
-      "category": "HISTORICAL_RESEARCH",
+      "category": "CURRENT_SOFTWARE_TEST",
       "planned_action": "KEEP",
       "reason": "Current stochastic path/seed/calibration and zero-count boundaries exercise existing generator directly. Fixed R09 runner/report/artifact slices and redundant adapter retired; generic evaluation workers and tail aggregation retained. Complete originals preserved locally.",
       "bytes": 5015,
@@ -48901,7 +48901,7 @@
     },
     {
       "path": "tests/research/test_p22_02_measure.py",
-      "category": "HISTORICAL_RESEARCH",
+      "category": "CURRENT_SOFTWARE_TEST",
       "planned_action": "KEEP",
       "reason": "Current isolated subprocess measurement uses existing strategy_component_study and resource supervision. Fixed P22 candidate and joint preparation controllers locally preserved and retired; installed RSS and rejection assertions remain current.",
       "bytes": 2036,
@@ -54076,7 +54076,7 @@
     },
     {
       "path": "tools/prepare_p16_order_acceptance.py",
-      "category": "HISTORICAL_RESEARCH",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
       "planned_action": "KEEP",
       "reason": "Current operational acceptance and funding observation retain their safety contracts using independently constructed conflict and study fixtures. Package symbol and study identities belong to callers; generic alpha launchers use the existing alpha_discovery owner. Historical original mixed sources remain locally preserved.",
       "bytes": 2742,
@@ -54766,7 +54766,7 @@
     },
     {
       "path": "tools/research/evaluate_funding_carry.py",
-      "category": "HISTORICAL_RESEARCH",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
       "planned_action": "KEEP",
       "reason": "Current operational acceptance and funding observation retain their safety contracts using independently constructed conflict and study fixtures. Package symbol and study identities belong to callers; generic alpha launchers use the existing alpha_discovery owner. Historical original mixed sources remain locally preserved.",
       "bytes": 3236,
@@ -55183,7 +55183,7 @@
     },
     {
       "path": "tools/research/replay_funding_carry.py",
-      "category": "HISTORICAL_RESEARCH",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
       "planned_action": "KEEP",
       "reason": "Fixed funding analysis and publication controllers are preserved and retired. Generic replay requires caller candidate identity and uses the same declared initial capital as replay economics for independent audit. Retained freeze source bindings reference no retired controller.",
       "bytes": 2425,
@@ -55255,7 +55255,7 @@
     },
     {
       "path": "tools/research/report_mc_colab_benchmark.py",
-      "category": "HISTORICAL_RESEARCH",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
       "planned_action": "KEEP",
       "reason": "Current benchmark launcher uses existing generic owner. Duplicate legacy benchmark and fixed campaign report retired; registered profiles, controller, workers and resource capabilities retained.",
       "bytes": 7460,
@@ -55282,7 +55282,7 @@
     },
     {
       "path": "tools/research/run_alpha_discovery.py",
-      "category": "HISTORICAL_RESEARCH",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
       "planned_action": "KEEP",
       "reason": "Current operational acceptance and funding observation retain their safety contracts using independently constructed conflict and study fixtures. Package symbol and study identities belong to callers; generic alpha launchers use the existing alpha_discovery owner. Historical original mixed sources remain locally preserved.",
       "bytes": 1234,
@@ -55468,7 +55468,7 @@
     },
     {
       "path": "tools/research/run_funding_carry.py",
-      "category": "HISTORICAL_RESEARCH",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
       "planned_action": "KEEP",
       "reason": "Current operational acceptance and funding observation retain their safety contracts using independently constructed conflict and study fixtures. Package symbol and study identities belong to callers; generic alpha launchers use the existing alpha_discovery owner. Historical original mixed sources remain locally preserved.",
       "bytes": 16525,
@@ -55480,7 +55480,7 @@
     },
     {
       "path": "tools/research/run_grid_batch.py",
-      "category": "HISTORICAL_RESEARCH",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
       "planned_action": "KEEP",
       "reason": "Existing research.paper receives the missing current inventory-risk and passive-control contracts, preserving exact execution behavior. Current synthetic demo, FIFO and stress consumers retain deterministic bars and four-arm comparisons. Duplicate grid_paper retires after MC import closure. Only the exclusive retired campaign-summary test is removed; financial inventory assertions remain.",
       "bytes": 8702,
@@ -55507,7 +55507,7 @@
     },
     {
       "path": "tools/research/run_grid_monte_carlo.py",
-      "category": "HISTORICAL_RESEARCH",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
       "planned_action": "KEEP",
       "reason": "Current Monte Carlo workers retain execution, replay, RNG and statistical formulas. Caller-declared capital, market, instrument and costs drive actual Paper accounts and matching risk denominators. Launchers require caller definitions; Paper imports use the existing research.paper owner.",
       "bytes": 2393,
@@ -55534,7 +55534,7 @@
     },
     {
       "path": "tools/research/run_mc05_f03.py",
-      "category": "HISTORICAL_RESEARCH",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
       "planned_action": "KEEP",
       "reason": "Current Monte Carlo workers retain execution, replay, RNG and statistical formulas. Caller-declared capital, market, instrument and costs drive actual Paper accounts and matching risk denominators. Launchers require caller definitions; Paper imports use the existing research.paper owner.",
       "bytes": 4935,
@@ -55546,7 +55546,7 @@
     },
     {
       "path": "tools/research/run_mc05_f04a.py",
-      "category": "HISTORICAL_RESEARCH",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
       "planned_action": "KEEP",
       "reason": "Historical top-level configurations and remaining Monte Carlo dossiers retire after actual consumer closure. Parameter-space tests declare independent synthetic economics; F04A CLI requires a complete caller definition while retaining exact baseline financial comparisons and caller-owned frozen account inputs. Current selection retains exact measured timing values, hardware, reliability, workload matching and measurement scope in its existing owner, with source provenance rebound to that extracted evidence.",
       "bytes": 854,
@@ -55588,7 +55588,7 @@
     },
     {
       "path": "tools/research/run_mc05_f06.py",
-      "category": "HISTORICAL_RESEARCH",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
       "planned_action": "KEEP",
       "reason": "Remaining Monte Carlo test consumers declare independent synthetic inputs while preserving RNG domains, allocation strides, financial equivalence and registered execution assertions. F06 consumes a complete caller definition without hidden historical configuration composition. Historical F06, optimization and original tail definitions retire together; current execution and statistical algorithms remain public.",
       "bytes": 1262,
@@ -55612,7 +55612,7 @@
     },
     {
       "path": "tools/research/run_mc_grid_tail_convergence.py",
-      "category": "HISTORICAL_RESEARCH",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
       "planned_action": "KEEP",
       "reason": "Current Monte Carlo workers retain execution, replay, RNG and statistical formulas. Caller-declared capital, market, instrument and costs drive actual Paper accounts and matching risk denominators. Launchers require caller definitions; Paper imports use the existing research.paper owner.",
       "bytes": 1774,
@@ -55624,7 +55624,7 @@
     },
     {
       "path": "tools/research/run_mc_regime_jump.py",
-      "category": "HISTORICAL_RESEARCH",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
       "planned_action": "KEEP",
       "reason": "Current Monte Carlo workers retain execution, replay, RNG and statistical formulas. Caller-declared capital, market, instrument and costs drive actual Paper accounts and matching risk denominators. Launchers require caller definitions; Paper imports use the existing research.paper owner.",
       "bytes": 1377,
@@ -55636,7 +55636,7 @@
     },
     {
       "path": "tools/research/run_mc_regime_risk_budget.py",
-      "category": "HISTORICAL_RESEARCH",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
       "planned_action": "KEEP",
       "reason": "Current Monte Carlo workers retain execution, replay, RNG and statistical formulas. Caller-declared capital, market, instrument and costs drive actual Paper accounts and matching risk denominators. Launchers require caller definitions; Paper imports use the existing research.paper owner.",
       "bytes": 2815,
@@ -55648,7 +55648,7 @@
     },
     {
       "path": "tools/research/run_mc_tail_reliability.py",
-      "category": "HISTORICAL_RESEARCH",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
       "planned_action": "KEEP",
       "reason": "Current Monte Carlo workers retain execution, replay, RNG and statistical formulas. Caller-declared capital, market, instrument and costs drive actual Paper accounts and matching risk denominators. Launchers require caller definitions; Paper imports use the existing research.paper owner.",
       "bytes": 1201,
@@ -55921,7 +55921,7 @@
     },
     {
       "path": "tools/research/run_real_strategy_comparison.py",
-      "category": "HISTORICAL_RESEARCH",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
       "planned_action": "KEEP",
       "reason": "Current shared accounting, valuation, execution, risk and entitlement contracts retained with caller-owned identities. Historical run/export/plot/tracker controllers and exclusive tests preserved locally and retired jointly.",
       "bytes": 300,
@@ -56059,15 +56059,18 @@
     },
     {
       "path": "tools/research/summarize_funding_carry.py",
-      "category": "HISTORICAL_RESEARCH",
+      "category": "HISTORICAL_ENGINEERING",
       "planned_action": "MIGRATE",
-      "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
-      "bytes": 2970,
-      "physical_lines": 58,
+      "reason": "Bounded source/test/tool/deploy/CI/docs references and existing incoming edges contain only old migration-document references; no current executable consumer.",
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 2993,
       "baseline_physical_lines": 58,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED",
+      "research_commit": "acfc81978004315d7b028fa3634baa17032f28cf",
+      "destination": "archives/engineering/funding-carry-report-controller",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     {
       "path": "tools/research/summarize_permutation_evidence.py",
@@ -57020,14 +57023,14 @@
     "CURRENT_CI_CONTROLS": 5,
     "CURRENT_SECURITY_TEST": 12,
     "CORE": 500,
-    "PUBLIC_RESEARCH_INFRASTRUCTURE": 210,
+    "PUBLIC_RESEARCH_INFRASTRUCTURE": 226,
     "CURRENT_DEPLOYMENT": 75,
     "CURRENT_DEPENDENCIES": 37,
     "CURRENT_PUBLIC_DOCUMENTATION": 49,
     "CURRENT_MIGRATION_SAFETY": 3,
     "CURRENT_SECURITY_BASELINE_AND_REVIEW": 24,
     "CURRENT_OPERATIONAL_VALIDATION": 2,
-    "CURRENT_SOFTWARE_TEST": 986,
+    "CURRENT_SOFTWARE_TEST": 989,
     "PUBLIC_FINANCIAL_DOMAIN": 136,
     "ACTIVE_OPERATION_TOOL": 170,
     "SHARED_TEST_SUPPORT": 6,
@@ -57038,14 +57041,12 @@
     "SHARED_BYTE_POLICY": 4,
     "CURRENT_FINANCIAL_TEST": 8,
     "CURRENT_SOFTWARE_DEMO_TEST": 1,
-    "HISTORICAL_RESEARCH": 20,
     "CURRENT_SYNTHETIC_DIAGNOSTIC_TEST": 1,
     "CURRENT_RECOVERY_TEST": 5,
     "HISTORICAL_ENGINEERING": 3
   },
   "counts_by_planned_action": {
-    "KEEP": 2425,
-    "MIGRATE": 1
+    "KEEP": 2425
   },
   "test_size": {
     "before": {
@@ -57053,16 +57054,16 @@
       "physical_lines": 211162
     },
     "current_worktree": {
-      "paths": 1065,
-      "physical_lines": 211377
+      "paths": 1025,
+      "physical_lines": 199844
     },
-    "qualification": "Intermediate counts include temporary duplicates retained until preservation push. Not post-migration acceptance counts."
+    "qualification": "Final tracked test-tree path/physical-line count; includes fixtures. Default test collection reuses final recorded acceptance and was not rerun for tool-only retirement."
   },
   "unreviewed_count": 0,
   "counts_by_presence": {
-    "BASELINE_RETAINED": 2417,
-    "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 1308,
-    "REMOVED_RESEARCH_COMMITTED_PUSHED": 550,
+    "BASELINE_RETAINED": 2415,
+    "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 1309,
+    "REMOVED_RESEARCH_COMMITTED_PUSHED": 551,
     "REMOVED_RELOCATED_PUBLIC": 1,
     "NEW": 10
   }
