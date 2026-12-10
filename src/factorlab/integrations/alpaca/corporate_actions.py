@@ -118,6 +118,8 @@ class CorporateReceiptJournal:
     def _pending(self, strategy_id, announcements, receipts, entitlement):
         claims = self.store.holdings(self.account_id, strategy_id)
         pending, blocked = {}, {}
+        if not receipts:
+            return pending, blocked
         orders = [decode(json.loads(payload)) for payload, in self.store.db.execute(
             'SELECT o.payload FROM portfolio_orders o JOIN portfolio_plans p ON p.id=o.plan '
             'WHERE p.account=?', (self.account_id,))]

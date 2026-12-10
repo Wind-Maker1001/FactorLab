@@ -1,6 +1,5 @@
 """Recover Alpaca Paper ledgers without evaluating decisions or sending orders."""
 
-from collections import defaultdict
 from contextlib import closing
 from datetime import timedelta
 from decimal import Decimal
@@ -32,15 +31,15 @@ class RecoveryHTTP(ObservationHTTP):
 class RecoveredAccount(AlpacaPortfolioAdapter):
     """Project the complete GET observations already committed to the raw journal."""
 
-    def __init__(self, adapter, portfolio, snapshot, fills):
+    def __init__(self, adapter, portfolio, snapshot):
         super().__init__(adapter, portfolio, order_not_found=OrderNotFound)
         self.snapshot = snapshot
-        self.fills_by_order = defaultdict(list)
-        for fill in fills:
-            self.fills_by_order[fill['order_id']].append(fill)
 
     def read_account(self):
         return self.snapshot
+
+    def recovery_candidates(self, account_id, *, refresh):
+        return super().recovery_candidates(account_id, refresh=False)
 
     def query_order(self, client_order_id):
         saved = self.adapter.store.order(client_order_id)
@@ -49,7 +48,7 @@ class RecoveredAccount(AlpacaPortfolioAdapter):
         if saved[2]:
             raise TimeoutError('original Alpaca order is still uncertain')
         details = self.adapter.stored_order_details(client_order_id)
-        fills = self.fills_by_order[details['exchange_order_id']]
+        fills = self.adapter.store.activities(order_id=details['exchange_order_id'])
         return self._project_order(client_order_id, details, fills)
 
 
@@ -141,7 +140,7 @@ def _corporate_replay(adapter, portfolio, executor, account_id, receipts):
         (account_id, 'alpaca-nta:' + receipt['id'])).fetchone() is None for receipt in receipts)
 
 
-def _recover_portfolio(root, adapter, snapshot, fills, receipts, reasons, *, equity):
+def _recover_portfolio(root, adapter, snapshot, receipts, reasons, *, equity):
     portfolio_path = root / 'portfolio.sqlite3'
     owned_orders, owned_positions = set(), {}
     unposted_corporate = bool(receipts)
@@ -150,7 +149,7 @@ def _recover_portfolio(root, adapter, snapshot, fills, receipts, reasons, *, equ
         portfolio = PortfolioStore(portfolio_path)
         with closing(portfolio.db):
             account_id = snapshot.account_id
-            bridge = RecoveredAccount(adapter, portfolio, snapshot, fills)
+            bridge = RecoveredAccount(adapter, portfolio, snapshot)
             executor = PortfolioExecutor(bridge, portfolio, quote_currency='USD')
             executor.reconcile(account_id)
             orders = portfolio.account_orders(account_id)
@@ -188,19 +187,19 @@ def recover_paper(root, http, *, since):
         if not snapshot.reconciled:
             return {'reconciled': False, 'blockers': ['ORDER_OR_FILL_EVIDENCE_INCOMPLETE'],
                     'nontrade_receipts': len(nontrades)}
-        fills = adapter.store.activities()
+        fills = adapter.store.iter_activities
         facts = adapter.read_account_details()
         corporate = tuple(row for row in nontrades.values() if row['activity_type'] in CORPORATE_ACTIVITY_TYPES)
         owned_orders, owned_positions, unposted_corporate, budget = _recover_portfolio(
-            root, adapter, snapshot, fills, corporate, reasons, equity=facts.equity)
+            root, adapter, snapshot, corporate, reasons, equity=facts.equity)
         if unposted_corporate:
             reasons.append('CORPORATE_OWNERSHIP_UNRESOLVED')
         if len(corporate) != len(nontrades):
             reasons.append('ACCOUNT_ACTIVITY_OWNERSHIP_UNRESOLVED')
 
-        late_executions = {row['order_id'] for row in fills if instant(row['transaction_time']) >= since}
+        late_executions = {row['order_id'] for row in fills(start=since)}
         unknown_orders = {order.intent.client_order_id for order in snapshot.open_orders} - owned_orders
-        for identity, (_, row, _, _) in adapter.store.orders():
+        for identity, (_, row, _, _) in adapter.store.iter_orders():
             if row is not None and identity not in owned_orders:
                 if row['id'] in late_executions or instant(row['submitted_at'] or row['created_at']) >= since:
                     unknown_orders.add(identity)
@@ -218,11 +217,11 @@ def recover_paper(root, http, *, since):
         if cash_baseline is None:
             reasons.append('OFFICIAL_CASH_ANCHOR_MISSING')
         else:
-            cash_residual, blocker = _cash_evidence(adapter, cash_baseline, fills, facts.cash)
+            cash_residual, blocker = _cash_evidence(adapter, cash_baseline, fills(start=cash_baseline[0]), facts.cash)
             if blocker:
                 reasons.append(blocker)
         return {'reconciled': not reasons, 'blockers': reasons, 'since': since.isoformat(),
-                'fill_count': len(fills), 'unowned_orders': len(unknown_orders),
+                'fill_count': adapter.store.db.execute('SELECT count(*) FROM alpaca_activities').fetchone()[0], 'unowned_orders': len(unknown_orders),
                 'nontrade_receipts': len(nontrades), 'cash_residual': cash_residual, 'budget': budget}
 
 

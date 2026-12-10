@@ -9,7 +9,7 @@ from factorlab.trading.control import RiskRejected
 from factorlab.trading.portfolio_execution import (
     ExecutionQuote, OrderAbsent, PortfolioExecutor, SubmissionNotAttempted,
 )
-from factorlab.trading.storage import dumps
+from factorlab.trading.storage import decode, dumps
 
 
 def portfolio_quote(quote, *, instrument_id, symbol):
@@ -52,6 +52,37 @@ class AlpacaPortfolioAdapter:
         def query_order(client_order_id):
             return self.query_order(client_order_id, read_order=read_order)
         return account, query_order
+
+    def recovery_candidates(self, account_id, *, refresh):
+        """Select active originals and newly ingested fills without consuming prices."""
+        changes = getattr(self.adapter.store, 'activity_changes', None)
+        if changes is None:
+            return None
+        if refresh:
+            account = self.adapter.recover()
+            if account.account_id != account_id:
+                raise ValueError('matching official account required')
+        db = self.store.db
+        db.execute('CREATE TABLE IF NOT EXISTS portfolio_alpaca_recovery(account TEXT PRIMARY KEY,payload TEXT NOT NULL)')
+        row = db.execute('SELECT payload FROM portfolio_alpaca_recovery WHERE account=?', (account_id,)).fetchone()
+        from json import loads
+        checkpoint, changed = changes(None if row is None else decode(loads(row[0])))
+        active = {order['record'].snapshot.intent.client_order_id
+                  for _, order in self.store.active_orders(account_id)}
+        candidates = []
+        for key in active | set(changed):
+            row = db.execute('SELECT p.rowid,o.plan FROM portfolio_orders o JOIN portfolio_plans p ON p.id=o.plan '
+                             'WHERE o.id=? AND p.account=?', (key, account_id)).fetchone()
+            if row is not None:
+                candidates.append((row[0], key, row[1]))
+        candidates.sort()
+        return ((plan, key) for _, key, plan in candidates), (account_id, checkpoint)
+
+    def commit_recovery(self, checkpoint):
+        """Commit inspected ingestion progress with the portfolio's economic writes."""
+        account_id, frontier = checkpoint
+        self.store.db.execute('INSERT INTO portfolio_alpaca_recovery VALUES (?,?) '
+            'ON CONFLICT(account) DO UPDATE SET payload=excluded.payload', (account_id, dumps(frontier)))
 
     def query_order(self, client_order_id, *, read_order=None):
         try:
@@ -164,7 +195,6 @@ class AlpacaPortfolioRunner:
         return self.executor.reconcile(account_id, observe=self.bridge.observe_recovery)
 
     def run_once(self, identity, *, quotes, rules, not_before=None):
-        self.adapter.recover()
         facts = self.adapter.read_account_details()
         request = self.store.plan(identity)['request']
         if facts.account_id != request['account']:
@@ -176,7 +206,7 @@ class AlpacaPortfolioRunner:
                                       now=self.clock(), not_before=not_before,
                                       refresh_quotes=refresh)
 
-    def report(self, identity, *, adjustments=()):
-        self.adapter.recover()
+    def report(self, identity, *, adjustments=(), full_history=False):
         facts = self.adapter.read_account_details()
-        return self.executor.report(identity, official_equity=facts.equity, adjustments=adjustments)
+        return self.executor.report(identity, official_equity=facts.equity, adjustments=adjustments,
+                                    compact=not full_history)

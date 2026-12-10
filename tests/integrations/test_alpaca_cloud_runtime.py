@@ -552,3 +552,23 @@ def test_failed_recovery_revokes_old_health(tmp_path):
     assert not result['execution']['enabled']
     runtime.adapter.store.db.close()
     runtime.store.db.close()
+
+
+@pytest.mark.parametrize('observed,start,end', [
+    ('2026-03-08T12:00:00+00:00', '2026-03-08T05:00:00+00:00', '2026-03-09T04:00:00+00:00'),
+    ('2026-11-01T12:00:00+00:00', '2026-11-01T04:00:00+00:00', '2026-11-02T05:00:00+00:00'),
+    ('2026-11-02T02:00:00+00:00', '2026-11-01T04:00:00+00:00', '2026-11-02T05:00:00+00:00'),
+])
+def test_daily_fills_queries_halfopen_new_york_day(observed, start, end):
+    from factorlab.integrations.alpaca.cloud_runtime import daily_fills
+
+    class Store:
+        def activities(self, *, start, end):
+            assert start == datetime.fromisoformat(expected_start)
+            assert end == datetime.fromisoformat(expected_end)
+            assert start.tzinfo is timezone.utc
+            assert end.tzinfo is timezone.utc
+            return ['indexed-day-result']
+
+    expected_start, expected_end = start, end
+    assert daily_fills(Store(), datetime.fromisoformat(observed)) == ['indexed-day-result']

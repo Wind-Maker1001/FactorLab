@@ -177,7 +177,7 @@ def run_acceptance(*, state_dir, phase, credentials_file=None, runtime_config=No
                 # the stream has reconciled its disconnect boundary.
                 if not update():
                     raise RuntimeError('REST recovery left original phase pending; resume the same phase and state directory')
-        report = runner.report(identity)
+        report = runner.report(identity, full_history=True)
         final = adapter.read_account()
         baseline = decode(json.loads(store.event_payload(baseline_key)))
         net_cash = campaign_cash_delta(store, campaign, report.fills)
