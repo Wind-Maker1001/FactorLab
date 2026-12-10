@@ -2,11 +2,10 @@
 
 **NO LIVE MONEY / PIT_UNVERIFIED / HFQ_UNVERIFIED / FORMAL_ADMISSION_BLOCKED**
 
-分块计算和容量脚本需要独立可选依赖：`python -m pip install -r requirements/scalable-compute.txt`。
+先按[安装选择](../../README.md#安装与快速开始)准备 `research` 数值环境；分块计算和容量脚本另需 `python -m pip install -r requirements/scalable-compute.txt`。该资源监测依赖文件只提供 psutil，不替代 NumPy/Pandas 研究依赖。
 核心包导入、分区读取及校验不要求 psutil；缺少它时拒绝启动计算或资源守卫，并提示安装命令。
 
-原 `snapshot.compute()`、`DatasetBuilder.build()` 的 250,000 行限制和 DiscoveryConfig
-默认 40 / 最大 50 候选预算保持不变。新增可选入口：
+V2 dense panel 的 `snapshot.compute()` 及使用 V2 snapshot 的 `DatasetBuilder.build()` 保留 250,000 行限制；不将其泛化为所有 legacy build 路径的统一限制。DiscoveryConfig 默认 40 / 最大 50 候选预算保持不变。分块可选入口：
 
 ```python
 from factorlab.dataset.partitioned import ChunkedConfig, PartitionedDataset

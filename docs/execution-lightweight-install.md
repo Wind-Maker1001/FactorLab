@@ -2,6 +2,8 @@
 
 本说明面向生产及预发低资源 Linux 主机（Azure Standard B2ats v2 `x86_64` 与 Standard B2pts v2 `aarch64`，2 vCPU / 1 GiB RAM / 64 GiB 系统盘，Ubuntu 24.04 LTS），不适用于离线研究、回测、机器学习训练或大规模蒙特卡洛计算。
 
+设计条件为 Azure Standard B2ats v2、2 vCPU、1 GiB RAM，Binance、Alpaca 与公共管理组件长期并行，最短策略周期为一分钟。这些约束必须参与架构设计，不是功能完成后才检查的指标。实际 Azure 部署容量尚未认证；本地受限实验、单策略测量和子进程并发上限不证明整机持续运行、冷启动、重建、重启恢复或一分钟调度的容量余量。历史稳态与恢复成本见 [AUDIT-03 最终报告](validation/audit-03-final/REPORT.md#equity_margin-现金读取)。
+
 每台执行主机须分别长期保持至少 **20 GB（20,000,000,000 B）实际可用磁盘空间**，以本机文件系统可用空间为准，不以对端灾备主机的余量抵扣。该值是持续运行容量目标，不是新增审批门禁或交易停止条件。容量不足时优先回收已确认没有消费者和恢复职责的文件、错峰安排维护，不因此中断交易或删除必要状态。
 
 备份容量预算必须覆盖新快照、隔离恢复演练副本、同机并发维护、临时文件及运行余量；尚未删除的文件和校验完成后才会裁剪的旧备份不能提前计入可用空间。备份和恢复演练结束后保留必要回执，及时回收临时恢复副本，并沿现有保留规则裁剪正式备份。必要策略状态、账户账本、订单记录、恢复水位、精确源码与依赖身份须始终具备有效恢复来源。长期容量验收使用真实开市增长样本和完整备份周期，不以一次清理或短时休市样本替代。
@@ -87,10 +89,10 @@ sudo -u factorlab-demo /new/release/venv/bin/python -I -m factorlab.strategies.r
 
 ## 4. 运行期并发与资源边界参数
 
-为严格保持逐请求 OS 进程隔离（防止模块全局变量、类级可变状态、包内子模块及解释器全局上下文跨请求泄漏），所有策略调用均使用**轻量化 one-shot 隔离子进程**，并通过宿主进程与整机双层有界并发控制限制峰值内存与 CPU：
+为严格保持逐请求 OS 进程隔离（防止模块全局变量、类级可变状态、包内子模块及解释器全局上下文跨请求泄漏），所有策略调用均使用**轻量化 one-shot 隔离子进程**，默认启用宿主进程内有界并发；整机跨进程共享槽位仅在显式配置下启用。并发限制不等同整机内存/CPU 配额：
 
 - **`FACTORLAB_STRATEGY_WORKER_POOL_MAX`**（默认 **`1`**，下限 `1`）：单个宿主进程（如 `factorlab-demo-execute` 或 `factorlab-alpaca-paper`）内同时存活的策略 Worker 子进程上限。
-  - 默认 `1` 时，同机运行的 Binance Execute 与 Alpaca Runtime 各自至多拉起 1 个子进程，整台 2 vCPU / 1 GiB VM 峰值合计天然不超过 **2 个并发策略子进程**，且无需放宽两个 systemd 服务账户（`factorlab-demo` / `factorlab-alpaca`）之间的 `ProtectSystem=strict` 与 `PrivateTmp=true` 隔离边界。
+  - 当仅有一个 Binance 宿主和一个 Alpaca 宿主，且两者 `POOL_MAX=1` 时，这两个宿主合计至多同时运行两个策略 Worker。此限制不覆盖额外宿主，不限制整机总内存，也不证明一分钟调度达标；无需放宽两个服务账户间的 `ProtectSystem=strict` 与 `PrivateTmp=true` 隔离边界。
   - 空载时策略 Worker 常驻内存为 **0 MiB**；容量仅在旧子进程确认退出（`proc.poll() is not None`）后释放。
 - **`FACTORLAB_STRATEGY_WORKER_VM_MAX`** 与 **`FACTORLAB_STRATEGY_WORKER_LOCK_DIR`**（可选整机跨进程上限）：
   - 当需要在多宿主进程间动态共享槽位（例如允许单个市场在另一市场空闲时突发至 `POOL_MAX=2`，同时严格保证整台 VM 总并发 Worker 不超过 `VM_MAX=2`）时，可为同机服务配置共享的 `FACTORLAB_STRATEGY_WORKER_LOCK_DIR` 与 `FACTORLAB_STRATEGY_WORKER_VM_MAX=2`（基于内核 `fcntl.flock` / `msvcrt.locking` 槽位锁，进程异常崩溃由内核自动回收，无需独立常驻调度服务）。

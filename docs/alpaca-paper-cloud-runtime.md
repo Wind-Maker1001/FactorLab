@@ -6,6 +6,11 @@ The initial deployment is `OBSERVE`: its HTTP transport refuses non-GET requests
 
 ## Installation
 
+Shared-host installation and the 2 vCPU / 1 GiB, dual-market, one-minute design
+conditions are defined in the [execution guide](execution-lightweight-install.md).
+Actual Azure capacity remains uncertified; the targeted measurements and
+extended-session evidence below have their own scope.
+
 Build and deploy a committed version with `tools/deploy_alpaca_paper_runtime.py --repo <checkout> --commit <full-sha> --host <host> --key <private-key-path>`. `--credential-file <Windows-DPAPI-file>` optionally decrypts the existing private credential in memory and transfers its JSON representation through SSH stdin, never argv or a local plaintext file. The destination must not already exist. systemd LoadCredential supplies the root-owned 0600 secret to the service. No credentials belong in Git, shell history, environment files, reports or PRs.
 
 The installer is extracted from the selected Git archive, never taken from an uncommitted working tree. It creates an isolated venv using the minimal cross-architecture (`x86_64` / `aarch64`) `requirements/alpaca-paper-linux-py313.lock.txt` (excluding research ML/plotting/CUDA/NCCL packages), validates dependencies with `pip check`, and saves installed dependency versions. By default, `--python auto` resolves `/opt/factorlab/python/cpython-3.13-linux-$(uname -m)-gnu/bin/python3` natively on both x86_64 and ARM64 hosts. Releases are root-owned and not service-writable. It enables boot startup but starts only when the dedicated credential exists. A release contains code, never account state. Configure persistent host journald retention for health events.
@@ -32,7 +37,7 @@ Default schedules use official regular sessions. Intraday intervals start at ses
 
 Explicit [phase policies](strategy-management-v2.md#opt-in-alpaca-trading-phases) opt an instance into extended scheduling. The existing market worker changes its subscriptions and feed from active instance demand and releases the stream when demand is empty; no separate night owner is created. Live and historical phase sources are declared separately. Conflicting active source demands reject the affected extended instance rather than replacing a legacy instance's feed. Overnight indicative quotes remain observations, not executable bid/ask evidence.
 
-[Paper capability observations](validation/exh-02/paper-capabilities.json) distinguish actual endpoint authorization from fresh data and order admission. The observed account permits overnight latest endpoints, rejects recent SIP and BOATS requests, and supplies overnight asset eligibility in `attributes`. TODO: complete actual extended-session order, restart and account-reconciliation evidence using an isolated authorized test allocation. TODO: measure demand-driven connections and minute execution alongside Binance within the two-CPU/1-GiB envelope; existing RTH resource evidence is not night-session capacity evidence.
+[Paper capability observations](https://github.com/Wind-Maker1001/FactorLab/blob/8ee0869ef9b83ae8649ac4f532f1e6f70e628411/docs/validation/exh-02/paper-capabilities.json) distinguish actual endpoint authorization from fresh data and order admission. The observed account permits overnight latest endpoints, rejects recent SIP and BOATS requests, and supplies overnight asset eligibility in `attributes`. TODO: complete actual extended-session order, restart and account-reconciliation evidence using an isolated authorized test allocation. TODO: measure demand-driven connections and minute execution alongside Binance within the two-CPU/1-GiB envelope; existing RTH resource evidence is not night-session capacity evidence.
 
 Account corporate receipts are retained once and economically posted to proven owners together. Cash allocations preserve the exact official total. A receipt whose entitlement crosses unresolved execution chronology blocks that security rather than assigning proceeds from post-action positions.
 

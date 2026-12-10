@@ -50,8 +50,9 @@ bitwise equivalence, and GPU LightGBM does not inherit CPU determinism guarantee
 
 ## Test entry points
 
-CPU-only CI discovers the software-contract tests normally. Native hardware
-acceptance is an explicit entry point, outside `test_*.py` discovery:
+Local default test discovery includes the CPU-only software-contract tests.
+Automatic CI is retired. Native hardware acceptance is an explicit entry point,
+outside `test_*.py` discovery:
 
 ```sh
 python -m pytest tests/gpu_tree_model_acceptance.py -q
@@ -61,9 +62,12 @@ This entry requires working XGBoost CUDA and LightGBM GPU training runtimes;
 missing hardware fails rather than skips. It exercises training, prediction
 policy, save/load and CPU-only inference, not the performance benchmark.
 
-## Runtime evidence
+## Historical runtime evidence
 
-On Windows with Python 3.13, XGBoost 2.1.4 and LightGBM 4.6.0:
+The following observations and comparison belong to the historical benchmark,
+not the recommended installation environment or current GPU capacity acceptance.
+Use the [installation choices](../../README.md#安装与快速开始) for current dependencies.
+The original measurement used Windows with Python 3.13, XGBoost 2.1.4 and LightGBM 4.6.0:
 
 - XGBoost completed native CUDA training on an RTX 2070; the trained booster
   reported `generic_param.device=cuda:0` and completed `DMatrix` prediction.

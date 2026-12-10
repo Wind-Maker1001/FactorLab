@@ -1,6 +1,8 @@
 # Linux Demo cloud runtime — NO LIVE MONEY
 
-This deployment covers two mutually exclusive systemd units over the same private persistent state root (`/var/lib/factorlab-demo`):
+This page covers GET-only installation and Execute operations. GET-only defaults to `/var/lib/factorlab-demo`; the current health/monitor, report and backup units default to `/var/lib/factorlab-demo/execute-state`. Before enabling timers, point the worker and all consumers at the actual surviving ledger. Never initialize a new root to resolve a path mismatch. The health timer runs `demo_cloud_runtime monitor`; manual read-only checks use `demo_cloud_runtime health`.
+
+The two worker units are mutually exclusive. Installation and [resource design conditions](execution-lightweight-install.md) do not grant new trading authorization:
 
 - `factorlab-demo.service`: GET-only account recovery and market observation (`demo_cloud_runtime run`). It cannot create or cancel exchange orders. Offline mode does not construct a network client.
 - `factorlab-demo-execute.service`: Existing Binance Demo Grid Execute worker (`factorlab-demo grid-supervisor start --execute`), retaining the existing `DemoRuntime`, `DemoSupervisor`, `TradingController`, `DemoExecutionGateway`, `DemoGridBridge`, persistent budgets, account binding, UNKNOWN protection, 5-second account/market freshness bounds, and continuous Campaign window rotation.
@@ -46,7 +48,7 @@ Rotate the externally provisioned Secret atomically, preserving binding and all 
 
 ## Service management
 
-Install the units from `deploy/systemd/`, then:
+For a GET-only installation, install the units from `deploy/systemd/` and first override the health/monitor state root to match the GET-only worker. For Execute, use the Execute wiring and ownership-transfer procedures below instead. Then:
 
 ```sh
 sudo systemctl daemon-reload
@@ -132,7 +134,7 @@ sudo systemctl disable --now factorlab-demo.service
 sudo systemctl enable --now factorlab-demo-execute.service factorlab-demo-health.timer
 ```
 
-The existing `factorlab-demo-health.service` and `factorlab-demo-health.timer` reuse `/var/lib/factorlab-demo/cloud-health.json` for `OFFLINE`, `GET_ONLY`, and `EXECUTE` modes. `demo_cloud_runtime health` reports real systemd unit state (`systemctl show`), mode, last valid account reconciliation and market timestamps, Grid state, positions/wallet/NAV (suppressed when account recovery is not fresh), GET/POST/DELETE counts, remaining campaign and global budgets, desired `STOPPED`/`HALTED`/`PAUSED`/`RUNNING` state, recent orders and UNKNOWN orders, and automatic recovery state. `ready` / `execute_healthy` / `demo_execution_ready` are never inferred from systemd `active` alone.
+The health service reads `cloud-health.json` under its configured state root for `OFFLINE`, `GET_ONLY`, and `EXECUTE` modes. Its current default is `/var/lib/factorlab-demo/execute-state`, not the GET-only parent root. `demo_cloud_runtime health` reports real systemd unit state (`systemctl show`), mode, last valid account reconciliation and market timestamps, Grid state, positions/wallet/NAV (suppressed when account recovery is not fresh), GET/POST/DELETE counts, remaining campaign and global budgets, desired `STOPPED`/`HALTED`/`PAUSED`/`RUNNING` state, recent orders and UNKNOWN orders, and automatic recovery state. `ready` / `execute_healthy` / `demo_execution_ready` are never inferred from systemd `active` alone.
 
 ## Transfer an existing Windows Execute owner to Linux
 
@@ -172,6 +174,8 @@ For GET-only deployments, use the GET-only unit and health timer for 24 hours, 7
 For each window require: zero POST and DELETE; no binding/cursor/budget reset; zero unexpected readiness during failed reconciliation or UNKNOWN; intentional STOP remains effective; disk free stays above reserve; backup restores validate and remain quarantined; every crash/restart is accounted for. Track maximum market and reconciliation age (alert at 90 seconds), request error rate (alert for sustained nonzero rates across five minutes), UNKNOWN immediately, restart bursts immediately, and any integrity/low-space/credential failure immediately. Document network outages separately from process crashes and retain recovery latency. Progress from 24h to 72h to 7d only after investigating each unexpected incident. Passing a startup smoke test is not passing these windows.
 
 ## C02 preflight and account handover
+
+This and the following C02 observation section record the historical GET-only acceptance procedure, not current deployment status. Backup/restore below remains quarantine-preserving disaster recovery and cannot transfer Execute ownership. Planned Execute transfer uses [handoff-export/import](#transfer-an-existing-windows-execute-owner-to-linux); snapshot recovery uses the [disaster recovery runbook](binance-demo-disaster-recovery.md).
 
 Before provisioning or transferring anything, retain a private inventory with the approved host identifier, Linux release/kernel, systemd version, Python 3.13/3.14 version, reviewed commit and installed package version, service user, mount source/type, free bytes/inodes, log capacity, operation owner and maintenance window. Useful read-only commands on the proposed host:
 
@@ -214,7 +218,7 @@ For each incident record UTC onset/detection/recovery, last successful reconcili
 
 24h requires the first complete real cloud GET-only window, accounted-for interruptions/restarts, reconciliation/quote continuity, recovery latency, intact SQLite/cursors and zero writes. Schedule controlled fault experiments separately and label their intervals. Begin 72h only after reviewing 24h incidents; additionally compare state/log growth, backlog catch-up, intermittent outages and repeated reconciliation cost. Begin 7d only after 72h acceptance; review retention, disk trends, account drift and multiple restart recovery. At each completed window perform the offline coherent backup and quarantine-preserving restore validation in a declared maintenance window. A missing interval, unknown request loss or unexplained state drift must be resolved before acceptance; never fill it with offline CI evidence.
 
-Cloud acceptance is separate from offline Linux and systemd evidence. Without an existing authorized host and Demo credential, report `CLOUD_NOT_DEPLOYED`. `CLOUD_DEMO_EXECUTION_READY` remains false until the M19 execution loop and a later cloud execution integration are accepted.
+In the historical C02/M19 acceptance, `CLOUD_NOT_DEPLOYED` and `CLOUD_DEMO_EXECUTION_READY=false` described that stage's evidence boundary. They do not describe every later deployment. Current deployment status requires the actual release, effective unit configuration and retained operational evidence; offline Linux/systemd tests do not certify cloud acceptance.
 
 ## Operations monitoring, bounded logging, alerting, and daily reports (P8-C06)
 
@@ -233,7 +237,7 @@ sudo systemctl restart systemd-journald
 journalctl --disk-usage
 ```
 
-This enforces `Storage=persistent`, `Compress=yes`, `SystemMaxUse=512M`, `SystemKeepFree=4G`, `SystemMaxFileSize=32M`, `RuntimeMaxUse=32M` (protecting a 1 GiB VM), and `MaxRetentionSec=14day`. Note that `SystemMaxUse=512M` and `SystemKeepFree=4G` take precedence over `MaxRetentionSec=14day`: `14day` is a maximum age cap, not a guarantee of 14-day journal retention when high-frequency Execute logs fill the 512 MiB quota earlier. Long-window (`24h`/`72h`/`7d`) availability and metric summaries therefore rely on the dedicated bounded `samples.jsonl` (`48 MiB` cap, 8-day retention).
+This enforces `Storage=persistent`, `Compress=yes`, `SystemMaxUse=512M`, `SystemKeepFree=4G`, `SystemMaxFileSize=32M`, `RuntimeMaxUse=32M` (protecting a 1 GiB VM), and `MaxRetentionSec=14day`. Note that `SystemMaxUse=512M` and `SystemKeepFree=4G` take precedence over `MaxRetentionSec=14day`: `14day` is a maximum age cap, not a guarantee of 14-day journal retention when high-frequency Execute logs fill the 512 MiB quota earlier. Long-window analysis uses bounded `samples.jsonl`, but its 48 MiB byte cap and eight-day maximum age both apply; neither guarantees eight complete days. Historical measured growth covered about 5.64 days before compression headroom, and actual coverage varies with payload. For 24h/72h/7d acceptance, inspect actual UTC coverage, missing intervals and separately retained evidence rather than inferring a completed window from configuration.
 
 ### Automated health sampling, alerting, and daily reports
 

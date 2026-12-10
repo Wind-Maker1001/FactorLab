@@ -1,7 +1,6 @@
 # P2-05 Factor Registry V2
 
-基线：`967f9201ce349676b9ad3f2719c162176ffab9fd`。可选入口为
-`factorlab.factors.registry_v2`，不迁移 DatasetBuilder、研究入口、四个模型或模型工厂。
+入口为 `factorlab.factors.registry_v2`。P2-05 的历史基线为 `967f9201ce349676b9ad3f2719c162176ffab9fd`；当时未迁移 DatasetBuilder、研究入口和模型，并非当前禁止接入。当前组合使用见[研究流水线](../research-pipeline.md)与[分块数据集接口](scalable_factor_computation.md)。
 
 **NO LIVE MONEY / PIT_UNVERIFIED / HFQ_UNVERIFIED / FORMAL_ADMISSION_BLOCKED**
 

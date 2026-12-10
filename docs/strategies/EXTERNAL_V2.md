@@ -60,7 +60,7 @@ OHLCV、调整口径和基准身份由数据生产者负责。更换来源、复
 
 Research Runner 的 `strategy_package_replay` 通过固定 `package_id` 连接现有日线账户，不需要登记新的策略名称或新增专用 runner。操作方用 `FACTORLAB_RESEARCH_STRATEGY_ROOT` 指定已接受的本地发布目录；提交文件只包含行情、身份、费用、日历和研究定义，不能自行授权 Python。构造参数沿用包 `configuration`，修改参数后使用新包身份。
 
-[研究合同与金融能力边界](../validation/p22-01/CONTRACT.md)；[外部策略示例](../../examples/strategy_package_research/README.md)。不支持的订单或资金费合同明确拒绝，不会转成近似信号。旧 `strategy_replay` 和 Custom Strategy 的复现合同保持不变。
+[研究合同与金融能力边界](https://github.com/Wind-Maker1001/FactorLab/blob/5c14609d6023033626ac9a1eb2abdcbf75aea579/docs/validation/p22-01/CONTRACT.md)；[外部策略示例](../../examples/strategy_package_research/README.md)。不支持的订单或资金费合同明确拒绝，不会转成近似信号。旧 `strategy_replay` 和 Custom Strategy 的复现合同保持不变。
 
 ## 本地运行和验证入口
 

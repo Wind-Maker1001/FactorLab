@@ -41,6 +41,8 @@ Runner 输入在各 job 的 submission 目录以硬链接准备，manifest 和�
 
 ## V179/V182
 
+以下为仍与公共 `ridge` provider 绑定的具体项目操作说明，暂留以服务现有消费者，不表示已完成模型策略解耦。证券、基准、历史数据追加、参数及项目发布运维归 Research；公共注册、恢复和生命周期合同保留 FactorLab。待迁移范围见[仓库边界](repository-boundary.md#完整模型策略解耦待办)。
+
 已注册 provider 为 `ridge`。配置顶层：`provider`、`resources={cpu,memory_mb,workers}`、`configuration`。训练在研究端，不能在小型 Azure 交易实例上配置此 provider 执行训练。
 
 configuration 绑定：`id`、`start`、commit-pinned wheel 的 `commit`、`snapshot_root`、`baseline_artifact_path`、本地 `releases`、`consumers` 和 `owner`。消费者各提供 `strategy=v179|v182`、现有 `instance_id/account_id/capital`；`expected_active` 可省略，由远程 owner 首次准备时捕获并持久化。显式历史补跑可配置 per-period `baselines`，不能复用当前数据冒充历史。

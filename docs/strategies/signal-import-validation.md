@@ -177,7 +177,7 @@ not an allocation for production services or an Azure latency prediction.
 
 ### Existing service baseline
 
-The existing [P11-04 production observations](../validation/p11-04/REPORT.md)
+The existing [P11-04 production observations](https://github.com/Wind-Maker1001/FactorLab/blob/0e10f13a98041b7838d89bd208f95cd20cf72fca/docs/validation/p11-04/REPORT.md)
 recorded 908,368 KiB physical RAM, 484,616 KiB available and 460,932 KiB swap occupied
 on 2026-11-29. Concurrent service `MemoryCurrent` values were 36,999,168 bytes
 (Alpaca), 68,763,648 (Binance) and 21,004,288 (public observer). Their independently

@@ -225,7 +225,7 @@ Restoration had no observed resident increase; settlement increased USS by 172,0
 bytes. These boundary differences are not per-object allocation attribution. The
 shared input/dependency baseline dominates the four-account bookkeeping footprint.
 
-The recorded [shared-VM baseline](../validation/p16-03/REPORT.md#pre-acquisition-resource-baseline)
+The recorded [shared-VM baseline](https://github.com/Wind-Maker1001/FactorLab/blob/0e10f13a98041b7838d89bd208f95cd20cf72fca/docs/validation/p16-03/REPORT.md#pre-acquisition-resource-baseline)
 from 2026-12-01 measured 930,168,832 bytes physical RAM, 494,538,752 bytes
 available and 329,895,936 bytes swap in use. Alpaca, Binance execution and the
 TradFi observer reported current memory of 71,241,728, 93,454,336 and 27,680,768
@@ -233,7 +233,7 @@ bytes respectively. Their lifetime peaks were not simultaneous. This historical
 available-memory observation is context for a smaller execution budget, not a
 reservation or a current production baseline.
 
-The later [production investigation](../validation/p16-04/REPORT.md#warmup-performance-investigation)
+The later [production investigation](https://github.com/Wind-Maker1001/FactorLab/blob/0e10f13a98041b7838d89bd208f95cd20cf72fca/docs/validation/p16-04/REPORT.md#warmup-performance-investigation)
 recorded approximately 512 MiB available and 454 MiB swap occupied after removing
 a diagnostic that retained all decoded checkpoints. Four subsequent samples showed
 1–2% I/O wait and 94–96% idle CPU. The earlier 170 MiB available / approximately
@@ -270,7 +270,7 @@ accounts compounded independently; delivered ledgers were comparison evidence on
 | 2023-01-03–2025-12-31 | 752 | Equal | 558,352.71 | 86.1176 | 23.1424 | −19.3422 | 1.1896 |
 | 2023-01-03–2025-12-31 | 752 | Dynamic | 534,719.39 | 78.2398 | 21.3705 | −16.9562 | 1.2254 |
 
-The [compact evidence receipt](../validation/p17-04/evidence.json) retains exact
+The [compact evidence receipt](https://github.com/Wind-Maker1001/FactorLab/blob/0e10f13a98041b7838d89bd208f95cd20cf72fca/docs/validation/p17-04/evidence.json) retains exact
 summary values, tolerances, maxima, environment and performance provenance.
 Financial reproduction is accepted for **A, adjusted-share research accounting**.
 Agreement of financial calculations is not evidence of investment effectiveness.
@@ -337,7 +337,7 @@ also need suitable evidence. A does not substitute for B. No payment dates or
 corporate actions were fabricated and no adjusted-price proxy B accounts were run.
 B's missing data does not block the independent A delivery.
 
-[P17-05](../validation/p17-05/REPORT.md) retains full B as DATA_LIMITED and
+[P17-05](https://github.com/Wind-Maker1001/FactorLab/blob/9b209bb2fc5deeacca1574f5f46486314efc1463/docs/validation/p17-05/REPORT.md) retains full B as DATA_LIMITED and
 separates source-backed retrospective split-unit checks from dividend lifecycle
 admission. Current Alpaca deployment identities are V69/V179/V182 and the lifecycle
 package, not the P17 four-sleeve portfolio. Controlled public composition/risk and
@@ -501,7 +501,7 @@ basis values stored as JSON strings are compared numerically at USD 1e-5 rather
 than as discrete text; actual discrete state and order fields remain exact.
 Private `p17-06/six-financial-comparisons.json` indexes the detailed receipts.
 
-P17-06's [performance report](../validation/p17-06/REPORT.md) records the matched
+P17-06's [performance report](https://github.com/Wind-Maker1001/FactorLab/blob/9b209bb2fc5deeacca1574f5f46486314efc1463/docs/validation/p17-06/REPORT.md) records the matched
 campaigns, three paired short repeats, twelve continuous financial comparisons,
 decision-level future perturbation, daily security-PnL reconciliation and 95
 passing regressions. A separate short three-process Windows Job experiment measured

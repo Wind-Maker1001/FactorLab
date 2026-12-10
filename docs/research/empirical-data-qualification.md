@@ -2,6 +2,26 @@
 
 Historical reproducibility, input qualification, executable account performance and independent confirmation answer different questions. A reproducible positive backtest is not financial admission. The restrictions below describe the original studies, not permanent restrictions on future research.
 
+## Current qualification rules
+
+- Bind authorized input provenance, versions and availability at each decision;
+  RAW, ADJUSTMENT, STATUS, PIT, SOURCE_BINDING and FORMAL remain separate claims.
+- Preserve unsuccessful estimations, unavailable returns, unresolved causes and
+  original multiplicity families. Missing economic evidence is not zero.
+- Current acquisition/discovery contracts are documented in [asset discovery](../data/ASSET_DISCOVERY.md)
+  and [data governance](../data/DATA_GOVERNANCE.md); software execution does not
+  certify input availability, capacity, performance or formal admission.
+
+## Historical research index and reproduction identity
+
+The study sections below retain historical scope and negative results. Every
+study-specific command is a reproduction identity for its recorded original
+checkout and authorized inputs, **not an installation-time promise that the
+current public package includes that tool**. Use the original source commit or
+Research's documented migrated path; do not substitute a new implementation for
+a frozen receipt. Specific definitions, parameters and experimental reports belong
+to the [Research migration scope](repository-boundary.md#完整模型策略解耦待办).
+
 ## Earlier signal-to-execution and technical-strategy evidence
 
 P3-R14/R15 are `SYNTHETIC / SOFTWARE_ONLY`, not real-market financial evidence. Minimum-variance allocation did not consume model scores, so different RankICs producing the same NAV (0.986201635; equal-weight 0.989443554) was expected. On the synthetic P3-09 score experiment, all four portfolios lagged the +11.0237% market benchmark; prediction coverage 65/110 calendar slots (59.09%) made RankIC inference insufficient. P3-12's four original models had no Holm-adjusted positive excess over equal weight; a passing Random29 control and high shuffled-Ridge RankIC showed the sample could not separate all negative controls. A smaller retrospective test family must not replace the original family to claim robust alpha. In R15's disclosed synthetic liquidity grid, 100,000 yuan at 2% participation filled 11.19% of requested shares and returned .3639%, versus 1.5435% unconstrained; at one million yuan, fill rate was .8690% and return .03738%. These demonstrate execution transmission, not real capacity.
@@ -83,7 +103,7 @@ These are `SCENARIO_CONDITIONAL_NOT_CERTIFIED`, not historical fair-value or exe
 
 The 2026-11-30 recovery investigation located the P11-05 executed freeze contract at snapshot `433cd82`, but did not recover its original normalized inputs or raw request archive from the inspected local roots and historical archive inventories. The current preparation configuration is not the executed input identity. The D-drive archive alias and `T:/FactorLab-archives` refer to the same storage, not independent backups.
 
-New public Binance USD-M observations are available through an external versioned research store. The initial two-asset slice covers 2025-01-01 through 2025-02-02 exclusive; the subsequent 30-symbol collection requests 2022-11-01 through 2026-11-01 exclusive. Its 918 attempts comprise 917 HTTP 200 responses and one FTM kline transport failure; partial FTM observations and shorter listing/exit histories remain explicit, not synthesized into complete coverage. The [asset inventory](../data/DATA_ASSET_INVENTORY.md) identifies exact versions and the [workflow](../RESEARCH_WORKFLOW.md#real-hourly-data-and-shared-market-features) gives incremental and shared-factor entry points.
+New public Binance USD-M observations are available through an external versioned research store. The initial two-asset slice covers 2025-01-01 through 2025-02-02 exclusive; the subsequent 30-symbol collection requests 2022-11-01 through 2026-11-01 exclusive. Its 918 attempts comprise 917 HTTP 200 responses and one FTM kline transport failure; partial FTM observations and shorter listing/exit histories remain explicit, not synthesized into complete coverage. The [asset inventory](https://github.com/Wind-Maker1001/FactorLab/blob/32ec677f6ae02249ab8a3a2ae6121451b9a33d6b/docs/data/DATA_ASSET_INVENTORY.md) identifies exact versions and the [workflow](../RESEARCH_WORKFLOW.md#real-hourly-data-and-shared-market-features) gives incremental and shared-factor entry points.
 
 These are newly acquired dataset identities, not byte-identical P11 restoration or new independent OOS. Acquisition time, close time and observed funding settlement time retain separate meanings. Present exchange status/rules do not certify historical listing, delisting, execution rules or PIT availability. Cache equality preserves an input-dependent calculation; it does not upgrade the financial qualification of that input. Future labels, fitted training directions and account-state decisions remain outside the shared market-feature cache.
 

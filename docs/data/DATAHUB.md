@@ -134,5 +134,5 @@ funding from `DataVersionStore`. Venue-prefixed storage symbols isolate contract
 identities; each instrument retains its source envelope. Explicit current
 contract specifications are not historical rule vintages. Funding timestamps
 mean actual settlements; inferred regular schedules and estimated base volume
-are not substituted for observations. See [P21-01](../validation/p21-01/REPORT.md)
+are not substituted for observations. See [P21-01](https://github.com/Wind-Maker1001/FactorLab/blob/e5358f28896d6d108b7c1cafcb754671bedbc1b3/docs/validation/p21-01/REPORT.md)
 for actual source coverage and qualification.
