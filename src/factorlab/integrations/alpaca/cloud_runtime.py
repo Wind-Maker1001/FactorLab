@@ -28,6 +28,12 @@ def now():
     return datetime.now(timezone.utc)
 
 
+def daily_fills(store, at):
+    start = at.astimezone(NY).replace(hour=0, minute=0, second=0, microsecond=0)
+    end = start + timedelta(days=1)
+    return store.activities(start=start.astimezone(timezone.utc), end=end.astimezone(timezone.utc))
+
+
 def atomic_json(path, value):
     temporary = path.with_suffix('.tmp')
     with temporary.open('w', encoding='utf-8') as output:
@@ -470,9 +476,7 @@ class Supervisor:
                       'target_weights': None, 'actual_weights': {},
                       'strategy_state': self.execution.state['state'] if self.execution else 'NOT_ENABLED',
                       'execution_state': self.execution.execution['state'] if self.execution else 'WAITING_E03_HANDOVER',
-                      'fills': [row for row in self.adapter.store.activities() if
-                          datetime.fromisoformat(row['transaction_time'].replace('Z', '+00:00')).astimezone(NY).date()
-                          == at.astimezone(NY).date()],
+                      'fills': daily_fills(self.adapter.store, at),
                       'schedule': window}
             baseline = self.store.get('equity_baseline')
             if baseline is None:

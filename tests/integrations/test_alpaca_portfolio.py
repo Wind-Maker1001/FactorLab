@@ -247,3 +247,37 @@ def test_market_data_binding_keeps_invalid_symbol_isolated():
     assert result.reason == 'invalid_spread' and result.source == 'alpaca:iex'
     with pytest.raises(ValueError, match='mapping mismatch'):
         portfolio_quote(quote, instrument_id='us:qqq', symbol='QQQ')
+
+
+def test_runner_report_recovers_once_after_original_order_lookup(tmp_path):
+    adapter = Adapter()
+    store = PortfolioStore(tmp_path / 'portfolio.sqlite')
+    runner = AlpacaPortfolioRunner(adapter, store, order_not_found=Missing, clock=lambda: NOW)
+    identity = create(runner)
+    runner.run_once(identity, **inputs())
+    calls = []
+    recover = adapter.recover
+    adapter.recover = lambda: (calls.append('recover'), recover())[1]
+    try:
+        report = runner.report(identity)
+        assert calls == ['recover']
+        assert report.official_cash == adapter.cash
+        assert report.traded_notional == store.orders(identity)[0]['filled_notional']
+    finally:
+        store.close()
+
+
+def test_runner_run_once_keeps_fresh_executor_account_recovery(tmp_path):
+    adapter = Adapter()
+    store = PortfolioStore(tmp_path / 'portfolio.sqlite')
+    runner = AlpacaPortfolioRunner(adapter, store, order_not_found=Missing, clock=lambda: NOW)
+    identity = create(runner)
+    calls = []
+    recover = adapter.recover
+    adapter.recover = lambda: (calls.append('recover'), recover())[1]
+    try:
+        runner.run_once(identity, quotes={}, rules=inputs()['rules'])
+        assert calls == ['recover']
+        assert adapter.posts == []
+    finally:
+        store.close()

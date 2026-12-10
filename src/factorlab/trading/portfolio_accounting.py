@@ -195,7 +195,9 @@ def build_portfolio_report(
     corporate_actions: Sequence[Mapping] = (),
     quote_currency: str = 'USD',
     fees_in_basis: bool = True,
-) -> PortfolioReport:
+    accounting_state: dict | None = None,
+    reduce_only: bool = False,
+) -> PortfolioReport | None:
     """Report one accounting interval from explicit owned basis and broker facts.
 
     Events are chronological cumulative observations starting from zero for each
@@ -219,7 +221,8 @@ def build_portfolio_report(
     Adjustments are uniquely identified outstanding research amounts absent
     official equity; dividend payment is an asset transfer, not new income.
     """
-    decimal_value(official_equity, "official equity", positive=True)
+    if not reduce_only:
+        decimal_value(official_equity, "official equity", positive=True)
     if initial_capital is not None:
         decimal_value(initial_capital, "initial capital", positive=True)
     orders = {}
@@ -229,14 +232,17 @@ def build_portfolio_report(
         if intent.market != account.market:
             raise ValueError("intent and account markets differ")
         orders[intent.client_order_id] = intent
-    inventory = dict(starting_inventory)
-    realized: dict[str, Decimal] = {}
-    cumulative: dict[str, tuple[Decimal, Decimal]] = {}
-    notionals = {}
+    state = accounting_state if accounting_state is not None else {}
+    inventory = ({symbol: OwnedPosition(*values) for symbol, values in state['inventory'].items()}
+                 if 'inventory' in state else dict(starting_inventory))
+    realized: dict[str, Decimal] = dict(state.get('realized', {}))
+    cumulative: dict[str, tuple[Decimal, Decimal]] = dict(state.get('cumulative', {}))
+    notionals = dict(state.get('notionals', {}))
     seen: dict[str, OrderEvent] = {}
     fills = []
     timeline = corporate_action_timeline(events, corporate_actions)
-    corporate_cash = ZERO
+    corporate_cash = state.get('corporate_cash', ZERO)
+    execution_cash = state.get('execution_cash', ZERO)
     for event in timeline:
         if isinstance(event, Mapping):
             symbol = event['symbol']
@@ -285,6 +291,7 @@ def build_portfolio_report(
         if amount <= ZERO:
             raise ValueError('positive incremental fill notional required')
         notionals[intent.client_order_id] = previous_notional + amount
+        execution_cash += (amount if intent.side == Side.SELL else -amount) - fee
         owned = inventory.get(intent.instrument_id, OwnedPosition(ZERO, ZERO))
         updated, pnl = account_fill(owned, intent.side, quantity, amount, fee,
                                     fees_in_basis=fees_in_basis)
@@ -295,6 +302,15 @@ def build_portfolio_report(
                                    intent.side, quantity, price, fee, reference, slippage, amount))
         cumulative[intent.client_order_id] = (event.cumulative_filled_quantity, event.cumulative_fee)
 
+    notional = state.get('notional', ZERO) + sum((fill.notional for fill in fills), ZERO)
+    fees = state.get('fees', ZERO) + sum((fill.fee for fill in fills), ZERO)
+    slippage = state.get('slippage', ZERO) + sum((fill.slippage_cost for fill in fills), ZERO)
+    if accounting_state is not None:
+        accounting_state.update(inventory={symbol: (owned.quantity, owned.cost_basis) for symbol, owned in inventory.items()},
+                                realized=realized, cumulative=cumulative, notionals=notionals,
+                                corporate_cash=corporate_cash, execution_cash=execution_cash, notional=notional, fees=fees, slippage=slippage)
+    if reduce_only:
+        return None
     actual = {}
     for position in account.positions:
         if position.quote_currency != quote_currency:
@@ -332,14 +348,13 @@ def build_portfolio_report(
     signed_decimal_value(available, "report available cash")
     nav = economic_nav(official_equity, adjustments)
     adjustment = nav - official_equity
-    notional = sum((fill.notional for fill in fills), ZERO)
     return PortfolioReport(
         official_equity, cash, available, cash / official_equity,
         Decimal(1) - sum(target_weights.values(), ZERO), tuple(adjustments), adjustment,
         nav, tuple(rows), tuple(fills),
         sum((row.realized_pnl for row in rows), ZERO),
         sum((row.unrealized_pnl for row in rows), ZERO),
-        sum((fill.fee for fill in fills), ZERO), sum((fill.slippage_cost for fill in fills), ZERO),
+        fees, slippage,
         notional, notional / official_equity,
         (sum(((row.actual_weight - row.target_weight) ** 2 for row in rows), ZERO)
          + (cash / official_equity - (Decimal(1) - sum(target_weights.values(), ZERO))) ** 2).sqrt(),

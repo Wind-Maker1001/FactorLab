@@ -703,13 +703,26 @@ class PortfolioExecutor:
                 return
         event_writer.submit(event, committed_at=datetime.now(timezone.utc).isoformat())
 
-    def projection(self, account, strategy_id):
+    def projection(self, account, strategy_id, *, cash=None):
         """Return a sleeve snapshot; only the aggregate snapshot authorizes execution."""
         holdings = self.store.holdings(account.account_id, strategy_id)
-        cash = self.store.cash(account.account_id, strategy_id, reserve=False)
+        if cash is None:
+            cash = self.store.cash(account.account_id, strategy_id, reserve=False)
+            reserved = cash - self.store.cash(account.account_id, strategy_id)
+        else:
+            fee_row = self.store.db.execute('SELECT fee_rate FROM capital_accounts WHERE account=?',
+                                            (account.account_id,)).fetchone()
+            fee_rate = ZERO if fee_row is None else D(fee_row[0])
+            reserved = ZERO
+            for owner, order in self.store.active_orders(account.account_id):
+                snapshot = order['record'].snapshot
+                intent = snapshot.intent
+                if (owner == strategy_id and intent.side == Side.BUY
+                        and (snapshot.status not in TERMINAL or order['uncertain'])):
+                    reserved += ((intent.quantity - snapshot.cumulative_filled_quantity)
+                                 * order.get('reservation_price', intent.limit_price) * (1 + fee_rate))
         positions = tuple(replace(p, quantity=holdings[p.instrument_id]) for p in account.positions
                           if holdings.get(p.instrument_id, ZERO))
-        reserved = cash - self.store.cash(account.account_id, strategy_id)
         assets = tuple(replace(a, total=cash, reserved=reserved) if a.currency == self.quote_currency else a
                        for a in account.assets)
         return replace(account, positions=positions, assets=assets, open_orders=())
@@ -2369,7 +2382,8 @@ class PortfolioExecutor:
                 return
             self._accept(plan, order, event)
 
-    def report(self, identity, *, official_equity, adjustments=(), readonly=False, account=None, derivatives=False):
+    def report(self, identity, *, official_equity, adjustments=(), readonly=False, account=None, derivatives=False,
+               compact=False):
         """Persist a strategy-lifetime report against current official holdings.
 
         Official mark prices value inventory; execution quotes are not substituted
@@ -2394,37 +2408,56 @@ class PortfolioExecutor:
                     'UNION ALL SELECT symbol,initial_quantity,entry_price FROM portfolio_claim_history '
                     'WHERE account=? AND strategy=?',
                     (request['account'], request['strategy'], request['account'], request['strategy']))}
-            orders = [decode(json.loads(payload)) for (payload,) in self.store.db.execute(
-                'SELECT o.payload FROM portfolio_orders o JOIN portfolio_plans p ON p.id=o.plan '
-                'WHERE p.account=? AND p.strategy=? ORDER BY o.rowid',
-                (request['account'], request['strategy']))]
-            intents = [o['record'].snapshot.intent for o in orders]
-            ids = {intent.client_order_id for intent in intents}
-            events = [decode(json.loads(payload)) for (payload,) in self.store.db.execute(
-                'SELECT payload FROM portfolio_confirmations WHERE account=? ORDER BY rowid',
-                (request['account'],))]
+            if compact and readonly:
+                raise ValueError('incremental report projection requires a writable transaction')
+            orders, intents, events = [], [], []
+            if not compact:
+                orders = [decode(json.loads(payload)) for (payload,) in self.store.db.execute(
+                    'SELECT o.payload FROM portfolio_orders o JOIN portfolio_plans p ON p.id=o.plan '
+                    'WHERE p.account=? AND p.strategy=? ORDER BY o.rowid',
+                    (request['account'], request['strategy']))]
+                intents = [o['record'].snapshot.intent for o in orders]
+                ids = {intent.client_order_id for intent in intents}
+                events = [decode(json.loads(payload)) for (payload,) in self.store.db.execute(
+                    'SELECT payload FROM portfolio_confirmations WHERE account=? ORDER BY rowid',
+                    (request['account'],))]
+                events = [event for event in events if event.client_order_id in ids]
             allocation = self.store.allocation_basis(request['account'], request['strategy'])
             capital = allocation['capital'] if allocation is not None else decode(json.loads(
                 self.store.event_payload('portfolio-initial-capital:' + request['account'])))
+            accounting_state = None
+            if compact:
+                from .portfolio_report_projection import lifecycle_report
+                accounting_state = lifecycle_report(self.store, request=request, starting_inventory=starting,
+                    account=account, official_equity=official_equity, adjustments=(), initial_capital=capital,
+                    derivatives=derivatives, reduce_only=True)
             if allocation is not None:
                 total = self.store.holdings(request['account'])
                 if any(p.quantity != total.get(p.instrument_id, ZERO) for p in account.positions):
                     raise ValueError('aggregate inventory does not reconcile to official shares')
-                account = self.projection(account, request['strategy'])
-                sleeve_equity = (self.store.cash(request['account'], request['strategy'], reserve=False)
-                                 + sum((p.quantity * p.mark_price for p in account.positions), ZERO))
+                if accounting_state is None:
+                    account = self.projection(account, request['strategy'])
+                    sleeve_cash = self.store.cash(request['account'], request['strategy'], reserve=False)
+                else:
+                    _, incoming, outgoing, _ = self.store.capital_balance(request['account'], request['strategy'])
+                    sleeve_cash = (allocation['initial_cash'] + incoming - outgoing
+                                   + accounting_state.get('execution_cash', ZERO)
+                                   + accounting_state.get('corporate_cash', ZERO))
+                    account = self.projection(account, request['strategy'], cash=sleeve_cash)
+                sleeve_equity = sleeve_cash + sum((p.quantity * p.mark_price for p in account.positions), ZERO)
                 if sleeve_equity > ZERO:
                     official_equity = sleeve_equity
             from .equity_financing import EconomicCharges
             charges = EconomicCharges(self.store).adjustments(request['account'], request['strategy'],
                 currency=self.quote_currency, through=account.observed_at)
             result = build_portfolio_report(starting_inventory=starting, intents=intents,
-                events=[event for event in events if event.client_order_id in ids],
+                events=events,
                 reference_prices={o['record'].snapshot.intent.client_order_id: o['reference_price'] for o in orders},
                 account=account, prices={p.instrument_id: p.mark_price for p in account.positions},
                 official_equity=official_equity, target_weights=request['weights'],
                 adjustments=(*adjustments, *charges), economic_multipliers=request['multipliers'], initial_capital=capital,
-                quote_currency=self.quote_currency, fees_in_basis=not derivatives, corporate_actions=[decode(json.loads(payload)) for payload, in self.store.db.execute(
+                quote_currency=self.quote_currency, fees_in_basis=not derivatives, accounting_state=accounting_state,
+                corporate_actions=[] if compact else [decode(json.loads(payload)) for payload, in self.store.db.execute(
                     'SELECT payload FROM portfolio_corporate_actions WHERE account=? AND strategy=? ORDER BY rowid',
                     (request['account'], request['strategy']))])
             if allocation is not None and sleeve_equity <= ZERO:

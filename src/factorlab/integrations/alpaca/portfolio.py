@@ -164,7 +164,6 @@ class AlpacaPortfolioRunner:
         return self.executor.reconcile(account_id, observe=self.bridge.observe_recovery)
 
     def run_once(self, identity, *, quotes, rules, not_before=None):
-        self.adapter.recover()
         facts = self.adapter.read_account_details()
         request = self.store.plan(identity)['request']
         if facts.account_id != request['account']:
@@ -176,7 +175,7 @@ class AlpacaPortfolioRunner:
                                       now=self.clock(), not_before=not_before,
                                       refresh_quotes=refresh)
 
-    def report(self, identity, *, adjustments=()):
-        self.adapter.recover()
+    def report(self, identity, *, adjustments=(), full_history=False):
         facts = self.adapter.read_account_details()
-        return self.executor.report(identity, official_equity=facts.equity, adjustments=adjustments)
+        return self.executor.report(identity, official_equity=facts.equity, adjustments=adjustments,
+                                    compact=not full_history)

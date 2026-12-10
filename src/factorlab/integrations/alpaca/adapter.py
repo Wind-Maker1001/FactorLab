@@ -58,13 +58,18 @@ class AlpacaAdapter:
     opening_maintenance_per_share = staticmethod(opening_maintenance_per_share)
 
     def __init__(self, http, store, *, limits=RiskLimits(), calendar=None,
-                 clock=lambda: datetime.now(timezone.utc)):
+                 clock=lambda: datetime.now(timezone.utc),
+                 recovery_overlap=timedelta(days=1), history_pages=1):
         self.http = http
         self.store = store if isinstance(store, AlpacaStore) else AlpacaStore(store)
         self.limits = limits
         self.calendar, self.clock = calendar, clock
         self.reconciled = False
         self._asset_cache = {}
+        if recovery_overlap <= timedelta(0) or history_pages < 1:
+            raise ValueError('positive recovery overlap and history page budget required')
+        self.recovery_overlap = recovery_overlap
+        self.history_pages = history_pages
 
     def read_account_details(self):
         account = AlpacaAccount.from_payload(self.http.request("GET", "/v2/account"))
@@ -102,13 +107,11 @@ class AlpacaAdapter:
         old_qty, old_amount = D(cursor["quantity"]), D(cursor["amount"])
         price, status = None, order_status(row)
         if quantity > old_qty:
-            executions = [activity for activity in self.store.activities() if activity["order_id"] == row["id"]]
-            executed = sum((D(activity["qty"]) for activity in executions), Z)
+            executed, amount = self.store.activity_totals(row['id'])
             if executed != quantity:
                 self.reconciled = False
                 status, quantity = S.UNKNOWN, old_qty
             else:
-                amount = sum((D(activity["qty"]) * D(activity["price"]) for activity in executions), Z)
                 price = (amount - old_amount) / (quantity - old_qty)
                 if advance:
                     self.store.put(cursor_key, {"quantity": str(quantity), "amount": str(amount)})
@@ -121,9 +124,10 @@ class AlpacaAdapter:
             self.reconciled = False
             raise ValueError(f"unsupported Alpaca order asset_class: id={row['id']}, asset_class={row['asset_class']}")
         key = row["client_order_id"]
-        cursor = self.store.get("priced-event:" + key) or {"quantity": "0"}
         if activities is None:
-            activities = self.read_activities() if D(row["filled_qty"]) > D(cursor["quantity"]) else ()
+            if D(row['filled_qty']) > self.store.activity_totals(row['id'])[0]:
+                self._ingest_activities(after=(instant(row['submitted_at']) - self.recovery_overlap).isoformat())
+            activities = ()
         with self.store.transaction():
             for activity in activities:
                 self.store.activity(activity)
@@ -196,9 +200,8 @@ class AlpacaAdapter:
 
     def read_order_executions(self, client_order_id):
         row = self._lookup(client_order_id)
-        activities = self.read_activities()
-        self._apply(row, activities=activities, emit=False)
-        return tuple(activity for activity in self.store.activities() if activity["order_id"] == row["id"])
+        self._apply(row, emit=False)
+        return self.store.activities(order_id=row['id'])
 
     def _reject(self, reason, *, cause_code=None):
         details = {} if cause_code is None else {'cause_code': cause_code, 'scope': 'ACCOUNT'}
@@ -270,7 +273,7 @@ class AlpacaAdapter:
         orders, reserved = [], Z
         official_ids = set()
         if recovered_orders is None:
-            recovered_orders = self.store.orders()
+            recovered_orders = self.store.active_orders()
         for _, (intent, row, uncertain, price) in recovered_orders:
             if row is None and (self.store.get("rejection:" + intent.client_order_id) is not None
                                 or self.store.get('rate-limited:' + intent.client_order_id) is not None):
@@ -310,7 +313,7 @@ class AlpacaAdapter:
             self._reject("ACCOUNT_BLOCKED")
         unresolved = any(uncertain and self.store.get("rejection:" + key) is None
                          and self.store.get('rate-limited:' + key) is None
-                         for key, (_, _, uncertain, _) in self.store.orders())
+                         for key, (_, _, uncertain, _) in self.store.active_orders())
         if not self.reconciled or unresolved or any(o.reconcile_required for o in account.open_orders):
             cause = ('UNCERTAIN_ORDER' if unresolved else
                      'ORDER_RECONCILIATION_REQUIRED' if any(o.reconcile_required for o in account.open_orders)
@@ -533,24 +536,62 @@ class AlpacaAdapter:
         rows = self.read_account_activities(after=after)
         return tuple(row for row in rows if row['activity_type'] in CORPORATE_ACTIVITY_TYPES)
 
-    def _activity_pages(self, path, filters):
-        rows, token = [], None
+    def _iter_activity_pages(self, path, filters):
+        token = None
         for _ in range(10000):
-            params = {"direction": "asc", "page_size": 100, **filters}
+            params = {'direction': 'asc', 'page_size': 100, **filters}
             if token:
-                params["page_token"] = token
-            page = self.http.request("GET", path, params=params)
-            rows.extend(page)
+                params['page_token'] = token
+            page = self.http.request('GET', path, params=params)
+            yield page
             if len(page) < 100:
-                return tuple(rows)
-            next_token = page[-1]["id"]
+                return
+            next_token = page[-1]['id']
             if next_token == token:
-                raise ValueError("activity pagination did not advance")
+                raise ValueError('activity pagination did not advance')
             token = next_token
-        raise ValueError("activity pagination budget exceeded")
+        raise ValueError('activity pagination budget exceeded')
 
-    def _all_orders(self, *, after=None, status='all'):
-        rows, until = [], None
+    def _activity_pages(self, path, filters):
+        return tuple(row for page in self._iter_activity_pages(path, filters) for row in page)
+
+    def _ingest_activities(self, *, after=None, until=None, checkpoint=None):
+        filters = {key: value for key, value in {'after': after, 'until': until}.items() if value is not None}
+        for page in self._iter_activity_pages('/v2/account/activities/FILL', filters):
+            with self.store.transaction():
+                for row in page:
+                    self.store.activity(row)
+                if checkpoint is not None and len(page) < 100:
+                    self.store.put('recovery-through', checkpoint)
+
+    def _history_step(self, end):
+        """Revisit old event-time history without treating IDs as a change feed."""
+        state = self.store.get('history-sweep') or {'until': end, 'token': None, 'round': 0}
+        for _ in range(self.history_pages):
+            params = {'direction': 'asc', 'page_size': 100, 'until': state['until']}
+            if state['token'] is not None:
+                params['page_token'] = state['token']
+            page = self.http.request('GET', '/v2/account/activities/FILL', params=params)
+            token = page[-1]['id'] if len(page) == 100 else None
+            if token is not None and token == state['token']:
+                raise ValueError('activity pagination did not advance')
+            finished = len(page) < 100
+            next_state = {'until': end if finished else state['until'], 'token': token,
+                          'round': state['round'] + int(finished),
+                          'completed_at': end if finished else state.get('completed_at')}
+            with self.store.transaction():
+                for row in page:
+                    self.store.activity(row)
+                self.store.put('history-sweep', next_state)
+            state = next_state
+            if finished:
+                break
+
+    def _all_orders(self, **filters):
+        return list(self._iter_orders(**filters))
+
+    def _iter_orders(self, *, after=None, status='all'):
+        until = None
         for _ in range(10000):
             params = {"status": status, "limit": 500, "direction": "desc", "nested": "false"}
             if after is not None:
@@ -558,9 +599,9 @@ class AlpacaAdapter:
             if until:
                 params["until"] = until
             page = self.http.request("GET", "/v2/orders", params=params)
-            rows.extend(page)
+            yield from page
             if len(page) < 500:
-                return rows
+                return
             # Overlap the last timestamp group: `until` is exclusive, and a
             # page may cut through several orders sharing its oldest timestamp.
             timestamps = list(dict.fromkeys(row["submitted_at"] for row in page))
@@ -575,83 +616,89 @@ class AlpacaAdapter:
             until = next_until
         raise ValueError("order pagination budget exceeded")
 
-    def recover(self, *, after=None, with_details=False, with_orders=False):
-        """Recover the account, optionally using a restored ledger's history floor."""
+    def recover(self, *, after=None, with_details=False, with_orders=False, full=False):
+        """Incremental convergence; explicit full recovery retains complete history."""
         self.reconciled = False
         self.read_account_details()
-        filters = {} if after is None else {'after': after}
-        activities = self.read_activities(**filters)
-        with self.store.transaction():
-            for activity in activities:
-                self.store.activity(activity)
-        rows = self._all_orders(**filters)
-        if after is not None:
-            # An order submitted before the floor can remain open for days.
-            rows.extend(self._all_orders(status='open'))
-        for row in rows:
+        through = self.store.get('recovery-through')
+        end = self.clock().astimezone(timezone.utc).isoformat()
+        floor = after
+        if floor is None and through is not None and not full:
+            floor = (instant(through) - self.recovery_overlap).isoformat()
+        self._ingest_activities(after=floor, until=end)
+        filters = {} if floor is None else {'after': floor}
+        for row in self._iter_orders(**filters):
             self._apply(row, activities=(), emit=False)
+        if floor is not None:
+            for row in self._iter_orders(status='open'):
+                self._apply(row, activities=(), emit=False)
         absent = set()
-        for key, (_, row, uncertain, _) in self.store.orders():
-            if row is None and (self.store.get("rejection:" + key) is not None
+        repair_floor = None
+        for key, (_, row, uncertain, _) in self.store.orders(pending=True):
+            if row is None and (self.store.get('rejection:' + key) is not None
                                 or self.store.get('rate-limited:' + key) is not None):
                 continue
-            if row is None or uncertain or order_status(row) not in TERMINAL:
-                try:
-                    self._apply(self._lookup(key), activities=(), emit=False)
-                except OrderNotFound:
-                    # Absence is not proof a timed-out POST cannot still arrive.
-                    absent.add(key)
-        activities = self.read_activities(**filters)
-        with self.store.transaction():
-            for row in activities:
-                self.store.activity(row)
-        if after is not None:
-            # A fill of an older order can arrive inside the activity window even
-            # if the order is already terminal by the time we list open orders.
-            known = {row['id'] for _, (_, row, _, _) in self.store.orders() if row is not None}
-            for order_id in sorted({row['order_id'] for row in activities} - known):
+            try:
+                total_qty, total_amount = self.store.activity_totals(row['id']) if row is not None else (Z, Z)
+                matches = (row is not None and total_qty == D(row['filled_qty']) and
+                           abs(total_amount - total_qty * D(row['filled_avg_price'] or '0')) <= total_qty * D('0.0001'))
+                if row is not None and not uncertain and order_status(row) in TERMINAL and matches:
+                    current = row
+                else:
+                    current = self._lookup(key)
+                    self._apply(current, activities=(), emit=False)
+                if D(current['filled_qty']) > self.store.activity_totals(current['id'])[0]:
+                    start = instant(current['submitted_at']) - self.recovery_overlap
+                    repair_floor = start if repair_floor is None else min(repair_floor, start)
+            except OrderNotFound:
+                absent.add(key)
+        if repair_floor is not None:
+            self._ingest_activities(after=repair_floor.isoformat(), until=end)
+        # The second pass covers fills published while order facts were being read.
+        self._ingest_activities(after=floor, until=end, checkpoint=end)
+        if through is not None and not full and after is None:
+            self._history_step(end)
+        for order_id in list(self.store.pending_activity_orders()):
+            saved = self.store.order_by_exchange(order_id)
+            if saved is not None and saved[1][1] is not None:
+                row = saved[1][1]
+                if not saved[1][2] and D(row['filled_qty']) == self.store.activity_totals(order_id)[0]:
+                    continue
+            if saved is None or saved[0] not in absent:
                 path = '/v2/orders/' + quote(order_id, safe='')
-                row = self.http.request('GET', path)
+                row = self.http.request('GET', path) if saved is None else self._lookup(saved[0])
                 if row['id'] != order_id:
                     raise ValueError('Alpaca requested exchange order identity mismatch')
                 self._apply(row, activities=(), emit=False)
-        totals, executions = {}, {}
-        for row in self.store.activities():
-            key = row["order_id"]
-            qty, amount = totals.get(key, (Z, Z))
-            totals[key] = qty + D(row["qty"]), amount + D(row["qty"]) * D(row["price"])
-            if with_orders:
-                executions.setdefault(key, []).append(row)
         complete = True
-        orders = self.store.orders()
-        for key, (_, row, uncertain, _) in orders:
-            if row is None and (self.store.get("rejection:" + key) is not None
-                                or self.store.get('rate-limited:' + key) is not None):
-                continue
-            if uncertain or row is None:
-                complete = False
-            else:
-                qty, amount = totals.get(row["id"], (Z, Z))
-                if D(row["filled_qty"]) != qty:
-                    complete = False
-                # Alpaca's cumulative average may be rounded; activities carry execution prices.
-                if abs(amount - qty * D(row["filled_avg_price"] or "0")) > qty * D("0.0001"):
-                    complete = False
+        for key, (_, row, uncertain, _) in self.store.orders(pending=True):
+            ignored = row is None and (self.store.get('rejection:' + key) is not None
+                                       or self.store.get('rate-limited:' + key) is not None)
+            valid = bool(ignored)
+            if row is not None and not uncertain and key not in absent:
+                qty, amount = self.store.activity_totals(row['id'])
+                valid = (D(row['filled_qty']) == qty and
+                         abs(amount - qty * D(row['filled_avg_price'] or '0')) <= qty * D('0.0001'))
+            with self.store.transaction():
+                self.store.mark_reconciled(key, valid)
+            complete = complete and valid
         self.reconciled = complete
+        facts = self.read_account_details()
+        snapshot = self._snapshot(facts)
         if with_orders:
-            by_client_id = dict(orders)
+            changes = self.store.db.total_changes
             def read_order(client_id):
-                saved = by_client_id.get(client_id)
+                if self.store.db.total_changes != changes:
+                    raise ValueError('Alpaca recovery observation changed before consumption')
+                saved = self.store.order(client_id)
                 if client_id in absent or saved is None or saved[1] is None or saved[2]:
                     raise OrderNotFound(404)
                 row = saved[1]
-                return self._order_details(row), executions.get(row["id"], ())
-            facts = self.read_account_details()
-            return self._snapshot(facts, recovered_orders=orders), read_order
+                return self._order_details(row), self.store.activities(order_id=row['id'])
+            return snapshot, read_order
         if with_details:
-            facts = self.read_account_details()
-            return self._snapshot(facts), facts
-        return self.read_account()
+            return snapshot, facts
+        return snapshot
 
     def on_trade_update(self, message):
         """Push messages trigger authoritative queries; duplicates never book a fill."""
