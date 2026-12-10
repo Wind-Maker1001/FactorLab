@@ -260,6 +260,11 @@ def test_dual_ma_and_buy_hold_use_same_integrated_executor(tmp_path):
     assert result["benchmark"]["entitlements"].eligible_shares.tolist() == [100]
     assert set(result["strategy"]["trades"].execution_price) <= {98, 100}
     assert result["financial_admission"] == "FORMAL_ADMISSION_BLOCKED"
+    constrained = run_integrated_software_backtest(
+        bars, bars.date, plan, replace(config, board_lot=1000), fee_schedule=fees())
+    for name in ('strategy', 'benchmark'):
+        assert constrained[name]['trades'].empty
+        assert constrained[name]['nav'].cash.eq(10000).all()
     with pytest.raises(SchemaError, match="unsupported"):
         run_software_backtest(bars, bars.date, config, corporate_actions=plan.snapshot.events)
     with pytest.raises(SchemaError, match="variable"):

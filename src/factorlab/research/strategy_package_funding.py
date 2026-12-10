@@ -298,7 +298,8 @@ def run_funding_replay(release, definition, inputs, output_dir, *, persistent_wo
             benchmark_id=d['evaluation']['benchmark'], calendar=tuple(daily.date.dt.strftime('%Y-%m-%d')),
             holding_days=1, periods_per_year=d['evaluation'].get('periods_per_year', 365),
             risk_free_rate=d['evaluation'].get('risk_free_rate', 0.), source_kind=d['data']['source_kind'])
-        evaluation = ResearchEvaluation(context).portfolio('strategy_package_replay', daily, trades=fills).to_dict()
+        evaluation = ResearchEvaluation(context).portfolio('strategy_package_replay', daily, trades=fills,
+            turnover_convention='SUM_BUY_PLUS_SELL_OVER_INITIAL_CAPITAL').to_dict()
         _save(out / 'evaluation.json', evaluation)
         report = dict(schema_version=1, workload='strategy_package_replay', definition=d,
             identity=identity, input_hashes=input_hashes, package_id=d['package_id'],

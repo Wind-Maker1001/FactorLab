@@ -41,6 +41,11 @@ class OrderSizeRule:
         return 0 if shares < self.minimum else self.minimum + (int(shares) - self.minimum) // self.increment * self.increment
 
 
+def _market_order_sizes():
+    return {"main": OrderSizeRule(), "chinext": OrderSizeRule(),
+            "star": OrderSizeRule(200, 1)}
+
+
 @dataclass(frozen=True)
 class ExecutionBacktestConfig:
     top_k: int = 20
@@ -48,10 +53,7 @@ class ExecutionBacktestConfig:
     minimum_cross_section: int = 20
     initial_cash: float = 1_000_000.0
     board_lot: int = 100
-    target_order_sizes: dict[str, OrderSizeRule] = field(default_factory=lambda: {
-        "main": OrderSizeRule(), "chinext": OrderSizeRule(),
-        "star": OrderSizeRule(200, 1),
-    })
+    target_order_sizes: dict[str, OrderSizeRule] = field(default_factory=_market_order_sizes)
     t_plus_one: bool = True
     reject_suspended: bool = True
     price_limit_tolerance_bps: float = 5.0
@@ -502,12 +504,32 @@ class AShareExecutionBacktester:
         selected["score"] = np.nan
         return selected
 
-    def _size_rule(self, symbol):
+    def _size_rule(self, symbol, *, entry_exit=False):
+        """Resolve target sizing; entry/exit also honors legacy board_lot.
+
+        Entry/exit priority is symbol override, nondefault board_lot, board rule.
+        A nondefault board rule conflicting with board_lot is rejected rather
+        than discarded. Selected entry rules must be subsets of market rules.
+        Formal target-weight consumers retain their explicit-rule contract.
+        """
         rules = self.config.target_order_sizes
-        key = symbol if symbol in rules else classify_board(symbol)
+        board = classify_board(symbol)
+        key = symbol if symbol in rules else board
         if key not in rules:
             raise ConfigurationError("missing target order-size rule for %s" % symbol)
-        return rules[key]
+        rule = rules[key]
+        if entry_exit:
+            market = _market_order_sizes()[board]
+            if key != symbol and self.config.board_lot != 100:
+                lot = OrderSizeRule(self.config.board_lot, self.config.board_lot)
+                if rule != market and rule != lot:
+                    raise ConfigurationError("conflicting board_lot and board order-size rule for %s" % symbol)
+                rule = lot
+            if (rule.minimum < market.minimum
+                    or (rule.minimum - market.minimum) % market.increment
+                    or rule.increment % market.increment):
+                raise ConfigurationError("order-size rule violates market minimum/increment for %s" % symbol)
+        return rule
 
     def _run_selected(self, selected, prepared_bars, benchmark_data, *, explicit=False,
                       dividend_plans=None):
