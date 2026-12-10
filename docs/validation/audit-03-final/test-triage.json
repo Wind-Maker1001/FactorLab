@@ -1,0 +1,521 @@
+{
+  "baseline": "0ed83d86e5333c34262d041d1be2ac737e2a1ed9",
+  "original_failed_nodes": 51,
+  "evidence_scope": "Overlapping targeted runs; not a clean full-suite result. Corrections remain candidate until committed and merged.",
+  "followup_findings": [
+    "Four runtime nodes subsequently exposed missing submitted_at in the filled-order HTTP fixture.",
+    "One initial activation stalled at REQUESTED in a corrected-environment combination; same 28-node combination passed once during CLOSE. Cause remains undetermined."
+  ],
+  "nodes": [
+    {
+      "nodeid": "tests/research/test_five_year_pilot.py::test_concurrent_entry_fails_before_recorder_http_or_evidence_mutation",
+      "category": "subprocess-environment-unresolved-detail",
+      "cause": "Subprocess startup/job failed in contaminated environment; detailed child cause was not retained in JUnit. Passed after environment replacement without node-specific source changes; exact subprocess cause is not established.",
+      "correction": "Replace cross-prefix environment; do not claim a specific unrecorded exception.",
+      "latest_evidence": {
+        "artifact": "audit-03-final-retest-v3.xml",
+        "state": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/integrations/test_signal_runtime.py::test_packages_with_same_private_module_names_use_fresh_workers[top_level]",
+      "category": "environment",
+      "cause": "Worker imports crossed virtualenv prefixes through dependency .pth; filesystem guard correctly refused them.",
+      "correction": "Use one self-contained dependency prefix; retain worker guard.",
+      "latest_evidence": {
+        "artifact": "audit-03-final-retest-v3.xml",
+        "state": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/integrations/test_signal_runtime.py::test_packages_with_same_private_module_names_use_fresh_workers[nested_regular]",
+      "category": "environment",
+      "cause": "Worker imports crossed virtualenv prefixes through dependency .pth; filesystem guard correctly refused them.",
+      "correction": "Use one self-contained dependency prefix; retain worker guard.",
+      "latest_evidence": {
+        "artifact": "audit-03-final-retest-v3.xml",
+        "state": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/integrations/test_signal_runtime.py::test_packages_with_same_private_module_names_use_fresh_workers[nested_namespace]",
+      "category": "environment",
+      "cause": "Worker imports crossed virtualenv prefixes through dependency .pth; filesystem guard correctly refused them.",
+      "correction": "Use one self-contained dependency prefix; retain worker guard.",
+      "latest_evidence": {
+        "artifact": "audit-03-final-retest-v3.xml",
+        "state": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/research/test_factor_discovery_integration.py::test_missing_and_tampered_private_data_statuses_never_synthetic_success",
+      "category": "environment",
+      "cause": "Child CLI rejected parent arguments while old installed package was selected; no product change required for this node.",
+      "correction": "Install matching baseline package in isolated prefix.",
+      "latest_evidence": {
+        "artifact": "audit-03-final-retest-v3.xml",
+        "state": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/integrations/test_portfolio_account_risk_http.py::test_alpaca_partial_fill_retains_uncertain_remainder_through_restart",
+      "category": "fixture-contract",
+      "cause": "Unreconciled account fails direct reservation before exposure limit.",
+      "correction": "Expect earlier reconciliation refusal; preserve cancellation and exposure assertions.",
+      "latest_evidence": {
+        "artifact": "audit-03-final-affected.xml",
+        "state": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/research/test_mc_colab_benchmark.py::test_subprocess_cpu_study_and_raw_replay[31]",
+      "category": "subprocess-environment-unresolved-detail",
+      "cause": "Subprocess startup/job failed in contaminated environment; detailed child cause was not retained in JUnit. Passed after environment replacement without node-specific source changes; exact subprocess cause is not established.",
+      "correction": "Replace cross-prefix environment; do not claim a specific unrecorded exception.",
+      "latest_evidence": {
+        "artifact": "audit-03-final-retest-v3.xml",
+        "state": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/research/test_mc_colab_benchmark.py::test_subprocess_cpu_study_and_raw_replay[None]",
+      "category": "subprocess-environment-unresolved-detail",
+      "cause": "Subprocess startup/job failed in contaminated environment; detailed child cause was not retained in JUnit. Passed after environment replacement without node-specific source changes; exact subprocess cause is not established.",
+      "correction": "Replace cross-prefix environment; do not claim a specific unrecorded exception.",
+      "latest_evidence": {
+        "artifact": "audit-03-final-retest-v3.xml",
+        "state": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/research/test_mc_colab_benchmark.py::test_multiprocess_study_counts_independent_jobs",
+      "category": "subprocess-environment-unresolved-detail",
+      "cause": "Subprocess startup/job failed in contaminated environment; detailed child cause was not retained in JUnit. Passed after environment replacement without node-specific source changes; exact subprocess cause is not established.",
+      "correction": "Replace cross-prefix environment; do not claim a specific unrecorded exception.",
+      "latest_evidence": {
+        "artifact": "audit-03-final-retest-v3.xml",
+        "state": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/integrations/test_alpaca_cloud_execution.py::test_retained_spinoff_child_does_not_enter_original_signal_or_orders",
+      "category": "fixture-contract",
+      "cause": "Adapter double omitted real adapter store interface.",
+      "correction": "Add empty store capability object, preserving legacy recovery selection.",
+      "latest_evidence": {
+        "artifact": "audit-03-final-affected.xml",
+        "state": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/integrations/test_alpaca_cloud_execution.py::test_original_preparation_uses_allocated_inventory_and_cash_not_other_sleeves",
+      "category": "fixture-contract",
+      "cause": "Adapter double omitted real adapter store interface.",
+      "correction": "Add empty store capability object, preserving legacy recovery selection.",
+      "latest_evidence": {
+        "artifact": "audit-03-final-affected.xml",
+        "state": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/integrations/test_alpaca_cloud_execution.py::test_original_flat_week_commits_once_and_survives_new_process_state",
+      "category": "fixture-contract",
+      "cause": "Adapter double omitted real adapter store interface.",
+      "correction": "Add empty store capability object, preserving legacy recovery selection.",
+      "latest_evidence": {
+        "artifact": "audit-03-final-affected.xml",
+        "state": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/integrations/test_alpaca_cloud_execution.py::test_late_midweek_receipts_are_retained_across_weekly_cutoffs[observed_at0]",
+      "category": "fixture-contract",
+      "cause": "Adapter double omitted real adapter store interface.",
+      "correction": "Add empty store capability object, preserving legacy recovery selection.",
+      "latest_evidence": {
+        "artifact": "audit-03-final-affected.xml",
+        "state": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/integrations/test_alpaca_cloud_execution.py::test_late_midweek_receipts_are_retained_across_weekly_cutoffs[observed_at1]",
+      "category": "fixture-contract",
+      "cause": "Adapter double omitted real adapter store interface.",
+      "correction": "Add empty store capability object, preserving legacy recovery selection.",
+      "latest_evidence": {
+        "artifact": "audit-03-final-affected.xml",
+        "state": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/integrations/test_alpaca_cloud_execution.py::test_restart_after_preparation_before_task_commit_reuses_frozen_inputs",
+      "category": "fixture-contract",
+      "cause": "Adapter double omitted real adapter store interface.",
+      "correction": "Add empty store capability object, preserving legacy recovery selection.",
+      "latest_evidence": {
+        "artifact": "audit-03-final-affected.xml",
+        "state": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/integrations/test_research_handoff.py::test_build_install_and_isolated_describe[False-None]",
+      "category": "environment",
+      "cause": "Worker imports crossed virtualenv prefixes through dependency .pth; filesystem guard correctly refused them.",
+      "correction": "Use one self-contained dependency prefix; retain worker guard.",
+      "latest_evidence": {
+        "artifact": "audit-03-final-retest-v3.xml",
+        "state": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/integrations/test_research_handoff.py::test_build_install_and_isolated_describe[False-1000]",
+      "category": "environment",
+      "cause": "Worker imports crossed virtualenv prefixes through dependency .pth; filesystem guard correctly refused them.",
+      "correction": "Use one self-contained dependency prefix; retain worker guard.",
+      "latest_evidence": {
+        "artifact": "audit-03-final-retest-v3.xml",
+        "state": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/integrations/test_research_handoff.py::test_build_install_and_isolated_describe[True-None]",
+      "category": "environment",
+      "cause": "Worker imports crossed virtualenv prefixes through dependency .pth; filesystem guard correctly refused them.",
+      "correction": "Use one self-contained dependency prefix; retain worker guard.",
+      "latest_evidence": {
+        "artifact": "audit-03-final-retest-v3.xml",
+        "state": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/integrations/test_research_handoff.py::test_build_install_and_isolated_describe[True-1000]",
+      "category": "environment",
+      "cause": "Worker imports crossed virtualenv prefixes through dependency .pth; filesystem guard correctly refused them.",
+      "correction": "Use one self-contained dependency prefix; retain worker guard.",
+      "latest_evidence": {
+        "artifact": "audit-03-final-retest-v3.xml",
+        "state": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/integrations/test_research_handoff.py::test_demo_admission_preserves_experimental_evidence[True]",
+      "category": "environment",
+      "cause": "Worker imports crossed virtualenv prefixes through dependency .pth; filesystem guard correctly refused them.",
+      "correction": "Use one self-contained dependency prefix; retain worker guard.",
+      "latest_evidence": {
+        "artifact": "audit-03-final-retest-v3.xml",
+        "state": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/integrations/test_alpaca_native_v69.py::test_native_package_decision_matches_legacy_plan_and_freezes_before_dispatch[False]",
+      "category": "environment",
+      "cause": "Worker imports crossed virtualenv prefixes through dependency .pth; filesystem guard correctly refused them.",
+      "correction": "Use one self-contained dependency prefix; retain worker guard.",
+      "latest_evidence": {
+        "artifact": "audit-03-final-retest-v3.xml",
+        "state": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/integrations/test_alpaca_native_v69.py::test_native_package_decision_matches_legacy_plan_and_freezes_before_dispatch[True]",
+      "category": "environment",
+      "cause": "Worker imports crossed virtualenv prefixes through dependency .pth; filesystem guard correctly refused them.",
+      "correction": "Use one self-contained dependency prefix; retain worker guard.",
+      "latest_evidence": {
+        "artifact": "audit-03-final-retest-v3.xml",
+        "state": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/prediction/test_logic.py::test_all_relations_and_boundaries",
+      "category": "environment",
+      "cause": "prediction-logic dependency z3 absent",
+      "correction": "Install declared prediction-logic dependency in isolated prefix.",
+      "latest_evidence": {
+        "artifact": "audit-03-final-retest-v3.xml",
+        "state": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/prediction/test_logic.py::test_strict_time_boundaries",
+      "category": "environment",
+      "cause": "prediction-logic dependency z3 absent",
+      "correction": "Install declared prediction-logic dependency in isolated prefix.",
+      "latest_evidence": {
+        "artifact": "audit-03-final-retest-v3.xml",
+        "state": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/prediction/test_logic.py::test_nonvacuous_proof_and_projection_limit",
+      "category": "environment",
+      "cause": "prediction-logic dependency z3 absent",
+      "correction": "Install declared prediction-logic dependency in isolated prefix.",
+      "latest_evidence": {
+        "artifact": "audit-03-final-retest-v3.xml",
+        "state": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/prediction/test_logic.py::test_time_source_and_cumulative_semantics",
+      "category": "environment",
+      "cause": "prediction-logic dependency z3 absent",
+      "correction": "Install declared prediction-logic dependency in isolated prefix.",
+      "latest_evidence": {
+        "artifact": "audit-03-final-retest-v3.xml",
+        "state": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/prediction/test_logic.py::test_open_closed_interval_partition",
+      "category": "environment",
+      "cause": "prediction-logic dependency z3 absent",
+      "correction": "Install declared prediction-logic dependency in isolated prefix.",
+      "latest_evidence": {
+        "artifact": "audit-03-final-retest-v3.xml",
+        "state": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/prediction/test_logic.py::test_categories_missing_result_and_logic_parser",
+      "category": "environment",
+      "cause": "prediction-logic dependency z3 absent",
+      "correction": "Install declared prediction-logic dependency in isolated prefix.",
+      "latest_evidence": {
+        "artifact": "audit-03-final-retest-v3.xml",
+        "state": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/prediction/test_logic.py::test_smt_against_independent_finite_threshold_cells",
+      "category": "environment",
+      "cause": "prediction-logic dependency z3 absent",
+      "correction": "Install declared prediction-logic dependency in isolated prefix.",
+      "latest_evidence": {
+        "artifact": "audit-03-final-retest-v3.xml",
+        "state": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/prediction/test_logic.py::test_refunds_and_bounded_lp",
+      "category": "environment",
+      "cause": "prediction-logic dependency z3 absent",
+      "correction": "Install declared prediction-logic dependency in isolated prefix.",
+      "latest_evidence": {
+        "artifact": "audit-03-final-retest-v3.xml",
+        "state": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/research/test_strategy_package_compatibility.py::test_native_blend_package_numerical_weekly_checkpoint_and_financial_refusal[v179]",
+      "category": "environment",
+      "cause": "Worker imports crossed virtualenv prefixes through dependency .pth; filesystem guard correctly refused them.",
+      "correction": "Use one self-contained dependency prefix; retain worker guard.",
+      "latest_evidence": {
+        "artifact": "audit-03-final-retest-v3.xml",
+        "state": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/research/test_strategy_package_compatibility.py::test_native_blend_package_numerical_weekly_checkpoint_and_financial_refusal[v182]",
+      "category": "environment",
+      "cause": "Worker imports crossed virtualenv prefixes through dependency .pth; filesystem guard correctly refused them.",
+      "correction": "Use one self-contained dependency prefix; retain worker guard.",
+      "latest_evidence": {
+        "artifact": "audit-03-final-retest-v3.xml",
+        "state": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/research/test_strategy_package_compatibility.py::test_funding_package_decision_state_parity_and_financial_refusal",
+      "category": "environment",
+      "cause": "Worker imports crossed virtualenv prefixes through dependency .pth; filesystem guard correctly refused them.",
+      "correction": "Use one self-contained dependency prefix; retain worker guard.",
+      "latest_evidence": {
+        "artifact": "audit-03-final-retest-v3.xml",
+        "state": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/integrations/test_alpaca_v179_v182_runtime.py::test_v179_v182_packages_coexist_with_v69_isolated_state_restart_upgrade_and_missing_benchmark",
+      "category": "environment",
+      "cause": "Worker imports crossed virtualenv prefixes through dependency .pth; filesystem guard correctly refused them.",
+      "correction": "Use one self-contained dependency prefix; retain worker guard.",
+      "latest_evidence": {
+        "artifact": "audit-03-close-combination-1.xml",
+        "state": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/integrations/test_alpaca_v179_v182_runtime.py::test_small_paper_account_fractional_shares_and_equity_scaling",
+      "category": "environment",
+      "cause": "Worker imports crossed virtualenv prefixes through dependency .pth; filesystem guard correctly refused them.",
+      "correction": "Use one self-contained dependency prefix; retain worker guard.",
+      "latest_evidence": {
+        "artifact": "audit-03-close-combination-1.xml",
+        "state": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/integrations/test_alpaca_v179_v182_runtime.py::test_benchmark_advancing_clock_http_delay_explicit_received_at_pit_and_isolation",
+      "category": "environment",
+      "cause": "Worker imports crossed virtualenv prefixes through dependency .pth; filesystem guard correctly refused them.",
+      "correction": "Use one self-contained dependency prefix; retain worker guard.",
+      "latest_evidence": {
+        "artifact": "audit-03-close-combination-1.xml",
+        "state": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/research/test_composed_predictions.py::test_composed_receipt_prediction_workflow[on_time]",
+      "category": "environment",
+      "cause": "Worker imports crossed virtualenv prefixes through dependency .pth; filesystem guard correctly refused them.",
+      "correction": "Use one self-contained dependency prefix; retain worker guard.",
+      "latest_evidence": {
+        "artifact": "audit-03-final-retest-v3.xml",
+        "state": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/research/test_composed_predictions.py::test_composed_receipt_prediction_workflow[missing]",
+      "category": "environment",
+      "cause": "Worker imports crossed virtualenv prefixes through dependency .pth; filesystem guard correctly refused them.",
+      "correction": "Use one self-contained dependency prefix; retain worker guard.",
+      "latest_evidence": {
+        "artifact": "audit-03-final-retest-v3.xml",
+        "state": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/research/test_composed_predictions.py::test_composed_receipt_prediction_workflow[late]",
+      "category": "environment",
+      "cause": "Worker imports crossed virtualenv prefixes through dependency .pth; filesystem guard correctly refused them.",
+      "correction": "Use one self-contained dependency prefix; retain worker guard.",
+      "latest_evidence": {
+        "artifact": "audit-03-final-retest-v3.xml",
+        "state": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/research/test_composed_predictions.py::test_composed_receipt_prediction_workflow[manual_stale]",
+      "category": "environment",
+      "cause": "Worker imports crossed virtualenv prefixes through dependency .pth; filesystem guard correctly refused them.",
+      "correction": "Use one self-contained dependency prefix; retain worker guard.",
+      "latest_evidence": {
+        "artifact": "audit-03-final-retest-v3.xml",
+        "state": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/research/test_composed_predictions.py::test_composed_receipt_prediction_workflow[manual_undated]",
+      "category": "environment",
+      "cause": "Worker imports crossed virtualenv prefixes through dependency .pth; filesystem guard correctly refused them.",
+      "correction": "Use one self-contained dependency prefix; retain worker guard.",
+      "latest_evidence": {
+        "artifact": "audit-03-final-retest-v3.xml",
+        "state": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/integrations/test_alpaca_v179_v182_runtime.py::test_position_preserving_monthly_model_refresh_rollback_recovery_and_guards",
+      "category": "environment",
+      "cause": "Worker imports crossed virtualenv prefixes through dependency .pth; filesystem guard correctly refused them.",
+      "correction": "Use one self-contained dependency prefix; retain worker guard.",
+      "latest_evidence": {
+        "artifact": "audit-03-close-combination-1.xml",
+        "state": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/prediction/test_interpretations.py::test_evidence_and_semantic_confirmation_are_not_proofs",
+      "category": "environment",
+      "cause": "prediction-logic dependency z3 absent",
+      "correction": "Install declared prediction-logic dependency in isolated prefix.",
+      "latest_evidence": {
+        "artifact": "audit-03-final-retest-v3.xml",
+        "state": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/prediction/test_interpretations.py::test_exception_unknown_invalid_and_delayed_payouts",
+      "category": "environment",
+      "cause": "prediction-logic dependency z3 absent",
+      "correction": "Install declared prediction-logic dependency in isolated prefix.",
+      "latest_evidence": {
+        "artifact": "audit-03-final-retest-v3.xml",
+        "state": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/prediction/test_interpretations.py::test_finite_caps_constraints_and_no_opportunity",
+      "category": "environment",
+      "cause": "prediction-logic dependency z3 absent",
+      "correction": "Install declared prediction-logic dependency in isolated prefix.",
+      "latest_evidence": {
+        "artifact": "audit-03-final-retest-v3.xml",
+        "state": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/prediction/test_interpretations.py::test_end_to_end_offline_study",
+      "category": "environment",
+      "cause": "prediction-logic dependency z3 absent",
+      "correction": "Install declared prediction-logic dependency in isolated prefix.",
+      "latest_evidence": {
+        "artifact": "audit-03-final-retest-v3.xml",
+        "state": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/research/test_research_mcp.py::test_stdio_discovery_errors_and_no_write",
+      "category": "environment-and-source",
+      "cause": "Initial child capabilities differed from parent due to old installed package; corrected environment subsequently exposed submit input validation after dependency initialization/output creation.",
+      "correction": "Install matching package; parse manifest before recovery initialization or output side effects.",
+      "latest_evidence": {
+        "artifact": "audit-03-final-mcp-no-write.xml",
+        "state": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/research/test_research_query_cli.py::test_metadata_imports_do_not_load_numerical_research_environment",
+      "category": "source",
+      "cause": "Metadata-only data_versions import loaded pandas and NumPy.",
+      "correction": "Import pandas only in actual data operations.",
+      "latest_evidence": {
+        "artifact": "audit-03-close-combination-1.xml",
+        "state": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/prediction/test_real_logic.py::test_integer_domain_and_omitted_result_counterexample",
+      "category": "environment",
+      "cause": "prediction-logic dependency z3 absent",
+      "correction": "Install declared prediction-logic dependency in isolated prefix.",
+      "latest_evidence": {
+        "artifact": "audit-03-final-retest-v3.xml",
+        "state": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/prediction/test_real_logic.py::test_synthetic_partition_remains_conditional_and_semantically_unconfirmed",
+      "category": "environment",
+      "cause": "prediction-logic dependency z3 absent",
+      "correction": "Install declared prediction-logic dependency in isolated prefix.",
+      "latest_evidence": {
+        "artifact": "audit-03-final-retest-v3.xml",
+        "state": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/integrations/test_research_to_execution.py::test_frozen_research_package_to_persistent_paper",
+      "category": "environment",
+      "cause": "Worker imports crossed virtualenv prefixes through dependency .pth; filesystem guard correctly refused them.",
+      "correction": "Use one self-contained dependency prefix; retain worker guard.",
+      "latest_evidence": {
+        "artifact": "audit-03-final-retest-v3.xml",
+        "state": "passed"
+      }
+    }
+  ]
+}

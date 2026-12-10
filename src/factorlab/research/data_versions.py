@@ -5,8 +5,6 @@ import json
 from pathlib import Path
 from uuid import uuid4
 
-import pandas as pd
-
 from factorlab.data.hub.contracts import QueryResult, SourceMetadata, UnsupportedQueryError
 
 
@@ -334,6 +332,8 @@ class ResearchDataAdapter:
         self.manifest = DataVersionStore(root).manifest(version)
 
     def _observations(self, dataset, symbol, start, end, knowledge_as_of):
+        import pandas as pd
+
         if dataset == 'open_interest':
             from factorlab.research.open_interest import COLUMNS, SOURCE
             units = {'open_interest': 'BASE_ASSET', 'open_interest_notional': 'USDT'}
@@ -370,6 +370,8 @@ class ResearchDataAdapter:
             evidence_status=('ACQUISITION_KNOWLEDGE_ONLY', 'HISTORICAL_PUBLICATION_UNKNOWN')))
 
     def read(self, kind, *, symbol, security_id, start, end, knowledge_as_of):
+        import pandas as pd
+
         if kind == 'financial_facts':
             from factorlab.data.sec import COLUMNS, IDENTITY_KEYS, select_facts
             if symbol is not None or security_id is None:

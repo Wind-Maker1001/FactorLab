@@ -376,20 +376,20 @@ def unpack_results(source, destination, *, max_bytes=8*1024**3, max_files=10000)
 
 def run_batch(manifest_path, output, *, remote=False, timeout=None, cu_rate_per_hour=0., cu_balance=0.,
               resume=False, cancel=None, remote_device='gpu'):
+    manifest_path = Path(manifest_path).resolve()
+    manifest = load_manifest(manifest_path)
     from factorlab.experiments.research_recovery import batch_ownership
     output = Path(output).resolve()
     output.mkdir(parents=True, exist_ok=resume)
     with batch_ownership(output):
-        return _run_batch(manifest_path, output, remote=remote, timeout=timeout,
+        return _run_batch(manifest_path, output, manifest=manifest, remote=remote, timeout=timeout,
                           cu_rate_per_hour=cu_rate_per_hour, cu_balance=cu_balance,
                           resume=resume, cancel=cancel, remote_device=remote_device)
 
 
-def _run_batch(manifest_path, output, *, remote, timeout, cu_rate_per_hour, cu_balance,
+def _run_batch(manifest_path, output, *, manifest, remote, timeout, cu_rate_per_hour, cu_balance,
                resume, cancel, remote_device):
     from factorlab.experiments.research_selection import probe_resources, select_task
-    manifest_path = Path(manifest_path).resolve()
-    manifest = load_manifest(manifest_path)
     provenance = installed_commit(manifest['commit'])
     if remote and (cu_rate_per_hour < 0 or (cu_rate_per_hour == 0 and remote_device != 'cpu')
                    or (cu_rate_per_hour > 0 and cu_balance <= 0) or manifest['budget_cu'] <= 0):

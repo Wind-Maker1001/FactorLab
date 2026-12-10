@@ -19,7 +19,10 @@ parser = argparse.ArgumentParser()
 parser.add_argument('--source', required=True)
 parser.add_argument('--output', required=True)
 parser.add_argument('--sizes', default='2000,20000,100000')
+parser.add_argument('--audit03-close', action='store_true')
 args = parser.parse_args()
+if args.audit03_close and len(args.sizes.split(',')) != 1:
+    parser.error('--audit03-close requires one --sizes value per process to isolate RSS across histories')
 sys.path.insert(0, args.source)
 from factorlab.integrations.alpaca import AlpacaConfig, PaperHTTP
 from factorlab.integrations.alpaca import cloud_runtime as runtime
@@ -35,7 +38,6 @@ NOW = datetime(2026, 12, 10, 15, tzinfo=timezone.utc)
 START = datetime(2020, 1, 1, tzinfo=timezone.utc)
 runtime.now = lambda: NOW
 counts = Counter()
-connections = []
 measuring = False
 connect = sqlite3.connect
 class Cursor(sqlite3.Cursor):
@@ -58,7 +60,6 @@ class Cursor(sqlite3.Cursor):
 class Connection(sqlite3.Connection):
     def __init__(self, *a, **kw):
         super().__init__(*a, **kw)
-        connections.append(self)
         self.set_progress_handler(self.progress, 100)
         self.set_trace_callback(self.trace)
     def progress(self):
@@ -113,6 +114,36 @@ class Broker:
         self.returned += len(rows) if isinstance(rows,list) else 1
         return 200, rows
 
+class GeneratedHistory:
+    """Broker fixtures generated per HTTP page, never retained as resident history."""
+    def __init__(self, broker, kind): self.broker, self.kind = broker, kind
+    def __len__(self): return self.broker.n
+    def __getitem__(self, index):
+        if isinstance(index, slice):
+            return [self[i] for i in range(*index.indices(len(self)))]
+        if index < 0: index += len(self)
+        if index >= len(self) or index < 0: raise IndexError(index)
+        key = f'{index:06d}'
+        at = (START + timedelta(seconds=index)).isoformat()
+        if self.kind == 'time': return at
+        side = 'buy' if index % 2 == 0 else 'sell'
+        if self.kind == 'fill':
+            return dict(id='fill-'+key, order_id='exchange-'+key, transaction_time=at,
+                        qty='0.1', price='100', side=side, symbol='AAPL')
+        return dict(id='exchange-'+key, client_order_id=key, symbol='AAPL', side=side,
+            type='limit', qty='0.1', limit_price='100', filled_qty='0.1', filled_avg_price='100',
+            time_in_force='day', status='filled', created_at=at, submitted_at=at, updated_at=at, filled_at=at)
+
+class GeneratedIds:
+    def __getitem__(self, key): return int(key.rsplit('-', 1)[1])
+
+class BoundedBroker(Broker):
+    def __init__(self, n):
+        self.n = n
+        self.rows, self.fills, self.times = (GeneratedHistory(self, kind) for kind in ('order', 'fill', 'time'))
+        self.ids = GeneratedIds()
+        self.calls = self.returned = 0
+
 def market_request(url, headers, timeout):
     path = urlparse(url).path
     if path == '/v2/calendar':
@@ -130,25 +161,47 @@ def market_request(url, headers, timeout):
     else: raise AssertionError(path)
     return SimpleNamespace(status=200,headers={},data=data)
 
+def commit_seeded_recovery(raw, runner):
+    # activity_changes also opens a lazy candidate cursor. Seeded confirmations
+    # need only its frontier; retaining that iterator pins the old DB at restart.
+    cursor = raw.db.execute('SELECT rowid,id FROM alpaca_activities ORDER BY rowid DESC LIMIT 1')
+    try:
+        row = cursor.fetchone()
+    finally:
+        cursor.close()
+    runner.bridge.commit_recovery(('synthetic', dict(rowid=row[0], id=row[1])))
+
 results = []
 def measure(name, n, broker, action, repeats):
     global measuring
     for iteration in range(repeats):
         counts.clear(); broker.calls = broker.returned = 0
+        if args.audit03_close:
+            rss_start = psutil.Process().memory_info().rss
         cpu = time.process_time(); wall = time.perf_counter(); measuring = True
         try: action()
-        finally: measuring = False
+        finally:
+            measuring = False
+            elapsed_wall, elapsed_cpu = time.perf_counter()-wall, time.process_time()-cpu
         results.append(dict(scenario=name,history=n,iteration=iteration,wall_seconds=time.perf_counter()-wall,
             cpu_seconds=time.process_time()-cpu,rss_bytes=psutil.Process().memory_info().rss,
             requests=broker.calls,returned_records=broker.returned,**counts))
+        if args.audit03_close:
+            from factorlab._process_memory import peak_memory_bytes
+            results[-1].update(wall_seconds=elapsed_wall, cpu_seconds=elapsed_cpu,
+                process_lifetime_peak_rss_bytes=peak_memory_bytes(),
+                rss_start_bytes=rss_start,
+                peak_rss_scope='native process lifetime high-water mark, including setup and all preceding phases; not a phase-local peak',
+                sqlite_vm_instructions_lower_bound=counts['sqlite_vm_steps_100']*100)
         Path(args.output).write_text(json.dumps(dict(platform=platform.platform(),python=sys.version,
             sqlite=sqlite3.sqlite_version,sqlite_work_unit='progress callback per 100 VM instructions; partial final block excluded',
-            rss_scope='whole process including resident synthetic broker history',results=results),indent=2))
+            rss_scope=('executor plus bounded generated broker pages; history stored in SQLite; one history per process; current RSS at phase endpoints' if args.audit03_close
+                       else 'whole process including resident synthetic broker history'),results=results),indent=2))
         print(n,name,iteration,results[-1]['wall_seconds'],flush=True)
 
 for n in map(int,args.sizes.split(',')):
     assert n % 2 == 0
-    broker = Broker(n)
+    broker = (BoundedBroker if args.audit03_close else Broker)(n)
     with tempfile.TemporaryDirectory(prefix='a03-r03-cycle-') as temporary:
         root = Path(temporary)
         supervisor = runtime.Supervisor(root,AlpacaConfig('offline','offline'),symbols=('AAPL',),interval=0)
@@ -175,13 +228,15 @@ for n in map(int,args.sizes.split(',')):
                 event = OrderEvent(intent.client_order_id,row['id'],OrderStatus.FILLED,D('.1'),D(100),
                     datetime.fromisoformat(row['filled_at']),'synthetic','fill-'+intent.client_order_id,
                     cumulative_filled_notional=D(10))
-                record = OrderRecord(snapshot,NOW,D(100),OrderStatus.FILLED)
+                record = OrderRecord(snapshot,event.event_time if args.audit03_close else NOW,D(100),OrderStatus.FILLED)
                 payload = dict(record=record,reference_price=D(100),reservation_price=D(100),attempted=True,
                     uncertain=False,filled_notional=D(10))
                 portfolio.db.execute('INSERT INTO portfolio_orders VALUES (?,?,?,?)',
                     (intent.client_order_id,plan,dumps(payload),0))
                 portfolio.db.execute('INSERT INTO portfolio_confirmations VALUES (?,?,?)',
                     ('synthetic',event.event_id,dumps(event)))
+            if args.audit03_close:
+                commit_seeded_recovery(raw, runner)
         portfolio.capital_policy.configure(account_id='synthetic',currency='USD',budget=D(1000),fee_rate=D(0))
         runner.executor.allocate(account_id='synthetic',strategy_id='V69_CAUSAL',allocation_id='synthetic-funded',
                                  capital=D(1000),initial_cash=D(1000),official_equity=D(1000))
@@ -197,11 +252,111 @@ for n in map(int,args.sizes.split(',')):
             assert capital.strategies[0].cash == D(1000)
             risk = portfolio.capital_policy.risk_snapshot(runner.executor,'synthetic',official_equity=D(1000))
             assert risk.budget == D(1000)
-        financial_paths()
+        if not args.audit03_close:
+            financial_paths()
         def poll():
             supervisor.poll()
             assert supervisor.health['account_recovered'] and supervisor.health['error'] is None
             assert supervisor.store.db.execute('SELECT count(*) FROM daily_reports').fetchone()[0] == 1
+        if args.audit03_close:
+            from factorlab.integrations.alpaca.strategy_instances import StrategyInstances
+            configuration = dict(releases=str(root/'releases'), trusted_python=True, instances=[],
+                capital_policy=dict(currency='USD', budget='1000', fee_rate='0'),
+                portfolio_risk=dict(max_gross_exposure='2000', max_margin='1000',
+                    equity_margin={'V69_CAUSAL':dict(max_gross_exposure='2000',
+                        max_initial_margin='1000', max_maintenance_margin='1000',
+                        long_initial_rate='.5', short_initial_rate='1.5',
+                        long_maintenance_rate='.25', short_maintenance_rate='.3',
+                        initial_margin_basis='broker_equity')}))
+            # Seed journals and capital outside timings; build the generic host and
+            # its risk projections inside the first complete-cycle measurement.
+            portfolio.close()
+            def attach_host():
+                host = StrategyInstances(root, supervisor.adapter, configuration, clock=lambda:NOW)
+                supervisor.execution = host
+                executor = host.runner.executor
+                risk = host.store.portfolio_risk
+                original_enforce, original_observe = executor.enforce_portfolio_risk, risk.observe
+                def enforce(*a, **kw):
+                    counts['enforce_portfolio_risk_calls'] += 1
+                    return original_enforce(*a, **kw)
+                def observe(*a, **kw):
+                    counts['risk_observe_calls'] += 1
+                    return original_observe(*a, **kw)
+                executor.enforce_portfolio_risk, risk.observe = enforce, observe
+                return host
+            def checked_poll():
+                before_enforce = counts['enforce_portfolio_risk_calls']
+                before_observe = counts['risk_observe_calls']
+                poll()
+                assert counts['enforce_portfolio_risk_calls'] > before_enforce
+                assert counts['risk_observe_calls'] > before_observe
+            def first_cycle():
+                attach_host()
+                checked_poll()
+            measure('generic_risk_first_build_full_poll',n,broker,first_cycle,1)
+            portfolio = supervisor.execution.store
+            runner = supervisor.execution.runner
+            financial_paths()
+            measure('generic_risk_steady_full_poll',n,broker,checked_poll,5)
+            previous_n = n
+            n += 2
+            def incremental_cycle():
+                broker.n = n
+                raw = supervisor.adapter.store
+                with raw.transaction(), portfolio.transaction():
+                    for i in range(previous_n, n):
+                        row, fill = broker.rows[i], broker.fills[i]
+                        raw.activity(fill); raw.admit(intent_from_order(row),D(100))
+                        raw.save_order(row['client_order_id'],row); raw.mark_reconciled(row['client_order_id'],True)
+                        intent = intent_from_order(row)
+                        snapshot = OrderSnapshot(intent,status=OrderStatus.FILLED,exchange_order_id=row['id'],
+                            cumulative_filled_quantity=D('.1'))
+                        event = OrderEvent(intent.client_order_id,row['id'],OrderStatus.FILLED,D('.1'),D(100),
+                            datetime.fromisoformat(row['filled_at']),'synthetic','fill-'+intent.client_order_id,
+                            cumulative_filled_notional=D(10))
+                        record = OrderRecord(snapshot,event.event_time,D(100),OrderStatus.FILLED)
+                        payload = dict(record=record,reference_price=D(100),reservation_price=D(100),attempted=True,
+                            uncertain=False,filled_notional=D(10))
+                        portfolio.db.execute('INSERT INTO portfolio_orders VALUES (?,?,?,?)',
+                            (intent.client_order_id,plan,dumps(payload),0))
+                        portfolio.db.execute('INSERT INTO portfolio_confirmations VALUES (?,?,?)',
+                            ('synthetic',event.event_id,dumps(event)))
+                    # These journal fills already have their economic confirmation;
+                    # commit the same consumed frontier as normal reconciliation.
+                    commit_seeded_recovery(raw, runner)
+                checked_poll()
+            measure('generic_risk_append_two_journal_fills_full_poll',previous_n,broker,incremental_cycle,1)
+            financial_paths()
+            def corporate_action_increment():
+                runner.executor.record_corporate_action(account_id='synthetic',strategy_id='V69_CAUSAL',
+                    event_id='synthetic-flat-split',symbol='AAPL',quantity_ratio=D(2),basis_ratio=D(1),
+                    cash_flow=D(0),evidence={'source':'synthetic broker flat-position split'},
+                    effective_at=NOW-timedelta(days=1))
+                checked_poll()
+            measure('generic_risk_corporate_action_increment_full_poll',n,broker,corporate_action_increment,1)
+            financial_paths()
+            def restart_cycle():
+                global supervisor
+                supervisor.execution.close()
+                supervisor.adapter.close(); supervisor.store.db.close()
+                supervisor = runtime.Supervisor(root,AlpacaConfig('offline','offline'),symbols=('AAPL',),interval=0)
+                supervisor.adapter.http = runtime.ObservationHTTP(AlpacaConfig('offline','offline'),transport=broker)
+                supervisor.adapter.clock = lambda: NOW
+                supervisor.client.request = market_request
+                supervisor.client.now = lambda: NOW
+                attach_host()
+                checked_poll()
+            measure('generic_risk_runtime_restart_full_poll',n,broker,restart_cycle,1)
+            portfolio = supervisor.execution.store
+            runner = supervisor.execution.runner
+            financial_paths()
+            full = runner.report(plan,full_history=True)
+            assert full.realized_pnl == 0 and full.traded_notional == D(n)*10
+            assert not any(p.owned_quantity or p.owned_cost_basis for p in full.positions)
+            supervisor.execution.close()
+            supervisor.adapter.close(); supervisor.store.db.close()
+            continue
         poll()
         measure('supervisor_observer_full_poll',n,broker,poll,5)
         from factorlab.integrations.alpaca.cloud_execution import WeeklyExecution

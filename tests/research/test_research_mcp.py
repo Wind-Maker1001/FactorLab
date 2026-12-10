@@ -58,8 +58,10 @@ def test_stdio_discovery_errors_and_no_write(tmp_path):
         malformed.write_text('asset,table\na,returns\n')
         report = await session.call_tool('data', {'inventory': str(malformed)})
         assert report.isError and report.structuredContent['errors'][0]['path'] == '/inventory'
-        report = await session.call_tool('submit', {'manifest': str(tmp_path / 'absent.json'), 'output': 'unused'})
+        output = tmp_path / 'unused'
+        report = await session.call_tool('submit', {'manifest': str(tmp_path / 'absent.json'), 'output': str(output)})
         assert report.isError and report.structuredContent['errors'][0]['path'] == '/manifest'
+        assert not output.exists()
     session_test(check)
 
 
