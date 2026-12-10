@@ -66,6 +66,11 @@ def test_native_signed_account_funding_fees_and_resume(tmp_path):
     events = json.loads((out / 'events.json').read_text())
     evaluation = json.loads((out / 'evaluation.json').read_text())
     assert len(orders) == 4  # long, close long, open short, close short
+    # Sum all four fills, including both legs of the long-to-short crossing.
+    gross = sum(D(order['cumulative_filled_quantity']) * price
+                for order, price in zip(orders, map(D, ('100', '110', '110', '105')), strict=True))
+    assert evaluation['metrics']['portfolio_turnover']['value'] == pytest.approx(float(gross / D(1000)))
+    assert evaluation['metadata']['metric_conventions']['portfolio_turnover'] == 'SUM_BUY_PLUS_SELL_OVER_INITIAL_CAPITAL'
     # On funding-settlement bar 1 (quote=110), book_funding must NOT revert mark_price to bar 0 (100).
     assert events[1]['account']['positions']['NEWUSDT']['mark_price'] == '110'
     assert evaluation['context']['periods_per_year'] == 365

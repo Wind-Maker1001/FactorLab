@@ -161,6 +161,10 @@ def test_turnover_uses_prior_nav_opening_equity(tmp_path):
     assert daily.turnover.tolist() == pytest.approx(expected.tolist())
     assert summary['metrics']['portfolio_turnover']['value'] == pytest.approx(expected.sum())
     assert expected.sum() != pytest.approx(gross.sum() / 10000.)
+    evaluation = json.loads((out / 'evaluation.json').read_text())
+    assert evaluation['metadata']['metric_conventions']['portfolio_turnover'] == 'SUM_BUY_PLUS_SELL_OVER_PRIOR_NAV'
+    assert trades.side.tolist() == ['buy', 'sell']
+    assert (daily.turnover == 0).any()
 
 
 def test_recovery_after_initial_journal_creation(tmp_path, monkeypatch):

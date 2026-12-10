@@ -520,7 +520,8 @@ def run_replay(release_dir, definition, inputs, output_dir, *, persistent_worker
                        / (nav.strategy_nav.shift(1, fill_value=1.) * engine.initial_cash))
     held = result.positions.groupby('date').instrument_id.nunique() if not result.positions.empty else pd.Series(dtype=float)
     nav['holdings'] = nav.date.map(held).fillna(0.)
-    evaluation = ResearchEvaluation(context).portfolio('strategy_package_replay', nav, trades=fills)
+    evaluation = ResearchEvaluation(context).portfolio('strategy_package_replay', nav, trades=fills,
+        turnover_convention='SUM_BUY_PLUS_SELL_OVER_PRIOR_NAV')
     _save(out / 'evaluation.json', evaluation.to_dict())
     summary = dict(schema_version=1, workload='strategy_package_replay', definition=d,
                    package_id=d['package_id'], identity=identity, input_hashes=input_hashes,
