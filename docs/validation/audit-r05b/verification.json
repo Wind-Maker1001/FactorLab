@@ -2,7 +2,7 @@
   "status": "IN_PROGRESS",
   "public_baseline": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
   "research_baseline": "88cb5c2fb15104aebd9b5d8e568f9b3b9498aa95",
-  "public_removal": "IN_PROGRESS_PRESERVED_BATCHES_COMMITTED_PUSHED",
+  "public_removal": "PARTIAL_ONE_PREEXISTING_DIRTY_SOURCE_BOUNDARY",
   "research_preservation": "RESEARCH_FIRST_PUSHED_WITH_RESTRICTED_LOCAL_ARCHIVE_EXCLUSIONS",
   "checks": [
     {
@@ -5138,5 +5138,22 @@
       "mcp"
     ],
     "record": "audit-r05b-final-collection.txt"
+  },
+  "final_installed_validation": {
+    "public_commit": "2127394895c13480c13982d1e7334287466d4f71",
+    "ordinary_setuptools_wheel": true,
+    "isolated_runner_tracker_catalog": "PASSED",
+    "tracker_receipts": [
+      "RUNNING-start",
+      "SUCCEEDED-terminal"
+    ],
+    "research_noneditable_install": true,
+    "research_synthetic_diagnostic_tests": 8,
+    "python_isolated": true
+  },
+  "remaining_blocker": {
+    "source": "tools/research/summarize_funding_carry.py",
+    "reason": "Pre-existing uncommitted import change remains untouched; historical report denominator10000 requires preserved-source ownership closure.",
+    "status": "TODO_UNRESOLVED"
   }
 }

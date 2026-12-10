@@ -1,7 +1,7 @@
 {
   "status": "IN_PROGRESS",
   "public_baseline": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
-  "historical_removal": "IN_PROGRESS_RESEARCH_FIRST_PUSHED_BATCHES",
+  "historical_removal": "PARTIAL_ONE_PREEXISTING_DIRTY_SOURCE_BOUNDARY",
   "evidence_directory": "Excluded from its own recursive inventory; validation evidence is not product source.",
   "files": [
     {
@@ -57018,7 +57018,7 @@
   "counts_by_category": {
     "CURRENT_RELEASE_LEGAL_BUILD": 18,
     "CURRENT_CI_CONTROLS": 5,
-    "CURRENT_SECURITY_TEST": 11,
+    "CURRENT_SECURITY_TEST": 12,
     "CORE": 500,
     "PUBLIC_RESEARCH_INFRASTRUCTURE": 210,
     "CURRENT_DEPLOYMENT": 75,
@@ -57027,25 +57027,25 @@
     "CURRENT_MIGRATION_SAFETY": 3,
     "CURRENT_SECURITY_BASELINE_AND_REVIEW": 24,
     "CURRENT_OPERATIONAL_VALIDATION": 2,
-    "CURRENT_SOFTWARE_TEST": 985,
+    "CURRENT_SOFTWARE_TEST": 986,
     "PUBLIC_FINANCIAL_DOMAIN": 136,
     "ACTIVE_OPERATION_TOOL": 170,
     "SHARED_TEST_SUPPORT": 6,
     "CURRENT_TEST_SUPPORT": 11,
     "CURRENT_NUMERICAL_TEST": 2,
-    "HISTORICAL_RESEARCH": 25,
+    "CURRENT_NUMERICAL_ORACLE": 127,
     "CURRENT_TEST_RESOURCE": 11,
-    "CURRENT_NUMERICAL_ORACLE": 125,
     "SHARED_BYTE_POLICY": 4,
     "CURRENT_FINANCIAL_TEST": 8,
     "CURRENT_SOFTWARE_DEMO_TEST": 1,
+    "HISTORICAL_RESEARCH": 20,
     "CURRENT_SYNTHETIC_DIAGNOSTIC_TEST": 1,
     "CURRENT_RECOVERY_TEST": 5,
     "HISTORICAL_ENGINEERING": 3
   },
   "counts_by_planned_action": {
-    "KEEP": 2421,
-    "MIGRATE": 6
+    "KEEP": 2425,
+    "MIGRATE": 1
   },
   "test_size": {
     "before": {

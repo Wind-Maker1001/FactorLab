@@ -1,7 +1,7 @@
 {
-  "status": "IN_PROGRESS",
+  "status": "MEASURED_CURRENT_WORKTREE",
   "baseline_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
-  "current_identity": "Uncommitted worktree; historical originals retained pending research push.",
+  "current_identity": "553b58871178937340a6f5891ebddafe059f2e6f",
   "method": "Static resolved imports, including local imports, excluding TYPE_CHECKING; no synthesized parent initialization. target_precise chooses actual imported child modules; r06_inclusive also retains ImportFrom base edges. SCC uses the existing R06 components function.",
   "before": {
     "python_files": 851,
@@ -280,19 +280,17 @@
     }
   },
   "current_worktree": {
-    "python_files": 854,
-    "physical_lines": 194775,
-    "bytes": 10020605,
+    "python_files": 836,
+    "physical_lines": 185606,
+    "bytes": 9501166,
     "graphs": {
       "target_precise": {
-        "edges": 3188,
-        "largest_scc": 30,
+        "edges": 3014,
+        "largest_scc": 28,
         "nontrivial_scc": [
           [
             "factorlab.experiments.factor_workloads",
             "factorlab.experiments.grid_batch",
-            "factorlab.experiments.grid_parameter_study",
-            "factorlab.experiments.grid_parameter_validation",
             "factorlab.experiments.maintenance_model_drift",
             "factorlab.experiments.maintenance_models",
             "factorlab.experiments.maintenance_prospective",
@@ -300,7 +298,6 @@
             "factorlab.experiments.market_economics",
             "factorlab.experiments.model_benchmark_workloads",
             "factorlab.experiments.monte_carlo_benchmark",
-            "factorlab.experiments.regime_optimization_study",
             "factorlab.experiments.regime_workloads",
             "factorlab.experiments.research_batch",
             "factorlab.experiments.research_catalog",
@@ -312,13 +309,14 @@
             "factorlab.experiments.research_service",
             "factorlab.experiments.research_tasks",
             "factorlab.experiments.research_workloads",
-            "factorlab.experiments.stationary_bootstrap_study",
             "factorlab.experiments.strategy_package_workloads",
             "factorlab.experiments.stress_workloads",
-            "factorlab.research.alpha_workflow",
+            "factorlab.research.alpha_discovery",
+            "factorlab.research.grid_simulation.scan",
             "factorlab.research.strategy_package_funding",
             "factorlab.research.strategy_package_models",
-            "factorlab.research.strategy_package_replay"
+            "factorlab.research.strategy_package_replay",
+            "factorlab.research.strategy_stress.frozen"
           ],
           [
             "factorlab.integrations.binance_equity.client",
@@ -383,6 +381,14 @@
             "factorlab.backtest.session"
           ],
           [
+            "factorlab.evaluation.research",
+            "factorlab.strategies.real_shared_portfolio"
+          ],
+          [
+            "factorlab.experiments.grid_parameter_study",
+            "factorlab.experiments.grid_parameter_validation"
+          ],
+          [
             "factorlab.exploratory.report",
             "factorlab.exploratory.runner"
           ],
@@ -403,10 +409,6 @@
             "factorlab.research.external_validation.tier2_parallel"
           ],
           [
-            "factorlab.research.multi_mechanism",
-            "factorlab.research.multi_mechanism_execution"
-          ],
-          [
             "factorlab.trading.capital_migration",
             "factorlab.trading.portfolio_execution"
           ],
@@ -417,14 +419,12 @@
         ]
       },
       "r06_inclusive": {
-        "edges": 3217,
-        "largest_scc": 30,
+        "edges": 3040,
+        "largest_scc": 28,
         "nontrivial_scc": [
           [
             "factorlab.experiments.factor_workloads",
             "factorlab.experiments.grid_batch",
-            "factorlab.experiments.grid_parameter_study",
-            "factorlab.experiments.grid_parameter_validation",
             "factorlab.experiments.maintenance_model_drift",
             "factorlab.experiments.maintenance_models",
             "factorlab.experiments.maintenance_prospective",
@@ -432,7 +432,6 @@
             "factorlab.experiments.market_economics",
             "factorlab.experiments.model_benchmark_workloads",
             "factorlab.experiments.monte_carlo_benchmark",
-            "factorlab.experiments.regime_optimization_study",
             "factorlab.experiments.regime_workloads",
             "factorlab.experiments.research_batch",
             "factorlab.experiments.research_catalog",
@@ -444,13 +443,14 @@
             "factorlab.experiments.research_service",
             "factorlab.experiments.research_tasks",
             "factorlab.experiments.research_workloads",
-            "factorlab.experiments.stationary_bootstrap_study",
             "factorlab.experiments.strategy_package_workloads",
             "factorlab.experiments.stress_workloads",
-            "factorlab.research.alpha_workflow",
+            "factorlab.research.alpha_discovery",
+            "factorlab.research.grid_simulation.scan",
             "factorlab.research.strategy_package_funding",
             "factorlab.research.strategy_package_models",
-            "factorlab.research.strategy_package_replay"
+            "factorlab.research.strategy_package_replay",
+            "factorlab.research.strategy_stress.frozen"
           ],
           [
             "factorlab.integrations.binance_equity.client",
@@ -516,6 +516,14 @@
             "factorlab.backtest.session"
           ],
           [
+            "factorlab.evaluation.research",
+            "factorlab.strategies.real_shared_portfolio"
+          ],
+          [
+            "factorlab.experiments.grid_parameter_study",
+            "factorlab.experiments.grid_parameter_validation"
+          ],
+          [
             "factorlab.exploratory.report",
             "factorlab.exploratory.runner"
           ],
@@ -536,10 +544,6 @@
             "factorlab.research.external_validation.tier2_parallel"
           ],
           [
-            "factorlab.research.multi_mechanism",
-            "factorlab.research.multi_mechanism_execution"
-          ],
-          [
             "factorlab.trading.capital_migration",
             "factorlab.trading.portfolio_execution"
           ],
@@ -552,10 +556,13 @@
     }
   },
   "delta": {
-    "python_files": 3,
-    "physical_lines": 970,
-    "bytes": 50259
+    "python_files": -15,
+    "physical_lines": -8199,
+    "bytes": -469180
   },
-  "wheel_size": "NOT_MEASURED",
-  "qualification": "Intermediate extraction increases size while originals remain. These are not final post-migration metrics."
+  "wheel_size": {
+    "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-final-wheel\\factorlab-0.1.0.dev0-py3-none-any.whl": 2893616,
+    "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-complete-wheel\\factorlab-0.1.0.dev0-py3-none-any.whl": 2903975
+  },
+  "qualification": "Static explicit-import dependency metrics exclude dynamic loading. Wheel sizes name their actual build artifacts; installed verification binds the embedded source commit independently."
 }

@@ -1,6 +1,8 @@
 # AUDIT-R05B：科研与工程历史资产归属治理
 
-状态：实施中。
+状态：PARTIAL。历史资产已按项目族分批保全并推送，剩余一项继承的未提交源码修改边界尚未闭合，不能宣称历史源码零残留。
+
+TODO：`tools/research/summarize_funding_carry.py` 仍包含历史初始资金 `10000` 的汇总分母，并带有任务开始前的未提交 import 修改。保留该修改不覆盖、不删除、不纳入提交；后续必须在保全当前及原始版本后，完成该历史报告入口的归属处理。此项不应通过把历史常量包装成公共能力来消除。
 
 公共基线：`3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82`。
 科研基线：`88cb5c2fb15104aebd9b5d8e568f9b3b9498aa95`。
@@ -52,7 +54,7 @@ P19-R01 的 `traded-grid-funding-events.csv` 经协议输入链确认派生自�
 
 `test_cross_sectional_audit.py` 与 `test_cross_sectional_execution.py` 在本轮 signed FIFO 提取后通过：20 passed（4.64s）。资金费原语提取后，`test_perp_risk.py`、`test_perp_risk_paper_funding.py` 与 `test_market_economics_math.py` 通过：59 passed（5.87s）。随后只读 Paper 输入闭包提取后，前两文件再次通过：48 passed（2.94s），覆盖导出完整性及资金费时序拒绝边界。
 
-基线默认收集记录为 14729/14731 项、2 deselected、1 error；错误来自历史控制器读取缺失的 `.github/workflows/market-admission.yml`，需按其生命周期处理，不伪造工作流或删除有效断言。迁移后默认收集在现有 factorlab-py313 环境通过（14493/14501 项，8 deselected；口径为后续 P20 测试迁出前）。本轮安装验证及独立 diff 审查尚未完成。R05 旧验证记录仅是历史证据，不充作 R05B 结果。
+基线默认收集为 14729/14731 项、2 deselected、1 error；缺失原 workflow 的历史控制器已随其原始复现合同迁出，没有伪造控制对象。最终默认收集通过：14370/14375 项，5 deselected，118.69s；torch、mcp 两个可选模块在当前环境跳过。普通 setuptools wheel 已按提交 `2127394895c13480c13982d1e7334287466d4f71` 构建并安装；仓库外真实 Runner→Tracker→Catalog 链通过，保留 RUNNING 起始与 SUCCEEDED 终态两份不可变回执。科研包非 editable 安装后，8 项合成诊断测试通过。限域审查修复了 sdist 未提交输入、staged deletion 身份遗漏与 BH 断裂导入；历史回执身份没有改写。R05 旧记录不充作本轮验证结果。
 
 ## 已交付批次：P13-01
 
