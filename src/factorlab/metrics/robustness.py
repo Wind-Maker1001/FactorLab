@@ -37,17 +37,50 @@ class RobustnessEvaluation:
     evidence: Dict[str, str]
 
 
-def hac_mean_se(values, lag=20):
-    """Bartlett HAC standard error of the equal-date mean (no IID row test)."""
-    x = np.asarray(values, dtype=float)
-    x = x[np.isfinite(x)]
-    if len(x) < 2:
+def hac_mean_se(values, lag=20, *, segments=None):
+    """Bartlett SE on consecutive supplied trading slots, retaining NaN slots.
+
+    The caller supplies the complete trading calendar, not natural-day spacing.
+    Adjacent changes in ``segments`` separate independent time series. Fewer
+    than two observations return None; constant observations return zero.
+    """
+    if isinstance(lag, (bool, np.bool_)) or not isinstance(lag, (int, np.integer)) or lag < 0:
+        raise RobustnessError("lag must be a nonnegative integer")
+    if len(values) == 0:
         return None
-    centered = x - x.mean()
-    variance = np.dot(centered, centered) / len(x)
-    for k in range(1, min(lag, len(x) - 1) + 1):
-        variance += 2 * (1 - k / (lag + 1)) * np.dot(centered[k:], centered[:-k]) / len(x)
-    return float(np.sqrt(max(variance, 0) / len(x)))
+    x = _real_values(values, "values")
+    observed = np.isfinite(x)
+    count = int(observed.sum())
+    if count < 2:
+        return None
+    residual = np.zeros(len(x))
+    residual[observed] = x[observed] - x[observed].mean()
+    variance_sum, _ = _hac_variance_sum(residual, lag, segments)
+    return math.sqrt(max(variance_sum, 0.0)) / count
+
+
+def _hac_variance_sum(residual, lags, segments):
+    base = float(residual @ residual)
+    if not math.isfinite(base):
+        raise RobustnessError("non-finite arithmetic in the HAC covariance")
+    boundaries = None
+    if segments is not None:
+        labels = np.asarray(segments)
+        if labels.shape != residual.shape:
+            raise RobustnessError("segments must label every calendar slot")
+        boundaries = np.r_[0, np.cumsum(labels[1:] != labels[:-1])]
+    variance_sum = base
+    for lag in range(1, min(lags, len(residual) - 1) + 1):
+        products = residual[lag:] * residual[:-lag]
+        if boundaries is not None:
+            products = products[boundaries[lag:] == boundaries[:-lag]]
+        variance_sum += 2.0 * (1.0 - lag / (lags + 1.0)) * float(products.sum())
+    if not math.isfinite(variance_sum):
+        raise RobustnessError("non-finite arithmetic in the HAC covariance")
+    tolerance = np.finfo(float).eps * base * (2 * lags + 1) * 16
+    if variance_sum < -tolerance:
+        raise RobustnessError("Bartlett HAC covariance is not positive semidefinite")
+    return variance_sum, tolerance
 
 
 def inference_protocol(options: RobustnessOptions) -> Dict[str, Any]:
@@ -271,23 +304,7 @@ def mean_uncertainty(
     if base == 0.0 or np.ptp(array[observed]) == 0.0:
         result["status"] = "DEGENERATE_VARIANCE"
         return result
-    variance_sum = base
-    boundaries = None
-    if segments is not None:
-        labels = np.asarray(segments)
-        if labels.shape != array.shape:
-            raise RobustnessError("segments must label every calendar slot")
-        boundaries = np.r_[0, np.cumsum(labels[1:] != labels[:-1])]
-    for lag in range(1, options.hac_lags + 1):
-        products = residual[lag:] * residual[:-lag]
-        if boundaries is not None:
-            products = products[boundaries[lag:] == boundaries[:-lag]]
-        variance_sum += 2.0 * (1.0 - lag / (options.hac_lags + 1.0)) * float(products.sum())
-    if not math.isfinite(variance_sum):
-        raise RobustnessError("non-finite arithmetic in the HAC covariance")
-    tolerance = np.finfo(float).eps * base * (2 * options.hac_lags + 1) * 16
-    if variance_sum < -tolerance:
-        raise RobustnessError("Bartlett HAC covariance is not positive semidefinite")
+    variance_sum, tolerance = _hac_variance_sum(residual, options.hac_lags, segments)
     if variance_sum <= tolerance:
         result["status"] = "DEGENERATE_VARIANCE"
         return result
