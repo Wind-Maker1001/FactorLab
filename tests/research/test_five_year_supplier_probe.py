@@ -87,7 +87,7 @@ def test_supplier_denials_stop_all_remaining_requests_and_keep_bytes(tmp_path, m
     pilot_root = checkout / "data/research/pilot"
     # The public-only probe requires a false synthetic marker; all transport is
     # intercepted here and every retained response is explicitly fictional.
-    freeze_pilot(pilot_root)
+    freeze_pilot(pilot_root, ["600000.SH", "688981.SH", "000961.SZ"])
     calendar = tmp_path / "calendar.csv"
     calendar.write_text("date\n2021-09-13\n", encoding="utf-8")
     calls = []

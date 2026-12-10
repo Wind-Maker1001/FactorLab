@@ -568,7 +568,7 @@ def test_official_reader_path_and_stale_account_limits_gate(tmp_path, monkeypatc
         assert request.get_method() == 'GET'
         assert request.full_url == 'https://fapi.binance.com/fapi/v1/exchangeInfo'
         return Result()
-    monkeypatch.setattr('factorlab.integrations.binance.client.build_opener',
+    monkeypatch.setattr('factorlab._http.build_opener',
                         lambda *_: SimpleNamespace(open=open_read))
     a = RealtimeAccount(tmp_path / 'a', Market.BINANCE_USDM, clock=lambda: now[0], data_mode='public')
     assert a.refresh_rules(network=True)

@@ -21,6 +21,7 @@ def fixture_configuration(root, kinds=('ridge',)):
     rows = [(date, symbol, float(i + j), float(i - j) / 10, dates[min(i + 1, 14)])
             for i, date in enumerate(dates) for j, symbol in enumerate(('A', 'B', 'C'))]
     data = pd.DataFrame(rows, columns=['date', 'symbol', 'signal', 'target', 'exit_date'])
+    data['available_at'] = data['date'].dt.tz_localize('UTC') + pd.Timedelta(hours=16)
     data.to_parquet(root / 'data.parquet', index=False)
     models = {}
     for kind in kinds:
@@ -31,17 +32,20 @@ def fixture_configuration(root, kinds=('ridge',)):
         spec = dict(model_id=kind, implementation_version='legacy-v1' if kind == 'factor_score' else 'training-v1', parameters=parameters,
                     features=[asdict(FeatureRef.legacy('signal'))], seed=None if kind == 'factor_score' else 7, threads=1,
                     profile_id='research_v2')
-        train = dict(schema_version=1, model_spec=spec,
+        train = dict(schema_version=1, model_spec=spec, availability_column='available_at',
                      input_sha256=dict(data=file_hash(root / 'data.parquet')),
                      calendar=[str(date.date()) for date in dates],
                      train_keys=[[str(d.date()), s] for d in dates[:7] for s in ('A', 'B', 'C')],
+                     train_decision_times=[str(d.date()) + 'T16:00:00Z'
+                                           for d in dates[:7] for _ in ('A', 'B', 'C')],
                      validation_keys=[], decision_cutoff='2020-01-13', mature_label_boundary='2020-01-13',
                      label_column='target', label_exit_column='exit_date')
         (root / f'{kind}-train.json').write_text(encode(train))
         snapshots = {}
         for cycle, target in enumerate(dates[10:12]):
             period = str(target.date())
-            inference = dict(schema_version=1, model_spec=spec, input_sha256=train['input_sha256'],
+            inference = dict(schema_version=1, model_spec=spec,
+                             availability_column='available_at', input_sha256=train['input_sha256'],
                              calendar=train['calendar'], target_keys=[[period, s] for s in ('A', 'B', 'C')],
                              decision_times=[period + 'T16:00:00Z'] * 3,
                              replay_available_at=period + 'T16:00:00Z',
@@ -72,7 +76,7 @@ def fixture_configuration(root, kinds=('ridge',)):
                 retry=dict(attempts=3, backoff_seconds=1), timeout_seconds=60)
 
 
-def local_dispatch(calls):
+def local_dispatch(calls, record_receipts):
     def dispatch(manifest_path, output):
         manifest = json.loads(Path(manifest_path).read_text())
         output.mkdir(parents=True)
@@ -80,13 +84,14 @@ def local_dispatch(calls):
             calls.append(task['parameters']['stage'])
             inputs = {key: Path(manifest_path).parent / path for key, path in task['inputs'].items()}
             run_model_lifecycle(inputs, output / task['id'], **task['parameters'])
+        record_receipts(manifest_path, output)
         state = dict(state='SUCCEEDED', commit=manifest['commit'])
         (output / 'state.json').write_text(encode(state))
         return state
     return dispatch
 
 
-def test_binary_maintenance_reuses_existing_train_and_infer_jobs(tmp_path):
+def test_binary_maintenance_reuses_existing_train_and_infer_jobs(tmp_path, research_task_receipts):
     source = tmp_path / 'inputs'
     config = fixture_configuration(source)
     data = pd.read_parquet(source / 'data.parquet')
@@ -106,7 +111,7 @@ def test_binary_maintenance_reuses_existing_train_and_infer_jobs(tmp_path):
                 score_semantics='binary_probability')
         path.write_text(encode(value))
     registry, calls = Registry(), []
-    register(registry, dispatch=local_dispatch(calls))
+    register(registry, dispatch=local_dispatch(calls, research_task_receipts('a' * 40)))
     store = MaintenanceStore(tmp_path / 'maintenance.sqlite')
     coordinator = Coordinator(store, registry, tmp_path / 'jobs', cpu=2, memory_mb=4096, workers=2)
     result = coordinator.tick(build_contract(config), now='2026-12-05T00:00:00Z')
@@ -114,7 +119,7 @@ def test_binary_maintenance_reuses_existing_train_and_infer_jobs(tmp_path):
     assert calls.count('train') == 1 and calls.count('infer') == 2
 
 
-def test_two_cycles_share_training_and_repeated_tick(tmp_path, monkeypatch):
+def test_two_cycles_share_training_and_repeated_tick(tmp_path, monkeypatch, research_task_receipts):
     source = tmp_path / 'inputs'
     config = fixture_configuration(source)
     original_files = {path.relative_to(source): file_hash(path) for path in source.rglob('*') if path.is_file()}
@@ -127,7 +132,7 @@ def test_two_cycles_share_training_and_repeated_tick(tmp_path, monkeypatch):
 
     monkeypatch.setattr(Path, 'open', readonly_source)
     registry, calls = Registry(), []
-    register(registry, dispatch=local_dispatch(calls))
+    register(registry, dispatch=local_dispatch(calls, research_task_receipts('a' * 40)))
     store = MaintenanceStore(tmp_path / 'maintenance.sqlite')
     coordinator = Coordinator(store, registry, tmp_path / 'jobs', cpu=2, memory_mb=4096, workers=2)
     contract = build_contract(config)
@@ -143,7 +148,7 @@ def test_two_cycles_share_training_and_repeated_tick(tmp_path, monkeypatch):
         assert path.samefile(source / 'data.parquet')
 
 
-def test_factor_score_initializes_without_training_worker(tmp_path, monkeypatch):
+def test_factor_score_initializes_without_training_worker(tmp_path, monkeypatch, research_task_receipts):
     from factorlab.models.factor_score import FactorScoreModel
 
     def no_fit(*args, **kwargs):
@@ -154,7 +159,7 @@ def test_factor_score_initializes_without_training_worker(tmp_path, monkeypatch)
     config = fixture_configuration(tmp_path / 'inputs', kinds=('factor_score',))
     config['models']['factor_score']['kind'] = 'factor_score'
     calls, registry = [], Registry()
-    register(registry, dispatch=local_dispatch(calls))
+    register(registry, dispatch=local_dispatch(calls, research_task_receipts('a' * 40)))
     result = Coordinator(MaintenanceStore(tmp_path / 'fixed.sqlite'), registry,
         tmp_path / 'jobs', cpu=2, memory_mb=4096).tick(
             build_contract(config), now='2026-12-05T00:00:00Z')

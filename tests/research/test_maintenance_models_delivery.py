@@ -30,11 +30,11 @@ def delivery_configuration(root):
     return config
 
 
-def test_independent_fusions_and_shared_training_consumers(tmp_path):
+def test_independent_fusions_and_shared_training_consumers(tmp_path, research_task_receipts):
     config = delivery_configuration(tmp_path / 'inputs')
     registry, calls = Registry(), []
     adapters = {name: PeriodTargetsConsumer(value) for name, value in config['consumers'].items()}
-    register(registry, dispatch=local_dispatch(calls), consumers=adapters,
+    register(registry, dispatch=local_dispatch(calls, research_task_receipts('a' * 40)), consumers=adapters,
              publication_root=config['publication_root'])
     result = Coordinator(MaintenanceStore(tmp_path / 'store.sqlite'), registry, tmp_path / 'jobs',
                          cpu=4, memory_mb=8192, workers=4).tick(

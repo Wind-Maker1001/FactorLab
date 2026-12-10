@@ -248,7 +248,11 @@ def test_budget_failure_is_explicit_and_run_evidence_is_not_definition_identity(
     ref = registry.register_expression("lagged", "1", expression())
     with pytest.raises(ConfigurationError, match="BUDGET_EXCEEDED"):
         registry.compute(bars, (ref,), calendar=dates,
-                         expression_config=replace(DiscoveryConfig(), max_cell_operations=1))
+                         expression_config=DiscoveryConfig(
+                             development_start=dates[0].strftime("%Y-%m-%d"),
+                             development_end=dates[-1].strftime("%Y-%m-%d"),
+                             seed=17, max_cell_operations=1,
+                         ))
     first = registry.compute(bars, (ref,), calendar=dates,
                              context=FactorDataContext("synthetic-a", "caller claim"))
     second = registry.compute(bars, (ref,), calendar=dates,

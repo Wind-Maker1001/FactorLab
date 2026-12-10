@@ -15,6 +15,11 @@ from tests.research.test_research_feature_cache import panel, CONTEXT
 
 def baseline_module(path):
     source = subprocess.check_output(['git', 'show', '345dde2:' + path], text=True)
+    if path == 'src/factorlab/factors/registry_v2.py':
+        # Adapt only the obsolete execution default; preserve frozen identity code.
+        source = source.replace('expression_config=DiscoveryConfig()',
+            'expression_config=DiscoveryConfig(development_start="2051-01-02", '
+            'development_end="2051-06-30", seed=17)')
     module = types.ModuleType('frozen_reference')
     module.__package__ = 'factorlab.factors' if '/factors/' in path else 'factorlab.research'
     import sys

@@ -15,12 +15,42 @@ from factorlab.console.server import ConsoleServer
 from factorlab.experiments import ExperimentTracker
 
 ROOT = Path(__file__).resolve().parents[2]
-CONFIG = ROOT / "configs/console/public-research.json"
 
 
 @pytest.fixture
-def catalog():
-    return Catalog(CONFIG)
+def catalog(tmp_path):
+    projects = []
+    payloads = {
+        "p6-r01": {
+            "real-summary.json": {"status": "RESEARCH_COMPLETED"},
+            "REPORT.md": "Synthetic console report",
+            "overall.csv": "strategy,mean_return,accounts\nbollinger,0.125,2\ncta,-0.25,2\n",
+            "annual.csv": "strategy,year,mean_return\ncta,2018,-0.25\n",
+            "account-metrics.csv": "symbol,year,strategy,cumulative_return\nSYNTH.A,2018,rsi,0.5\nSYNTH.B,2018,cta,-0.25\n",
+            "leave_one_security_out.csv": "strategy,omitted_symbol\ncta,SYNTH.A\ncta,SYNTH.B\n",
+        },
+        "p6-d01": {
+            "manifest.json": {"status": "PARTIAL", "historical_pit": False, "formal_admission": False},
+            "quality.json": {"ready_rows": 12, "rejected_rows": 3, "securities": [
+                {"symbol": "SYNTH.A", "intervals": [{"start": "2051-01-02", "end": "2051-01-03"}]}]},
+        },
+        "p6-e01": {
+            "receipt.json": {"status": "BLOCKED", "total_return": None,
+                "total_return_status": "TOTAL_RETURN_UNAVAILABLE", "strategies": {
+                    "bollinger": {"bounded_gross_entitlement": "0.00000", "total_return_net": None},
+                    "dual_ma": {"events": [{"eligible_shares": 0, "actual_received": None}]} }},
+            "EVENT_EVIDENCE.csv": "symbol,actual_received\nSYNTH.A,\nSYNTH.B,0\n",
+        },
+    }
+    for identifier, files in payloads.items():
+        root = tmp_path / identifier
+        root.mkdir()
+        for name, value in files.items():
+            (root / name).write_text(json.dumps(value) if isinstance(value, dict) else value, encoding="utf-8")
+        projects.append(dict(id=identifier, title="Synthetic console", root=identifier, files=list(files)))
+    config = tmp_path / "console.json"
+    config.write_text(json.dumps(dict(projects=projects, trackers=[])), encoding="utf-8")
+    return Catalog(config)
 
 
 @pytest.fixture
@@ -79,27 +109,27 @@ def test_public_views_and_numeric_values(catalog):
     states = {p["id"]: p["status"] for p in overview["projects"]}
     assert states == {"p6-r01": "RESEARCH_COMPLETED", "p6-d01": "PARTIAL", "p6-e01": "BLOCKED"}
     overall = catalog.table("p6-r01:overall.csv", {})
-    assert overall["total"] == 6
+    assert overall["total"] == 2
     bollinger = next(row for row in overall["rows"] if row["strategy"] == "bollinger")
-    assert float(bollinger["mean_return"]) == pytest.approx(0.0017579057)
-    assert bollinger["accounts"] == "54"
+    assert float(bollinger["mean_return"]) == pytest.approx(0.125)
+    assert bollinger["accounts"] == "2"
     annual = catalog.table("p6-r01:annual.csv", {"strategy": "cta", "year": "2018"})
     assert annual["total"] == 1
-    assert float(annual["rows"][0]["mean_return"]) == pytest.approx(-0.0113514722)
-    accounts = catalog.table("p6-r01:account-metrics.csv", {"symbol": "601857.SH", "year": "2018", "strategy": "rsi"})
+    assert float(annual["rows"][0]["mean_return"]) == pytest.approx(-0.25)
+    accounts = catalog.table("p6-r01:account-metrics.csv", {"symbol": "SYNTH.A", "year": "2018", "strategy": "rsi"})
     assert accounts["total"] == 1
-    assert float(accounts["rows"][0]["cumulative_return"]) == pytest.approx(0.18981167)
-    page = catalog.table("p6-r01:account-metrics.csv", {}, 20, 5)
-    assert page["total"] == 324 and len(page["rows"]) == 5
-    assert len(catalog.table("p6-r01:leave_one_security_out.csv", {"strategy": "cta"})["rows"]) == 22
+    assert float(accounts["rows"][0]["cumulative_return"]) == pytest.approx(0.5)
+    page = catalog.table("p6-r01:account-metrics.csv", {}, 1, 1)
+    assert page["total"] == 2 and len(page["rows"]) == 1
+    assert len(catalog.table("p6-r01:leave_one_security_out.csv", {"strategy": "cta"})["rows"]) == 2
 
 
 def test_quality_sha_and_no_admission(catalog):
     d = catalog.evidence("p6-d01")
-    assert d["quality"]["ready_rows"] == 22955
-    assert d["quality"]["rejected_rows"] == 445
-    assert len(d["quality"]["securities"]) == 24
-    assert sum(len(s["intervals"]) for s in d["quality"]["securities"]) == 43
+    assert d["quality"]["ready_rows"] == 12
+    assert d["quality"]["rejected_rows"] == 3
+    assert len(d["quality"]["securities"]) == 1
+    assert sum(len(s["intervals"]) for s in d["quality"]["securities"]) == 1
     assert d["manifest_sha256"] == hashlib.sha256(catalog.content("p6-d01:manifest.json")).hexdigest()
     assert d["historical_pit"] is False and d["formal_admission"] is False
 
@@ -138,7 +168,7 @@ def test_null_is_not_zero(catalog):
     d = catalog.evidence("p6-e01")
     assert d["total_return"] is None and d["total_return_status"] == "TOTAL_RETURN_UNAVAILABLE"
     rows = d["strategies"]
-    assert len(rows) == 6
+    assert len(rows) == 2
     assert rows["bollinger"]["bounded_gross_entitlement"] == "0.00000"
     assert rows["bollinger"]["total_return_net"] is None
     assert rows["dual_ma"]["events"][0]["eligible_shares"] == 0
@@ -177,7 +207,7 @@ def test_status_is_explicit(raw, expected):
 
 def test_reports_allowlist_and_missing(catalog, tmp_path):
     content, mime = catalog.report("p6-r01:REPORT.md")
-    assert "text/plain" in mime and "P6_R01" in content.decode()
+    assert "text/plain" in mime and "Synthetic console report" in content.decode()
     with pytest.raises(KeyError):
         catalog.content("../../.env")
     with pytest.raises(ValueError):
