@@ -111,8 +111,9 @@ def run_economic_validation(panel, definition, factor_root, output, *, workers=1
         scope='HISTORICAL_OBSERVED_NOT_FRESH_OOS', status='RUNNING', workers=workers,
         runner_source_identity=file_hash(Path(__file__)),
         performance_source_identity={name: file_hash(Path(__file__).with_name(name)) for name in (
-            'cross_sectional_portfolios.py', 'cross_sectional_portfolios_frozen.py', 'cross_sectional_parallel.py',
-            'cross_sectional_checkpoint.py', 'multi_mechanism_execution.py')},
+            'cross_sectional_portfolios_frozen.py', 'cross_sectional_parallel.py',
+            'cross_sectional_checkpoint.py', 'multi_mechanism_execution.py')} | {
+                'factorlab/metrics/risk.py': file_hash(Path(__file__).parents[1]/'metrics/risk.py')},
         factor_validation_lock_identity=file_hash(factor_root/'validation-locks.json'))
     if resume:
         with (output/'resume-consumption.jsonl').open('a', encoding='utf-8') as stream:
@@ -130,9 +131,10 @@ def run_economic_validation(panel, definition, factor_root, output, *, workers=1
         rules=rules, execution={},
         output_policy=dict(schema_version=1, validation='summary', capture='full'),
         implementations={name: file_hash(Path(__file__).with_name(name)) for name in (
-            'cross_sectional_economics.py', 'cross_sectional_portfolios.py',
-            'cross_sectional_portfolios_frozen.py', 'cross_sectional_combinations.py', 'cross_sectional_parallel.py',
-            'multi_mechanism_execution.py')})
+            'cross_sectional_economics.py', 'cross_sectional_portfolios_frozen.py',
+            'cross_sectional_combinations.py', 'cross_sectional_parallel.py',
+            'multi_mechanism_execution.py')} | {
+                'factorlab/metrics/risk.py': file_hash(Path(__file__).parents[1]/'metrics/risk.py')})
     for symbol in symbols:
         binding['execution'][symbol] = {
             name: hashlib.sha256(pd.util.hash_pandas_object(frame, index=True).to_numpy().tobytes()).hexdigest()

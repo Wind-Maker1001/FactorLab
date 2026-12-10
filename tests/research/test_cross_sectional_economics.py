@@ -55,7 +55,10 @@ def test_resume_skips_committed_replays_and_preserves_original_journal(tmp_path,
     assert binding['implementations'][implementation] == expected_identity
     for identities in (receipt['performance_source_identity'], binding['implementations']):
         assert 'cross_sectional_neutrality.py' not in identities
-        assert identities == {name: file_hash(Path(economics.__file__).with_name(name)) for name in identities}
+        assert identities['factorlab/metrics/risk.py'] == file_hash(Path(economics.__file__).parents[1]/'metrics/risk.py')
+        assert identities == {name: file_hash(Path(economics.__file__).parents[1]/name.removeprefix('factorlab/'))
+                              if name.startswith('factorlab/') else file_hash(Path(economics.__file__).with_name(name))
+                              for name in identities}
     root = output/'fold-01'
     tasks = json.loads((root/'parallel-task-manifest.json').read_text())['tasks']
     first = tasks[0]
@@ -88,10 +91,15 @@ def test_resume_skips_committed_replays_and_preserves_original_journal(tmp_path,
             run_economic_validation(panel, definition, factors, output, resume=True)
     assert binding_path.read_bytes() == binding_bytes
     assert journal.read_bytes() == original_bytes
+    fresh_output = tmp_path/'fresh-output'
+    run_economic_validation(panel, definition, factors, fresh_output)
+    assert (fresh_output/'execution-progress.json').is_file()
+    assert (fresh_output/'fold-01/economic-validation-lock.json').is_file()
+    seen_before_rejection = list(seen)
     pd.DataFrame(dict(A=-1., B=1.), index=daily).to_parquet(factors/'scores'/'score.parquet')
     with pytest.raises(ValueError, match='checkpoint input identity changed'):
         run_economic_validation(panel, definition, factors, output, resume=True)
-    assert len(seen) == 1
+    assert seen == seen_before_rejection
 
 
 def test_window_starts_cash_and_does_not_consume_old_target():

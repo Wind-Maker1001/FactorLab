@@ -1,6 +1,6 @@
 # AUDIT-R05B：科研与工程历史资产归属治理
 
-状态：外部独立审查 FIX_REQUIRED，正在按四项发现定向整改。横截面经济验证已移除两处不存在的历史源码身份引用，保留实际 frozen 组合实现身份；准备、恢复、输入及源码身份变化拒绝回归 2 项通过。Alpha 参数合同、独立合成工作流与 selector fixture 已修改，正在定向验证。历史归因控制器尚未移除，零残留声明待保全与台账更正后重算。公共 PR：[422](https://github.com/Wind-Maker1001/FactorLab/pull/422)；私有科研 PR：[2](https://github.com/Wind-Maker1001/FactorLab-Research/pull/2)。不自动合并，不部署生产。
+状态：外部独立审查 FIX_REQUIRED 的四项发现已完成源码定向整改，正在补齐最终安装态证据。横截面经济验证绑定实际 frozen 组合实现及公共风险绩效源码；Alpha 参数合同、独立合成工作流与 selector 定向测试 98 项通过，经济准备、执行和恢复测试 2 项通过。历史归因控制器已先推送科研保全再移除公共原件，台账已按唯一实际路径更正。限域独立源码复审确认四项具体修复通过，并指出的报告状态滞后已在此更正。公共 PR：[422](https://github.com/Wind-Maker1001/FactorLab/pull/422)；私有科研 PR：[2](https://github.com/Wind-Maker1001/FactorLab-Research/pull/2)。不自动合并，不部署生产。
 
 公共基线：`3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82`。科研基线：`88cb5c2fb15104aebd9b5d8e568f9b3b9498aa95`。依赖方向保持 FactorLab-Research → FactorLab；科研仓库保持私有。AUDIT-CLOSE #421 的金融、安全、测试选择及原始身份合同保留。
 
