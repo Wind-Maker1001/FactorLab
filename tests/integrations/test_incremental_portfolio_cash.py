@@ -82,6 +82,28 @@ def test_buy_sell_snapshots_match_independent_cash_with_capital(tmp_path):
     store.close()
 
 
+def test_active_orders_vm_work_is_independent_of_closed_history(tmp_path):
+    store, _, plan, order = setup_store(tmp_path)
+    assert store.cash_flow('paper', 'ALP-E03 TEST') == D('-20.25')
+    closed = replace(order['record'].snapshot, status=OrderStatus.FILLED)
+    payload = dumps({**order, 'record': replace(order['record'], snapshot=closed)})
+    store.db.executemany('INSERT INTO portfolio_orders VALUES (?,?,?,?)',
+                         ((f'closed-{index}', plan, payload, 0) for index in range(4000)))
+    steps = 0
+    def progress():
+        nonlocal steps
+        steps += 1
+        return 0
+    store.db.set_progress_handler(progress, 1)
+    try:
+        active = list(store.active_orders('paper'))
+    finally:
+        store.db.set_progress_handler(None, 0)
+    assert [value['record'].snapshot.intent.client_order_id for _, value in active] == ['cash-buy']
+    assert steps < 100
+    store.close()
+
+
 def test_cash_projection_preserves_exact_decimal_corrections(tmp_path):
     from decimal import localcontext
     store, _, _, order = setup_store(tmp_path)

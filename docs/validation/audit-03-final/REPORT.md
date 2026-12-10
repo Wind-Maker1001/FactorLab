@@ -82,12 +82,24 @@ TODO：沿用 A03-R03 已记录的现金/风险 reducer 历史成本后续事项
 
 已核实 snapshot-only 累计 notional 修正属于现有接受路径：零新增成交量仍可更新 `filled_notional`，而 lifecycle reducer 跳过零数量增量。直接替换为 lifecycle execution_cash 不等价。现已沿用持久化增量投影与事务模式，以源订单/公司行动的逐项现金贡献汇总保持现有经济口径。触发器覆盖源记录增删改及 plan 归属变更，包括直接 SQL reducer/迁移写入；首次初始化回填，后续每批最多处理 100 个 dirty key，稳定读取不解码历史 payload。资本贡献实时查询，买单预留仅走 active orders，风险 marks/NAV 不缓存。进度和贡献与源写入保持同事务；差额与抵消采用 exact_sum/copy_negate，覆盖低 Decimal precision 下的高位金额修正。
 
-现金投影、生命周期报告、equity_margin、迟到融资、风险 NAV、capital migration/zero-quantity/shared accounting/funding 定向组 **76 passed，13.09 秒**。新增独立现金断言覆盖买卖、费用、零新增成交 notional 修正、公司行动 REPLACE、归属迁移/删除、事务回滚、关闭重开和稳定周期禁止历史 JSON；这些是重叠定向回归，不与原全套计数相加。新增并发首次构建测试和真实 equity_margin 完整周期规模测量另行记录。
+现金投影、生命周期报告、equity_margin、迟到融资、风险 NAV、capital migration/zero-quantity/shared accounting/funding 定向组 **76 passed，13.09 秒**。新增独立现金断言覆盖买卖、费用、零新增成交 notional 修正、公司行动 REPLACE、归属迁移/删除、事务回滚、关闭重开和稳定周期禁止历史 JSON；这些是重叠定向回归，不与原全套计数相加。新增并发首次构建测试在全新前缀通过。正式候选 wheel 的三文件 installed-runner 补验 **32 passed，132.60 秒**，包含此前因 commit-pinned 条件跳过的 11 项，不再覆盖 installed 源码。
+
+首轮真实 equity_margin 规模测量已完成，所有风险入口与经济断言通过。每个规模独立进程，2 logical CPU affinity、Windows Job 1 GiB private-commit 上限；这不是实际 Azure VM。稳定完整 poll 中位 wall：baseline 2k/20k/100k 为 0.110/0.431/1.863 秒，candidate 为 0.081/0.143/0.381 秒；JSON 解码从 2025/20025/100025 降至固定 25，返回行约 341 固定。但 SQL VM 为 25,900/205,900/1,005,900，仍有历史规模增长。EXPLAIN 和独立 VM 计数已确认是本轮新增的单列 plan 索引诱导既有 active_orders 查询按 plan 扫描 closed orders 后筛 active；2k closed orders 单查询 10,023 VM，而已有 partial active 索引为 21 VM。已改为复合索引 `(plan,active)`，EXPLAIN 确认同时约束 plan 和 active；新增真实 active_orders 查询回归在 4,000 closed + 1 active 下少于 100 VM，相关十文件 78 passed（29.29 秒）。修正后的三个规模完整周期结果见下表。原始六份 `equity-margin-{baseline,candidate}-{size}.json` 保留，不覆盖为后续结果。candidate 各进程生命周期峰值 RSS 为 127.4/201.5/545.9 MiB，包含播种和完整报告，稳态 RSS 约 124/130/133 MiB；不能将生命周期峰值称为阶段独立峰值。首次构建、两条 journal 追加、公司行动和重启场景分开记录；追加场景不是 broker HTTP 入站性能。必要的完整报告核验在稳定 poll 计时外。
+
+复合索引候选重测（`equity-margin-candidate-v2-{size}.json`）均完成，风险入口及独立经济断言通过：
+
+| retained history | 稳态 wall 中位 | CPU 中位 | JSON | 返回行中位 | VM 指令下界中位 | 稳态 RSS | 生命周期峰值 RSS |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2k | 71.52 ms | 15.63 ms | 25 | 341 | 5,600 | 123.9 MiB | 126.9 MiB |
+| 20k | 73.34 ms | 31.25 ms | 25 | 341 | 5,700 | 130.4 MiB | 202.0 MiB |
+| 100k | 77.14 ms | 15.63 ms | 25 | 341 | 5,700 | 131.5 MiB | 545.1 MiB |
+
+两个 journal fill 追加后的完整 poll 为 84.17/86.37/89.96 ms，均为 29 次 JSON。这支持固定 owner、持仓和新增事件数下，稳定风险周期及该追加场景不随 closed history 线性增长。首次构建为 0.247/0.579/2.046 s；公司行动增量场景为 0.166/0.732/3.465 s、JSON 4,040/40,040/200,040；重启为 0.192/0.519/2.059 s、JSON 2,035/20,035/100,035。这些恢复/重建路径仍有历史成本，不归为稳定增量。全部进程在所述本地资源约束下完成；该证据不等同于 Azure VM 容量验证。
 
 ## 结项状态
 
 五项原始 P2 的修复证据成立，原始失败节点均取得定向通过结果；但本轮不作“无保留联合验收通过”结论：完整默认运行受到环境污染，另有一次未确定根因的月度切换失败。结项判断为**保留项未清，不满足无保留结项**。后续若要求消除保留项，应先定位切换失败并在锁定、隔离环境取得可接受的默认套件证据，而不是继续重跑求绿或扩大功能开发。
 
-AUDIT-03-CLOSE 当前已完成原失败逐节点归类、一次原组合还原及增量现金实现，限定复审和真实 equity_margin 规模测量进行中。新依赖前缀由仓库锁定要求与明确版本的可选依赖安装，`pip check` 通过；Python 3.14.0、pytest 8.4.2、xdist 3.8.0，用户 site 关闭，仅保留 setuptools/pywin32 正常 `.pth`，没有跨虚拟环境依赖注入。并发首次现金投影构建新增测试在该新前缀通过。
+AUDIT-03-CLOSE 当前已完成原失败逐节点归类、一次原组合还原及增量现金实现。修正已提交为 `f5e15134`，推送至 `audit-03-close`，Draft PR 为 [#427](https://github.com/Wind-Maker1001/FactorLab/pull/427)。限定范围复审覆盖现金投影、调用者、测试、性能及资源约束入口，无确认缺陷；真实 equity_margin 三规模测量已完成；首轮发现的新索引 planner 退化已修正，新增实际查询 VM 上界回归，复测稳态历史读量、JSON 与 VM 不再随 retained history 线性增长。新依赖前缀由仓库锁定要求与明确版本的可选依赖安装，`pip check` 通过；Python 3.14.0、pytest 8.4.2、xdist 3.8.0，用户 site 关闭，仅保留 setuptools/pywin32 正常 `.pth`，没有跨虚拟环境依赖注入。并发首次现金投影构建新增测试在该新前缀通过。
 
-尚未提交或合并；合并后的一次有效默认全套尚待执行，因此当前不能宣告最终结项。不部署或重启生产节点，不触碰生产交易状态；自动 CI 保持退役。不进行新一轮评分，也不启动 DOCS-CLEANUP 或其他后续专项。
+当前为已提交、已推送的 Draft PR，尚未合并；合并后的一次有效默认全套尚待执行，因此当前不能宣告最终结项。不部署或重启生产节点，不触碰生产交易状态；自动 CI 保持退役。不进行新一轮评分，也不启动 DOCS-CLEANUP 或其他后续专项。

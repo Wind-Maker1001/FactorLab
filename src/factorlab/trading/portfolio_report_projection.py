@@ -19,7 +19,7 @@ def economic_cash_flow(db, account, strategy):
         db.execute('CREATE TABLE portfolio_cash_totals(account TEXT,strategy TEXT,amount TEXT NOT NULL,PRIMARY KEY(account,strategy))')
         db.execute('CREATE TABLE portfolio_cash_sources(kind TEXT,identity TEXT,account TEXT,strategy TEXT,amount TEXT NOT NULL,PRIMARY KEY(kind,identity))')
         db.execute('CREATE TABLE portfolio_cash_dirty(kind TEXT,identity TEXT,PRIMARY KEY(kind,identity))')
-        db.execute('CREATE INDEX portfolio_cash_order_plan ON portfolio_orders(plan)')
+        db.execute('CREATE INDEX portfolio_cash_order_plan_active ON portfolio_orders(plan,active)')
         for table, kind, key in (('portfolio_orders', 'order', 'id'),
                                   ('portfolio_corporate_actions', 'action', None)):
             for operation in ('INSERT', 'UPDATE', 'DELETE'):
