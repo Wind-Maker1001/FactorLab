@@ -1,5 +1,5 @@
 {
-  "status": "DELIVERED_AWAITING_EXTERNAL_REVIEW",
+  "status": "TARGETED_REMEDIATION_COMPLETE_AWAITING_EXTERNAL_REVALIDATION",
   "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
   "method": "AST imports and relative imports; exact module/path literals; sibling and basename candidates; text path/module candidates. Computed dynamic entries are not assumed resolved.",
   "edges": [
@@ -470961,8 +470961,12 @@
     }
   ],
   "counts": {
-    "REQUIRES_PUBLIC_CLOSURE_REVIEW": 30739,
-    "HISTORICAL_FAMILY_EDGE": 16300
+    "REQUIRES_PUBLIC_CLOSURE_REVIEW": 29384,
+    "HISTORICAL_FAMILY_EDGE": 3433,
+    "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH": 14168,
+    "HISTORICAL_MIGRATION_DOCUMENT_REFERENCE_NOT_EXECUTABLE_CONSUMER": 2,
+    "HISTORICAL_CONTROLLER_PRESERVED_RESEARCH_FIRST": 32,
+    "UNRELATED_GENERIC_OUTPUT_BASENAME_NOT_EVIDENCE_CONSUMER": 20
   },
   "limitations": [
     "Text/basename edges are review candidates, not proof of execution.",

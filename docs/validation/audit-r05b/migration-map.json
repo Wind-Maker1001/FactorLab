@@ -1,5 +1,5 @@
 {
-  "status": "REMEDIATION_IN_PROGRESS",
+  "status": "TARGETED_REMEDIATION_COMPLETE_AWAITING_EXTERNAL_REVALIDATION",
   "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
   "research_base": "88cb5c2fb15104aebd9b5d8e568f9b3b9498aa95",
   "dependency_direction": "FactorLab-Research -> FactorLab",

@@ -1,5 +1,5 @@
 {
-  "status": "REMEDIATION_IN_PROGRESS",
+  "status": "TARGETED_REMEDIATION_COMPLETE_AWAITING_EXTERNAL_REVALIDATION",
   "public_baseline": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
   "historical_removal": "COMPLETE_TARGETED_REMEDIATION",
   "evidence_directory": "Excluded from its own recursive inventory; validation evidence is not product source.",
