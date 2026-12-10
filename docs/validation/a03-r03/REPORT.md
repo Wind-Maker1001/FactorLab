@@ -28,7 +28,7 @@ This selection retains canceled-order late fills instead of treating every termi
 
 The latest combined original-recovery, lifecycle, Alpaca DR, shared execution and Binance consumer selection passed **106 tests**, with the separately documented baseline corporate-receipt fixture deselected. The closed canceled-order test injects an interruption after checkpoint write but before portfolio commit, then verifies the late fill is economically applied once on replay.
 
-## Validation in progress
+## Validation evidence
 
 The latest Alpaca recovery/report/runtime/DR selection passed 58 tests. The shared-accounting and Binance selection passed 92 tests with one pre-existing failure and one explicitly deselected pre-existing corporate-receipt fixture failure. The Binance failure reproduced against the unchanged baseline: its timeout double rejected the recovery reader's `read=` keyword before reaching the intended timeout path. Updating that double's signature made the failed test pass. No Binance implementation was changed.
 
@@ -49,5 +49,9 @@ Candidate ordinary recovery returned 100 historical sweep rows with eight reques
 `pending-performance.json` adds 0 / 4 / 16 old partially filled orders and newly published execution facts, with exact quantity/notional and unchanged pricing-cursor assertions. At fixed pending count, all three history sizes used respectively 8 / 12 / 24 requests and 4 / 68 / 260 JSON decodes. New publication samples and subsequent steady samples are separate. The synthetic server filters its resident history in Python, so wall time includes server-side fixture work. `index-footprint.json` records per-object SQLite bytes and actual order/time/pending query plans. Daily lookup uses the time index and sorts only its selected date interval.
 
 The ordinary provenance-bearing wheel built successfully. Separate clean environments installed `execution-alpaca` and `execution-dual`; installed-package offline recovery, an empty execution plan and repeat compact/full reporting passed. Imports did not load scipy, sklearn, matplotlib, lightgbm, xgboost or torch.
+
+Final Alpaca execution/recovery/report/runtime/DR regression: **155 passed**. Independent review of the original implementation and the indexed-selection follow-up finished with no outstanding findings after corrections.
+
+TODO: measure the complete co-resident supervisor cycle, shared capital/risk history reducers, repeated full `recover_paper` reconstruction, migration interruption under process termination, and a complete backup cycle. The synthetic full-history timings above measure adapter traversal, not full portfolio disaster reconstruction. No publication-lateness guarantee or cross-restart API page-token stability guarantee was established; the bounded historical sweep is eventual traversal under the existing API token contract, not a change feed. Deployment acceptance must exercise interrupted traversal against the supported broker API contract before relying on its discovery-latency bound.
 
 The target remains a co-resident 2-vCPU / 1-GiB Ubuntu execution host. Local measurements are not Azure production capacity certification. Production market-open residency, CPU credits, concurrent management/backup work and a complete backup cycle require deployment-specific observation.
