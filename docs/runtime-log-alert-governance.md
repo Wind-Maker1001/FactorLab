@@ -29,9 +29,11 @@ Maintenance remains represented by existing backup/restore records, deployment r
 
 TODO: Generalize planned-deployment restart matching only when a deployment receipt can bind both observed process identities. The existing backup matcher is not evidence of a deployment. Do not whitelist restarts merely because they occur near a deployment timestamp.
 
-TODO: Preserve the independent Alpaca execution-task reconciliation cause in the application publication contract. Account recovery alone does not prove task reconciliation. This change does not alter the adapter's `RECONCILE_REQUIRED` admission decision or grant different financial exception handling authority.
+The independent Alpaca execution-task publication contract is defined by `task_reconciliation` and `ALPACA_RECONCILE_REQUIRED` in [application health publication](application-health-publication.md). Account recovery does not replace task reconciliation or alter the adapter's admission decision. Whether a deployed release includes that contract must be established from its revision and operational evidence.
 
 ## Production measurements
+
+This section and the local regression/resource experiment record the 2026-12-05 audit, not a current deployment inventory. Current installation/resource conditions are maintained in the [execution guide](execution-lightweight-install.md); effective production configuration must be read from the actual release and units.
 
 Measurements below were collected on the primary VM, where Binance, Alpaca and TradFi run together. Units have different effective source revisions: Execute uses the `tradfi-sqlite-snapshot` production source, health the `tradfi-health-worker` source, daily reporting `binance-state-storage-31dd310f`, and TradFi the joint-owner-timing source. Alpaca's command revision is `0e10f13a98041b7838d89bd208f95cd20cf72fca`. Repository defaults are not assumed to be installed production behavior.
 

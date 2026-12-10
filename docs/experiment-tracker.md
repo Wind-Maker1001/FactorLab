@@ -8,7 +8,7 @@ For machine-readable inspection use `factorlab-research results --tracker STORE
 These commands open an existing index read-only and do not rebuild it or execute
 research. The Python equivalents are `ExperimentTracker(root, readonly=True)`,
 `query_page` and `comparison_report`; existing methods retain their contracts.
-See [research CLI workflow](validation/p22-06/AGENT_GUIDE.md) for qualification
+See [research CLI workflow](RESEARCH_WORKFLOW.md) for qualification
 and financial-comparison rules.
 
 For cross-store discovery, explicitly register existing Tracker stores, individual

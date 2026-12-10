@@ -50,8 +50,10 @@ validation. No model wrapper or replacement implementation is introduced.
 |mlp|—|neural-v1|MLPResearchModel|
 |gru|—|neural-v1|GRUResearchModel|
 
-Identity matching is exact; no case folding, dotted imports, entry points,
-`latest`, configuration plugins, or user-controlled deserialization occurs.
+ModelRegistry identity matching is exact: it performs no case folding, dotted
+imports, entry-point plugin discovery, `latest` resolution, configuration plugins
+or user-controlled deserialization. This restriction concerns model identity
+resolution, not the separate maintenance provider entry-point mechanism.
 `ModelRegistry.register(ModelRegistration(...))` accepts trusted Python
 descriptors only, rejects duplicate `(model_id, version)` even for the same
 descriptor, and refuses further registration after `freeze()`. The resulting

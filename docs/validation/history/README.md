@@ -1,10 +1,44 @@
 # Historical validation evidence
 
-现行文档见 [主题入口](../../README.md)。本页按来源提交定位历史原稿和证据。包内保留原仓库相对路径，原始 Git 对象也可从下列基线取得。
+现行文档见 [主题入口](../../README.md)。本页按来源提交定位历史原稿和证据。包内保留原仓库相对路径，原始 Git 对象也可从下列基线取得。来源提交定位原稿，不替代各实验的执行提交、依赖及获授权输入；文件可恢复不等于执行或金融结论已复验。
+
+<a id="docs-cleanup"></a>
+
+## 2026-12-11 公共文档与审计载荷
+
+- 来源提交：`25b3004eb7050bf23e7e52bb3f3c031349b1f118`（远端主线可达）；[逐文件索引](DOCS-CLEANUP-INDEX.csv)记录 167 个原路径、工作树字节数与 SHA-256。
+- 长期包：`E:/FactorLab/ColdArchive/DOCS-CLEANUP/history-25b3004.zip`，共 43,344,361 工作树字节，ZIP 2,995,315 字节。既有工具创建时完成全部成员恢复校验，PASS；对应 Git blob 共 42,420,360 字节，换行差异不改写原始归档身份。
+- 范围：A03-R01–R04、AUDIT-CLOSE、R01/R02/R04/R05/R05B/R06–R10，以及 AUDIT-03 的结构化定向证据和测量脚本。R05B consumer-closure、migration-map、remaining-file-inventory、test-decisions 和 historical-reproduction-index 均保留原内容。历史报告和负结果一并归档，不将其旧状态提升为当前结论。
+- 当前保留：[AUDIT-03 最终报告](../audit-03-final/REPORT.md)、[许可增补及其制品清单](../audit-r03/LICENSE_SCOPE_ADDENDUM.md)，以及原有 `docs/migration/` 三项分发/安全/上游验证器输入。后者有实际消费者，不因位于文档目录而迁出。
+- 具体历史研究归属及尚未解耦的公共消费者见[仓库边界](../../research/repository-boundary.md)。Catalog/Tracker 原始定位符不会自动迁址；需要原目录的历史操作先恢复到独立目录或检出原提交，不让当前运行时隐式加载档案。
+
+AUDIT-03 最终报告的本地独有结项修改另存于同一 E 盘目录的 `AUDIT-03-FINAL-REPORT.md` 和 `.patch`，来源为上述提交的验收工作树；报告现已纳入当前文档。完整离线运行保留 **14,476 passed / 11 failed / 59 skipped**，最终重叠定向复验为 **37 passed**，不是单次全套零失败。原始日志、JUnit、依赖、失败/跳过对比、运行收据及原验收 wheel 保全于 `audit03-merged-20261211.zip`，成员索引为同目录 `AUDIT03-MERGED-INDEX.csv`；该本地证据包不随公共仓库发布。初始激活根因未明、实际 Azure 容量未认证、稳态与构建/恢复成本的区别继续以最终报告为准。
+
+```sh
+python tools/evidence/history_archive.py restore \
+  --bundle E:/FactorLab/ColdArchive/DOCS-CLEANUP/history-25b3004.zip \
+  --index docs/validation/history/DOCS-CLEANUP-INDEX.csv \
+  --destination local-restored-audits \
+  --path docs/validation/audit-r05b/migration-map.json
+```
+
+无本地包时，从远端公共历史导出原路径，在新的空目录解压：
+
+```sh
+git fetch origin main
+git -c core.autocrlf=false archive --format=tar --output=historical-audits.tar \
+  25b3004eb7050bf23e7e52bb3f3c031349b1f118 docs/validation/audit-r05b
+mkdir local-restored-audits
+tar -xf historical-audits.tar -C local-restored-audits
+```
+
+索引按原路径和来源身份查找，不跨批次相加统计。以下旧包仍位于 T 盘，`D:/Code/FactorLab-archives` 是同一设施的别名，不是独立副本；它们不是 E 盘新包的别名。已有 FLR-PRESERVE-01 的选择性 ZIP 与 Git bundles 继续按各自 manifest/恢复说明使用，不重复打包，也不把选择性保存视为整个目录的备份。
 
 <a id="docs-history-20261204"></a>
 
 ## 2026-12-04 文档与历史证据
+
+本节记录该批次归档时的消费者关系；下文“当前”“仍使用”等措辞仅指当时快照，不构成现行工具对已归档目录的可用性保证。现行输入以调用方配置和当前接口文档为准，历史重放须恢复完整原始输入。TODO：在完整模型策略解耦阶段，闭包公共控制台与历史研究配置的原始目录引用，不以透明归档回退掩盖缺失输入。
 
 - 来源提交为 `0e10f13a98041b7838d89bd208f95cd20cf72fca`。它定位迁出前的文件，实验执行提交以原报告和收据为准。
 - 包位于 `T:/FactorLab-archives/docs-history-20261204-0e10f13a/history.zip`。[逐文件索引](DOCS-HISTORY-20261204-INDEX.csv) 也存于同一目录的 `INDEX.csv`，记录原路径、Git 原始字节数和 SHA-256。
@@ -59,11 +93,13 @@
 
 研究综述中记录的历史工具名和命令是原实验的复现身份，不保证仍是当前执行入口。已退出的报告发布器及来源调查工具使用 `433cd82` 的完整源码快照与原始配置重放；当前实现继续使用现有研究 runner/batch 入口，不为旧报告恢复兼容包装。包中保存文档及公开证据，源码从 Git 来源提交取得；私有输入须另行提供原身份绑定的数据，不能用合成数据补足金融证据。
 
-## 当前保留与最小夹具
+## P13-04 当时保留与最小夹具
+
+以下是该历史批次的消费者说明，不作为当前依赖清单。随后迁出文件以来源提交及后续索引恢复；当前常驻的必要资产见上文 2026-12-11 节。已发表的固定输入和用途限制仍保留其原身份。
 
 - `p7-r09/R04B-base-baseline-{hourly,funding-settlements}.csv` 与 `p7-r09/R07-base-baseline-{hourly,funding-settlements}.csv` 是当前资金费自适应研究、R09 研究及性能入口实际读取的四个真实输入；保留这些文件，不整体保留 R09 输出目录。
-- P8-R11 的发布一致性回归使用 [`tests/fixtures/p8_r11`](../../../tests/fixtures/p8_r11/README.md)：全部原始 CSV 行的断言列、完整 S02 双份契约及全部扩展场景，保留缺失配对结果和未舍入数值。完整研究发布目录从本包恢复；可用 `FACTORLAB_P8_R11_EVIDENCE` 运行同一组断言。
-- P4-D01 的历史字节绑定使用 [`tests/fixtures/p4_d01`](../../../tests/fixtures/p4_d01/README.md) 中完整的 20 个冻结输入，避免当前规范更新破坏历史收据。新建收据仍绑定当时的工作树，不将快照当成当前实现。
+- P8-R11 的历史发布一致性回归曾使用 `tests/fixtures/p8_r11`：全部原始 CSV 行的断言列、完整 S02 双份契约及全部扩展场景，保留缺失配对结果和未舍入数值。完整研究发布目录从本包恢复；`FACTORLAB_P8_R11_EVIDENCE` 属于原提交的测试入口，不是当前 CLI 支持承诺。
+- P4-D01 的历史字节绑定使用 [`tests/fixtures/p4_d01`](https://github.com/Wind-Maker1001/FactorLab/blob/0e10f13a98041b7838d89bd208f95cd20cf72fca/tests/fixtures/p4_d01/README.md) 中完整的 20 个冻结输入，避免当前规范更新破坏历史收据。新建收据仍绑定当时的工作树，不将快照当成当前实现。
 - P11-03、P11-05 和 P10-D02 的完整报告、中间表及轨迹在本包保留；主题金融结论见研究入口。冻结研究配置仍在 `configs/research/`，原始私有数据及其收据要求不因公开输出归档而改变。
 - `dq-03/january-identity-ambiguity.csv` 是原 `p10-d01/duplicate-classification.csv` 的真实输入投影：84,514 行中全部 5,300 行 `IDENTITY_AMBIGUITY`，保留 `evidence_id`、`classification`、`candidate_count`。DQ03 只消费这些行列；79,214 行值冲突及完整原始分类仍在归档，不被投影解释为已解决。
 - DQ02B 保留 `partition-quality.csv` 与 `verification.json` 供当前 P10-G04 输入资格检查。其字段级统计是报告输出，不是报告生成器的输入；DQ01/DQ02 和其余 DQ02B 输出归档。DQC01 通过显式指定的历史 Git 提交读取冻结证据，不依赖当前工作树副本。

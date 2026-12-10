@@ -98,7 +98,7 @@ TODO：沿用 A03-R03 已记录的现金/风险 reducer 历史成本后续事项
 
 ## 合并后默认离线验收（2026-12-11）
 
-PR [#427](https://github.com/Wind-Maker1001/FactorLab/pull/427) 已合并，验收提交为 `b35570ec0ea4961a881e3d6e79d918c5d4919662`，与同步后的 `origin/main` 一致。独立干净 clone、新建虚拟环境、独立 TEMP/TMP/basetemp；安装从该提交构建的普通 wheel，安装包 provenance 为该完整提交，没有覆盖安装源码。Python 3.14.0、pytest 8.4.2、xdist 3.8.0，用户 site 关闭，仅有 setuptools/pywin32 正常 `.pth`；清除继承的 Python、pytest、FactorLab 和虚拟环境控制变量，显式加载 xdist，BLAS 线程为 1，`pip check` 通过。依赖使用此前独立前缀的精确版本快照重装，但准备阶段遗漏了默认面板估计测试所需的 linearmodels；这不是依赖完备的全绿全套。
+PR [#427](https://github.com/Wind-Maker1001/FactorLab/pull/427) 已合并，验收提交为 `b35570ec0ea4961a881e3d6e79d918c5d4919662`，为该次完整默认套件的主线基线。独立干净 clone、新建虚拟环境、独立 TEMP/TMP/basetemp；安装从该提交构建的普通 wheel，安装包 provenance 为该完整提交，没有覆盖安装源码。Python 3.14.0、pytest 8.4.2、xdist 3.8.0，用户 site 关闭，仅有 setuptools/pywin32 正常 `.pth`；清除继承的 Python、pytest、FactorLab 和虚拟环境控制变量，显式加载 xdist，BLAS 线程为 1，`pip check` 通过。依赖使用此前独立前缀的精确版本快照重装，但准备阶段遗漏了默认面板估计测试所需的 linearmodels；这不是依赖完备的全绿全套。
 
 保持默认测试选择，两个 worker、loadscope，完整运行一次。pytest 终端汇总 **14,476 passed / 11 failed / 59 skipped**，耗时 **3437.52 秒**；进程总耗时 **3440.695 秒**。JUnit 单独记录 tests=14546、failures=11、errors=0、skipped=59、time=3437.300 秒，按这些属性相减为 14476 passed；不将 collection 级条目或全套与定向批次相加。
 
@@ -118,8 +118,28 @@ PR [#427](https://github.com/Wind-Maker1001/FactorLab/pull/427) 已合并，验�
 
 此前异常对应的 `test_position_preserving_monthly_model_refresh_rollback_recovery_and_guards` 在本次默认全套通过。历史初始激活 REQUESTED 停滞仍未确定根因，不能用本次通过认定根因消除。TODO：保留初始激活异常的确定根因调查；不以增加 tick、超时或重复求绿替代定位。
 
+## 最终整改提交
+
+| 整改阶段 | PR / 提交 | 证据及归属 |
+| --- | --- | --- |
+| A03-R01 | #424，`856b870308de19b448c22404d3ffec75221a9b5d` | 原始 P2 修复，见基线与五项 P2 结论。 |
+| A03-R02 | #423，`1086fff000e6433f98c547c5235dbf02597590fb` | 原始 P2 修复，见基线与五项 P2 结论。 |
+| A03-R04 | #425，`f3099bc9857e45847c9ae219302f9d792d1d9611` | 原始 P2 修复，见基线与五项 P2 结论。 |
+| A03-R03 | #426，`0ed83d86e5333c34262d041d1be2ac737e2a1ed9` | 原始 P2 修复及 retained-history 性能边界。 |
+| 联合验收整改、增量现金与复合索引 | #427，`b35570ec0ea4961a881e3d6e79d918c5d4919662`；整改提交 `f5e15134` | 原失败节点定向通过、真实 equity_margin 三规模证据及合并后默认全套基线。 |
+| 只读现金导出及事务异常保留 | #428，`25b3004eb7050bf23e7e52bb3f3c031349b1f118`；整改提交 `dcbef3b6` | 只读/读写财务等价、缺少或待更新投影、预留及原始异常的最终 37 项定向通过。 |
+
 ## 结项状态
 
-五项原始 P2 修复及此前真实 equity_margin 三规模性能证据保留成立。合并后的默认全套已完成，发现的只读导出回归已取得定向修正和通过证据；完整原始结果保持为 11 failed，而非回写全绿。当前状态为**定向修正通过，最终结项待修正合入**。TODO：将本次只读导出修正与回归测试合入后完成最终结项，不重复无关全套。
+**ACCEPTED_WITH_DOCUMENTED_LIMITATIONS**。#428 已正式合并，最终同步的 `origin/main` 为 `25b3004eb7050bf23e7e52bb3f3c031349b1f118`。五项原始 P2 修复、联合验收整改及正常执行周期增量化证据成立；合并后完整默认套件发现的 9 项环境缺依赖和 2 项只读导出回归已分别补齐依赖、完成最小修复并取得定向通过证据，修复现已合入。
 
-历史初始激活异常根因未明，实际 Azure 部署容量尚未认证；本地 2 logical CPU / 1 GiB Job 限制及稳定周期结果不等同 Azure 容量认证。不部署或重启生产节点，不触碰生产交易状态；自动 CI 保持退役，不重新开展全仓审计，不启动 DOCS-CLEANUP。
+验收为分阶段证据：早期受污染完整运行 **14,454 passed / 51 failed / 36 skipped**（2871.59 秒），原失败节点随后取得定向通过；#427 合并后的独立环境完整默认运行 **14,476 passed / 11 failed / 59 skipped**（3437.52 秒，进程总耗时 3440.695 秒），后续重叠定向批次先为 **33 passed**（35.63 秒），最终为 **37 passed**（34.38 秒）。各阶段不相加，不将其描述为单次完整测试零失败。#428 合并后仅同步主线并更新报告，没有再次执行测试或修改业务代码。
+
+已知限制继续保留：
+
+- 历史首次激活 REQUESTED 停滞的确定根因仍未查明；相关 runtime 用例本次通过不等于根因消除。
+- 实际 Azure 部署容量尚未认证。本地 2 logical CPU / 1 GiB Job 限制及稳定周期结果不等同 Azure 容量认证；首次构建、公司行动及重启仍有已记录的历史成本。
+- 完整运行的 59 项跳过保留为跳过，包括缺 torch、显式 commit-pinned installed wheel 条件、平台及 opt-in 项；新增 23 项净差异的节点来源已核清。
+- 最终定向测试执行修正源码，安装 wheel 的 provenance 仍对应 #427 基线；没有将其表述为 #428 合并提交的新 wheel 验收。
+
+本最终报告更新留待下一阶段 DOCS-CLEANUP 纳入，不为报告收尾单独创建 PR，也不在本轮启动 DOCS-CLEANUP。自动 CI 保持退役；不部署或重启生产节点，不触碰生产交易状态，不重新开展全仓审计。本轮 AUDIT-03 工作至此停止。

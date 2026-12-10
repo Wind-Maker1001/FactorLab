@@ -3,8 +3,10 @@
 公共量化研究、金融计算、交易执行与运维基础设施。独立导入包为 `factorlab`。
 提供因子与模型、组合构建、统计推断、回测、数据资格及 Forward 软件合同；
 研究任务通过原有 Runner、Tracker、Catalog 和 Dispatch 执行、追踪与发现。
-具体项目与冻结复现逐步分离至私有 [FactorLab-Research](https://github.com/Wind-Maker1001/FactorLab-Research)，
+具体项目与冻结复现由私有 [FactorLab-Research](https://github.com/Wind-Maker1001/FactorLab-Research) 承载，
 使用 `factorlab_research` 命名空间并单向依赖固定提交的 FactorLab 安装包。
+双仓库及已迁移科研资产的治理已完成；公共仓库仍包含与当前实现绑定的具体模型、策略和研究入口，
+完整模型策略解耦尚未完成，归属与待迁移范围见[仓库边界](docs/research/repository-boundary.md)。
 
 **NO LIVE MONEY / PIT_UNVERIFIED / HFQ_UNVERIFIED / FORMAL_ADMISSION_BLOCKED**
 
@@ -19,13 +21,25 @@
 
 ```bash
 python -m venv .venv
+# 激活环境：Windows PowerShell 使用 .venv\Scripts\Activate.ps1；POSIX 使用 . .venv/bin/activate
 python -m pip install ".[research]"
 python -m pip check
 factorlab --help
 factorlab demo --output results/synthetic-first-run
 ```
 
-研究环境亦保持既有锁文件入口完全兼容：`python -m pip install -r requirements/py314-core.txt && python -m pip install --no-deps .`。
+按用途选择安装；完整研究锁不是控制台或执行端的最低依赖：
+
+| 用途 | 安装入口 |
+| --- | --- |
+| 基础包与只读本地控制台 | `python -m pip install .` |
+| 四模型合成研究 | `python -m pip install ".[research]"` |
+| 面板估计与金融计量 | `python -m pip install ".[research-econometrics]"` |
+| 神经模型 | `python -m pip install ".[research-neural]"` |
+| 可选数据供应商 | `python -m pip install ".[suppliers]"` |
+| 低资源交易执行 | 按[执行端说明](docs/execution-lightweight-install.md)选择市场 extra 与锁文件 |
+
+完整研究环境可使用既有锁文件：`python -m pip install -r requirements/py314-core.txt && python -m pip install --no-deps .`。
 执行端（低内存 Linux x64/ARM64 云主机）最小安装见 [执行端轻量化与跨架构安装说明](docs/execution-lightweight-install.md)，可选 `.[execution-binance]`、`.[execution-alpaca]`、`.[execution-tradfi]` 或 `.[execution-dual]`。
 
 先激活所创建的虚拟环境，或使用环境内 python/factorlab 的完整路径。
@@ -57,7 +71,8 @@ Ridge、LightGBM、XGBoost，输出 Fast/Execution 回测、统计、图表、�
 不得从文件存在、自报 PASS、合成测试或新 SHA 推导金融认证。
 
 市场结构项目位于 FactorLab-Research：32项合同中仅14项有合成实现，其余18项保持 CONTRACT_ONLY；
-原始报告与历史验收证据仍在本仓库保留。仓库职责和复现入口见[科研资产边界](docs/research/repository-boundary.md)。
+原始报告与历史验收证据通过[归档索引及固定提交](docs/validation/history/README.md)恢复，不要求常驻当前工作树。
+仓库职责和复现入口见[科研资产边界](docs/research/repository-boundary.md)。
 日线执行模型包含 T+1、整手、停牌、涨跌停、现金和费用近似，不能重现真实盘口。旧模型 pickle
 绑定旧模块名；新版本须重新训练并生成新身份清单，不能冒用旧收据。
 

@@ -175,7 +175,7 @@ not unconstrained shadow prices. Synthetic runs are engineering evidence only;
 nonempty real-data qualification gaps return `DATA_LIMITED` before execution.
 Public cross-platform/model comparison orchestration remains a separate concern.
 
-See [P20-04 validation](validation/p20-04/REPORT.md) for data qualification,
+See [P20-04 validation](https://github.com/Wind-Maker1001/FactorLab/blob/e7ef844b9c6a2230e86caee437426fdb26b29dcd/docs/validation/p20-04/REPORT.md) for data qualification,
 numerical differential tests and actual bounded performance measurements.
 
 NO LIVE MONEY / PIT_UNVERIFIED / HFQ_UNVERIFIED / FORMAL_ADMISSION_BLOCKED

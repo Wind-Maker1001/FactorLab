@@ -1,1 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="1" time="2.652" timestamp="2026-12-09T19:08:01.562433+08:00" hostname="Desktop"><testcase classname="tests.research.test_p22_02_measure" name="test_measure_runs_sibling_study_subprocess" time="1.389" /></testsuite></testsuites>

@@ -3,10 +3,10 @@
 沿用原 Execute、state-root、凭据及授权。控制器没有初始化账户、恢复旧账本或扩大预算功能。
 
 ```powershell
-python tools/deploy_demo_strategy.py --host 85.211.193.242 --user azureuser --key D:/Environments/factorlab-demo-01_key.pem --commit <完整SHA> --repo .
+python tools/deploy_demo_strategy.py --host <approved-host> --user <ssh-user> --key <private-key-path> --commit <full-commit-sha> --repo <checkout>
 ```
 
-构建固定 Git 归档；上传校验后安装版本目录，短暂重启原服务。失败只恢复旧入口，交易账本保持当前位置。主机 release 下保存 deployment-result.json。
+此入口部署已提交的 FactorLab 代码 release；下文 `azure_strategy_deploy` 的 build/accept/status 管理策略包，两者不等价，也不重新授予 Demo 交易权限。构建固定 Git 归档；上传校验后安装版本目录，短暂重启原服务。失败只恢复旧入口，交易账本保持当前位置。主机 release 下保存 deployment-result.json。
 
 ## 独立策略与 S01 通用协议适配
 
@@ -48,7 +48,7 @@ python -m factorlab.integrations.binance_futures_trading.azure_strategy_deploy b
 }
 ```
 
-也可附 inbox 下的 source 相对目录和 manifest，由 timer 自动构建。布尔资格字段来自可信研究生产者，不能替代研究证据。S02 原生结果使用 selection 字段；没有晋升不需要 archive，有晋升则检查 Demo 执行口径、代码、参数及 OOS/tracker 绑定。当前 A 股结果不能自动部署到 NVDA Demo。S01 类协议仍待集成，不能简单重命名包来替代接口适配。
+也可附 inbox 下的 source 相对目录和 manifest，由 timer 自动构建。布尔资格字段来自可信研究生产者，不能替代研究证据。S02 原生结果使用 selection 字段；没有晋升不需要 archive，有晋升则检查 Demo 执行口径、代码、参数及 OOS/tracker 绑定。当前 A 股结果不能自动部署到 NVDA Demo。S01 类协议的接口与执行路径见本页“独立策略与 S01 通用协议适配”；研究结果仍须满足目标市场、执行口径、代码/参数及证据绑定，不能仅重命名包或更改资格字段完成部署。
 
 ## 状态与恢复
 

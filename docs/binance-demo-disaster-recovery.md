@@ -15,7 +15,7 @@ Demo Execute 运行时会跨 4 个核心 SQLite 数据库（以及若干辅助�
 
 SQLite 原生 `backup()` API 仅保证**单个 SQLite 数据库文件内部**的页级一致性，无法在写入并发期间提供跨多个独立 SQLite 文件的原子时间点一致性。如果在 Execute 持续写入时去掉排他锁直接热备，可能产生跨库撕裂快照（例如 `runtime.sqlite3` 已记录 `dispatch` 消耗但 `protocol.sqlite3` 尚未落盘订单，或窗口轮换状态错位）。
 
-因此，C07 保留并复用现有 `demo_cloud_storage.backup_state` 的强一致性契约（获取 `session.lock` + 全库 `BEGIN IMMEDIATE` + SQLite `backup()` API + `PRAGMA integrity_check` + `fsync` + `renameat2(RENAME_NOREPLACE)` 原子发布），并通过**极短可控维护窗口**将中断时间压缩到数秒：
+因此，C07 保留并复用现有 `demo_cloud_storage.backup_state` 的强一致性契约（获取 `session.lock` + 全库 `BEGIN IMMEDIATE` + SQLite `backup()` API + `PRAGMA integrity_check` + `fsync` + `renameat2(RENAME_NOREPLACE)` 原子发布），并通过可控维护窗口获得跨库一致性。实际中断时间取决于状态规模、磁盘和恢复对账，不承诺数秒完成；维护停机预算与任务总超时分别见下文：
 
 1. **停服前前置检查**：以只读方式采集 `cloud-health.json` 基线并检查备份目录可用空间（至少大于状态总字节 + 256 MiB）。空间不足时直接失败告警，**不停止 Execute 服务**。
 2. **最短维护窗口**：使用正常 `systemctl stop factorlab-demo-execute.service`（纯 `SIGTERM` 优雅退出，**绝不调用**会改写持久控制状态的 `factorlab-demo stop`）→ 以非特权用户 `factorlab-demo` 执行 `demo_cloud_runtime backup` → 在 `finally` 块中**立即** `systemctl start factorlab-demo-execute.service`。
@@ -133,7 +133,7 @@ sudo -u factorlab-demo /opt/factorlab/venv/bin/python \
 
 ### 3.3 场景 B：Azure 云主机损坏、OS 盘故障或整机重建
 
-> **注意**：当前 Azure 主机 `factorlab-demo-01` 仅挂载一块 64 GiB 系统盘（`/dev/sda1`），`/var/lib/factorlab-demo/execute-state` 与 `/var/backups/factorlab-demo` 位于同一 OS 盘。因此，发生整块系统盘损毁时，恢复的前提是已从异地加密副本（或人工安全归档到本地离线介质的加密副本）取回最近一次有效备份。
+> **注意**：历史部署记录中的主机使用单块 64 GiB OS 盘，状态与本机备份位于同一故障域。恢复前核对实际挂载与异地副本；本机备份不能覆盖整盘或整机损失。整盘损毁时，须从异地加密副本或安全离线介质取回有效备份。
 
 1. **确认旧主机彻底下线（单主原则）**：
    - 在 Azure Portal / CLI 确认原 VM 已停止/释放（Deallocated / Deleted），或确认其已断网且无法再向 Binance Demo 发送请求。
@@ -169,7 +169,7 @@ sudo -u factorlab-demo /opt/factorlab/venv/bin/python \
 
 ### 4.1 为什么需要异地备份
 
-当前 Azure VM（`factorlab-demo-01`，`MalaysiaWest`，`Standard_B2ats_v2`）仅使用一块 64 GiB 系统盘 `/dev/sda1`。本机 `/var/backups/factorlab-demo` 可以防范进程异常、误操作或单个 SQLite 损坏，但**无法防范系统盘硬件损坏、误删 VM 或主机不可恢复故障**。
+历史部署评估基于 MalaysiaWest 的 Standard B2ats v2 单块 64 GiB OS 盘，不是当前挂载清单；应以实际主机为准。本机 `/var/backups/factorlab-demo` 可以防范进程异常、误操作或单个 SQLite 损坏，但**无法防范系统盘硬件损坏、误删 VM 或主机不可恢复故障**。
 
 ### 4.2 Azure Blob Storage 免费额度与实际费用核对
 
@@ -185,7 +185,7 @@ sudo -u factorlab-demo /opt/factorlab/venv/bin/python \
 
 **容量估算须采用当前归档的实测大小**：
 - 早期 12 库样本原始体积为 16,770,025 字节，zstd/gzip 分别为 825,978 / 918,294 字节；这些是历史样本，不代表当前生产容量或压缩率。
-- 2026-12-03 的[资源基线](validation/p18-03/resource-baseline.json)记录 Binance 最近每日备份为 2,640,359,424 字节；2026-12-07 的[隔离恢复证据](validation/p23-01/restore-capacity.json)记录恢复期间约 1.30 GB 的磁盘增量。两者测量对象不同，不应混作压缩归档大小。
+- 2026-12-03 的[资源基线](https://github.com/Wind-Maker1001/FactorLab/blob/0e10f13a98041b7838d89bd208f95cd20cf72fca/docs/validation/p18-03/resource-baseline.json)记录 Binance 最近每日备份为 2,640,359,424 字节；2026-12-07 的[隔离恢复证据](https://github.com/Wind-Maker1001/FactorLab/blob/7cf7bd4f3b7414ca9d0d391059fef8e2a412ece7/docs/validation/p23-01/restore-capacity.json)记录恢复期间约 1.30 GB 的磁盘增量。两者测量对象不同，不应混作压缩归档大小。
 - 保留容量按当前加密归档字节数、实际保留份数及变化率估算；原始数据库、压缩包、加密传输副本与恢复工作区分别计量。不得沿用早期样本推导 14–30 份仅需 11–24 MiB 或低于 \$0.01/月的保证。健康监管预算仍为 US$2.50/月、US$30/年。
 
 ### 4.3 原则与接入设计（本次不默认创建收费资源）

@@ -9,6 +9,20 @@ submission contract; financial definitions remain separate pinned inputs.
 report and explicit replay protocol. Both use the same immutable ExperimentTracker
 and shared start/terminal lifecycle implementation.
 
+## Current entry points
+
+| Entry | Purpose |
+| --- | --- |
+| `factorlab` | Daily demo and configuration-driven research commands |
+| `factorlab-research` | Registered tasks, Runner, batch/dispatch, discovery and recorded results; `python -m factorlab.experiments.research_batch` invokes the same entry |
+| `ResearchPipeline` | [Python composition API](research-pipeline.md), not another CLI spelling |
+| `tools/research/workflow.py` | Existing daily workflow and explicit replay protocol |
+| `factorlab-maintenance` | [Periodic maintenance](research/maintenance.md), recovery and lifecycle tasks |
+| `factorlab-research-mcp` | Optional local stdio adapter to the same research contracts; requires `research-mcp` |
+
+Specific study parameters and results belong in Research or historical storage;
+these public interfaces remain in FactorLab. See the [repository boundary](research/repository-boundary.md).
+
 ## Machine-readable discovery
 
 Use `factorlab-research capabilities --json` and `describe ENTRY --json` for the
@@ -20,10 +34,18 @@ ordinary discovery never acquires data or selects a provider.
 `validate --json` returns field-located diagnostics;
 `plan --json` retains the existing admission calculation. Read-only `status`,
 `results`, `result`, `compare` and `reproduce` consume recorded evidence without
-executing research. See the [CLI workflow](validation/p22-06/AGENT_GUIDE.md) for
-bounded queries, evidence restrictions and operation boundaries. An optional
-[local stdio MCP adapter](validation/p22-07/AGENT_GUIDE.md) uses the same contracts,
-Runner and Tracker; the CLI does not require it.
+executing research. Queries default to `--limit 50`, `--max-records 1000` and
+`--max-bytes 8388608`; use `--after` for the supported continuation and
+`--run-ref`/`--run-id` for explicit run selection. Bind the intended `--tracker`
+or registered `--registry`/`--store-id`; query results describe recorded evidence,
+not financial admission. Discovery does not acquire data, publish a strategy,
+change production state or authorize remote spending. Dispatch and remote
+execution retain their explicit resource/budget inputs.
+
+The optional local stdio MCP adapter uses the same contracts, Runner and Tracker;
+the CLI does not require it. Historical CLI/MCP acceptance guides are located
+through the [history index](validation/history/README.md), not used as a second
+current interface specification.
 
 ## Registered research consumers
 
@@ -32,7 +54,7 @@ Runner and Tracker; the CLI does not require it.
 | `factor_research` | Existing cross-sectional factor study; qualify/freeze/universe/factors stages | Definition plus collector manifest and explicitly named panel files |
 | `alpha_discovery` | Frozen Alpha freeze/screen/test/account/export stages | Config or frozen study artifacts, plus explicitly bound main/terminal data |
 | `strategy_replay` | Native V69/V179/V182 providers and independent backtester | Definition and numeric MarketPanel NPZ |
-| `strategy_package_replay` | Trusted V2 package decisions connected to existing daily equity accounts | Pinned package ID, explicit market tables and bounded reference observations; [contract](validation/p22-01/CONTRACT.md) |
+| `strategy_package_replay` | Trusted V2 package decisions connected to existing daily equity accounts | Pinned package ID, explicit market tables and bounded reference observations; [contract](https://github.com/Wind-Maker1001/FactorLab/blob/5c14609d6023033626ac9a1eb2abdcbf75aea579/docs/validation/p22-01/CONTRACT.md) |
 | `tier2_mc` | Existing historical calibration and persistent Tier2StudyPool | Definition and numeric MarketPanel NPZ |
 | `multi_mechanism` / `cross_sectional_replay` | Fixed-target shared-account replay | Existing frozen definition and NPZ |
 | `grid_scan` | Existing frozen-path paired parameter scan | Existing scan definition and NPY |
@@ -41,7 +63,7 @@ Runner and Tracker; the CLI does not require it.
 
 Econometric workers use the optional `research-econometrics` extra, not production
 execution dependencies. Definitions freeze the complete hypothesis family and
-retain unsuccessful estimations. See [P22-03](validation/p22-03/CONTRACT.md) for
+retain unsuccessful estimations. See [P22-03](https://github.com/Wind-Maker1001/FactorLab/blob/5c14609d6023033626ac9a1eb2abdcbf75aea579/docs/validation/p22-03/CONTRACT.md) for
 statistical and temporal qualification.
 
 Credit definitions freeze the endpoint, horizon, label definition, cohort/data versions
@@ -86,6 +108,13 @@ to every declared input. Old one-off study tooling is reproducible at its frozen
 Git commit, not maintained as a second orchestration implementation.
 
 ## Installed-worker regression evidence
+
+This section and the funding-carry observation below describe historical study
+evidence, not the current recommended workload or newly certified results.
+The [original workflow snapshot](https://github.com/Wind-Maker1001/FactorLab/blob/25b3004eb7050bf23e7e52bb3f3c031349b1f118/docs/RESEARCH_WORKFLOW.md)
+retains its parameters and reproduction identity. Specific study definitions,
+results and operational notes belong to the [later Research migration scope](research/repository-boundary.md#完整模型策略解耦待办);
+the still-coupled public entries are not migrated by this documentation change.
 
 The commit-pinned wheel at `be13702` completed a 15-task real-data batch through
 `validate`, `plan` and `local` on Python 3.14:
@@ -166,7 +195,7 @@ use the existing crypto daily 365-day convention over eligible investable return
 with the default/valuation boundary retained separately. Historical replay keeps
 its existing benchmark and annualization conventions.
 
-See [the retention measurements](validation/p14-02/REPORT.md) for workload-specific
+See [the retention measurements](https://github.com/Wind-Maker1001/FactorLab/blob/0e10f13a98041b7838d89bd208f95cd20cf72fca/docs/validation/p14-02/REPORT.md) for workload-specific
 memory, allocation, time, disk and financial-equivalence results.
 
 ## Run a complete local example
