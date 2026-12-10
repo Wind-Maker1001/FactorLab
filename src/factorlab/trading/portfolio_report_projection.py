@@ -34,7 +34,8 @@ def lifecycle_report(store, *, request, starting_inventory, account, official_eq
     db = store.db
     _schema(db)
     owner = (request['account'], request['strategy'])
-    initial = dumps({symbol: (value.quantity, value.cost_basis) for symbol, value in starting_inventory.items()})
+    initial = dumps(dict(inventory={symbol: (value.quantity, value.cost_basis)
+                                    for symbol, value in starting_inventory.items()}, derivatives=derivatives))
     revision_row = db.execute('SELECT revision FROM portfolio_report_revisions WHERE account=? AND strategy=?', owner).fetchone()
     revision = revision_row[0] if revision_row else 0
     saved = db.execute('SELECT through,revision,initial,payload FROM portfolio_report_progress WHERE account=? AND strategy=?', owner).fetchone()
@@ -92,6 +93,9 @@ def lifecycle_report(store, *, request, starting_inventory, account, official_eq
         state.pop('cumulative', None)
         state.pop('notionals', None)
 
+    mixed = bool(timed and anchors)
+    deferred_anchors = []
+    anchor_time = None
     for action in anchors.pop(None, ()):
         apply(action=action)
     for batch in iter(lambda: cursor.fetchmany(100), []):
@@ -102,17 +106,28 @@ def lifecycle_report(store, *, request, starting_inventory, account, official_eq
             if row is None or row[0] != owner[1]:
                 continue
             # Newly received historical events may change a corporate-action boundary.
-            if not rebuild and last_event_time is not None and event.event_time < last_event_time and revision:
+            if not rebuild and last_event_time is not None and event.event_time <= last_event_time and revision:
                 db.execute('DELETE FROM portfolio_report_progress WHERE account=? AND strategy=?', owner)
                 return lifecycle_report(store, request=request, starting_inventory=starting_inventory, account=account,
                                         official_equity=official_equity, adjustments=adjustments,
                                         initial_capital=initial_capital, derivatives=derivatives, reduce_only=reduce_only)
+            if deferred_anchors and event.event_time != anchor_time:
+                for action in deferred_anchors:
+                    apply(action=action)
+                deferred_anchors.clear()
             while timed and timed[0]['effective_at'] <= event.event_time:
                 apply(action=timed.pop(0))
             apply(event=event, order=decode(json.loads(row[1])))
-            for action in anchors.pop(event.event_id, ()):
-                apply(action=action)
+            attached = anchors.pop(event.event_id, ())
+            if mixed:
+                deferred_anchors.extend(attached)
+                anchor_time = event.event_time
+            else:
+                for action in attached:
+                    apply(action=action)
             last_event_time = max(last_event_time, event.event_time) if last_event_time is not None else event.event_time
+    for action in deferred_anchors:
+        apply(action=action)
     for action in timed:
         apply(action=action)
     if anchors:

@@ -69,14 +69,14 @@ class AlpacaPortfolioAdapter:
         checkpoint, changed = changes(None if row is None else decode(loads(row[0])))
         active = {order['record'].snapshot.intent.client_order_id
                   for _, order in self.store.active_orders(account_id)}
-        def originals():
-            from itertools import chain
-            for key in chain(active, (key for key in changed if key not in active)):
-                row = db.execute('SELECT o.plan FROM portfolio_orders o JOIN portfolio_plans p ON p.id=o.plan '
-                                 'WHERE o.id=? AND p.account=?', (key, account_id)).fetchone()
-                if row is not None:
-                    yield row[0], key
-        return originals(), (account_id, checkpoint)
+        candidates = []
+        for key in active | set(changed):
+            row = db.execute('SELECT p.rowid,o.plan FROM portfolio_orders o JOIN portfolio_plans p ON p.id=o.plan '
+                             'WHERE o.id=? AND p.account=?', (key, account_id)).fetchone()
+            if row is not None:
+                candidates.append((row[0], key, row[1]))
+        candidates.sort()
+        return ((plan, key) for _, key, plan in candidates), (account_id, checkpoint)
 
     def commit_recovery(self, checkpoint):
         """Commit inspected ingestion progress with the portfolio's economic writes."""

@@ -198,6 +198,81 @@ def test_legacy_database_migration_and_indexed_exact_totals(tmp_path):
         store.close()
 
 
+def test_concurrent_legacy_open_backfills_exactly_once(tmp_path, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier, local
+    path = tmp_path / 'concurrent.sqlite'
+    row = fill('one')
+    with sqlite3.connect(path) as db:
+        db.executescript('CREATE TABLE alpaca_meta(key TEXT PRIMARY KEY,payload TEXT NOT NULL);'
+                         'CREATE TABLE alpaca_orders(client_id TEXT PRIMARY KEY,intent TEXT NOT NULL,payload TEXT,uncertain INTEGER NOT NULL,reservation TEXT NOT NULL);'
+                         'CREATE TABLE alpaca_activities(id TEXT PRIMARY KEY,payload TEXT NOT NULL);')
+        db.execute('INSERT INTO alpaca_activities VALUES (?,?)', (row['id'], json.dumps(row)))
+    barrier, state = Barrier(2), local()
+    get = AlpacaStore.get
+    def concurrent_get(self, key):
+        result = get(self, key)
+        if key == 'indexed-recovery-v1' and not getattr(state, 'observed', False):
+            state.observed = True
+            barrier.wait(timeout=30)
+        return result
+    monkeypatch.setattr(AlpacaStore, 'get', concurrent_get)
+    def open_store():
+        store = AlpacaStore(path)
+        result = store.activity_totals(row['order_id'])
+        store.close()
+        return result
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(lambda _: open_store(), range(2)))
+    assert results == [(Decimal('.1'), Decimal(10))] * 2
+
+
+def _migration_process(path, entered, release):
+    original = AlpacaStore._add_total
+    def paused(self, row):
+        original(self, row)
+        entered.set()
+        release.wait()
+    AlpacaStore._add_total = paused
+    AlpacaStore(path).close()
+
+
+def test_external_process_termination_during_legacy_migration(tmp_path):
+    from multiprocessing import get_context
+    path = tmp_path / 'interrupted.sqlite'
+    rows = [fill(str(i)) for i in range(201)]
+    with sqlite3.connect(path) as db:
+        db.executescript('CREATE TABLE alpaca_meta(key TEXT PRIMARY KEY,payload TEXT NOT NULL);'
+                         'CREATE TABLE alpaca_orders(client_id TEXT PRIMARY KEY,intent TEXT NOT NULL,payload TEXT,uncertain INTEGER NOT NULL,reservation TEXT NOT NULL);'
+                         'CREATE TABLE alpaca_activities(id TEXT PRIMARY KEY,payload TEXT NOT NULL);')
+        db.executemany('INSERT INTO alpaca_activities VALUES (?,?)',
+                       ((row['id'], json.dumps(row, sort_keys=True)) for row in rows))
+    context = get_context('spawn')
+    entered, release = context.Event(), context.Event()
+    process = context.Process(target=_migration_process, args=(path, entered, release))
+    process.start()
+    try:
+        assert entered.wait(30), 'migration never reached its uncommitted backfill'
+        process.terminate()
+        process.join(30)
+        assert not process.is_alive()
+        assert process.exitcode != 0
+    finally:
+        if process.is_alive():
+            process.kill()
+            process.join(30)
+    with sqlite3.connect(path) as db:
+        assert db.execute('SELECT count(*) FROM alpaca_activities').fetchone()[0] == 201
+        assert 'order_id' not in {row[1] for row in db.execute('PRAGMA table_info(alpaca_activities)')}
+    store = AlpacaStore(path)
+    assert store.get('indexed-recovery-v1') is True
+    assert len(store.activities()) == 201
+    for row in rows:
+        assert store.activity_totals(row['order_id']) == (Decimal('.1'), Decimal(10))
+    assert store.db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
+    store.close()
+
+
 def test_old_open_order_fill_and_consumer_restart(tmp_path):
     official = History()
     row = order('old-open', qty='1', filled='0.1', average='100', status='partially_filled')

@@ -46,6 +46,8 @@ class AlpacaStore:
         if self.get('indexed-recovery-v1') is not None:
             return
         with self.transaction():
+            if self.get('indexed-recovery-v1') is not None:
+                return
             for table, columns in (
                 ('alpaca_orders', {'exchange_id': 'TEXT', 'active': 'INTEGER NOT NULL DEFAULT 1',
                                    'needs_reconcile': 'INTEGER NOT NULL DEFAULT 1'}),

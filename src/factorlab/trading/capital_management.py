@@ -276,10 +276,10 @@ class CapitalManagement:
                                          (account_id,)))
         marks = {p.instrument_id: p.mark_price for p in account.positions}
         owners = {s.capital.strategy_id for s in risk.strategies}
-        orders = store.account_orders(account_id)
-        known_ids = {order['record'].snapshot.intent.client_order_id for _, order in orders}
-        foreign = any(order.intent.client_order_id not in known_ids and order.status not in TERMINAL
-                      for order in account.open_orders)
+        foreign = any(order.status not in TERMINAL and store.db.execute(
+            'SELECT 1 FROM portfolio_orders o JOIN portfolio_plans p ON p.id=o.plan '
+            'WHERE o.id=? AND p.account=?', (order.intent.client_order_id, account_id)).fetchone() is None
+            for order in account.open_orders)
         bound = (store.db.execute('SELECT COUNT(*) FROM portfolio_allocations WHERE account=?',
                                   (account_id,)).fetchone()[0] == len(owners))
         complete = risk.reconciled and bound and not foreign and all(s.complete for s in risk.strategies)

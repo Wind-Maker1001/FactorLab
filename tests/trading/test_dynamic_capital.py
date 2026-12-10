@@ -83,6 +83,18 @@ def test_explicit_symbol_policy_survives_offsite_ack_loss_replay_and_instance_li
             assert restored.capital_policy.limits('paper', 'A').max_instrument_exposure == D(60)
 
 
+def test_capital_snapshot_checks_current_order_membership_without_history(tmp_path, monkeypatch):
+    path = tmp_path / 'capital.db'
+    funded(path)
+    with closing(PortfolioStore(path)) as store:
+        def history_forbidden(_):
+            raise AssertionError('capital snapshot decoded historical originals')
+        monkeypatch.setattr(store, 'account_orders', history_forbidden)
+        snapshot = open_executor(store).capital.snapshot('paper')
+        assert snapshot.pool_cash == snapshot.unallocated == D(300)
+        assert [(s.allocated, s.cash) for s in snapshot.strategies] == [(D(400), D(400)), (D(300), D(300))]
+
+
 def test_transfer_top_up_withdraw_and_retire_preserve_budget_identity_and_wallet(tmp_path):
     path = tmp_path / 'capital.db'
     funded(path)

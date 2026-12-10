@@ -10,6 +10,73 @@ from factorlab.trading.storage import dumps
 from test_alpaca_portfolio import Adapter, Missing, NOW, create, inputs
 
 
+@pytest.mark.parametrize('incremental', [False, True])
+def test_mixed_action_timestamp_ties_match_independent_inventory(tmp_path, incremental):
+    from datetime import timedelta
+    from factorlab.trading.contracts import OrderIntent, OrderSnapshot, OrderEvent, OrderStatus as S, OrderType, Side
+    from factorlab.trading.state import OrderRecord
+    adapter = Adapter()
+    store = PortfolioStore(tmp_path / 'portfolio.sqlite')
+    runner = AlpacaPortfolioRunner(adapter, store, order_not_found=Missing, clock=lambda: NOW)
+    identity = create(runner)
+    store.record_metadata('portfolio-initial-capital:paper', D(100))
+    for key, side, quantity in [('buy', Side.BUY, D(10)), ('sell', Side.SELL, D(5))]:
+        intent = OrderIntent(adapter.read_account().market, 'AAPL', side, OrderType.LIMIT, quantity, D(10), key)
+        record = OrderRecord(OrderSnapshot(intent, status=S.FILLED, cumulative_filled_quantity=quantity), NOW, D(10), S.FILLED)
+        payload = dict(record=record, reference_price=D(10), reservation_price=D(10), attempted=True,
+                       uncertain=False, filled_notional=quantity * 10)
+        store.db.execute('INSERT INTO portfolio_orders VALUES (?,?,?,?)', (key, identity, dumps(payload), 0))
+    actions = [dict(id='other-timed', symbol='OTHER', quantity_ratio=D(2), basis_ratio=D(1),
+                    cash_flow=D(0), effective_at=NOW - timedelta(hours=1)),
+               dict(id='anchored', symbol='AAPL', quantity_ratio=D(2), basis_ratio=D(1),
+                    cash_flow=D(0), after_event_id='buy')]
+    for action in actions:
+        store.db.execute('INSERT INTO portfolio_corporate_actions VALUES (?,?,?,?)',
+                         ('paper', 'ALP-E03 TEST', action['id'], dumps(action)))
+    for key, quantity in [('buy', D(10)), ('sell', D(5))]:
+        event = OrderEvent(key, None, S.FILLED, quantity, D(10), NOW, 'test', key,
+                           cumulative_filled_notional=quantity * 10)
+        store.db.execute('INSERT INTO portfolio_confirmations VALUES (?,?,?)', ('paper', key, dumps(event)))
+        adapter.positions['AAPL'] = D(20) if key == 'buy' else D(10)
+        if incremental or key == 'sell':
+            compact = runner.executor.report(identity, official_equity=D(100), account=adapter.read_account(), compact=True)
+    full = runner.executor.report(identity, official_equity=D(100), account=adapter.read_account(), readonly=True)
+    assert compact == replace(full, fills=())
+    assert compact.positions[0].owned_quantity == 10
+    assert compact.positions[0].owned_cost_basis == 50
+    assert compact.realized_pnl == 0
+    store.close()
+
+
+def test_projection_rebuilds_when_fee_accounting_mode_changes(tmp_path):
+    from factorlab.trading.contracts import OrderIntent, OrderSnapshot, OrderEvent, OrderStatus as S, OrderType, Side
+    from factorlab.trading.state import OrderRecord
+    adapter = Adapter()
+    store = PortfolioStore(tmp_path / 'portfolio.sqlite')
+    runner = AlpacaPortfolioRunner(adapter, store, order_not_found=Missing, clock=lambda: NOW)
+    identity = create(runner)
+    store.record_metadata('portfolio-initial-capital:paper', D(100))
+    intent = OrderIntent(adapter.read_account().market, 'AAPL', Side.BUY, OrderType.LIMIT, D(1), D(10), 'fee-buy')
+    record = OrderRecord(OrderSnapshot(intent, status=S.FILLED, cumulative_filled_quantity=D(1),
+                                        cumulative_fee=D(1)), NOW, D(10), S.FILLED)
+    order = dict(record=record, reference_price=D(10), reservation_price=D(10), attempted=True,
+                 uncertain=False, filled_notional=D(10))
+    store.db.execute('INSERT INTO portfolio_orders VALUES (?,?,?,?)', ('fee-buy', identity, dumps(order), 0))
+    event = OrderEvent('fee-buy', None, S.FILLED, D(1), D(10), NOW, 'test', 'fee-fill',
+                       cumulative_fee=D(1), cumulative_filled_notional=D(10))
+    store.db.execute('INSERT INTO portfolio_confirmations VALUES (?,?,?)', ('paper', 'fee-fill', dumps(event)))
+    adapter.positions['AAPL'] = D(1)
+    for derivatives in (False, True, False):
+        compact = runner.executor.report(identity, official_equity=D(100), account=adapter.read_account(),
+                                         compact=True, derivatives=derivatives)
+        full = runner.executor.report(identity, official_equity=D(100), account=adapter.read_account(),
+                                      readonly=True, derivatives=derivatives)
+        assert compact == replace(full, fills=())
+        assert compact.positions[0].owned_cost_basis == (10 if derivatives else 11)
+        assert compact.realized_pnl == (-1 if derivatives else 0)
+    store.close()
+
+
 def test_compact_equals_lifetime_replay_and_reopens(tmp_path):
     path = tmp_path / 'portfolio.sqlite'
     adapter = Adapter()
