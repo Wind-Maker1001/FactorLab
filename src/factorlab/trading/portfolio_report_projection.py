@@ -3,9 +3,81 @@ from dataclasses import replace
 from decimal import Decimal
 import json
 
-from .contracts import ZERO
+from .contracts import ZERO, Side
+from .capital_apportionment import exact_sum
 from .portfolio_accounting import build_portfolio_report
 from .storage import decode, dumps
+
+
+def economic_cash_flow(db, account, strategy):
+    """Project snapshot cash contributions in the caller's write transaction.
+
+    Confirmation-only replay cannot represent zero-fill notional corrections.
+    Source triggers also cover migration and writer-backed reducer mutations.
+    """
+    if not db.execute("SELECT 1 FROM sqlite_master WHERE name='portfolio_cash_totals'").fetchone():
+        db.execute('CREATE TABLE portfolio_cash_totals(account TEXT,strategy TEXT,amount TEXT NOT NULL,PRIMARY KEY(account,strategy))')
+        db.execute('CREATE TABLE portfolio_cash_sources(kind TEXT,identity TEXT,account TEXT,strategy TEXT,amount TEXT NOT NULL,PRIMARY KEY(kind,identity))')
+        db.execute('CREATE TABLE portfolio_cash_dirty(kind TEXT,identity TEXT,PRIMARY KEY(kind,identity))')
+        db.execute('CREATE INDEX portfolio_cash_order_plan ON portfolio_orders(plan)')
+        for table, kind, key in (('portfolio_orders', 'order', 'id'),
+                                  ('portfolio_corporate_actions', 'action', None)):
+            for operation in ('INSERT', 'UPDATE', 'DELETE'):
+                refs = ('OLD', 'NEW') if operation == 'UPDATE' else (('OLD',) if operation == 'DELETE' else ('NEW',))
+                condition = ' WHEN OLD.payload IS NOT NEW.payload OR OLD.plan IS NOT NEW.plan OR OLD.id IS NOT NEW.id' if operation == 'UPDATE' and kind == 'order' else (
+                    ' WHEN OLD.payload IS NOT NEW.payload OR OLD.account IS NOT NEW.account OR OLD.strategy IS NOT NEW.strategy OR OLD.event IS NOT NEW.event' if operation == 'UPDATE' else '')
+                def identity(ref):
+                    return f'{ref}.{key}' if key else f'json_array({ref}.account,{ref}.strategy,{ref}.event)'
+                body = ''.join(f"INSERT OR IGNORE INTO portfolio_cash_dirty VALUES ('{kind}',{identity(ref)});" for ref in refs)
+                db.execute(f'CREATE TRIGGER portfolio_cash_{kind}_{operation.lower()} AFTER {operation} ON {table}{condition} BEGIN {body} END')
+            source_key = key or 'json_array(account,strategy,event)'
+            db.execute(f"INSERT INTO portfolio_cash_dirty SELECT '{kind}',{source_key} FROM {table}")
+        for operation in ('INSERT', 'UPDATE', 'DELETE'):
+            refs = ('OLD', 'NEW') if operation == 'UPDATE' else (('OLD',) if operation == 'DELETE' else ('NEW',))
+            condition = ' WHEN OLD.account IS NOT NEW.account OR OLD.strategy IS NOT NEW.strategy OR OLD.id IS NOT NEW.id' if operation == 'UPDATE' else ''
+            body = ''.join(f"INSERT OR IGNORE INTO portfolio_cash_dirty SELECT 'order',id FROM portfolio_orders WHERE plan={ref}.id;" for ref in refs)
+            db.execute(f'CREATE TRIGGER portfolio_cash_plan_{operation.lower()} AFTER {operation} ON portfolio_plans{condition} BEGIN {body} END')
+
+    def post(owner, amount):
+        row = db.execute('SELECT amount FROM portfolio_cash_totals WHERE account=? AND strategy=?', owner).fetchone()
+        total = exact_sum((Decimal(row[0]) if row else ZERO, amount))
+        db.execute('INSERT INTO portfolio_cash_totals VALUES (?,?,?) ON CONFLICT(account,strategy) DO UPDATE SET amount=excluded.amount', (*owner, str(total)))
+
+    def dirty_sources():
+        while batch := db.execute('SELECT kind,identity FROM portfolio_cash_dirty LIMIT 100').fetchall():
+            yield from batch
+
+    for kind, identity in dirty_sources():
+        previous = db.execute('SELECT account,strategy,amount FROM portfolio_cash_sources WHERE kind=? AND identity=?', (kind, identity)).fetchone()
+        if kind == 'order':
+            current = db.execute('SELECT p.account,p.strategy,o.payload FROM portfolio_orders o JOIN portfolio_plans p ON p.id=o.plan WHERE o.id=?', (identity,)).fetchone()
+        else:
+            current = db.execute("SELECT account,strategy,payload FROM portfolio_corporate_actions WHERE account=json_extract(?,'$[0]') AND strategy=json_extract(?,'$[1]') AND event=json_extract(?,'$[2]')", (identity, identity, identity)).fetchone()
+        if current:
+            value = decode(json.loads(current[2]))
+            if kind == 'order':
+                snapshot = value['record'].snapshot
+                notional = value.get('filled_notional', ZERO)
+                amount = exact_sum((notional if snapshot.intent.side == Side.SELL else notional.copy_negate(),
+                                    snapshot.cumulative_fee.copy_negate()))
+            else:
+                amount = value['cash_flow']
+            owner = current[:2]
+            if previous and previous[:2] == owner:
+                delta = exact_sum((amount, Decimal(previous[2]).copy_negate()))
+                if delta:
+                    post(owner, delta)
+            else:
+                if previous:
+                    post(previous[:2], Decimal(previous[2]).copy_negate())
+                post(owner, amount)
+            db.execute('INSERT INTO portfolio_cash_sources VALUES (?,?,?,?,?) ON CONFLICT(kind,identity) DO UPDATE SET account=excluded.account,strategy=excluded.strategy,amount=excluded.amount', (kind, identity, *owner, str(amount)))
+        elif previous:
+            post(previous[:2], Decimal(previous[2]).copy_negate())
+            db.execute('DELETE FROM portfolio_cash_sources WHERE kind=? AND identity=?', (kind, identity))
+        db.execute('DELETE FROM portfolio_cash_dirty WHERE kind=? AND identity=?', (kind, identity))
+    row = db.execute('SELECT amount FROM portfolio_cash_totals WHERE account=? AND strategy=?', (account, strategy)).fetchone()
+    return Decimal(row[0]) if row else ZERO
 
 
 def _schema(db):

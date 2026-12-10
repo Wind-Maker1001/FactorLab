@@ -233,6 +233,7 @@ class OfflineAlpacaPaperServer:
                 'limit_price': payload.get('limit_price'),
                 'status': 'filled',
                 'created_at': now_iso,
+                'submitted_at': now_iso,
                 'updated_at': now_iso,
                 'filled_at': now_iso,
             }

@@ -19,6 +19,7 @@ NOW = datetime(2026, 11, 23, 15, tzinfo=timezone.utc)
 
 class Adapter:
     def __init__(self):
+        self.store = SimpleNamespace()
         self.http = SimpleNamespace(request=lambda *args, **kwargs: [])
 
     def recover(self):

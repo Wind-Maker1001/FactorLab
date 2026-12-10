@@ -312,27 +312,23 @@ class PortfolioStore(PaperStore):
 
     def cash_flow(self, account_id, strategy_id, *, exclude_id=None, reserve=False):
         """Net economic postings, excluding any initial capital contribution."""
-        cash = ZERO
-        fee_row = self.db.execute('SELECT fee_rate FROM capital_accounts WHERE account=?',
-                                  (account_id,)).fetchone()
-        fee_rate = ZERO if fee_row is None else D(fee_row[0])
-        for payload, in self.db.execute(
-                'SELECT o.payload FROM portfolio_orders o JOIN portfolio_plans p ON p.id=o.plan '
-                'WHERE p.account=? AND p.strategy=?', (account_id, strategy_id)):
-            order = decode(json.loads(payload))
-            snapshot = order['record'].snapshot
-            intent = snapshot.intent
-            amount = order.get('filled_notional', ZERO)
-            cash += (amount if intent.side == Side.SELL else -amount) - snapshot.cumulative_fee
-            if (reserve and intent.side == Side.BUY and (snapshot.status not in TERMINAL or order['uncertain'])
-                    and intent.client_order_id != exclude_id):
-                cash -= ((intent.quantity - snapshot.cumulative_filled_quantity)
-                         * order.get('reservation_price', intent.limit_price) * (1 + fee_rate))
-        for payload, in self.db.execute(
-                'SELECT payload FROM portfolio_corporate_actions WHERE account=? AND strategy=?',
-                (account_id, strategy_id)):
-            cash += decode(json.loads(payload))['cash_flow']
-        return cash
+        from .portfolio_report_projection import economic_cash_flow
+        with nullcontext() if self.db.in_transaction else self.transaction():
+            cash = economic_cash_flow(self.db, account_id, strategy_id)
+            if not reserve:
+                return cash
+            fee_row = self.db.execute('SELECT fee_rate FROM capital_accounts WHERE account=?',
+                                      (account_id,)).fetchone()
+            fee_rate = ZERO if fee_row is None else D(fee_row[0])
+            for owner, order in self.active_orders(account_id):
+                snapshot = order['record'].snapshot
+                intent = snapshot.intent
+                if (owner == strategy_id and intent.side == Side.BUY
+                        and (snapshot.status not in TERMINAL or order['uncertain'])
+                        and intent.client_order_id != exclude_id):
+                    cash -= ((intent.quantity - snapshot.cumulative_filled_quantity)
+                             * order.get('reservation_price', intent.limit_price) * (1 + fee_rate))
+            return cash
 
     def unprepared_buy_owners(self, account_id, *, include_blocked_reductions=True):
         """Owners with unfinished buy legs that have no order reservation yet."""

@@ -268,7 +268,7 @@ def test_alpaca_partial_fill_retains_uncertain_remainder_through_restart(tmp_pat
 
     with ExitStack() as stack:
         runner, _ = alpaca_runner(stack, tmp_path, http)
-        with pytest.raises(ValueError, match='PORTFOLIO_GROSS_EXPOSURE_LIMIT'):
+        with pytest.raises(ValueError, match='direct reservation requires a matching reconciled account'):
             alpaca_direct(runner, 'B', 'MSFT', 'over-limit-until-canceled')
         assert alpaca_snapshot(runner, http).pending_cancel_exposure == D(60)
         http.confirm_cancel()
