@@ -46,7 +46,7 @@ P19-R01 的 `traded-grid-funding-events.csv` 经协议输入链确认派生自�
 
 ## 未闭合的公共消费者
 
-`automatic.py` 已移除固定 Binance campaign 分支；公共金融模拟器及执行依赖已完成拆分，原金融合同保持。multi-mechanism 的历史注册 campaign、overlay 和 BH 消费者仍需整体迁移，现有公共 replay、信号、风险及当前注册能力不得随其删除。
+`automatic.py` 已移除固定 Binance campaign 分支，公共金融模拟器及执行依赖已完成拆分。multi-mechanism、overlay 和 BH 的当前注册工作负载与 caller-input 合同保留，不以历史命名作为迁出依据；BH 改为直接使用已提取的 `trading.fifo`。历史固定项目断言和结果随各项目闭包保全。
 
 ## 验证
 

@@ -12589,13 +12589,30 @@
       "reason": "Fixed research inputs, results or study-specific acceptance evidence; not the current public software test contract.",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "8b13d5437e2617750d3c0d6d83d19fb00a7cf717",
-      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation": "RESEARCH_COMMITTED_ORIGINAL_AND_LOCAL_RESTRICTED_SNAPSHOTS",
       "public_removal": "REMOVED_WORKTREE",
       "research_commit": "b78563dff4b9184717a3376b0a017cfafbcc7227",
-      "redistribution_review": "EXCLUDED",
+      "redistribution_review": "VERSION_SCOPED_ORIGINAL_REVIEWED_LOCAL_SNAPSHOTS_EXCLUDED",
       "preservation_record_commit": "5b9127071bda17609d3b7df78cade896aae764b5",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p19-06-final-preservation",
-      "consumer_closure": "No current executable directory consumer; historical benchmark already migrated. Current registered regime execution and synthetic assertions retained."
+      "consumer_closure": "No current executable directory consumer; historical benchmark already migrated. Current registered regime execution and synthetic assertions retained.",
+      "original_research_preservation": {
+        "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+        "source_blob": "8b13d5437e2617750d3c0d6d83d19fb00a7cf717",
+        "destination": "projects/regime_optimization/snapshot/docs/validation/p19-06/historical/protocol.json",
+        "research_commit": "b78563dff4b9184717a3376b0a017cfafbcc7227",
+        "preservation": "RESEARCH_COMMITTED_PUSHED",
+        "redistribution_review": "DERIVED_REPLAY_RESULTS_SCHEMA_AND_PRODUCER_REVIEW",
+        "review_evidence": "audit-r05b-reproduction-index.json:projects/regime_optimization"
+      },
+      "local_restricted_preservation": {
+        "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p19-06-final-preservation",
+        "preservation_record_commit": "5b9127071bda17609d3b7df78cade896aae764b5",
+        "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+        "redistribution_review": "EXCLUDED",
+        "scope": "Later locally preserved snapshots; not a revocation of separately reviewed original blob"
+      },
+      "version_scoped_preservation_note": "Reviewed baseline original remains committed at its recorded destination; later restricted snapshots remain local and excluded. Existing current-consumer closure is unchanged."
     },
     {
       "source": "docs/validation/p19-06/historical/selection-lock.json",
@@ -65757,13 +65774,30 @@
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "9d1c9a09424cc21eca0094f628ce35289855bd63",
-      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation": "RESEARCH_COMMITTED_ORIGINAL_AND_LOCAL_RESTRICTED_SNAPSHOTS",
       "public_removal": "REMOVED_WORKTREE",
       "research_commit": "f74597832404f73843f45dd63c8e661f2060fbdc",
-      "redistribution_review": "EXCLUDED",
+      "redistribution_review": "VERSION_SCOPED_ORIGINAL_REVIEWED_LOCAL_SNAPSHOTS_EXCLUDED",
       "preservation_record_commit": "41c69f329a29b9a682b3255a8b32012fcc5be5f1",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-real-model-final-preservation",
-      "consumer_closure": "Current panel, runner, diagnostics and execution safety use existing public machinery with caller-owned registry, refs, target, history, horizon and source identity. Fixed campaign and complete original tests preserved locally; no restricted payload uploaded."
+      "consumer_closure": "Current panel, runner, diagnostics and execution safety use existing public machinery with caller-owned registry, refs, target, history, horizon and source identity. Fixed campaign and complete original tests preserved locally; no restricted payload uploaded.",
+      "original_research_preservation": {
+        "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+        "source_blob": "9d1c9a09424cc21eca0094f628ce35289855bd63",
+        "destination": "projects/research_workflows/snapshot/tools/research/run_oos_execution.py",
+        "research_commit": "f74597832404f73843f45dd63c8e661f2060fbdc",
+        "preservation": "RESEARCH_COMMITTED_PUSHED",
+        "redistribution_review": "ACTUAL_SOURCE_CONTENT_REVIEW_MIT_SOURCE_ONLY",
+        "review_evidence": "audit-r05b-reproduction-index.json:projects/research_workflows"
+      },
+      "local_restricted_preservation": {
+        "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-real-model-final-preservation",
+        "preservation_record_commit": "41c69f329a29b9a682b3255a8b32012fcc5be5f1",
+        "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+        "redistribution_review": "EXCLUDED",
+        "scope": "Later locally preserved snapshots; not a revocation of separately reviewed original blob"
+      },
+      "version_scoped_preservation_note": "Reviewed baseline original remains committed at its recorded destination; later restricted snapshots remain local and excluded. Existing current-consumer closure is unchanged."
     },
     {
       "source": "tools/research/run_oos_recovery.py",
@@ -65909,13 +65943,30 @@
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "0bb714a4365ce51ffe6630b1423f0c2af57f7fe2",
-      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation": "RESEARCH_COMMITTED_ORIGINAL_AND_LOCAL_RESTRICTED_SNAPSHOTS",
       "public_removal": "REMOVED_WORKTREE",
       "research_commit": "f74597832404f73843f45dd63c8e661f2060fbdc",
-      "redistribution_review": "EXCLUDED",
+      "redistribution_review": "VERSION_SCOPED_ORIGINAL_REVIEWED_LOCAL_SNAPSHOTS_EXCLUDED",
       "preservation_record_commit": "8acfc4b4178baca8737f0c8398f7f90916255250",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-r10-final-preservation",
-      "consumer_closure": "Current funding, paired windows, causal execution and local-cache timeline safety retained. Only fixed R04B/R07 acquisition and R10/R11 campaign runner slices leave mixed modules; complete originals retained locally without redistribution."
+      "consumer_closure": "Current funding, paired windows, causal execution and local-cache timeline safety retained. Only fixed R04B/R07 acquisition and R10/R11 campaign runner slices leave mixed modules; complete originals retained locally without redistribution.",
+      "original_research_preservation": {
+        "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+        "source_blob": "0bb714a4365ce51ffe6630b1423f0c2af57f7fe2",
+        "destination": "projects/research_workflows/snapshot/tools/research/run_p8_r11_study.py",
+        "research_commit": "f74597832404f73843f45dd63c8e661f2060fbdc",
+        "preservation": "RESEARCH_COMMITTED_PUSHED",
+        "redistribution_review": "ACTUAL_SOURCE_CONTENT_REVIEW_MIT_SOURCE_ONLY",
+        "review_evidence": "audit-r05b-reproduction-index.json:projects/research_workflows"
+      },
+      "local_restricted_preservation": {
+        "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-r10-final-preservation",
+        "preservation_record_commit": "8acfc4b4178baca8737f0c8398f7f90916255250",
+        "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+        "redistribution_review": "EXCLUDED",
+        "scope": "Later locally preserved snapshots; not a revocation of separately reviewed original blob"
+      },
+      "version_scoped_preservation_note": "Reviewed baseline original remains committed at its recorded destination; later restricted snapshots remain local and excluded. Existing current-consumer closure is unchanged."
     },
     {
       "source": "tools/research/run_p9_d04.py",
@@ -66022,13 +66073,30 @@
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "280e628b6038d9f8148008e58474a0ff7268e572",
-      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation": "RESEARCH_COMMITTED_ORIGINAL_AND_LOCAL_RESTRICTED_SNAPSHOTS",
       "public_removal": "REMOVED_WORKTREE",
       "research_commit": "f74597832404f73843f45dd63c8e661f2060fbdc",
-      "redistribution_review": "EXCLUDED",
+      "redistribution_review": "VERSION_SCOPED_ORIGINAL_REVIEWED_LOCAL_SNAPSHOTS_EXCLUDED",
       "preservation_record_commit": "41c69f329a29b9a682b3255a8b32012fcc5be5f1",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-real-model-final-preservation",
-      "consumer_closure": "Current panel, runner, diagnostics and execution safety use existing public machinery with caller-owned registry, refs, target, history, horizon and source identity. Fixed campaign and complete original tests preserved locally; no restricted payload uploaded."
+      "consumer_closure": "Current panel, runner, diagnostics and execution safety use existing public machinery with caller-owned registry, refs, target, history, horizon and source identity. Fixed campaign and complete original tests preserved locally; no restricted payload uploaded.",
+      "original_research_preservation": {
+        "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+        "source_blob": "280e628b6038d9f8148008e58474a0ff7268e572",
+        "destination": "projects/research_workflows/snapshot/tools/research/run_real_model_walkforward.py",
+        "research_commit": "f74597832404f73843f45dd63c8e661f2060fbdc",
+        "preservation": "RESEARCH_COMMITTED_PUSHED",
+        "redistribution_review": "ACTUAL_SOURCE_CONTENT_REVIEW_MIT_SOURCE_ONLY",
+        "review_evidence": "audit-r05b-reproduction-index.json:projects/research_workflows"
+      },
+      "local_restricted_preservation": {
+        "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-real-model-final-preservation",
+        "preservation_record_commit": "41c69f329a29b9a682b3255a8b32012fcc5be5f1",
+        "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+        "redistribution_review": "EXCLUDED",
+        "scope": "Later locally preserved snapshots; not a revocation of separately reviewed original blob"
+      },
+      "version_scoped_preservation_note": "Reviewed baseline original remains committed at its recorded destination; later restricted snapshots remain local and excluded. Existing current-consumer closure is unchanged."
     },
     {
       "source": "tools/research/run_real_pairs.py",
@@ -66061,13 +66129,30 @@
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "4fae788c4b96a385fa1f3a6876e9b56843428862",
-      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation": "RESEARCH_COMMITTED_ORIGINAL_AND_LOCAL_RESTRICTED_SNAPSHOTS",
       "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
       "research_commit": "f74597832404f73843f45dd63c8e661f2060fbdc",
-      "redistribution_review": "EXCLUDED",
+      "redistribution_review": "VERSION_SCOPED_ORIGINAL_REVIEWED_LOCAL_SNAPSHOTS_EXCLUDED",
       "preservation_record_commit": "a228a824699d9ecc678284775f2b91c83fef881d",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-strategy-final-preservation",
-      "consumer_closure": "Current shared accounting, valuation, execution, risk and entitlement contracts retained with caller-owned identities. Historical run/export/plot/tracker controllers and exclusive tests preserved locally and retired jointly."
+      "consumer_closure": "Current shared accounting, valuation, execution, risk and entitlement contracts retained with caller-owned identities. Historical run/export/plot/tracker controllers and exclusive tests preserved locally and retired jointly.",
+      "original_research_preservation": {
+        "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+        "source_blob": "4fae788c4b96a385fa1f3a6876e9b56843428862",
+        "destination": "projects/research_workflows/snapshot/tools/research/run_real_strategy_comparison.py",
+        "research_commit": "f74597832404f73843f45dd63c8e661f2060fbdc",
+        "preservation": "RESEARCH_COMMITTED_PUSHED",
+        "redistribution_review": "ACTUAL_SOURCE_CONTENT_REVIEW_MIT_SOURCE_ONLY",
+        "review_evidence": "audit-r05b-reproduction-index.json:projects/research_workflows"
+      },
+      "local_restricted_preservation": {
+        "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-strategy-final-preservation",
+        "preservation_record_commit": "a228a824699d9ecc678284775f2b91c83fef881d",
+        "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+        "redistribution_review": "EXCLUDED",
+        "scope": "Later locally preserved snapshots; not a revocation of separately reviewed original blob"
+      },
+      "version_scoped_preservation_note": "Reviewed baseline original remains committed at its recorded destination; later restricted snapshots remain local and excluded. Existing current-consumer closure is unchanged."
     },
     {
       "source": "tools/research/run_real_total_return.py",
@@ -66873,13 +66958,30 @@
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "ca49dd4c94bfdde980370e85d8b275ad97797fa7",
-      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation": "RESEARCH_COMMITTED_ORIGINAL_AND_LOCAL_RESTRICTED_SNAPSHOTS",
       "public_removal": "REMOVED_WORKTREE",
       "research_commit": "857fcc77b802df1a534e4d461597c793c5324c43",
-      "redistribution_review": "EXCLUDED",
+      "redistribution_review": "VERSION_SCOPED_ORIGINAL_REVIEWED_LOCAL_SNAPSHOTS_EXCLUDED",
       "preservation_record_commit": "02ce571665a1c2728d5a00ad7d341e2302826435",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-s04-final-preservation",
-      "consumer_closure": "Completed on-host S04 engineering controller retires after unchanged acceptance planning, timeout downgrade and exact fill/fee evidence helpers move to existing demo_acceptance owner. Current Decimal budget, atomic exit reservation, recovery, health, order and trade assertions remain; only exclusive controller source-text assertion retires with the preserved original."
+      "consumer_closure": "Completed on-host S04 engineering controller retires after unchanged acceptance planning, timeout downgrade and exact fill/fee evidence helpers move to existing demo_acceptance owner. Current Decimal budget, atomic exit reservation, recovery, health, order and trade assertions remain; only exclusive controller source-text assertion retires with the preserved original.",
+      "original_research_preservation": {
+        "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+        "source_blob": "ca49dd4c94bfdde980370e85d8b275ad97797fa7",
+        "destination": "archives/engineering/research_workflows/snapshot/tools/validate_p8_s04_demo.py",
+        "research_commit": "857fcc77b802df1a534e4d461597c793c5324c43",
+        "preservation": "RESEARCH_COMMITTED_PUSHED",
+        "redistribution_review": "SOURCE_BODIES_REVIEWED_MIT_NO_EMBEDDED_PRIVATE_OBSERVATIONS_OR_VENDOR_DATA",
+        "review_evidence": "archives/engineering/research_workflows/preservation.json"
+      },
+      "local_restricted_preservation": {
+        "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-s04-final-preservation",
+        "preservation_record_commit": "02ce571665a1c2728d5a00ad7d341e2302826435",
+        "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+        "redistribution_review": "EXCLUDED",
+        "scope": "Later locally preserved snapshots; not a revocation of separately reviewed original blob"
+      },
+      "version_scoped_preservation_note": "Reviewed baseline original remains committed at its recorded destination; later restricted snapshots remain local and excluded. Existing current-consumer closure is unchanged."
     },
     {
       "source": "tools/validate_portfolio_continuous.py",
@@ -67020,13 +67122,30 @@
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "273e139d7bd709a559d518481155825e366eeadb",
-      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation": "RESEARCH_COMMITTED_ORIGINAL_AND_LOCAL_RESTRICTED_SNAPSHOTS",
       "public_removal": "REMOVED_WORKTREE",
       "research_commit": "857fcc77b802df1a534e4d461597c793c5324c43",
-      "redistribution_review": "EXCLUDED",
+      "redistribution_review": "VERSION_SCOPED_ORIGINAL_REVIEWED_LOCAL_SNAPSHOTS_EXCLUDED",
       "preservation_record_commit": "c8aa8e87e1929a89fccd196d57e8665e7e1c9ad7",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-packages-final-preservation",
-      "consumer_closure": "Current package and factor tests use independent synthetic market and catalog declarations. Ownership, causal orders, sizing, exact package promotion, full candidate registration and train-only deterministic selection remain; exclusive V69 historical discovery controller and test retire together."
+      "consumer_closure": "Current package and factor tests use independent synthetic market and catalog declarations. Ownership, causal orders, sizing, exact package promotion, full candidate registration and train-only deterministic selection remain; exclusive V69 historical discovery controller and test retire together.",
+      "original_research_preservation": {
+        "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+        "source_blob": "273e139d7bd709a559d518481155825e366eeadb",
+        "destination": "archives/engineering/research_workflows/snapshot/tools/validate_tradfi_demo.py",
+        "research_commit": "857fcc77b802df1a534e4d461597c793c5324c43",
+        "preservation": "RESEARCH_COMMITTED_PUSHED",
+        "redistribution_review": "SOURCE_BODIES_REVIEWED_MIT_NO_EMBEDDED_PRIVATE_OBSERVATIONS_OR_VENDOR_DATA",
+        "review_evidence": "archives/engineering/research_workflows/preservation.json"
+      },
+      "local_restricted_preservation": {
+        "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-packages-final-preservation",
+        "preservation_record_commit": "c8aa8e87e1929a89fccd196d57e8665e7e1c9ad7",
+        "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+        "redistribution_review": "EXCLUDED",
+        "scope": "Later locally preserved snapshots; not a revocation of separately reviewed original blob"
+      },
+      "version_scoped_preservation_note": "Reviewed baseline original remains committed at its recorded destination; later restricted snapshots remain local and excluded. Existing current-consumer closure is unchanged."
     },
     {
       "source": "tools/validation/core_dependencies.py",
@@ -67438,14 +67557,31 @@
       "category": "MIXED_CURRENT_AND_HISTORICAL",
       "action": "SPLIT",
       "family": "p11-multi-mechanism",
-      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation": "RESEARCH_COMMITTED_ORIGINAL_AND_LOCAL_RESTRICTED_SNAPSHOTS",
       "research_commit": "e976ac70c483a22260c2b903e78530e86269a6ca",
       "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
       "public_destination": "tests/research/test_financial_risk_primitives.py",
       "preservation_record_commit": "aa5699ac332424458ebcf06e29b7cfd6129e2679",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p11-final-preservation",
-      "redistribution_review": "EXCLUDED",
-      "consumer_closure": "Calendar completeness, obligation valuation and terminated-benchmark inference refusal extend existing supplement_metrics and champion owners. Independent synthetic overlay declarations retain causal risk, calibration, exclusive freeze and runner assertions. Historical comparison controller and three concrete campaign definitions retire; registered caller-driven overlay and BH workloads remain intact."
+      "redistribution_review": "VERSION_SCOPED_ORIGINAL_REVIEWED_LOCAL_SNAPSHOTS_EXCLUDED",
+      "consumer_closure": "Calendar completeness, obligation valuation and terminated-benchmark inference refusal extend existing supplement_metrics and champion owners. Independent synthetic overlay declarations retain causal risk, calibration, exclusive freeze and runner assertions. Historical comparison controller and three concrete campaign definitions retire; registered caller-driven overlay and BH workloads remain intact.",
+      "original_research_preservation": {
+        "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+        "source_blob": "55caa468ef88d84dacd07bf3bda696d561f056db",
+        "destination": "reproduction/p11-multi-mechanism/snapshot/tests/research/test_multi_mechanism_overlay.py",
+        "research_commit": "e976ac70c483a22260c2b903e78530e86269a6ca",
+        "preservation": "RESEARCH_COMMITTED_PUSHED",
+        "redistribution_review": "MIT_SYNTHETIC_TEST_SOURCE_NO_OBSERVED_MARKET_OR_ACCOUNT_INPUTS",
+        "review_evidence": "reproduction/p11-multi-mechanism/overlay-test-preservation.json"
+      },
+      "local_restricted_preservation": {
+        "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p11-final-preservation",
+        "preservation_record_commit": "aa5699ac332424458ebcf06e29b7cfd6129e2679",
+        "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+        "redistribution_review": "EXCLUDED",
+        "scope": "Later locally preserved snapshots; not a revocation of separately reviewed original blob"
+      },
+      "version_scoped_preservation_note": "Reviewed baseline original remains committed at its recorded destination; later restricted snapshots remain local and excluded. Existing current-consumer closure is unchanged."
     },
     {
       "source": "tests/research/test_p17_parallel_features.py",

@@ -5120,5 +5120,23 @@
       ],
       "execution_contract": "Installed environment with -I; package origin checked; subprocess cwd outside checkout; PYTHONPATH/PYTHONHOME removed; CLI help/import/resource inspection only"
     }
+  },
+  "preservation_metadata_review": {
+    "tracked_conflicts_resolved": 8,
+    "excluded_untracked_staging_copies": 1154,
+    "result": "All tracked conflicts reconciled against exact original blob review records. Local exclusions unchanged.",
+    "historical_identity_changes": false
+  },
+  "final_collection": {
+    "collected": 14370,
+    "total": 14375,
+    "deselected": 5,
+    "seconds": 118.69,
+    "errors": 0,
+    "optional_module_skips": [
+      "torch",
+      "mcp"
+    ],
+    "record": "audit-r05b-final-collection.txt"
   }
 }
