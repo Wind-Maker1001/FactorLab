@@ -270,7 +270,7 @@ class PortfolioStore(PaperStore):
     def available_inventory(self, account_id, strategy_id, symbol, *, exclude_id=None):
         """Confirmed instance inventory less all unfinished exit reservations."""
         reserved = ZERO
-        for owner, order in self.account_orders(account_id):
+        for owner, order in self.active_orders(account_id):
             snapshot = order['record'].snapshot
             intent = snapshot.intent
             if (owner == strategy_id and intent.instrument_id == symbol and intent.side == Side.SELL
@@ -1470,6 +1470,22 @@ class PortfolioExecutor:
                 self._accept(plan, order, event)
 
     def _recover_account(self, account_id, query_order=None):
+        select = getattr(self.adapter, 'recovery_candidates', None)
+        selected = None if select is None else select(account_id, refresh=query_order is None)
+        if selected is not None:
+            originals, checkpoint = selected
+            read_order = self.adapter.query_order if query_order is None else query_order
+            for identity, client_id in originals:
+                plan = self.store.plan(identity)
+                order = self.store.portfolio_order(client_id, plan_id=identity)
+                event = self._lookup_order(plan, order, read_order)
+                if event is None:
+                    self.store.save_order(order)
+                else:
+                    self._accept(plan, order, event)
+                self.store.save_plan(plan)
+            self.adapter.commit_recovery(checkpoint)
+            return
         identities = self.store.db.execute(
             '''SELECT DISTINCT p.id, p.rowid FROM portfolio_orders AS o
                JOIN portfolio_plans AS p ON p.id=o.plan
@@ -1497,6 +1513,16 @@ class PortfolioExecutor:
                 account, query_order = observe()
                 if account.account_id != account_id:
                     raise ValueError('matching official account required')
+            select = getattr(self.adapter, 'recovery_candidates', None)
+            selected = None if select is None else select(account_id, refresh=observe is None)
+            if selected is not None:
+                originals, checkpoint = selected
+                for identity, client_id in originals:
+                    self.reconcile_order(identity, client_id, event_writer=event_writer,
+                                         query_order=query_order)
+                with self.store.transaction():
+                    self.adapter.commit_recovery(checkpoint)
+                return account
             pending = []
             for identity, payload in self.store.db.execute(
                     'SELECT o.plan,o.payload FROM portfolio_orders o JOIN portfolio_plans p ON p.id=o.plan '
@@ -1527,17 +1553,23 @@ class PortfolioExecutor:
             symbols = None
         return any(order['uncertain'] and (symbols is None
                    or order['record'].snapshot.intent.instrument_id in symbols)
-                   for _, order in self.store.account_orders(account_id))
+                   for _, order in self.store.active_orders(account_id))
 
     def _order_conflict(self, account, symbol, *, exclude_ids=()):
         registered = {order['record'].snapshot.intent.client_order_id: order
-                      for _, order in self.store.account_orders(account.account_id)}
+                      for _, order in self.store.active_orders(account.account_id)}
         waiting = False
         for snapshot in account.open_orders:
             intent = snapshot.intent
             if snapshot.status in TERMINAL or intent.instrument_id != symbol:
                 continue
             saved = registered.get(intent.client_order_id)
+            if saved is None:
+                row = self.store.db.execute('SELECT o.payload FROM portfolio_orders o '
+                    'JOIN portfolio_plans p ON p.id=o.plan WHERE o.id=? AND p.account=?',
+                    (intent.client_order_id, account.account_id)).fetchone()
+                if row is not None:
+                    saved = decode(json.loads(row[0]))
             if saved is None or saved['record'].snapshot.intent != intent:
                 return 'FOREIGN_ORDER_CONFLICT'
             if intent.client_order_id not in exclude_ids:

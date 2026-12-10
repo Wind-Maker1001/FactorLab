@@ -112,6 +112,59 @@ def test_delayed_fill_before_applied_timed_split_rebuilds(tmp_path):
     store.close()
 
 
+def test_original_recovery_indexes_closed_orders_and_replays_late_canceled_fill(tmp_path, monkeypatch):
+    from factorlab.integrations.alpaca import AlpacaStore
+    from factorlab.trading.contracts import OrderStatus as S
+    from test_alpaca_execution import order as official_order
+    adapter = Adapter()
+    source = AlpacaStore(tmp_path / 'alpaca.sqlite')
+    adapter.store.activity_changes = source.activity_changes
+    store = PortfolioStore(tmp_path / 'portfolio.sqlite')
+    runner = AlpacaPortfolioRunner(adapter, store, order_not_found=Missing, clock=lambda: NOW)
+    identity = create(runner)
+    adapter.die_after_post = True
+    with pytest.raises(SystemExit):
+        runner.run_once(identity, **inputs())
+    adapter.die_after_post = False
+    intent = adapter.posts[0]
+    key = intent.client_order_id
+    activity = adapter.activities[key][0]
+    adapter.activities[key] = [{**activity, 'qty': '1', 'price': '10'}]
+    adapter.details[key].update(status=S.CANCELED, filled_quantity=D(1))
+    adapter.positions['AAPL'], adapter.cash = D(1), D(90)
+    row = official_order(key, qty=str(intent.quantity), filled='1', average='10', status='canceled')
+    row['id'] = activity['order_id']
+    source.admit(intent, intent.limit_price)
+    source.save_order(key, row)
+    source.activity(adapter.activities[key][0])
+    first = runner.report(identity)
+    assert first.traded_notional == D(10)
+    def forbidden(*args, **kwargs):
+        raise AssertionError('original recovery enumerated historical plan orders')
+    monkeypatch.setattr(store, 'orders', forbidden)
+    assert runner.report(identity) == first
+    new_fill = {**activity, 'id': 'late-canceled', 'qty': '1', 'price': '11'}
+    adapter.activities[key].append(new_fill)
+    adapter.details[key].update(filled_quantity=D(2))
+    adapter.positions['AAPL'], adapter.cash = D(2), D(79)
+    source.activity(new_fill)
+    commit = runner.bridge.commit_recovery
+    def interrupted(checkpoint):
+        commit(checkpoint)
+        raise KeyboardInterrupt('injected before portfolio commit')
+    monkeypatch.setattr(runner.bridge, 'commit_recovery', interrupted)
+    with pytest.raises(KeyboardInterrupt):
+        runner.report(identity)
+    assert store.portfolio_order(key)['filled_notional'] == D(10)
+    monkeypatch.setattr(runner.bridge, 'commit_recovery', commit)
+    second = runner.report(identity)
+    assert second.traded_notional == D(21)
+    assert second.positions[0].owned_quantity == D(2)
+    assert runner.report(identity) == second
+    source.close()
+    store.close()
+
+
 def test_projection_transaction_rollback_does_not_skip_confirmations(tmp_path):
     store = PortfolioStore(tmp_path / 'portfolio.sqlite')
     adapter = Adapter()

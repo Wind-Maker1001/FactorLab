@@ -185,6 +185,26 @@ class AlpacaStore:
         for row in self.db.execute('SELECT payload FROM alpaca_activities' + where + ' ORDER BY id', values):
             yield json.loads(row[0])
 
+    def activity_changes(self, checkpoint=None):
+        """Return a finite ingestion frontier and affected original order identities.
+
+        A checkpoint includes its immutable fill ID so restoring an older broker
+        journal cannot make an independent consumer silently skip replacement rows.
+        """
+        after = 0
+        if checkpoint is not None:
+            saved = self.db.execute('SELECT id FROM alpaca_activities WHERE rowid=?',
+                                    (checkpoint['rowid'],)).fetchone()
+            if saved is not None and saved[0] == checkpoint['id']:
+                after = checkpoint['rowid']
+        last = self.db.execute('SELECT rowid,id FROM alpaca_activities ORDER BY rowid DESC LIMIT 1').fetchone()
+        frontier = None if last is None else dict(rowid=last[0], id=last[1])
+        end = last[0] if last is not None else 0
+        rows = self.db.execute('''SELECT DISTINCT o.client_id FROM alpaca_activities a
+            JOIN alpaca_orders o ON o.exchange_id=a.order_id
+            WHERE a.rowid>? AND a.rowid<=?''', (after, end))
+        return frontier, (row[0] for row in rows)
+
     def activities(self, **filters):
         return tuple(self.iter_activities(**filters))
 

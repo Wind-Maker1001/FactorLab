@@ -162,7 +162,8 @@ class AlpacaAdapter:
             if filled and (row["filled_avg_price"] is None or D(row["filled_avg_price"]) <= 0):
                 raise ValueError("official fill requires a positive average price")
             event = self._event(row, previous, advance=emit)
-            self.store.save_order(key, row)
+            if previous != row or old is not None and old[2]:
+                self.store.save_order(key, row)
             if previous is None or D(previous["filled_qty"]) != filled:
                 self.reconciled = False
             if event.status == S.PARTIALLY_FILLED:

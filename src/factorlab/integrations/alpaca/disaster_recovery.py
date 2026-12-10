@@ -38,6 +38,9 @@ class RecoveredAccount(AlpacaPortfolioAdapter):
     def read_account(self):
         return self.snapshot
 
+    def recovery_candidates(self, account_id, *, refresh):
+        return super().recovery_candidates(account_id, refresh=False)
+
     def query_order(self, client_order_id):
         saved = self.adapter.store.order(client_order_id)
         if saved is None or saved[1] is None:
