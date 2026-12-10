@@ -96,10 +96,30 @@ TODO：沿用 A03-R03 已记录的现金/风险 reducer 历史成本后续事项
 
 两个 journal fill 追加后的完整 poll 为 84.17/86.37/89.96 ms，均为 29 次 JSON。这支持固定 owner、持仓和新增事件数下，稳定风险周期及该追加场景不随 closed history 线性增长。首次构建为 0.247/0.579/2.046 s；公司行动增量场景为 0.166/0.732/3.465 s、JSON 4,040/40,040/200,040；重启为 0.192/0.519/2.059 s、JSON 2,035/20,035/100,035。这些恢复/重建路径仍有历史成本，不归为稳定增量。全部进程在所述本地资源约束下完成；该证据不等同于 Azure VM 容量验证。
 
+## 合并后默认离线验收（2026-12-11）
+
+PR [#427](https://github.com/Wind-Maker1001/FactorLab/pull/427) 已合并，验收提交为 `b35570ec0ea4961a881e3d6e79d918c5d4919662`，与同步后的 `origin/main` 一致。独立干净 clone、新建虚拟环境、独立 TEMP/TMP/basetemp；安装从该提交构建的普通 wheel，安装包 provenance 为该完整提交，没有覆盖安装源码。Python 3.14.0、pytest 8.4.2、xdist 3.8.0，用户 site 关闭，仅有 setuptools/pywin32 正常 `.pth`；清除继承的 Python、pytest、FactorLab 和虚拟环境控制变量，显式加载 xdist，BLAS 线程为 1，`pip check` 通过。依赖使用此前独立前缀的精确版本快照重装，但准备阶段遗漏了默认面板估计测试所需的 linearmodels；这不是依赖完备的全绿全套。
+
+保持默认测试选择，两个 worker、loadscope，完整运行一次。pytest 终端汇总 **14,476 passed / 11 failed / 59 skipped**，耗时 **3437.52 秒**；进程总耗时 **3440.695 秒**。JUnit 单独记录 tests=14546、failures=11、errors=0、skipped=59、time=3437.300 秒，按这些属性相减为 14476 passed；不将 collection 级条目或全套与定向批次相加。
+
+完整原始证据保留在本地验收证据目录 `audit03-merged-20261211/`：`default.log`、`default.xml`、`run.json`、`failures.json`、`preflight.json`、`dependencies.txt` 及构建安装日志。`failures.json` 保存 11 项完整测试名称、耗时和异常堆栈。
+
+### 失败归类及必要修正
+
+9 项位于 `test_financial_econometrics_estimators.py`：四种 pooled/entity/time/twoway 面板、实体聚类协方差、小样本聚类推断抑制及三种 absorbed regressor，均由缺少 linearmodels 导致；后三项表面的 DID NOT WARN 包含同一 ModuleNotFoundError。补装 `linearmodels==7.1` 后 `pip check` 通过。
+
+另外两项为 `test_p11_02_natural_evidence.py::test_net_capital_read_only_and_redacted` 与 `::test_pending_buy_reservation_survives_read_only_export`。#427 将现金读取改为可写持久投影，而证据导出使用只读 SQLite 连接和未调用构造器的 PortfolioStore，导致只读写入失败，后一项还触发事务清理与统计字段缺失。修正为显式只读现金接口：从订单快照及公司行动重建经济现金，与可写投影共用单条现金贡献计算及买单预留规则，不初始化或更新投影，不进入可写事务。正常交易仍走增量投影。新增 query_only 回归覆盖没有投影及投影已过期两种状态，独立金额断言覆盖零新增成交 notional 修正、公司行动、买单预留和 exclude_id。
+
+仅复验两个失败文件及直接相关 `test_incremental_portfolio_cash.py`。初步现金修正为 **33 passed，35.63 秒**；补充严格只读连接、缺少/待更新投影的财务等价性及事务原始异常保留后，最终批次为 **37 passed，34.38 秒**，证据为 `targeted.log`、`targeted.xml`、`targeted-run.json` 和 `linearmodels-install.log`。两批有重叠，不相加。证据导出通过 `PortfolioStore.read_view` 借用连接，共用正常构造器的事务状态初始化，不再产生缺失事务缓存/统计字段的半初始化对象；BEGIN 只读拒绝及 BODY 原始异常均有定向断言。该结果对应验收提交加本地定向修正，主进程执行源码修正；已安装 provenance wheel 仍是原合并提交，不能把定向结果表述为新修正 wheel 或已合并主线全绿。
+
+### 跳过及历史保留项
+
+59 项跳过包含 26 项缺 torch、11 项要求显式 commit-pinned installed wheel 环境变量、1 项 neural_forward_bundle 模块因缺 torch collection 跳过，以及其余 Linux/POSIX/显式 opt-in 条件。逐节点对比原始 36 项跳过：新增 27 项 torch 缺失跳过，同时 4 项 skfolio 用例不再跳过，净增 23 项；完整节点差异保存在 `skipped-comparison.json`。wheel 已安装不等于安装测试开关已开启；这些跳过未转换为通过。
+
+此前异常对应的 `test_position_preserving_monthly_model_refresh_rollback_recovery_and_guards` 在本次默认全套通过。历史初始激活 REQUESTED 停滞仍未确定根因，不能用本次通过认定根因消除。TODO：保留初始激活异常的确定根因调查；不以增加 tick、超时或重复求绿替代定位。
+
 ## 结项状态
 
-五项原始 P2 的修复证据成立，原始失败节点均取得定向通过结果；但本轮不作“无保留联合验收通过”结论：完整默认运行受到环境污染，另有一次未确定根因的月度切换失败。结项判断为**保留项未清，不满足无保留结项**。后续若要求消除保留项，应先定位切换失败并在锁定、隔离环境取得可接受的默认套件证据，而不是继续重跑求绿或扩大功能开发。
+五项原始 P2 修复及此前真实 equity_margin 三规模性能证据保留成立。合并后的默认全套已完成，发现的只读导出回归已取得定向修正和通过证据；完整原始结果保持为 11 failed，而非回写全绿。当前状态为**定向修正通过，最终结项待修正合入**。TODO：将本次只读导出修正与回归测试合入后完成最终结项，不重复无关全套。
 
-AUDIT-03-CLOSE 当前已完成原失败逐节点归类、一次原组合还原及增量现金实现。修正已提交为 `f5e15134`，推送至 `audit-03-close`，Draft PR 为 [#427](https://github.com/Wind-Maker1001/FactorLab/pull/427)。限定范围复审覆盖现金投影、调用者、测试、性能及资源约束入口，无确认缺陷；真实 equity_margin 三规模测量已完成；首轮发现的新索引 planner 退化已修正，新增实际查询 VM 上界回归，复测稳态历史读量、JSON 与 VM 不再随 retained history 线性增长。新依赖前缀由仓库锁定要求与明确版本的可选依赖安装，`pip check` 通过；Python 3.14.0、pytest 8.4.2、xdist 3.8.0，用户 site 关闭，仅保留 setuptools/pywin32 正常 `.pth`，没有跨虚拟环境依赖注入。并发首次现金投影构建新增测试在该新前缀通过。
-
-当前为已提交、已推送的 Draft PR，尚未合并；合并后的一次有效默认全套尚待执行，因此当前不能宣告最终结项。不部署或重启生产节点，不触碰生产交易状态；自动 CI 保持退役。不进行新一轮评分，也不启动 DOCS-CLEANUP 或其他后续专项。
+历史初始激活异常根因未明，实际 Azure 部署容量尚未认证；本地 2 logical CPU / 1 GiB Job 限制及稳定周期结果不等同 Azure 容量认证。不部署或重启生产节点，不触碰生产交易状态；自动 CI 保持退役，不重新开展全仓审计，不启动 DOCS-CLEANUP。

@@ -9,6 +9,26 @@ from .portfolio_accounting import build_portfolio_report
 from .storage import decode, dumps
 
 
+def _cash_contribution(kind, value):
+    if kind == 'action':
+        return value['cash_flow']
+    snapshot = value['record'].snapshot
+    notional = value.get('filled_notional', ZERO)
+    return exact_sum((notional if snapshot.intent.side == Side.SELL else notional.copy_negate(),
+                      snapshot.cumulative_fee.copy_negate()))
+
+
+def read_only_economic_cash_flow(db, account, strategy):
+    """Rebuild cash from source snapshots without updating durable projections."""
+    orders = db.execute('SELECT o.payload FROM portfolio_orders o JOIN portfolio_plans p '
+                        'ON p.id=o.plan WHERE p.account=? AND p.strategy=?', (account, strategy))
+    actions = db.execute('SELECT payload FROM portfolio_corporate_actions '
+                         'WHERE account=? AND strategy=?', (account, strategy))
+    return exact_sum(_cash_contribution(kind, decode(json.loads(payload)))
+                     for kind, rows in (('order', orders), ('action', actions))
+                     for payload, in rows)
+
+
 def economic_cash_flow(db, account, strategy):
     """Project snapshot cash contributions in the caller's write transaction.
 
@@ -55,13 +75,7 @@ def economic_cash_flow(db, account, strategy):
             current = db.execute("SELECT account,strategy,payload FROM portfolio_corporate_actions WHERE account=json_extract(?,'$[0]') AND strategy=json_extract(?,'$[1]') AND event=json_extract(?,'$[2]')", (identity, identity, identity)).fetchone()
         if current:
             value = decode(json.loads(current[2]))
-            if kind == 'order':
-                snapshot = value['record'].snapshot
-                notional = value.get('filled_notional', ZERO)
-                amount = exact_sum((notional if snapshot.intent.side == Side.SELL else notional.copy_negate(),
-                                    snapshot.cumulative_fee.copy_negate()))
-            else:
-                amount = value['cash_flow']
+            amount = _cash_contribution(kind, value)
             owner = current[:2]
             if previous and previous[:2] == owner:
                 delta = exact_sum((amount, Decimal(previous[2]).copy_negate()))
