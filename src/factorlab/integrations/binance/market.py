@@ -1,6 +1,5 @@
 """UTC market-data normalization; perpetual contracts are not stock sessions."""
 from dataclasses import dataclass
-import pandas as pd
 from decimal import Decimal, InvalidOperation
 import re
 
@@ -260,6 +259,7 @@ class MarketData:
 
 
 def _iso(ms):
+    import pandas as pd
     return pd.Timestamp(ms, unit='ms', tz='UTC').isoformat()
 
 

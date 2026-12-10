@@ -38,6 +38,11 @@ def _probe_imports(module_name: str) -> set[str]:
     'factorlab.strategies.decision_runtime',
     'factorlab.strategies.grid_execution',
     'factorlab.strategies.adaptive_grid_v2',
+    'factorlab.integrations.binance.market',
+    'factorlab.integrations.binance_futures_trading.adapter',
+    'factorlab.integrations.binance_futures_trading.rules',
+    'factorlab.integrations.binance_futures_trading.recovery',
+    'factorlab.integrations.binance_futures_trading.demo_disaster_recovery',
     'factorlab.integrations.binance_futures_trading.demo_grid_supervisor',
     'factorlab.integrations.binance_futures_trading.demo_instance_owner',
 ])
