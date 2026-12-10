@@ -134,6 +134,20 @@ class PortfolioStore(PaperStore):
     A lost POST result leaves its committed original intent for identity recovery.
     """
 
+    @classmethod
+    def read_view(cls, db):
+        """Borrow a connection without schema writes; the caller retains ownership.
+
+        Use read_only=True for cash reads. Transaction bookkeeping is initialized
+        so an accidental write preserves its original SQLite exception.
+        """
+        store = cls.__new__(cls)
+        store.db = db
+        store.diagnostic_sink = None
+        store.diagnostic_role = 'other'
+        store._initialize_transaction_state()
+        return store
+
     def __init__(self, path):
         super().__init__(path, continuous_capacity=True)
         self.db.executescript('''
@@ -303,18 +317,19 @@ class PortfolioStore(PaperStore):
                               'WHERE account=? AND strategy=?', (account_id, strategy_id)).fetchone()
         return None if row is None else dict(allocation_id=row[0], capital=D(row[1]), initial_cash=D(row[2]))
 
-    def cash(self, account_id, strategy_id, *, exclude_id=None, reserve=True):
+    def cash(self, account_id, strategy_id, *, exclude_id=None, reserve=True, read_only=False):
         """Allocated cash after confirmed fills, actions and all local buy reservations."""
         allocation = self.allocation_basis(account_id, strategy_id)
         _, incoming, outgoing, _ = self.capital_balance(account_id, strategy_id)
         return allocation['initial_cash'] + incoming - outgoing + self.cash_flow(
-            account_id, strategy_id, exclude_id=exclude_id, reserve=reserve)
+            account_id, strategy_id, exclude_id=exclude_id, reserve=reserve, read_only=read_only)
 
-    def cash_flow(self, account_id, strategy_id, *, exclude_id=None, reserve=False):
-        """Net economic postings, excluding any initial capital contribution."""
-        from .portfolio_report_projection import economic_cash_flow
-        with nullcontext() if self.db.in_transaction else self.transaction():
-            cash = economic_cash_flow(self.db, account_id, strategy_id)
+    def cash_flow(self, account_id, strategy_id, *, exclude_id=None, reserve=False, read_only=False):
+        """Net economic postings; read_only rebuilds source cash without projection writes."""
+        from .portfolio_report_projection import economic_cash_flow, read_only_economic_cash_flow
+        with nullcontext() if read_only or self.db.in_transaction else self.transaction():
+            cash = (read_only_economic_cash_flow if read_only else economic_cash_flow)(
+                self.db, account_id, strategy_id)
             if not reserve:
                 return cash
             fee_row = self.db.execute('SELECT fee_rate FROM capital_accounts WHERE account=?',

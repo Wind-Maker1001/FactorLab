@@ -59,15 +59,13 @@ def table_rows(db, table):
 
 
 def capital_state(db):
-    # Do not invoke PortfolioStore.__init__: it performs schema migration writes.
-    store = PortfolioStore.__new__(PortfolioStore)
-    store.db = db
+    store = PortfolioStore.read_view(db)
     result = []
     for account, strategy in db.execute('SELECT account,strategy FROM portfolio_allocations'):
         basis = store.allocation_basis(account, strategy)
         balance = store.capital_balance(account, strategy)
-        cash = store.cash(account, strategy, reserve=False)
-        available = store.cash(account, strategy, reserve=True)
+        cash = store.cash(account, strategy, reserve=False, read_only=True)
+        available = store.cash(account, strategy, reserve=True, read_only=True)
         orders = [order for owner, order in store.account_orders(account) if owner == strategy]
         fees = sum((order['record'].snapshot.cumulative_fee for order in orders), Decimal(0))
         result.append(json_value(dict(strategy=strategy, initial_capital=basis['capital'],

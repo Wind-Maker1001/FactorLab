@@ -228,18 +228,7 @@ class PaperStore:
         self.continuous_capacity = continuous_capacity
         self.max_orders = None if continuous_capacity else max_orders
         self.max_events = None if continuous_capacity else max_events
-        self.commit_seconds = 0.
-        self.commit_count = 0
-        self.transaction_count = 0
-        self.last_transaction = None
-        self.last_transaction_times = None
-        self._cached_payload = None
-        self._cached_state = None
-        self._encoded_orders_json = {}
-        self._encoded_confirmations_json = {}
-        self._encoded_funding_json = {}
-        self._record_cache = {}
-        self._records_loaded = False
+        self._initialize_transaction_state()
         self.db = sqlite3.connect(path, isolation_level=None)
         if research_wal:
             self.db.execute("PRAGMA journal_mode=WAL")
@@ -254,6 +243,20 @@ class PaperStore:
         self._incremental = self.continuous_capacity
         if self._incremental:
             self._initialize_incremental_snapshot()
+
+    def _initialize_transaction_state(self):
+        self.commit_seconds = 0.
+        self.commit_count = 0
+        self.transaction_count = 0
+        self.last_transaction = None
+        self.last_transaction_times = None
+        self._cached_payload = None
+        self._cached_state = None
+        self._encoded_orders_json = {}
+        self._encoded_confirmations_json = {}
+        self._encoded_funding_json = {}
+        self._record_cache = {}
+        self._records_loaded = False
 
     def _initialize_incremental_snapshot(self):
         with self.transaction():

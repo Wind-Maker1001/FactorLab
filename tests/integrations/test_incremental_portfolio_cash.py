@@ -82,6 +82,58 @@ def test_buy_sell_snapshots_match_independent_cash_with_capital(tmp_path):
     store.close()
 
 
+@pytest.mark.parametrize('projected', [False, True])
+@pytest.mark.parametrize('strict', [False, True])
+def test_read_only_cash_rebuilds_corrected_snapshots_without_writes(tmp_path, projected, strict):
+    store, _, plan, order = setup_store(tmp_path)
+    owner = 'ALP-E03 TEST'
+    if projected:
+        assert store.cash_flow('paper', owner) == D('-20.25')
+    order['filled_notional'] = D('19.75')
+    store.save_order(order)
+    store.db.execute('INSERT INTO portfolio_corporate_actions VALUES (?,?,?,?)',
+                     ('paper', owner, 'cash-action', dumps(dict(cash_flow=D('3.125')))))
+    import sqlite3
+    if strict:
+        db = sqlite3.connect((tmp_path / 'cash.sqlite').as_uri() + '?mode=ro', uri=True)
+    else:
+        db = store.db
+    db.execute('PRAGMA query_only=ON')
+    view = PortfolioStore.read_view(db)
+    before = db.total_changes
+    assert view.cash_flow('paper', owner, read_only=True) == D('-16.875')
+    assert view.cash_flow('paper', owner, reserve=True, read_only=True) == D('-36.875')
+    assert view.cash_flow('paper', owner, reserve=True, exclude_id='cash-buy', read_only=True) == D('-16.875')
+    assert db.total_changes == before
+    if strict:
+        db.close()
+    store.db.execute('PRAGMA query_only=OFF')
+    assert store.cash_flow('paper', owner) == D('-16.875')
+    assert store.cash_flow('paper', owner, reserve=True) == D('-36.875')
+    store.close()
+
+
+@pytest.mark.parametrize('phase', ['BEGIN', 'BODY'])
+def test_read_view_preserves_original_transaction_failure(tmp_path, phase):
+    import sqlite3
+    store, _, _, _ = setup_store(tmp_path)
+    view = PortfolioStore.read_view(store.db)
+    store.db.execute('PRAGMA query_only=ON')
+    if phase == 'BEGIN':
+        with pytest.raises(sqlite3.OperationalError, match='readonly'):
+            with view.transaction():
+                pytest.fail('read-only BEGIN IMMEDIATE must fail')
+    else:
+        store.db.execute('PRAGMA query_only=OFF')
+        primary = ValueError('original transaction failure')
+        with pytest.raises(ValueError) as caught:
+            with view.transaction():
+                raise primary
+        assert caught.value is primary
+        assert view.transaction_count == 1
+    store.close()
+
+
 def test_active_orders_vm_work_is_independent_of_closed_history(tmp_path):
     store, _, plan, order = setup_store(tmp_path)
     assert store.cash_flow('paper', 'ALP-E03 TEST') == D('-20.25')
