@@ -1,5 +1,5 @@
 {
-  "status": "DELIVERED_AWAITING_EXTERNAL_REVIEW",
+  "status": "TARGETED_REMEDIATION_IN_PROGRESS",
   "public_baseline": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
   "research_baseline": "88cb5c2fb15104aebd9b5d8e568f9b3b9498aa95",
   "public_removal": "COMPLETE",
@@ -182,6 +182,20 @@
       "passed": 2,
       "deselected": 8,
       "seconds": 29.69
+    },
+    {
+      "name": "r05br_targeted_alpha_workflow_selector",
+      "command": "python -m pytest -q tests/research/test_registered_research.py tests/research/test_research_discovery.py tests/research/test_alpha_workflow.py tests/research/test_research_workflow.py tests/security/test_local_acceptance_selection.py",
+      "result": "PASSED",
+      "passed": 98,
+      "seconds": 94.02
+    },
+    {
+      "name": "r05br_economic_prepare_resume",
+      "command": "python -m pytest -q tests/research/test_cross_sectional_economics.py",
+      "result": "PASSED",
+      "passed": 2,
+      "seconds": 2.87
     }
   ],
   "baseline_default_collection": {
@@ -5181,5 +5195,50 @@
   "final_category_reconciliation": {
     "retained_label_corrections": 19,
     "basis": "Existing delivered KEEP consumer decisions; no new ownership review or source change."
+  },
+  "review_remediation": {
+    "R05BR-001": {
+      "status": "SOURCE_REGRESSION_PASSED",
+      "paths": [
+        "src/factorlab/research/cross_sectional_economics.py",
+        "tests/research/test_cross_sectional_economics.py"
+      ],
+      "result": "2 passed in 2.87s; prepare-only, execution/resume, journal/receipt preservation, changed source and input rejection"
+    },
+    "R05BR-005": {
+      "status": "SOURCE_REGRESSION_PASSED",
+      "paths": [
+        "src/factorlab/experiments/research_tasks.py",
+        "src/factorlab/experiments/research_contracts.py",
+        "src/factorlab/experiments/research_discovery.py"
+      ],
+      "result": "Validated caller-bound source_names; malformed/missing/unknown parameters refused. Installed Runner chain pending."
+    },
+    "R05BR-002": {
+      "status": "COMPLETE_SYNTHETIC_CLI_PASSED",
+      "paths": [
+        "examples/research_workflow.py",
+        "docs/RESEARCH_WORKFLOW.md",
+        "tests/research/test_research_workflow.py"
+      ],
+      "result": "Real isolated-mode CLI executes three runs, compare, verify and both replays using independent fees/strategies."
+    },
+    "R05BR-003": {
+      "status": "RESEARCH_FIRST_PUSHED_PUBLIC_REMOVED",
+      "source": "examples/research/return_attribution_synthetic.py",
+      "research_preservation_commit": "144ba47",
+      "result": "Original source blob a6461603ddd7cd965de1a8149bdf09e032cb057f preserved; fixed historical inputs retain original restricted preservation and Git identities."
+    },
+    "R05BR-004": {
+      "status": "RECONCILED",
+      "unique_keep": 2421,
+      "missing_keep": 0,
+      "unique_removed_sources": 1864,
+      "historical_research_remaining": 0
+    },
+    "selector": {
+      "status": "PASSED",
+      "result": "Current whole-module historical exclusion fixture; original parity/explicit-history assertions retained."
+    }
   }
 }

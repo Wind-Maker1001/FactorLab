@@ -177,12 +177,12 @@ From the checkout, with the existing research dependencies installed:
 python -I examples/research_workflow.py --output '<NEW_PRIVATE_ABSOLUTE_DIRECTORY>'
 ```
 
-This generates synthetic observations for two securities, prepares the existing D01 input contract, executes a custom daily strategy twice and a six-strategy independent-account study, compares compatible runs, verifies identities, and replays both engines. `example-receipt.json` lists the outcomes. Each execution has its own `REPORT.md`, typed evaluation JSON, signals, NAV, trades, rejections, and artifact SHA256 receipts. Generated weekdays are not a certified exchange calendar; every run remains `SYNTHETIC`.
+The example declares its synthetic fees and six strategy parameter sets locally; it needs no historical research configuration or FactorLab-Research installation. It generates synthetic observations for two securities, prepares the existing D01 input contract, executes a custom daily strategy twice and a six-strategy independent-account study, compares compatible runs, verifies identities, and replays both engines. `example-receipt.json` lists the outcomes. Each execution has its own `REPORT.md`, typed evaluation JSON, signals, NAV, trades, rejections, and artifact SHA256 receipts. Generated weekdays are not a certified exchange calendar; every run remains `SYNTHETIC`.
 
 ## Three separate kinds of input
 
 1. **Data preparation configuration** belongs to the existing data-preparation tools. D01 pins its upstream manifest, snapshot, preparation config and quality report. The workflow consumes that contract, not a new data format.
-2. **Portable research specification** binds `schema_version`, task, logical data ID and manifest SHA256, provenance category, parameters, windows, fees, fixed execution constraints, and research/admission boundary. Examples: [`p7-01-custom-daily.json`](../configs/research/p7-01-custom-daily.json) and [`p7-01-multisecurity.json`](../configs/research/p7-01-multisecurity.json). They reference the existing private D01 manifest; using them requires its exact original bytes.
+2. **Portable research specification** binds `schema_version`, task, logical data ID and manifest SHA256, provenance category, parameters, windows, fees, fixed execution constraints, and research/admission boundary. The runnable example writes `custom.json` and `multi.json`, bound to its freshly prepared synthetic D01 manifest.
 3. **Runtime binding** supplies this machine's absolute local paths. It is saved as an artifact, but is not the portable data identity. Output/store paths are CLI arguments. Relocating identical inputs does not change their research identity.
 
 A custom runtime JSON has exactly:

@@ -155,7 +155,7 @@ def describe(entry):
         raise ValueError('Unregistered research entry: ' + entry)
     defaults = execution_defaults(entry)
     metadata = ENTRY_METADATA.get(entry, {})
-    example_parameters = ({'stage': 'freeze'} if entry == 'alpha_discovery' else
+    example_parameters = ({'stage': 'freeze', 'source_names': ['factorlab/research/alpha_discovery.py']} if entry == 'alpha_discovery' else
                           {'stage': 'history'} if entry == 'multi_mechanism' else
                           {'stage': 'train'} if entry == 'model_lifecycle' else
                           {'benchmark': tasks.BENCHMARKS[0]} if entry == 'benchmark' else

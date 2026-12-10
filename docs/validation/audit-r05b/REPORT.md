@@ -1,6 +1,6 @@
 # AUDIT-R05B：科研与工程历史资产归属治理
 
-状态：迁移实施完成，等待外部独立审查。公共 PR：[422](https://github.com/Wind-Maker1001/FactorLab/pull/422)；私有科研 PR：[2](https://github.com/Wind-Maker1001/FactorLab-Research/pull/2)。不自动合并，不部署生产。
+状态：外部独立审查 FIX_REQUIRED，正在按四项发现定向整改。横截面经济验证已移除两处不存在的历史源码身份引用，保留实际 frozen 组合实现身份；准备、恢复、输入及源码身份变化拒绝回归 2 项通过。Alpha 参数合同、独立合成工作流与 selector fixture 已修改，正在定向验证。历史归因控制器尚未移除，零残留声明待保全与台账更正后重算。公共 PR：[422](https://github.com/Wind-Maker1001/FactorLab/pull/422)；私有科研 PR：[2](https://github.com/Wind-Maker1001/FactorLab-Research/pull/2)。不自动合并，不部署生产。
 
 公共基线：`3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82`。科研基线：`88cb5c2fb15104aebd9b5d8e568f9b3b9498aa95`。依赖方向保持 FactorLab-Research → FactorLab；科研仓库保持私有。AUDIT-CLOSE #421 的金融、安全、测试选择及原始身份合同保留。
 
@@ -12,7 +12,7 @@
 
 ## 最终台账
 
-残留清单共保留 2425 条路径，全部明确为 KEEP，未审查项为 0，HISTORICAL_RESEARCH 残留为 0；迁移映射记录 1861 条公共原件移除。内部公共移动与拆分后保留项另行标记，不计作历史原件删除。19 条旧历史类别标签已按既有当前消费者 KEEP 决策修正，未重新审计或改变归属结论。
+定向整改按唯一实际路径对账：残留清单实际 KEEP 2421 条，缺失 KEEP 路径 0，未审查项 0，HISTORICAL_RESEARCH 残留 0；迁移映射记录 1864 个唯一公共原件移除。重复 source 已去重，已退役却仍标 KEEP 的记录按原保全事实更正；历史归因控制器已在科研提交 `144ba47` 推送后移除公共原件。内部公共移动与拆分后保留项另行标记，不计作历史原件删除。19 条旧历史类别标签已按既有当前消费者 KEEP 决策修正，未重新审计或改变归属结论。
 
 测试树采用相同 tracked-path/物理行口径：基线 1063 条、211162 行；最终 1025 条、199844 行，包含 fixture，不等同于测试函数数。逐项目保全、拆分、许可、原始身份及失败记录见 migration-map.json、historical-reproduction-index.json、consumer-closure.json、test-decisions.json 和 verification.json。源码/内部依赖指标见 architecture-comparison.json。
 

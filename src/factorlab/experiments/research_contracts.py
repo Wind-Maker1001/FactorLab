@@ -132,6 +132,11 @@ def parameter_contract(entry, name):
         return dict(type='number', finite=True)
     if name == 'model' and entry == 'tier2_mc':
         return dict(type='string', enum=list(TIER2_MODELS))
+    if name == 'source_names' and entry == 'alpha_discovery':
+        return dict(type='array', minimum_items=1, unique_items=True,
+                    required_when={'stage': 'freeze'},
+                    items=dict(type='string', format='existing-factorlab-python-source',
+                               portable_relative_path=True, prefix='factorlab/', suffix='.py'))
     if name == 'null_variants':
         return dict(type='array', minimum_items=1, unique_items=True,
                     items={'type': 'string', 'enum': list(PERMUTATION_VARIANTS)})

@@ -82,7 +82,7 @@ def test_default_collection_matches_software_and_explicit_history_is_not_hidden(
             source.write('def ' + function + '():\n    pass\n\n')
     current = root / 'tests/test_current.py'
     current.write_text('def test_current():\n    pass\n', encoding='utf-8')
-    history = root / 'tests/market_admission/test_revision_contract.py'
+    history = root / 'tests/research/test_five_year_frozen_baseline.py'
     history.write_text('raise RuntimeError("original historical evidence required")\n', encoding='utf-8')
     default = pytester.runpytest_subprocess('--collect-only', '-q', '-p', 'no:cacheprovider')
     assert default.ret == 0

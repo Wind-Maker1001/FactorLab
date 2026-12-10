@@ -26263,6 +26263,25 @@
         }
       ],
       "research_commit": "acfc81978004315d7b028fa3634baa17032f28cf"
+    },
+    {
+      "project": "archives/engineering/return-attribution-controller",
+      "status": "FROZEN_ARCHIVE",
+      "original_repository": "Wind-Maker1001/FactorLab",
+      "original_commit": "b2a2b026fecbdd8d8f1dd936f65764c8411acbd6",
+      "required_factorlab": "b2a2b026fecbdd8d8f1dd936f65764c8411acbd6",
+      "research_commit": "144ba473b55d19688a158533068b9417a37e1be0",
+      "entrypoints": [
+        "examples/research/return_attribution_synthetic.py"
+      ],
+      "reproduction": "Original checkout, environment and authorized inputs; original P3 conclusions, negative controls and identities unchanged.",
+      "assets": [
+        {
+          "source": "examples/research/return_attribution_synthetic.py",
+          "source_blob": "a6461603ddd7cd965de1a8149bdf09e032cb057f",
+          "destination": "archives/engineering/return-attribution-controller/original/examples/research/return_attribution_synthetic.py"
+        }
+      ]
     }
   ]
 }

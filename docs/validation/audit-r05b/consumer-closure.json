@@ -123689,9 +123689,9 @@
       "line": 107,
       "kind": "basename_literal_candidate",
       "symbols": "",
-      "consumer_action": "KEEP",
-      "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "consumer_action": "ARCHIVE",
+      "consumer_category": "HISTORICAL_RESEARCH",
+      "disposition": "HISTORICAL_CONTROLLER_PRESERVED_RESEARCH_FIRST"
     },
     {
       "consumer": "examples/research/return_attribution_synthetic.py",
@@ -123699,9 +123699,9 @@
       "line": 107,
       "kind": "basename_literal_candidate",
       "symbols": "",
-      "consumer_action": "KEEP",
-      "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "consumer_action": "ARCHIVE",
+      "consumer_category": "HISTORICAL_RESEARCH",
+      "disposition": "HISTORICAL_CONTROLLER_PRESERVED_RESEARCH_FIRST"
     },
     {
       "consumer": "examples/research/return_attribution_synthetic.py",
@@ -123709,9 +123709,9 @@
       "line": 107,
       "kind": "basename_literal_candidate",
       "symbols": "",
-      "consumer_action": "KEEP",
-      "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "consumer_action": "ARCHIVE",
+      "consumer_category": "HISTORICAL_RESEARCH",
+      "disposition": "HISTORICAL_CONTROLLER_PRESERVED_RESEARCH_FIRST"
     },
     {
       "consumer": "examples/research/return_attribution_synthetic.py",
@@ -123719,9 +123719,9 @@
       "line": 107,
       "kind": "basename_literal_candidate",
       "symbols": "",
-      "consumer_action": "KEEP",
-      "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "consumer_action": "ARCHIVE",
+      "consumer_category": "HISTORICAL_RESEARCH",
+      "disposition": "HISTORICAL_CONTROLLER_PRESERVED_RESEARCH_FIRST"
     },
     {
       "consumer": "examples/research/return_attribution_synthetic.py",
@@ -123729,9 +123729,9 @@
       "line": 107,
       "kind": "basename_literal_candidate",
       "symbols": "",
-      "consumer_action": "KEEP",
-      "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "consumer_action": "ARCHIVE",
+      "consumer_category": "HISTORICAL_RESEARCH",
+      "disposition": "HISTORICAL_CONTROLLER_PRESERVED_RESEARCH_FIRST"
     },
     {
       "consumer": "examples/research/return_attribution_synthetic.py",
@@ -123739,9 +123739,9 @@
       "line": 107,
       "kind": "basename_literal_candidate",
       "symbols": "",
-      "consumer_action": "KEEP",
-      "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "consumer_action": "ARCHIVE",
+      "consumer_category": "HISTORICAL_RESEARCH",
+      "disposition": "HISTORICAL_CONTROLLER_PRESERVED_RESEARCH_FIRST"
     },
     {
       "consumer": "examples/research/return_attribution_synthetic.py",
@@ -123749,9 +123749,9 @@
       "line": 107,
       "kind": "basename_literal_candidate",
       "symbols": "",
-      "consumer_action": "KEEP",
-      "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "consumer_action": "ARCHIVE",
+      "consumer_category": "HISTORICAL_RESEARCH",
+      "disposition": "HISTORICAL_CONTROLLER_PRESERVED_RESEARCH_FIRST"
     },
     {
       "consumer": "examples/research/return_attribution_synthetic.py",
@@ -123759,9 +123759,9 @@
       "line": 107,
       "kind": "basename_literal_candidate",
       "symbols": "",
-      "consumer_action": "KEEP",
-      "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "consumer_action": "ARCHIVE",
+      "consumer_category": "HISTORICAL_RESEARCH",
+      "disposition": "HISTORICAL_CONTROLLER_PRESERVED_RESEARCH_FIRST"
     },
     {
       "consumer": "examples/research/return_attribution_synthetic.py",
@@ -123769,9 +123769,9 @@
       "line": 107,
       "kind": "basename_literal_candidate",
       "symbols": "",
-      "consumer_action": "KEEP",
-      "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "consumer_action": "ARCHIVE",
+      "consumer_category": "HISTORICAL_RESEARCH",
+      "disposition": "HISTORICAL_CONTROLLER_PRESERVED_RESEARCH_FIRST"
     },
     {
       "consumer": "examples/research/return_attribution_synthetic.py",
@@ -123779,9 +123779,9 @@
       "line": 226,
       "kind": "basename_literal_candidate",
       "symbols": "",
-      "consumer_action": "KEEP",
-      "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "consumer_action": "ARCHIVE",
+      "consumer_category": "HISTORICAL_RESEARCH",
+      "disposition": "HISTORICAL_CONTROLLER_PRESERVED_RESEARCH_FIRST"
     },
     {
       "consumer": "examples/research/return_attribution_synthetic.py",
@@ -123789,9 +123789,9 @@
       "line": 211,
       "kind": "exact_path_literal",
       "symbols": "",
-      "consumer_action": "KEEP",
-      "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "consumer_action": "ARCHIVE",
+      "consumer_category": "HISTORICAL_RESEARCH",
+      "disposition": "HISTORICAL_CONTROLLER_PRESERVED_RESEARCH_FIRST"
     },
     {
       "consumer": "examples/research/return_attribution_synthetic.py",
@@ -123799,9 +123799,9 @@
       "line": 233,
       "kind": "basename_literal_candidate",
       "symbols": "",
-      "consumer_action": "KEEP",
-      "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "consumer_action": "ARCHIVE",
+      "consumer_category": "HISTORICAL_RESEARCH",
+      "disposition": "HISTORICAL_CONTROLLER_PRESERVED_RESEARCH_FIRST"
     },
     {
       "consumer": "examples/research/return_attribution_synthetic.py",
@@ -123809,9 +123809,9 @@
       "line": 237,
       "kind": "basename_literal_candidate",
       "symbols": "",
-      "consumer_action": "KEEP",
-      "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "consumer_action": "ARCHIVE",
+      "consumer_category": "HISTORICAL_RESEARCH",
+      "disposition": "HISTORICAL_CONTROLLER_PRESERVED_RESEARCH_FIRST"
     },
     {
       "consumer": "examples/research/return_attribution_synthetic.py",
@@ -123819,9 +123819,9 @@
       "line": 221,
       "kind": "exact_path_literal",
       "symbols": "",
-      "consumer_action": "KEEP",
-      "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "consumer_action": "ARCHIVE",
+      "consumer_category": "HISTORICAL_RESEARCH",
+      "disposition": "HISTORICAL_CONTROLLER_PRESERVED_RESEARCH_FIRST"
     },
     {
       "consumer": "examples/research/return_attribution_synthetic.py",
@@ -123829,9 +123829,9 @@
       "line": 233,
       "kind": "basename_literal_candidate",
       "symbols": "",
-      "consumer_action": "KEEP",
-      "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "consumer_action": "ARCHIVE",
+      "consumer_category": "HISTORICAL_RESEARCH",
+      "disposition": "HISTORICAL_CONTROLLER_PRESERVED_RESEARCH_FIRST"
     },
     {
       "consumer": "examples/research/return_attribution_synthetic.py",
@@ -123839,9 +123839,9 @@
       "line": 237,
       "kind": "basename_literal_candidate",
       "symbols": "",
-      "consumer_action": "KEEP",
-      "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "consumer_action": "ARCHIVE",
+      "consumer_category": "HISTORICAL_RESEARCH",
+      "disposition": "HISTORICAL_CONTROLLER_PRESERVED_RESEARCH_FIRST"
     },
     {
       "consumer": "examples/research/return_attribution_synthetic.py",
@@ -123849,9 +123849,9 @@
       "line": 233,
       "kind": "basename_literal_candidate",
       "symbols": "",
-      "consumer_action": "KEEP",
-      "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "consumer_action": "ARCHIVE",
+      "consumer_category": "HISTORICAL_RESEARCH",
+      "disposition": "HISTORICAL_CONTROLLER_PRESERVED_RESEARCH_FIRST"
     },
     {
       "consumer": "examples/research/return_attribution_synthetic.py",
@@ -123859,9 +123859,9 @@
       "line": 237,
       "kind": "basename_literal_candidate",
       "symbols": "",
-      "consumer_action": "KEEP",
-      "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "consumer_action": "ARCHIVE",
+      "consumer_category": "HISTORICAL_RESEARCH",
+      "disposition": "HISTORICAL_CONTROLLER_PRESERVED_RESEARCH_FIRST"
     },
     {
       "consumer": "examples/research/return_attribution_synthetic.py",
@@ -123869,9 +123869,9 @@
       "line": 233,
       "kind": "basename_literal_candidate",
       "symbols": "",
-      "consumer_action": "KEEP",
-      "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "consumer_action": "ARCHIVE",
+      "consumer_category": "HISTORICAL_RESEARCH",
+      "disposition": "HISTORICAL_CONTROLLER_PRESERVED_RESEARCH_FIRST"
     },
     {
       "consumer": "examples/research/return_attribution_synthetic.py",
@@ -123879,9 +123879,9 @@
       "line": 237,
       "kind": "basename_literal_candidate",
       "symbols": "",
-      "consumer_action": "KEEP",
-      "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "consumer_action": "ARCHIVE",
+      "consumer_category": "HISTORICAL_RESEARCH",
+      "disposition": "HISTORICAL_CONTROLLER_PRESERVED_RESEARCH_FIRST"
     },
     {
       "consumer": "examples/research/return_attribution_synthetic.py",
@@ -123889,9 +123889,9 @@
       "line": 107,
       "kind": "basename_literal_candidate",
       "symbols": "",
-      "consumer_action": "KEEP",
-      "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "consumer_action": "ARCHIVE",
+      "consumer_category": "HISTORICAL_RESEARCH",
+      "disposition": "HISTORICAL_CONTROLLER_PRESERVED_RESEARCH_FIRST"
     },
     {
       "consumer": "examples/research/return_attribution_synthetic.py",
@@ -123899,9 +123899,9 @@
       "line": 230,
       "kind": "basename_literal_candidate",
       "symbols": "",
-      "consumer_action": "KEEP",
-      "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "consumer_action": "ARCHIVE",
+      "consumer_category": "HISTORICAL_RESEARCH",
+      "disposition": "HISTORICAL_CONTROLLER_PRESERVED_RESEARCH_FIRST"
     },
     {
       "consumer": "examples/research/return_attribution_synthetic.py",
@@ -123909,9 +123909,9 @@
       "line": 230,
       "kind": "basename_literal_candidate",
       "symbols": "",
-      "consumer_action": "KEEP",
-      "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "consumer_action": "ARCHIVE",
+      "consumer_category": "HISTORICAL_RESEARCH",
+      "disposition": "HISTORICAL_CONTROLLER_PRESERVED_RESEARCH_FIRST"
     },
     {
       "consumer": "examples/research/return_attribution_synthetic.py",
@@ -123919,9 +123919,9 @@
       "line": 230,
       "kind": "basename_literal_candidate",
       "symbols": "",
-      "consumer_action": "KEEP",
-      "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "consumer_action": "ARCHIVE",
+      "consumer_category": "HISTORICAL_RESEARCH",
+      "disposition": "HISTORICAL_CONTROLLER_PRESERVED_RESEARCH_FIRST"
     },
     {
       "consumer": "examples/research/return_attribution_synthetic.py",
@@ -123929,9 +123929,9 @@
       "line": 230,
       "kind": "basename_literal_candidate",
       "symbols": "",
-      "consumer_action": "KEEP",
-      "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "consumer_action": "ARCHIVE",
+      "consumer_category": "HISTORICAL_RESEARCH",
+      "disposition": "HISTORICAL_CONTROLLER_PRESERVED_RESEARCH_FIRST"
     },
     {
       "consumer": "examples/research/return_attribution_synthetic.py",
@@ -123939,9 +123939,9 @@
       "line": 230,
       "kind": "basename_literal_candidate",
       "symbols": "",
-      "consumer_action": "KEEP",
-      "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "consumer_action": "ARCHIVE",
+      "consumer_category": "HISTORICAL_RESEARCH",
+      "disposition": "HISTORICAL_CONTROLLER_PRESERVED_RESEARCH_FIRST"
     },
     {
       "consumer": "examples/research/return_attribution_synthetic.py",
@@ -123949,9 +123949,9 @@
       "line": 230,
       "kind": "basename_literal_candidate",
       "symbols": "",
-      "consumer_action": "KEEP",
-      "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "consumer_action": "ARCHIVE",
+      "consumer_category": "HISTORICAL_RESEARCH",
+      "disposition": "HISTORICAL_CONTROLLER_PRESERVED_RESEARCH_FIRST"
     },
     {
       "consumer": "examples/research/return_attribution_synthetic.py",
@@ -123959,9 +123959,9 @@
       "line": 230,
       "kind": "basename_literal_candidate",
       "symbols": "",
-      "consumer_action": "KEEP",
-      "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "consumer_action": "ARCHIVE",
+      "consumer_category": "HISTORICAL_RESEARCH",
+      "disposition": "HISTORICAL_CONTROLLER_PRESERVED_RESEARCH_FIRST"
     },
     {
       "consumer": "examples/research/return_attribution_synthetic.py",
@@ -123969,9 +123969,9 @@
       "line": 230,
       "kind": "basename_literal_candidate",
       "symbols": "",
-      "consumer_action": "KEEP",
-      "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "consumer_action": "ARCHIVE",
+      "consumer_category": "HISTORICAL_RESEARCH",
+      "disposition": "HISTORICAL_CONTROLLER_PRESERVED_RESEARCH_FIRST"
     },
     {
       "consumer": "examples/research/return_attribution_synthetic.py",
@@ -123979,9 +123979,9 @@
       "line": 230,
       "kind": "basename_literal_candidate",
       "symbols": "",
-      "consumer_action": "KEEP",
-      "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "consumer_action": "ARCHIVE",
+      "consumer_category": "HISTORICAL_RESEARCH",
+      "disposition": "HISTORICAL_CONTROLLER_PRESERVED_RESEARCH_FIRST"
     },
     {
       "consumer": "examples/research/return_attribution_synthetic.py",
@@ -123989,9 +123989,9 @@
       "line": 230,
       "kind": "basename_literal_candidate",
       "symbols": "",
-      "consumer_action": "KEEP",
-      "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "consumer_action": "ARCHIVE",
+      "consumer_category": "HISTORICAL_RESEARCH",
+      "disposition": "HISTORICAL_CONTROLLER_PRESERVED_RESEARCH_FIRST"
     },
     {
       "consumer": "examples/research/return_attribution_synthetic.py",
@@ -123999,9 +123999,9 @@
       "line": 107,
       "kind": "basename_literal_candidate",
       "symbols": "",
-      "consumer_action": "KEEP",
-      "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "consumer_action": "ARCHIVE",
+      "consumer_category": "HISTORICAL_RESEARCH",
+      "disposition": "HISTORICAL_CONTROLLER_PRESERVED_RESEARCH_FIRST"
     },
     {
       "consumer": "examples/research/review_browser_notices.py",
@@ -480263,6 +480263,11 @@
     "tools/research/summarize_funding_carry.py": {
       "destination": "archives/engineering/funding-carry-report-controller",
       "research_commit": "acfc81978004315d7b028fa3634baa17032f28cf",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "examples/research/return_attribution_synthetic.py": {
+      "destination": "archives/engineering/return-attribution-controller/original/examples/research/return_attribution_synthetic.py",
+      "research_commit": "144ba473b55d19688a158533068b9417a37e1be0",
       "preservation": "RESEARCH_COMMITTED_PUSHED"
     }
   }
