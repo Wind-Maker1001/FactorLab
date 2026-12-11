@@ -14,6 +14,7 @@ from factorlab.data.schema import (
     normalize_symbol,
     validate_bars,
 )
+from factorlab._identity import file_hash
 from factorlab.errors import SchemaError
 
 
@@ -31,7 +32,7 @@ class ExploratoryContractError(ValueError):
 
 
 def sha256_file(path):
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    return file_hash(path)
 
 
 def manifest_version(manifest):
