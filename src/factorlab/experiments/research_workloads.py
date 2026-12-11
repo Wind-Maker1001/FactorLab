@@ -6,10 +6,6 @@ import json
 from factorlab.experiments.research_tasks import input_path
 
 
-def benchmark_config(name):
-    return json.loads(files('factorlab').joinpath('resources/' + name + '.json').read_text(encoding='utf-8'))
-
-
 def benchmark_memory(cell, workers=1, device='cpu', *, free_gpu_bytes=None, gpu_limit_mb=None):
     """Shared per-cell admission for sequential benchmark seed waves."""
     mib = 1024**2
@@ -112,7 +108,7 @@ def admission_task(task, input_root):
                                      for name, value in task['inputs'].items()})
         normalized = dict(params, estimated_host_bytes=estimated)
     elif task['entry'] in {'factor_research',
-                         'stationary_bootstrap', 'overfitting', 'regime_optimization',
+                         'stationary_bootstrap', 'overfitting',
                          'parameter_robustness', 'model_lifecycle'}:
         from zipfile import ZipFile
         total = 0
@@ -127,10 +123,6 @@ def admission_task(task, input_root):
                     total += sum(row.file_size for row in archive.infolist())
             else:
                 total += path.stat().st_size
-        if task['entry'] == 'regime_optimization':
-            from factorlab.experiments.regime_workloads import study_inputs
-            study_inputs({name: input_path(input_root, value)
-                          for name, value in task['inputs'].items()})
         if task['entry'] == 'model_lifecycle':
             from factorlab.experiments.model_lifecycle_tasks import validate_inputs
             validate_inputs({name: input_path(input_root, value)
@@ -175,12 +167,6 @@ def admission_task(task, input_root):
         definition = json.loads(input_path(input_root, task['inputs']['definition']).read_text(encoding='utf-8'))
         normalized = dict(params)
         normalized.update(steps=definition['experiment']['steps'], assets=1)
-    elif task['entry'] == 'benchmark':
-        config = benchmark_config(params['benchmark'])
-        normalized = dict(cells=config['cells'], statistics=params.get('statistics', True),
-            requested_workers=params.get('workers', 1),
-            workers=min(params.get('workers', 1),
-                1 if params.get('first_seed_only', False) else len(config['seeds'])))
     else:
         normalized = dict(params)
         if task['entry'] == 'bootstrap':

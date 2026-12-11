@@ -13,12 +13,10 @@ PURPOSES = {
     'bootstrap': 'Historical-return bootstrap risk simulation',
     'static_grid': 'Static grid risk simulation',
     'grid_scan': 'Frozen grid-parameter account replay',
-    'benchmark': 'Registered Monte Carlo reliability or scale benchmark',
     'multi_mechanism': 'Registered multi-mechanism historical and account replay',
     'factor_research': 'Qualified universe and frozen factor research',
     'stationary_bootstrap': 'Historical stationary-bootstrap uncertainty estimation',
     'overfitting': 'Declared-search overfitting diagnostics',
-    'regime_optimization': 'Regime-conditional account allocation optimization',
     'parameter_robustness': 'Frozen parameter-surface robustness analysis',
     'model_benchmark': 'Frozen-panel model benchmark arm',
     'model_lifecycle': 'Explicit model training, inference and receipt fusion',
@@ -119,9 +117,6 @@ def input_formats(entry, parameters, names):
             formats['data'].update(filename='qualification_manifest.json',
                                    additional_artifacts=['Explicit symbol bars_1h.parquet and funding.parquet',
                                                          'Explicit current_rules.json when present'])
-        elif entry == 'regime_optimization':
-            formats['data'].update(filename='versions/<data_version>.json',
-                                   additional_artifacts=['Every selected-symbol frozen Parquet partition'])
         elif entry == 'model_benchmark':
             formats['data'].update(filename='manifest.json', additional_artifacts=[
                 'Explicit train/valid/test CSV and NPZ matrices, or standard panel.parquet'])
@@ -158,8 +153,7 @@ def describe(entry):
     defaults = execution_defaults(entry)
     metadata = ENTRY_METADATA.get(entry, {})
     example_parameters = ({'stage': 'history'} if entry == 'multi_mechanism' else
-                          {'stage': 'train'} if entry == 'model_lifecycle' else
-                          {'benchmark': tasks.BENCHMARKS[0]} if entry == 'benchmark' else {})
+                          {'stage': 'train'} if entry == 'model_lifecycle' else {})
     contract = input_contract(entry, defaults | example_parameters)
     required_outputs = metadata.get('required_outputs', ['report.json'])
     if entry == 'model_benchmark':
@@ -171,8 +165,6 @@ def describe(entry):
         inputs['data'] = 'qualification_manifest.json'
     if entry == 'model_benchmark':
         inputs['data'] = 'manifest.json'
-    if entry == 'regime_optimization':
-        inputs['data'] = 'versions/REPLACE_WITH_DATA_VERSION.json'
     if entry == 'strategy_package_replay':
         inputs = dict(definition='definition.json', bars='bars.parquet', calendar='calendar.json',
                       securities='securities.parquet', fees='fees.json', actions='actions.json',
@@ -186,8 +178,6 @@ def describe(entry):
     parameter_definitions = {name: dict(parameter_contract(entry, name),
                                        default=defaults.get(name), has_default=name in defaults)
                              for name in sorted(tasks.PARAMETERS[entry])}
-    if 'benchmark' in parameter_definitions:
-        parameter_definitions['benchmark'].update(type='string', enum=list(tasks.BENCHMARKS), required=True)
     variants = []
     if entry == 'strategy_package_replay':
         cash_required = ['definition', 'bars', 'calendar', 'securities', 'fees', 'actions']
