@@ -22,38 +22,32 @@ def test_documented_synthetic_example_cli(tmp_path):
     assert result.returncode == 0, result.stdout + result.stderr
     assert json.loads(result.stdout.splitlines()[-1])['status'] == 'SYNTHETIC_EXAMPLE_COMPLETED'
     receipt = json.loads((output / 'example-receipt.json').read_text())
-    assert all(receipt[name]['status'] == 'SUCCEEDED' for name in ('custom-a', 'custom-b', 'multi'))
+    assert all(receipt[name]['status'] == 'SUCCEEDED' for name in ('custom-a', 'custom-b'))
     assert receipt['comparison']['comparable']
-    assert all(receipt[name]['verified'] for name in ('verify', 'replay', 'multi-replay'))
+    assert all(receipt[name]['verified'] for name in ('verify', 'replay'))
 
 
 @pytest.fixture
 def workflow_case(tmp_path):
     inputs = research_inputs(tmp_path)
-    from .workflow_fixtures import comparison_configuration
-    template = comparison_configuration()
+    fees = dict(commission_bps=3.0, minimum_commission_cny=5.0, slippage_bps=5.0, transfer_fee_bps=0.0)
     common = dict(initial_cash=100000.0, max_weight=1.0, board_lot=100)
     base = dict(schema_version=1, task="custom_daily", execution=deepcopy(EXECUTION), boundary=deepcopy(BOUNDARY), data=dict(id="synthetic-workflow-seam",
-        manifest_sha256=inputs["manifest_hash"], source_kind="SYNTHETIC"), fees=template["fees"])
+        manifest_sha256=inputs["manifest_hash"], source_kind="SYNTHETIC"), fees=fees)
     custom = dict(symbol="601857.SH", start="2018-01-01", end="2018-04-30",
         warmup_start="2017-09-01", **common,
         strategy={"class": "MyStrategy", "parameters": {"window": 5}, "sha256": file_hash(inputs["strategy"])})
     config = write_json(tmp_path / "custom.json", dict(**base, research=custom))
-    window = dict(symbol="601857.SH", industry="energy", year=2018, start="2018-01-01",
-        end="2018-04-30", warmup_start="2017-09-01", query_start="2017-09-01", query_end="2018-04-30")
-    multi = write_json(tmp_path / "multi.json", dict(base, task="p6_r01", research=dict(
-        windows=[window, dict(window, symbol="601398.SH", industry="bank")], common=common, strategies=template["strategies"], signal_price_column="raw_close")))
     runtime = write_json(tmp_path / "runtime.json", dict(research_root=str(inputs["research"]),
         source_root=str(inputs["source"]), strategy_file=str(inputs["strategy"])))
-    multi_runtime = write_json(tmp_path / "multi-runtime.json", dict(research_root=str(inputs["research"]), source_root=str(inputs["source"])))
-    return dict(config=config, multi=multi, runtime=runtime, multi_runtime=multi_runtime,
+    return dict(config=config, runtime=runtime,
         store=tmp_path / "tracker", inputs=inputs, root=tmp_path)
 
 
 def execute(case, *, task="custom", run_id="r1", experiment_id="e1", **kwargs):
     from factorlab.research.workflow import run
-    return run(case["config" if task == "custom" else "multi"],
-        case["runtime" if task == "custom" else "multi_runtime"],
+    return run(case["config"],
+        case["runtime"],
         output=case["root"] / run_id, store=case["store"], experiment_id=experiment_id,
         run_id=run_id, **kwargs)
 
@@ -73,16 +67,6 @@ def test_two_engines_inspect_compare_verify_and_replay(workflow_case, monkeypatc
     assert verify(c["store"], "r1", runtime_path=c["runtime"])
     repeated = replay(c["store"], "r1", runtime_path=c["runtime"], output=c["root"] / "replay", new_run_id="r3")
     assert repeated
-    multi = execute(c, task="multi", run_id="multi", experiment_id="multi")
-    assert multi["payload"]["run"]["status"] == "SUCCEEDED"
-    with pytest.raises(ValueError):
-        compare(c["store"], ["r1", "multi"])
-    reports = list((c["root"] / "multi").rglob("*.md"))
-    assert reports
-    report = reports[0].read_text(encoding="utf-8")
-    for boundary in ("NO LIVE MONEY", "PIT_UNVERIFIED", "HFQ_UNVERIFIED", "FORMAL_ADMISSION_BLOCKED", "TOTAL_RETURN_UNAVAILABLE"):
-        assert boundary in report
-    assert "null" in report
     tracker = ExperimentTracker(c["store"])
     original = tracker.get_run("r1")
     with pytest.raises(FileExistsError):
@@ -165,8 +149,7 @@ def test_cli_operates_saved_experiment(workflow_case):
         process = subprocess.run(cli + list(map(str, arguments)), capture_output=True, text=True)
         assert process.returncode == expected, process.stderr
         return json.loads(process.stdout or process.stderr)
-    for name, config, runtime in [('r1', c['config'], c['runtime']), ('r2', c['config'], c['runtime']),
-                                  ('multi', c['multi'], c['multi_runtime'])]:
+    for name, config, runtime in [('r1', c['config'], c['runtime']), ('r2', c['config'], c['runtime'])]:
         result = invoke('run', '--config', config, '--runtime', runtime, '--output', c['root'] / name,
                         '--store', c['store'], '--experiment-id', name, '--run-id', name)
         assert result['status'] == 'SUCCEEDED'
@@ -175,7 +158,6 @@ def test_cli_operates_saved_experiment(workflow_case):
     assert invoke('verify', '--store', c['store'], '--run-id', 'r1')['verified']
     assert invoke('replay', '--store', c['store'], '--run-id', 'r1', '--runtime', c['runtime'],
                   '--output', c['root'] / 'cli-replay', '--new-run-id', 'cli-replay')['verified']
-    assert invoke('compare', '--store', c['store'], '--run-ids', 'r1', 'multi', expected=2)['status'] == 'REJECTED'
 
 
 def test_replay_mismatch_is_failed_before_terminal_publication(workflow_case, monkeypatch):

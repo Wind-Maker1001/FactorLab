@@ -20,7 +20,6 @@ from factorlab.experiments.lifecycle import (artifact_receipts, capture_run_prov
 from factorlab.experiments.tracker import SAFETY
 from factorlab.research.config import load_config, load_runtime, validate_config, read_json, EXECUTION as CONTRACT
 from factorlab.strategies.custom import run_custom_strategy
-from factorlab.strategies.robustness import account_batch
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -45,38 +44,35 @@ def _inputs(config, runtime):
     adapter = ResearchInputAdapter(runtime['research_root'], runtime['source_root'], config['data']['manifest_sha256'])
     hub = DataHub({'research': adapter})
     research = config['research']
-    windows = research['windows'] if config['task'] == 'p6_r01' else [research]
+    windows = [research]
     samples = []
     for w in windows:
         observed = adapter.bars.loc[adapter.bars.symbol.eq(w['symbol']) & adapter.bars.date.between(w['warmup_start'], w['end']), 'date']
         if observed.empty:
             raise ValueError('declared research window has no observed data')
         first, last = str(observed.min().date()), str(observed.max().date())
-        if config['task'] == 'p6_r01' and (w['query_start'], w['query_end']) != (first, last):
-            raise ValueError('query must retain every observed session in declared window')
         query = dict(symbol=w['symbol'], start=first, end=last)
         bars = hub.read('research', 'daily_bars', **query).data
         samples.append(dict(w, bars=bars, calendar=pd.DatetimeIndex(bars.date)))
-    if config['task'] == 'custom_daily':
-        if file_hash(runtime['strategy_file']) != research['strategy']['sha256']:
-            raise ValueError('strategy source identity changed')
-        # The D01 adapter has already checked the upstream snapshot identity.
-        # Preserve genuine vendor adjusted data for the existing custom engine.
-        payload = (Path(runtime['source_root']) / 'bars.parquet').read_bytes()
-        if sha256(payload) != adapter.manifest['bars_sha256']:
-            raise ValueError('consumed custom bars identity mismatch')
-        source = pd.read_parquet(BytesIO(payload))
-        w = research
-        source = source.loc[source.symbol.eq(w['symbol']) & pd.to_datetime(source.date).between(w['warmup_start'], w['end'])].copy()
-        if 'adj_close' not in source:
-            raise ValueError('custom_daily requires genuine adj_close in the pinned upstream snapshot')
-        samples[0]['bars'] = source
+    if file_hash(runtime['strategy_file']) != research['strategy']['sha256']:
+        raise ValueError('strategy source identity changed')
+    # The D01 adapter has already checked the upstream snapshot identity.
+    # Preserve genuine vendor adjusted data for the existing custom engine.
+    payload = (Path(runtime['source_root']) / 'bars.parquet').read_bytes()
+    if sha256(payload) != adapter.manifest['bars_sha256']:
+        raise ValueError('consumed custom bars identity mismatch')
+    source = pd.read_parquet(BytesIO(payload))
+    w = research
+    source = source.loc[source.symbol.eq(w['symbol']) & pd.to_datetime(source.date).between(w['warmup_start'], w['end'])].copy()
+    if 'adj_close' not in source:
+        raise ValueError('custom_daily requires genuine adj_close in the pinned upstream snapshot')
+    samples[0]['bars'] = source
     return samples
 
 
 def _definition(config):
     research = config['research']
-    windows = research['windows'] if config['task'] == 'p6_r01' else [research]
+    windows = [research]
     return dict(model=config['task'], parameters=config, factors=[], dataset=config['data'],
                 label=dict(return_basis='RAW_PRICE_RETURN_NET_OF_TRADING_COSTS', total_return_status='TOTAL_RETURN_UNAVAILABLE'),
                 windows=dict(train=None, validation=None, test=[min(w['start'] for w in windows), max(w['end'] for w in windows)]),
@@ -86,34 +82,18 @@ def _definition(config):
 
 def _execute(config, runtime, samples, output):
     research = config['research']
-    if config['task'] == 'custom_daily':
-        strategy = research['strategy']
-        executable = dict(strategy=dict(strategy, file=runtime['strategy_file']),
-            research={k: research[k] for k in ('symbol', 'start', 'end', 'initial_cash', 'max_weight', 'board_lot')})
-        _save(output / 'engine-config.json', executable)
-        result = run_custom_strategy(samples[0]['bars'], samples[0]['calendar'], output / 'engine-config.json',
-            fee_schedule=FeeSchedule.a_share_default(**config['fees']), source_kind=config['data']['source_kind'])
-        evaluations = {name: value.to_dict() for name, value in result['evaluations'].items()}
-        frames = {'signals': result['signals']}
-        for name in ('strategy', 'benchmark'):
-            frames.update({name + '_' + key: result[name][key] for key in ('nav', 'trades', 'rejections')})
-        metrics = {name + ':' + key: metric.value for name, value in result['evaluations'].items() for key, metric in value.metrics.items()}
-        summary = dict(status='SOFTWARE_ONLY' if config['data']['source_kind'] == 'SYNTHETIC' else 'EXPLORATORY_REAL_DATA', evaluations=evaluations)
-    else:
-        template = dict(common=research['common'], strategies=research['strategies'],
-            signal_price_column=research['signal_price_column'], fees=config['fees'], manifest_sha256=config['data']['manifest_sha256'])
-        result = account_batch(samples, template, source_kind=config['data']['source_kind'])
-        frames = dict(observations=result['observations'], **result['tables'])
-        evaluations = {}
-        for (symbol, year), account in result['results'].items():
-            for name, evaluation in account['evaluations'].items():
-                prefix = f'{symbol}-{year}-{name}'
-                evaluations[prefix] = evaluation.to_dict()
-                frames[prefix + '-signals'] = account['signals'][name]
-                frames.update({prefix + '-' + key: account['legs'][name][key] for key in ('nav', 'trades', 'rejections')})
-        metrics = {str(row.strategy) + ':mean_return': float(row.mean_return) for row in result['tables']['overall'].itertuples()}
-        summary = dict(status=result['status'], accounts=len(samples), evaluations=evaluations,
-                       complete_historical_p6_r01_batch=False)
+    strategy = research['strategy']
+    executable = dict(strategy=dict(strategy, file=runtime['strategy_file']),
+        research={k: research[k] for k in ('symbol', 'start', 'end', 'initial_cash', 'max_weight', 'board_lot')})
+    _save(output / 'engine-config.json', executable)
+    result = run_custom_strategy(samples[0]['bars'], samples[0]['calendar'], output / 'engine-config.json',
+        fee_schedule=FeeSchedule.a_share_default(**config['fees']), source_kind=config['data']['source_kind'])
+    evaluations = {name: value.to_dict() for name, value in result['evaluations'].items()}
+    frames = {'signals': result['signals']}
+    for name in ('strategy', 'benchmark'):
+        frames.update({name + '_' + key: result[name][key] for key in ('nav', 'trades', 'rejections')})
+    metrics = {name + ':' + key: metric.value for name, value in result['evaluations'].items() for key, metric in value.metrics.items()}
+    summary = dict(status='SOFTWARE_ONLY' if config['data']['source_kind'] == 'SYNTHETIC' else 'EXPLORATORY_REAL_DATA', evaluations=evaluations)
     for name, frame in frames.items():
         frame = frame.copy()
         for column in frame.select_dtypes(include='object'):

@@ -26,7 +26,7 @@ def make_targets(scores, calendar, symbols, config, scheme):
 from factorlab.validation.factor_selection import TrainFactorSelector, FactorSelectionConfig
 from factorlab.backtest.execution import AShareExecutionBacktester, ExecutionBacktestConfig
 from factorlab.backtest.fees import FeeSchedule
-from factorlab.strategies.real_shared_portfolio import audit_ledger
+from factorlab.backtest.valuation import audit_ledger
 from factorlab.errors import SchemaError
 
 ROOT = Path(__file__).resolve().parents[2]

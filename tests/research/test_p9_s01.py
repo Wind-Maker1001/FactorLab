@@ -9,15 +9,15 @@ import pytest
 from factorlab.backtest.execution import AShareExecutionBacktester
 from factorlab.backtest.scenario import ScenarioExecutionSession, ScenarioValuation
 from factorlab.errors import SchemaError
-from factorlab.strategies.real_shared_portfolio import execution_state_bars as execution_bars
+from factorlab.backtest.valuation import execution_state_bars as execution_bars
 from factorlab.data.market_evidence_sidecar import MarketEvidence
-from factorlab.strategies.real_shared_portfolio import qualify_valuations
+from factorlab.backtest.valuation import qualify_valuations
 from factorlab.backtest.scenario import consume_scenario
 from tests.research.scenario_fixture import definitions
 
 def consume(state, valuation):
     return consume_scenario(state, valuation, expected_shares=133700)
-from factorlab.strategies.real_shared_portfolio import audit_ledger
+from factorlab.backtest.valuation import audit_ledger
 
 SYMBOL = '009991.SZ'
 
