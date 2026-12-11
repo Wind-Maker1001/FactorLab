@@ -146,6 +146,26 @@ def test_logical_replay_still_rejects_rehashed_wrong_values(published):
         IntradayParquetProvider(published, purpose="engineering").verify()
 
 
+@pytest.mark.parametrize("operation", ["standalone", "resume"])
+def test_byte_identical_external_parquet_link_rejected(tmp_path, operation):
+    from factorlab.forward.integrity import ForwardIntegrityError
+
+    source, audit = fixture_bundle(tmp_path)
+    root = tmp_path / "published"
+    convert(source, audit, root)
+    catalog = json.loads((root / "dataset.json").read_text(encoding="utf-8"))
+    path = root / catalog["partitions"][0]["parquet"]
+    external = tmp_path / "external.parquet"
+    path.replace(external)
+    path.symlink_to(external)
+    assert path.read_bytes() == external.read_bytes()
+    with pytest.raises(ForwardIntegrityError, match="symlink or reparse point"):
+        if operation == "standalone":
+            verify_partition(path.parent)
+        else:
+            convert(source, audit, root)
+
+
 def test_iterator_close_releases_partition_reader(published, monkeypatch):
     original = validation.pq.ParquetFile
     readers = []

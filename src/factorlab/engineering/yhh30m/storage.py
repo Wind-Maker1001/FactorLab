@@ -96,7 +96,7 @@ def verify_partition(folder, receipt=None):
         receipt = json.loads(assert_no_link_components(folder / "receipt.json").read_text(encoding="utf-8"))
     if receipt["contract"] != json.loads(json_bytes(CONTRACT)):
         raise IntradayDataError("PARTITION_CONTRACT_MISMATCH")
-    with (folder / "bars.parquet").open("rb") as handle:
+    with assert_no_link_components(folder / "bars.parquet").open("rb") as handle:
         if hashlib.file_digest(handle, "sha256").hexdigest() != receipt["parquet_sha256"]:
             raise IntradayDataError("PARQUET_HASH_MISMATCH")
         handle.seek(0)
