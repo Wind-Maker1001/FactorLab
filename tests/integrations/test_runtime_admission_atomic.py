@@ -111,6 +111,101 @@ def test_empty_preparation_rechecks_newly_active_instances(tmp_path, monkeypatch
 
 
 
+@pytest.mark.parametrize('independent_parent', [False, True])
+def test_migrate_real_probe_combines_deferred_method_and_measured_parent(
+        tmp_path, monkeypatch, independent_parent):
+    import shutil
+    import sys
+    from factorlab.strategies.loader import SOURCE_ROOT
+    from factorlab.strategies.package import build_package, install_package
+    from factorlab.integrations.alpaca import cloud_runtime
+
+    manifest, release = package(tmp_path)
+    source = tmp_path / 'source-2'
+    strategy = source / 'strategy.py'
+    strategy.write_text(strategy.read_text() + '''
+from factorlab.contract_fixture import Preparation
+from factorlab.factors.market import funding_sum
+''' + ('import factorlab.factors\n' if independent_parent else ''))
+    release, manifest = install_package(
+        _combined_archive(tmp_path, source, manifest, build_package), tmp_path / 'releases')
+    roots = []
+    for name in ('previous', 'replacement'):
+        root = tmp_path / name
+        shutil.copytree(SOURCE_ROOT / 'factorlab', root / 'factorlab',
+                        ignore=shutil.ignore_patterns('__pycache__'))
+        (root / 'factorlab' / 'contract_fixture.py').write_text('''
+class Preparation:
+    def read_partition(self):
+        from factorlab.contract_absent import read_partition
+        return read_partition()
+''')
+        roots.append(root)
+    parent = roots[1] / 'factorlab' / 'factors' / '__init__.py'
+    parent.write_text(parent.read_text(encoding='utf-8') + '\nCONTRACT_PARENT_REVISION = 2\n', encoding='utf-8')
+    database = tmp_path / 'deployments.sqlite3'
+    real_probe = migration.probe
+    real_check_output = migration.subprocess.check_output
+    scripts = tmp_path / 'probe-scripts'
+    scripts.mkdir()
+    script_count = 0
+
+    def file_script(args, **kwargs):
+        nonlocal script_count
+        if '-c' in args:
+            position = args.index('-c')
+            script = scripts / f'probe-{script_count}.py'
+            script_count += 1
+            script.write_text(args[position + 1], encoding='utf-8')
+            args = [*args[:position], str(script), *args[position + 2:]]
+        return real_check_output(args, **kwargs)
+
+    monkeypatch.setattr(migration.subprocess, 'check_output', file_script)
+    before = real_probe(sys.executable, release, source_root=roots[0])
+    with closing(DeploymentStore(database)) as registry:
+        registry.register_package(manifest)
+        registry.register_instance(binding('one'))
+        registry.db.execute('UPDATE instance_deployment SET active=?,stable=? WHERE instance_id=?',
+                            (manifest['package_id'], manifest['package_id'], 'one'))
+        registry.db.execute('INSERT INTO instance_runtime_bindings VALUES(?,?,?)',
+                            ('one', manifest['package_id'], dumps(before['binding'])))
+        registry.db.commit()
+    monkeypatch.setattr(cloud_runtime, 'private_root', lambda root: root)
+    monkeypatch.setattr(cloud_runtime, 'owner_lock', lambda root: nullcontext())
+    calls = []
+
+    def selected_probe(python, package_path, **options):
+        root = roots[0] if str(python) == 'previous-runtime' else roots[1]
+        proof = real_probe(sys.executable, package_path, source_root=root, **options)
+        calls.append(proof)
+        return proof
+
+    monkeypatch.setattr(migration, 'probe', selected_probe)
+    # The non-Linux entrypoint runs the same full transactional migration without
+    # Linux artifact-publication locks; the probes and compatibility remain real.
+    monkeypatch.setattr(migration.sys, 'platform', 'win32')
+    if independent_parent:
+        with pytest.raises(ValueError, match='compute_sources'):
+            migration.migrate(tmp_path, 'previous-runtime', market='alpaca', releases=tmp_path / 'releases')
+    else:
+        first = migration.migrate(tmp_path, 'previous-runtime', market='alpaca', releases=tmp_path / 'releases')
+        assert first[0]['admission_created']
+        second = migration.migrate(tmp_path, 'previous-runtime', market='alpaca', releases=tmp_path / 'releases')
+        assert not second[0]['admission_created']
+        assert calls[0]['sources'] != calls[1]['sources']
+        assert calls[0]['compute_sources'] == calls[1]['compute_sources']
+        assert any('contract_absent' in key for key in calls[0]['sources'])
+    with closing(DeploymentStore(database)) as registry:
+        assert registry.db.execute('SELECT binding FROM instance_runtime_bindings').fetchone()[0] == dumps(before['binding'])
+        assert registry.db.execute('SELECT COUNT(*) FROM instance_runtime_admissions').fetchone()[0] == (0 if independent_parent else 1)
+
+
+def _combined_archive(tmp_path, source, manifest, build_package):
+    archive = tmp_path / 'combined.zip'
+    build_package(source, manifest, archive)
+    return archive
+
+
 def test_package_byte_change_is_reverified_before_admission(tmp_path, monkeypatch):
     _, prepared = prepared_batch(tmp_path, monkeypatch)
     package_id = next(iter(prepared['pairs']))

@@ -12,7 +12,7 @@ import subprocess
 import sys
 from uuid import uuid4
 
-from . import runtime_evidence
+from . import runtime_evidence, runtime_contract
 
 from .deployment import DeploymentStore
 from .identity import content_identity
@@ -53,6 +53,14 @@ for path in root.rglob('*.py'):
     if parts[-1] == '__init__':
         parts.pop()
     modules['.'.join(parts)] = path
+state_database = sys.argv[4] if len(sys.argv) > 4 else ''
+state_contract = measure_state(state_database) if state_database else None
+contract = measure_contract([] if state_contract is None else state_contract['payloads'])
+contract['state'] = None if state_contract is None else {
+    key: value for key, value in state_contract.items() if key != 'payloads'}
+contract_symbols = set(contract['symbols'])
+contract_imports = set()
+compute_mode = True
 sources = {}
 visited = set()
 framework = {'factorlab.strategies.loader', 'factorlab.strategies.worker',
@@ -79,10 +87,17 @@ package_mode = bool(strategy.package_manifest.get('package', False))
 synthetic = 'factorlab_selected_strategy'
 
 
-def visit(name, path=None, external=False):
-    if name in visited:
+parent_only = set()
+boundary_provenance = {}
+
+def visit(name, path=None, external=False, initializer=False):
+    if name in visited and (initializer or name not in parent_only):
         return
     visited.add(name)
+    if initializer:
+        parent_only.add(name)
+    else:
+        parent_only.discard(name)
     path = path or modules[name]
     tree = ast.parse(path.read_bytes(), filename=str(path))
     sources[name] = ast_identity(tree)
@@ -96,7 +111,29 @@ def visit(name, path=None, external=False):
             if relative.startswith(prefix):
                 parts = relative[len(prefix):-3].split('/')
                 base = '.'.join([synthetic] + parts[:-1])
-    for node in ast.walk(tree):
+    traversal = tree
+    if initializer and path.name == '__init__.py':
+        # Existing submodule imports do not invoke lazy module exports. Keep
+        # decorators/defaults and all ordinary helpers in the executed closure.
+        traversal = ast.Module(body=[node for node in tree.body if not (
+            isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+            and node.name in {'__getattr__', '__dir__'}
+            and not node.decorator_list and not node.args.defaults
+            and not any(default is not None for default in node.args.kw_defaults)
+            and not any(isinstance(reference, ast.Name) and reference.id == node.name
+                for statement in tree.body if statement is not node
+                for reference in ast.walk(statement)))], type_ignores=[])
+    deferred = set()
+    for definition in ast.walk(traversal):
+        if isinstance(definition, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            own_nodes = {id(item) for statement in definition.body for item in ast.walk(statement)}
+            referenced = any((isinstance(item, ast.Name) and item.id == definition.name
+                              or isinstance(item, ast.Attribute) and item.attr == definition.name)
+                for item in ast.walk(traversal) if id(item) not in own_nodes)
+            if not referenced and definition.name not in {'__getattr__', '__dir__'}:
+                for statement in definition.body:
+                    deferred.update(id(item) for item in ast.walk(statement))
+    for node in ast.walk(traversal):
         if name not in framework:
             if isinstance(node, ast.Call) and (
                 isinstance(node.func, ast.Name) and node.func.id in
@@ -109,7 +146,9 @@ def visit(name, path=None, external=False):
                 if (isinstance(node, ast.Import) and any(
                         alias.name.split('.')[0] in reflective for alias in node.names)
                         or isinstance(node, ast.ImportFrom) and node.module
-                        and node.module.split('.')[0] in reflective):
+                        and node.module.split('.')[0] in reflective
+                        and not (node.module == 'importlib.util'
+                                 and all(alias.name == 'find_spec' for alias in node.names))):
                     raise ValueError('unprovable reflective imports in ' + name)
                 if (isinstance(node, ast.Name) and node.id in {'__builtins__', '__import__', 'eval', 'exec', 'compile'}
                         or isinstance(node, ast.Attribute) and node.attr in
@@ -120,7 +159,21 @@ def visit(name, path=None, external=False):
             targets = [alias.name for alias in node.names]
         elif isinstance(node, ast.ImportFrom):
             target = resolve_name('.' * node.level + (node.module or ''), base) if node.level else node.module
-            targets = [target] + [target + '.' + alias.name for alias in node.names]
+            symbols = [target + '.' + alias.name for alias in node.names]
+            if compute_mode and symbols and all(symbol in contract_symbols for symbol in symbols):
+                contract_imports.update(symbols)
+                parts = target.split('.')
+                for index in range(1, len(parts) + 1):
+                    module = '.'.join(parts[:index])
+                    if module in modules:
+                        boundary_provenance[module] = ast_identity(ast.parse(modules[module].read_bytes()))
+                # Only named, measured exports form a contract boundary. A module
+                # import or unmeasured export still freezes its complete closure.
+                # Loading the measured export executes its parent initializers
+                # too; those implementations belong to the same tested boundary.
+                # A separate strategy import still visits them independently.
+                continue
+            targets = [target] + symbols
         for target in targets:
             if target in modules:
                 # Importing a submodule executes each parent __init__ too.
@@ -128,11 +181,18 @@ def visit(name, path=None, external=False):
                 for i in range(1, len(parts) + 1):
                     parent = '.'.join(parts[:i])
                     if parent in modules:
-                        visit(parent)
+                        visit(parent, initializer=parent != target)
             elif target and target.startswith('factorlab.'):
-                # A from-import may name a symbol rather than a module.
-                if target.rpartition('.')[0] not in modules:
-                    raise ValueError('unresolved runtime import ' + target)
+                # Missing from-import attributes can invoke module __getattr__.
+                parent = target.rpartition('.')[0]
+                if parent not in modules:
+                    if id(node) not in deferred:
+                        raise ValueError('unresolved runtime import ' + target)
+                    # Preserve existing unavailable deferred paths, not a claim
+                    # that executing them succeeds. Available targets still walk.
+                    sources['deferred:' + name + ':' + target] = 'absent'
+                    continue
+                visit(parent)
 
 compute_files = package_compute_files(strategy.package_manifest, strategy.sources)
 paths = (list(package.rglob('*.py')) if compute_files is None
@@ -143,47 +203,21 @@ for path in sorted(paths):
     if parts[-1] == '__init__':
         parts.pop()
     visit(synthetic + ('.' + '.'.join(parts) if parts else ''), path, True)
+compute_sources = dict(sources)
+sources.update(boundary_provenance)
+compute_mode = False
 for name in ('factorlab.strategies.worker', 'factorlab.strategies.loader',
              'factorlab.strategies.decision_runtime', 'factorlab.strategies.model'):
     visit(name)
 
-# Host input construction, execution, capital and checkpoint paths are frozen
-# independently of the package import closure. Host lifecycle/retention modules
-# are not compute roots, but a strategy importing them makes them part of its
-# transitive closure above and therefore freezes them too.
-
-# Each exception names exact, audited whole-module contents, not a symbol whose
-# body could subsequently change. Imports from strategy compute never qualify.
-audited = json.loads(sys.argv[2])
-for name in sorted(set(modules) | set(audited)):
-    if name in visited:
-        continue
-    # Offline research is not an executor root. An explicit package import
-    # already visited it above and consequently freezes its entire closure.
-    if name.startswith(('factorlab.research.', 'factorlab.experiments.')):
-        continue
-    path = modules.get(name)
-    digest = None
-    if path is not None:
-        tree = ast.parse(path.read_bytes())
-        if name == 'factorlab.strategies.runtime_migration':
-            # The registry is data supplied identically to both probes. Excluding
-            # only that assignment avoids a self-referential policy checksum.
-            tree.body = [node for node in tree.body if not (
-                isinstance(node, ast.Assign) and any(isinstance(target, ast.Name)
-                    and target.id == '_AUDITED' for target in node.targets))]
-        digest = ast_identity(tree)
-    if name in audited:
-        if digest not in audited[name]:
-            raise ValueError('unsupported audited runtime contents: ' + name)
-        sources[name] = 'audited:47e58d9-p10-13'
-    elif digest is not None:
-        sources[name] = digest
+# Compatibility freezes the reachable dependency closure, not the release.
+# runtime_identity and artifact_generation independently retain whole-release
+# provenance and byte integrity, including modules outside this closure.
 # Freeze interpreter, dependencies in the separate environment proof below.
 closure_seconds = perf_counter() - started
 
 '''
-_PACKAGE_PROBE = inspect.getsource(package_compute_files) + '\n' + _PACKAGE_PROBE
+_PACKAGE_PROBE = runtime_contract.PROBE + '\n' + inspect.getsource(package_compute_files) + '\n' + _PACKAGE_PROBE
 
 _ENVIRONMENT_PROBE = r'''
 # Freeze interpreter, stdlib, extension modules and installed distribution bytes,
@@ -243,7 +277,9 @@ interpreter = dict(version=sys.version, implementation=platform.python_implement
 
 _PROBE = _PACKAGE_PROBE + _ENVIRONMENT_PROBE + r'''
 print(dumps(dict(binding=strategy.binding, manifest=strategy.package_manifest,
-    sources=sources, compute_closure=sorted(visited), dependencies=dependencies, interpreter=interpreter)))
+    sources=sources, compute_sources=compute_sources, contract=contract,
+    contract_imports=sorted(contract_imports), compute_closure=sorted(visited),
+    dependencies=dependencies, interpreter=interpreter)))
 strategy.close()
 '''
 
@@ -251,7 +287,7 @@ strategy.close()
 _AUDITED = {'factorlab.integrations.alpaca.cloud_runtime': ['3c0c73e7985841998ca310737385f5c85a125fa0afe4c37ec1de9ab7cdcf7a7d', '0483f9c54db7e2e2cb05eb1b0c12518548580b8d57418b917506270f5fbabd1b', '758241c67c0b50bec958a10cfcfe9f62cac948576a82b74e33e303d8fc500a73', '4eb54bc889fc9ffacab7e72efb3fd299c91953b06d7bba0954e752cca7cdb830', 'e6815a38fd7ba09252c0044d6f066e28b88d5ecf7caac3b1967ed3ef848cc219'], 'factorlab.integrations.binance_futures_trading.demo_cloud_backup': ['fb4039dcd58bf95d1e4481e9ce1f81c72b88a6b0380512d9750626363385943b', '20a7c27dc5744af1eadf44f56aafe64834f5500ae6087cf57f93e04c2b45d10d', '0992b8d75e099b590c93378b70ef77b5eec12cddbceced9701ce65bcb513f58d', 'ea0dd4141fadb2407269752e46d1a502e16369e1cb666aa6896108ece252ba8d', '84c2acbd8aade142db2ccbce223673d1603756d48027e62e66203183ce63c7f2'], 'factorlab.integrations.binance_futures_trading.demo_cloud_storage': ['e938109811c51c2e5f215f54530feaf0a42fe38cb9a5ce880284b1d38ea19b5e', '5241e5aee4a08254bb09740ebc1a744e1455e7e34d268bdd0d5b027cb2f1cf03', '27cbeecfd27a1c447c9c0cca4810fc53ef32312820328db346a6c33421703595', '1afb09d22617bf3980f4ffa20b81a92e14a5473dfced2969fd24090f81f3ed0b'], 'factorlab.integrations.disaster_recovery': ['cb7800a105c2ef9ea4d31d070a2d123ffee31fba6cbb7437ce0851954536fd6c', '2b2a85d3ccbe9fe6bce604cb070460bd3a8193e67cecd1c023e9787182c0f4e1', '6d4276304969c4b16d889c9479620f5b6f0a0bc95c228d9e101b0dc1dbf1dba4', 'e31b3528e3e919100a4e34fca4db68b6dc5d55d074001ed7af765d3dcff0ef86', '72a182b2d55e17f6a9bcda7349c6ff053b8e34016c46e406e1f2808484fc165e', 'e2f42fb1b49594606b2c91bf0d31dc6257f848622c53d265ecd508062598e3ab', 'b35a6600eb255ee998203ff4cbfd0b906b7a9b78c848dcc7b379226bb7feb6bb', '3bdd0ebc54f2ae5e500e4157e82deeda8c54241e8af99c45c78aa3af0d132fa4'], 'factorlab.strategies.runtime_migration': [None, '9a69fe5ee9cf96210b5eaeb8823963d37918597cd9ab79f195c0daf4ca3bd008', '4cf117b1d2ea5fbfb3d79cb4681a645ecf0483ca9dc417594b3f4393da4f66d6', '10548114fee64fc676e68c016b67f87b87cbb869c0a69526ba2296c0b66800e2', '452c779085abdeb7c840ed147e14d952aded069bd725e4801bc8af4c0e362d99', '2ab350bb7a2202926675a72b649c0efec57ae68b9982ac5cecd11fa46357821e', 'b6e3dccb438fb3684a226f48b8dbfb95e1b017c54f9e7f2a363fa32bfa4585e9', 'a1d96042244998bda243cb7e9054fce22cc4e8481412d5007906699522bc43cf', 'e6020142c739d29f96d35ffdaad59b055db595cb07f6dc3166213f1794a459a0', '0ab7501be33ca8e12418bb0a41a503136c91c5d0c92fc86c86abae74f47e7944', '73142c026721327626f734100d72b1d685e2df5672ee69d078b8f9aa7e5ff968', '9a6665e59bfee4754b78bc44a20d1a32e8a16f1a7ac0c7d405bf6aa1bde65bd6', 'af05010cb1dc5e3a0305cc158986b26f82bab3ef54200bf8af1de3042738b571'], 'factorlab.strategies.runtime_evidence': [None, '38d5368fade986cdadf07729bbce52a5a90181c2545f68fc3b5cc3bd5e812059'], 'factorlab.strategies.package_closure': [None, '86b68b6fc37404e8d2101d97b95d3a8a31267d3d6fc146baa0d24f301e3bec41']}
 
 
-def probe_batch(python, packages, *, source_root=None):
+def probe_batch(python, packages, *, source_root=None, state_database=None):
     """Verify an environment once and bind all package proofs to its generation."""
     imports = '''
 import ast
@@ -310,13 +346,28 @@ package_timings = []
 references = []
 '''
     script += inspect.getsource(package_compute_files)
-    script += 'package_probe = ' + repr(_PACKAGE_PROBE) + '\n'
+    script += runtime_contract.PROBE + '\n'
+    script += r'''
+state_database = sys.argv[3]
+batch_state = measure_state(state_database) if state_database else None
+batch_contract = measure_contract([] if batch_state is None else batch_state['payloads'])
+batch_contract['state'] = None if batch_state is None else {
+    key: value for key, value in batch_state.items() if key != 'payloads'}
+'''
+    batch_probe = _PACKAGE_PROBE.replace(
+        "state_contract = measure_state(state_database) if state_database else None\n"
+        "contract = measure_contract([] if state_contract is None else state_contract['payloads'])\n"
+        "contract['state'] = None if state_contract is None else {\n"
+        "    key: value for key, value in state_contract.items() if key != 'payloads'}",
+        'contract = batch_contract')
+    script += 'package_probe = ' + repr(batch_probe) + '\n'
     script += r'''
 for package, demo in requests:
-    sys.argv = ['probe', package, sys.argv[2], 'demo' if demo else 'default']
+    sys.argv = ['probe', package, sys.argv[2], 'demo' if demo else 'default', state_database]
     exec(package_probe)
     results.append(dict(binding=strategy.binding, manifest=strategy.package_manifest,
-                        sources=sources, compute_closure=sorted(visited)))
+                        sources=sources, compute_sources=compute_sources, contract=contract,
+                        contract_imports=sorted(contract_imports), compute_closure=sorted(visited)))
     package_timings.append(dict(worker_loading_seconds=loaded_seconds, closure_seconds=closure_seconds))
     references.append(dict(runtime_sha256=strategy.binding['runtime_sha256'],
         python=str(Path(sys.executable).absolute()), executable=str(Path(sys.executable).resolve()),
@@ -333,7 +384,8 @@ print(dumps(dict(packages=results, dependencies=dependencies, interpreter=interp
     # argv is modified by each old-compatible package probe; retain the policy
     # argument at index 2 throughout the batch.
     output = subprocess.check_output([str(python), '-I', '-B', '-c', script,
-        json.dumps([(str(package), demo) for package, demo in packages]), json.dumps(_AUDITED)],
+        json.dumps([(str(package), demo) for package, demo in packages]), json.dumps(_AUDITED),
+        '' if state_database is None else str(state_database)],
         text=True, timeout=max(300, 60 * len(packages)))
     result = decode(json.loads(output))
     if not result['immutable']:
@@ -343,11 +395,11 @@ print(dumps(dict(packages=results, dependencies=dependencies, interpreter=interp
     return result
 
 
-def probe(python, package, *, demo_validation=False, source_root=None):
+def probe(python, package, *, demo_validation=False, source_root=None, state_database=None):
     setup = '' if source_root is None else 'import sys; sys.path.insert(0, ' + repr(str(source_root)) + ')\n'
     output = subprocess.check_output(
         [str(python), '-I', '-B', '-c', setup + _PROBE, str(package), json.dumps(_AUDITED),
-         'demo' if demo_validation else 'default'],
+         'demo' if demo_validation else 'default', '' if state_database is None else str(state_database)],
         text=True, timeout=300)
     return decode(json.loads(output))
 
@@ -359,18 +411,38 @@ def require_compatible(previous, replacement, manifest):
     binding = previous['binding']
     if dict(replacement['binding'], runtime_sha256=binding['runtime_sha256']) != binding:
         raise ValueError('runtime upgrade changes package/configuration/model identity')
-    for key in ('sources', 'dependencies', 'interpreter'):
+    if 'contract' in previous or 'contract' in replacement:
+        runtime_contract.require_contract(previous['contract'], replacement['contract'])
+        if previous['sources'] != replacement['sources'] and previous['contract']['state'] is None:
+            raise ValueError('changed executor requires copied-state contract evidence')
+        for key in ('compute_sources', 'contract_imports'):
+            if previous[key] != replacement[key]:
+                raise ValueError('unproved runtime compatibility: ' + key)
+        keys = ('dependencies', 'interpreter')
+    else:
+        keys = ('sources', 'dependencies', 'interpreter')
+    for key in keys:
         if previous[key] != replacement[key]:
             raise ValueError('unproved runtime compatibility: ' + key)
 
 
-def require_drained(store, package_id, events):
-    """Committed receipts can replay; uncommitted frozen inputs belong to the old runtime."""
+def require_drained(store, package_id, events, *, runtime_pair=None):
+    """Keep undecided input ownership unless its exact compute/state boundary survives."""
+    retained = False
+    if runtime_pair is not None:
+        previous, replacement = runtime_pair
+        require_compatible(previous, replacement, previous['manifest'])
+        store._require_runtime_binding(package_id, previous['binding'], store._runtime_binding(package_id))
+        retained = previous.get('contract', {}).get('state') is not None
     for event in events:
         if event.get('binding') != store.binding():
             continue
         if store.decision(package_id, event['event_id'], content_identity(event)) is None:
-            raise ValueError('previous runtime must drain frozen event ' + event['event_id'])
+            if not retained:
+                raise ValueError('previous runtime must drain frozen event ' + event['event_id'])
+            for proof in runtime_pair:
+                if content_identity(event) not in proof['contract']['state']['frozen_inputs']:
+                    raise ValueError('frozen input changed after runtime preparation')
 
 
 def _events(root, market, store, package_id):
@@ -530,7 +602,9 @@ def _migrate_full(root, previous_python, *, market, releases=None, previous_sour
             _require_population(active, market, qualification)
             if expected is not None and active != expected['active']:
                 raise ValueError('active instance population or package binding changed after preparation')
-            previous_options = {} if previous_source is None else dict(source_root=previous_source)
+            previous_options = dict(state_database=database)
+            if previous_source is not None:
+                previous_options['source_root'] = previous_source
             prepared = []
             for owner, in registry.db.execute('SELECT instance_id FROM strategy_registry WHERE binding IS NOT NULL'):
                 view = copy(registry)
@@ -538,20 +612,23 @@ def _migrate_full(root, previous_python, *, market, releases=None, previous_sour
                 package_id = view.snapshot()['active']
                 if package_id is None:
                     continue
-                if view.pending() is not None or view.activation_callback() is not None:
+                if (view.pending() is not None or view.activation_callback() is not None
+                        or view.outstanding(package_id)):
                     raise ValueError('runtime upgrade requires stable instance ' + owner)
-                require_drained(view, package_id, _events(root, market, view, package_id))
                 manifest = view.manifest(package_id)
                 package = releases / package_id
                 if manifest.get('validation_scope') == 'DEMO_ONLY':
                     if market != 'binance':
                         raise ValueError('Demo-only runtime admission requires the Binance Demo owner')
                     previous = probe(previous_python, package, demo_validation=True, **previous_options)
-                    replacement = probe(sys.executable, package, demo_validation=True)
+                    replacement = probe(sys.executable, package, demo_validation=True, state_database=database)
                 else:
                     previous = probe(previous_python, package, **previous_options)
-                    replacement = probe(sys.executable, package)
+                    replacement = probe(sys.executable, package, state_database=database)
                 _require_transition(previous, replacement, manifest, qualification)
+                view._require_runtime_binding(package_id, previous['binding'], view._runtime_binding(package_id))
+                require_drained(view, package_id, _events(root, market, view, package_id),
+                                runtime_pair=(previous, replacement) if qualification is None else None)
                 if qualification is not None:
                     if expected is not None and [previous, replacement] != expected['pairs'][package_id]:
                         raise ValueError('runtime evidence changed after preparation')
@@ -659,10 +736,11 @@ def _prepare(root, previous_python, *, market, releases=None, previous_source=No
                         row['manifest'].get('validation_scope') == 'DEMO_ONLY') for row in active.values()})
     if market != 'binance' and any(demo for _, demo in requests):
         raise ValueError('Demo-only runtime admission requires the Binance Demo owner')
-    previous = probe_batch(previous_python, requests, source_root=previous_source)
+    previous = probe_batch(previous_python, requests, source_root=previous_source, state_database=database)
     same_runtime = (str(Path(previous_python).absolute()) == str(Path(sys.executable).absolute())
                     and Path(old_paths[0]).resolve() == SOURCE_ROOT.resolve())
-    replacement = previous if same_runtime else probe_batch(sys.executable, requests, source_root=SOURCE_ROOT)
+    replacement = previous if same_runtime else probe_batch(sys.executable, requests,
+        source_root=SOURCE_ROOT, state_database=database)
     if not previous['immutable'] or not replacement['immutable']:
         full = dict(previous_python=str(previous_python), previous_source=None if previous_source is None else str(previous_source),
                     releases=str(releases))
@@ -670,8 +748,10 @@ def _prepare(root, previous_python, *, market, releases=None, previous_source=No
         if qualification is not None:
             pairs = {}
             for package, demo in requests:
-                old = probe(previous_python, package, demo_validation=demo, source_root=previous_source)
-                new = probe(sys.executable, package, demo_validation=demo, source_root=SOURCE_ROOT)
+                old = probe(previous_python, package, demo_validation=demo, source_root=previous_source,
+                            state_database=database)
+                new = probe(sys.executable, package, demo_validation=demo, source_root=SOURCE_ROOT,
+                            state_database=database)
                 _require_transition(old, new, old['manifest'], qualification)
                 pairs[old['manifest']['package_id']] = [old, new]
             proof.update(active=active, pairs=pairs, qualification=qualification)
@@ -739,12 +819,18 @@ def _admit(root, prepared, *, market):
                     or view.outstanding(package_id)):
                 raise ValueError('runtime upgrade requires fully acknowledged stable instance ' + owner)
             old, new = prepared['pairs'][package_id]
+            if 'contract' in new:
+                current_state = runtime_contract.measure_state(database)
+                current_state.pop('payloads')
+                if new['contract']['state'] != current_state:
+                    raise ValueError('runtime checkpoint changed after preparation')
             installed, _ = read_package(Path(prepared['releases']) / package_id)
             if installed != new['manifest']:
                 raise ValueError('package changed after runtime preparation')
             _require_transition(old, new, view.manifest(package_id), qualification)
             view._require_runtime_binding(package_id, old['binding'], view._runtime_binding(package_id))
-            require_drained(view, package_id, _events(root, market, view, package_id))
+            require_drained(view, package_id, _events(root, market, view, package_id),
+                            runtime_pair=(old, new) if qualification is None else None)
             views.append((view, package_id, old['binding'], new['binding']))
         result = []
         for view, package_id, old, new in views:

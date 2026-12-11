@@ -81,11 +81,11 @@ sudo -u factorlab-demo /new/release/venv/bin/python -I -m factorlab.strategies.r
   --previous-python /old/release/venv/bin/python
 ```
 
-已冻结但未提交决策的输入必须先由旧 release 排空；拒绝时仅恢复原本运行中的旧服务，原本停用的服务保持停用，完成这些输入后重新部署。已提交收据不重新计算，未确认订单、资本、checkpoint 与旧运行时绑定保持原位；代码回滚直接恢复旧 release，不恢复或覆盖数据库。
+已冻结但未提交决策的输入只有在原始 binding、输入内容身份、checkpoint 和状态协议均由旧/新运行时的实际证明保留时，才可在同包升级后继续处理；否则必须先由旧 release 排空。已提交收据不重新计算，未确认订单、资本、checkpoint 与旧运行时绑定保持原位；代码回滚直接恢复旧 release，不恢复或覆盖数据库。处于 pending、activation callback 或未确认 dispatch 状态的实例仍拒绝升级。
 
-证明固定包、配置、模型、策略静态传递导入、worker/loader、经济执行入口，以及解释器、标准库和已安装依赖文件内容。宿主生命周期/备份/保留逻辑的例外仅绑定生产版本 `80d22fa23b2bedd557684dd4db9559e6180ffb9e`、基线 `47e58d9044e27dc47fc140f87b48b73531db6d3f` 与本次已审计版本的完整模块 AST 摘要（支持反向回滚），不是函数名或任意后续版本豁免；迁移模块自身也固定摘要。策略导入这些模块时仍冻结其完整内容，不使用例外。动态代码加载或不能解析的运行时导入拒绝。标准库/数值依赖变化、跨架构切换、模型/参数改变均不能通过同包 admission；使用既有新包部署流程，不删除 runtime identity 检查。`--releases` 可指定非默认策略包目录。
+证明固定包、配置、模型、策略实际计算闭包、公开 worker/loader/interface/schema/codec 合约，以及解释器、标准库和已安装依赖文件内容。执行宿主可以改变实现，但必须通过目标运行时实际执行的 V1/V2 协议、状态迁移、持久化值 round-trip 和隔离账本副本检查；未知动态加载、未识别的公开导出或无法解析的策略计算导入仍拒绝。公开合约允许新增可选字段，不允许删除或改变既有字段、枚举、wire value、状态身份或账本列。标准库/数值依赖变化、跨架构切换、模型/参数改变仍不能通过同包 admission；使用既有新包部署流程，不删除 runtime identity 检查。`--releases` 可指定非默认策略包目录。
 
-执行核心或其静态传递依赖发生重构时，即使 SQLite schema、公开策略协议和经济结果保持兼容，也不代表旧包的 runtime identity 可以沿用。先按现有部署流程验证同包 admission；不满足时使用新包流程，保留原账本、订单/实例/allocation 身份与 checkpoint，不通过删除身份校验或覆盖数据库迁就新版本。研究端代码迁移同样会改变 source digest：旧 source 绑定的 forward activation 与 frozen bundle 继续只适用于原代码，新代码沿用既有注册、冻结和时间约束产生新证据。
+策略计算闭包的 source provenance 仍保存在 receipt 中，并对未声明公开合约的计算模块保持严格身份。`funding_sum` 的公开边界是因果小时累计值差分；`construct_targets` 的公开边界覆盖完整方法集的选股、gross/neutrality、holding/rebalance/buffer 和 JSON 状态连续性。探针实际检查这些约束，表示受支持 API 合约而非任意策略的通用数值等价证明。函数内原本缺失的依赖仅在 enclosing source 与缺失解析身份保持一致时作为 deferred provenance 保留，不代表该路径可成功执行。同包兼容性不是整个 release 的源代码等值证明。执行实现的升级必须保留原账本、订单/实例/allocation 身份与 checkpoint，且目标正确性由现有 targeted regression 和独立 review 覆盖。原始 frozen input 只按实际 content identity 消费，不能通过重写数据库或清除 UNKNOWN 绕过保护。研究端代码迁移同样会改变 source digest：旧 source 绑定的 forward activation 与 frozen bundle 继续只适用于原代码，新代码沿用既有注册、冻结和时间约束产生新证据。
 
 ## 4. 运行期并发与资源边界参数
 

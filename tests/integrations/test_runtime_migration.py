@@ -50,8 +50,8 @@ def test_probe_simulation_context_is_explicit(monkeypatch):
     monkeypatch.setattr('factorlab.strategies.runtime_migration.subprocess.check_output', output)
     assert probe('python', 'package') == {}
     assert probe('python', 'package', demo_validation=True) == {}
-    assert calls[0][-1] == 'default'
-    assert calls[1][-1] == 'demo'
+    assert calls[0][-2] == 'default'
+    assert calls[1][-2] == 'demo'
 
 
 def ast_identity(tree):
@@ -304,79 +304,306 @@ def test_idle_receive_admission_preserves_full_recovery_and_rejects_readiness_ch
     assert ast_identity(ast.parse(after.replace('supervisor.interval, 1)', 'supervisor.interval, 2)'))) not in allowed
 
 
-def test_audited_host_changes_admit_only_outside_strategy_import_closure(tmp_path):
+@pytest.fixture
+def dependency_probe(tmp_path):
     import ast
+    import json
     from hashlib import sha256
-    name = 'factorlab.integrations.alpaca.cloud_runtime'
-    path = tmp_path / 'cloud_runtime.py'
-    import json
-    segment = _PROBE.split('audited = ', 1)[1].split('# Freeze interpreter,', 1)[0]
-    segment = 'audited = ' + segment
-    before = 'def owner_lock(): return 1\nclass MarketWorker:\n def run(self): return 1\n'
-    after = 'def owner_lock(): return 1\nclass MarketWorker:\n def run(self): return 2\nclass StreamRetention: pass\n'
-    allowed = [ast_identity(ast.parse(text))
-               for text in (before, after)]
+    from importlib.util import resolve_name
+    from factorlab.strategies.runtime_migration import _PACKAGE_PROBE
 
-    def digest(text, imported=False):
-        path.write_text(text)
-        tree = ast.parse(text)
-        full = ast_identity(tree)
-        namespace = dict(ast=ast, sha256=sha256, modules={name: path}, json=json, ast_identity=ast_identity,
-            sys=SimpleNamespace(argv=['probe', 'package', json.dumps({name: allowed})]),
-            visited={name} if imported else set(), sources={name: full} if imported else {})
-        exec(compile(segment, '<audited host proof>', 'exec'), namespace)
-        return namespace['sources'][name]
+    root = tmp_path / 'factorlab'
+    root.mkdir()
+    (root / '__init__.py').write_text('')
+    (root / 'compute.py').write_text('def compute(): return 1\n')
+    (root / 'other_market.py').write_text('def execute(): return 1\n')
+    package = tmp_path / 'package'
+    package.mkdir()
+    entry = package / 'strategy.py'
+    entry.write_text('from factorlab.compute import compute\n')
+    segment = 'sources = {}\n' + _PACKAGE_PROBE.split('sources = {}\n', 1)[1].split(
+        'compute_files = ', 1)[0]
 
-    before = 'def owner_lock(): return 1\nclass MarketWorker:\n def run(self): return 1\n'
-    after = 'def owner_lock(): return 1\nclass MarketWorker:\n def run(self): return 2\nclass StreamRetention: pass\n'
-    assert digest(before) == digest(after)
-    assert digest(before, True) != digest(after, True)
-    with pytest.raises(ValueError, match='unsupported audited runtime contents'):
-        digest(after.replace('owner_lock(): return 1', 'owner_lock(): return 2'))
-    with pytest.raises(ValueError, match='unsupported audited runtime contents'):
-        digest(after.replace('run(self): return 2', 'run(self): return 3'))
+    def collect(symbols=()):
+        modules = {'factorlab': root / '__init__.py',
+                   'factorlab.compute': root / 'compute.py',
+                   'factorlab.other_market': root / 'other_market.py'}
+        namespace = dict(ast=ast, json=json, sha256=sha256, resolve_name=resolve_name,
+            modules=modules, package=package, compute_mode=True,
+            contract_symbols=set(symbols), contract_imports=set(),
+            strategy=SimpleNamespace(package_manifest={'entrypoint': 'strategy:Strategy'}))
+        exec(compile(segment, '<dependency closure>', 'exec'), namespace)
+        namespace['visit']('factorlab_selected_strategy.strategy', entry, True)
+        return dict(evidence(), sources=namespace['sources'],
+                    compute_closure=sorted(namespace['visited']))
+
+    return root, entry, collect
 
 
-@pytest.mark.parametrize('name', [
-    'factorlab.integrations.binance_futures_trading.demo_cloud_storage',
-    'factorlab.integrations.disaster_recovery'])
-def test_incremental_recovery_admission_preserves_imported_compute_closure(name, tmp_path):
-    import ast
-    import json
-    import subprocess
-    from factorlab.strategies.runtime_migration import _AUDITED
-    path = tmp_path / 'recovery.py'
-    revision = {
-        'factorlab.integrations.binance_futures_trading.demo_cloud_storage':
-            '31dd310fc9079412ef39f669d40063e89299cf97',
-        'factorlab.integrations.disaster_recovery':
-            '20472893ad236c88bce02388889b0f9f94c73cf6',
-    }[name]
-    path.write_bytes(subprocess.check_output([
-        'git', 'show', revision + ':src/' + name.replace('.', '/') + '.py']))
-    old = subprocess.check_output(['git', 'show',
-        '44cb49bf499298a27075cebe17b1e667d8aaaba9:src/' + name.replace('.', '/') + '.py'])
-    segment = 'audited = ' + _PROBE.split('audited = ', 1)[1].split('# Freeze interpreter,', 1)[0]
+def test_deferred_missing_edge_retains_absence_provenance(dependency_probe):
+    root, _, collect = dependency_probe
+    (root / 'compute.py').write_text('def compute():\n    from factorlab.absent import value\n    return value\n')
+    old = collect()
+    assert old['sources']['deferred:factorlab.compute:factorlab.absent.value'] == 'absent'
 
-    def sources(imported):
-        namespace = dict(ast=ast, json=json, ast_identity=ast_identity, modules={name: path},
-            sys=SimpleNamespace(argv=['probe', 'package', json.dumps({name: _AUDITED[name]})]),
-            visited={name} if imported else set(),
-            sources={name: ast_identity(ast.parse(path.read_bytes()))} if imported else {})
-        exec(compile(segment, '<recovery host proof>', 'exec'), namespace)
-        return namespace['sources']
 
-    current = sources(False)
-    old_digest = ast_identity(ast.parse(old))
-    assert old_digest in _AUDITED[name]
-    assert sources(True)[name] != old_digest
-    before = evidence()
-    after = deepcopy(before)
-    before['sources'] = {name: old_digest}
-    after['sources'] = sources(True)
+def test_measured_export_does_not_exempt_independent_parent_import(dependency_probe):
+    root, entry, collect = dependency_probe
+    entry.write_text('from factorlab.compute import compute\n')
+    symbols = ['factorlab.compute.compute']
+    before = collect(symbols)
+    (root / '__init__.py').write_text('unrelated_export = 2\n')
+    assert collect(symbols)['sources'] == before['sources']
+    entry.write_text('from factorlab.compute import compute\nimport factorlab\n')
+    before = collect(symbols)
+    (root / '__init__.py').write_text('unrelated_export = 3\n')
     with pytest.raises(ValueError, match='sources'):
-        require_compatible(before, after, before['manifest'])
-    assert current[name].startswith('audited:')
+        require_compatible(before, collect(symbols), before['manifest'])
+
+
+def test_class_method_missing_dependency_retains_absence(dependency_probe):
+    root, _, collect = dependency_probe
+    (root / 'compute.py').write_text('class Preparation:\n'
+        '    def read(self):\n'
+        '        from .absent import read_partition\n'
+        '        return read_partition()\n')
+    result = collect()
+    assert result['sources']['deferred:factorlab.compute:factorlab.absent.read_partition'] == 'absent'
+
+
+def test_class_method_called_during_initialization_is_not_deferred(dependency_probe):
+    root, _, collect = dependency_probe
+    (root / 'compute.py').write_text('class Preparation:\n'
+        '    def read(self):\n'
+        '        from .absent import read_partition\n'
+        'Preparation().read()\n')
+    with pytest.raises(ValueError, match='unresolved runtime import'):
+        collect()
+
+
+def test_top_level_missing_dependency_still_rejected(dependency_probe):
+    root, _, collect = dependency_probe
+    (root / 'compute.py').write_text('from factorlab.absent import value\n')
+    with pytest.raises(ValueError, match='unresolved runtime import'):
+        collect()
+
+
+def test_unused_lazy_parent_export_is_not_executed(dependency_probe):
+    root, _, collect = dependency_probe
+    (root / '__init__.py').write_text('def __getattr__(name):\n'
+        '    from factorlab.unavailable import research\n    return research\n')
+    assert 'factorlab.compute' in collect()['sources']
+
+
+def test_requested_lazy_parent_export_is_traversed(dependency_probe):
+    root, entry, collect = dependency_probe
+    (root / '__init__.py').write_text('def __getattr__(name):\n'
+        '    from factorlab.unavailable import research\n    return research\n')
+    entry.write_text('from factorlab import research\n')
+    with pytest.raises(ValueError, match='unresolved runtime import'):
+        collect()
+
+
+def test_parent_top_level_helper_dynamic_import_is_rejected(dependency_probe):
+    root, _, collect = dependency_probe
+    (root / '__init__.py').write_text('def initialize():\n'
+        '    return __import__("dynamic")\ninitialize()\n')
+    with pytest.raises(ValueError, match='dynamic code loading'):
+        collect()
+
+
+def test_unrelated_market_change_does_not_change_compatibility(dependency_probe):
+    root, _, collect = dependency_probe
+    old = collect()
+    (root / 'other_market.py').write_text('def execute(): return 2\n')
+    new = collect()
+    assert 'factorlab.other_market' not in new['sources']
+    require_compatible(old, new, old['manifest'])
+
+
+@pytest.mark.parametrize('dependency', ['compute.py', '__init__.py'])
+def test_imported_dependency_and_parent_change_are_refused(dependency_probe, dependency):
+    root, _, collect = dependency_probe
+    old = collect()
+    (root / dependency).write_text('def compute(): return 2\n')
+    with pytest.raises(ValueError, match='sources'):
+        require_compatible(old, collect(), old['manifest'])
+
+
+def test_old_only_dependency_cannot_disappear(dependency_probe):
+    root, entry, collect = dependency_probe
+    old = collect()
+    entry.write_text('def compute(): return 1\n')
+    (root / 'compute.py').unlink()
+    new = collect()
+    assert 'factorlab.compute' in old['compute_closure']
+    assert 'factorlab.compute' not in new['compute_closure']
+    with pytest.raises(ValueError, match='sources'):
+        require_compatible(old, new, old['manifest'])
+
+
+@pytest.mark.parametrize('boundary', ['funding', 'allocation'])
+def test_public_compute_contract_rejects_invalid_implementation(monkeypatch, boundary):
+    from factorlab.strategies.runtime_contract import measure_compute_contract
+    if boundary == 'funding':
+        monkeypatch.setattr('factorlab.factors.market.funding_sum', lambda cumulative, hours: cumulative)
+    else:
+        monkeypatch.setattr('factorlab.portfolio.construction.construct_targets',
+                            lambda scores, *args, **kwargs: scores * 2)
+    with pytest.raises((AssertionError, ValueError)):
+        measure_compute_contract()
+
+
+@pytest.fixture(scope='module')
+def executor_contract():
+    from factorlab.strategies.runtime_contract import measure_contract
+    return measure_contract([])
+
+
+@pytest.mark.parametrize('mutation', ['required', 'field', 'enum', 'worker', 'roundtrips'])
+def test_executor_contract_rejects_incompatible_boundary(executor_contract, mutation):
+    from factorlab.strategies.runtime_contract import require_contract
+    old = deepcopy(executor_contract)
+    new = deepcopy(old)
+    name = next(iter(new['schemas']))
+    if mutation == 'required':
+        new['schemas'][name]['required_new'] = dict(type='str', required=True)
+    elif mutation == 'field':
+        new['schemas'][name].pop(next(iter(new['schemas'][name])))
+    elif mutation == 'enum':
+        enum = next(iter(new['enums'].values()))
+        enum.pop(next(iter(enum)))
+    elif mutation == 'worker':
+        new['worker']['migrated']['sequence'] = 99
+    else:
+        new['roundtrips'][0] = 'changed'
+    with pytest.raises(ValueError, match='incompatible executor'):
+        require_contract(old, new)
+
+
+def test_executor_contract_allows_additive_optional_schema(executor_contract):
+    from factorlab.strategies.runtime_contract import require_contract
+    new = deepcopy(executor_contract)
+    next(iter(new['schemas'].values()))['optional_new'] = dict(type='bool', required=False, default=False)
+    require_contract(executor_contract, new)
+
+
+def test_retained_frozen_input_requires_exact_compute_state_and_identity(executor_contract):
+    from factorlab.strategies.identity import content_identity
+    binding = {'instance_id': 'one'}
+    event = dict(binding=binding, event_id='frozen', state={'sequence': 8})
+    old = evidence()
+    old.update(contract=deepcopy(executor_contract), compute_sources=old['sources'], contract_imports=[])
+    old['contract']['state'] = dict(checkpoints=[], ledgers=[], frozen_inputs=[content_identity(event)])
+    new = deepcopy(old)
+    new['binding']['runtime_sha256'] = 'new'
+    new['sources'] = {'executor': 'changed'}
+    store = SimpleNamespace(binding=lambda: binding, decision=lambda *args: None,
+        _runtime_binding=lambda package: 'original',
+        _require_runtime_binding=lambda *args: None)
+    require_drained(store, 'package', [event], runtime_pair=(old, new))
+    with pytest.raises(ValueError, match='drain frozen'):
+        require_drained(store, 'package', [event])
+    changed = deepcopy(event)
+    changed['state']['sequence'] = 9
+    with pytest.raises(ValueError, match='frozen input changed'):
+        require_drained(store, 'package', [changed], runtime_pair=(old, new))
+    new['compute_sources'] = {'strategy': 'changed'}
+    with pytest.raises(ValueError, match='compute_sources'):
+        require_drained(store, 'package', [event], runtime_pair=(old, new))
+
+
+def test_state_measurement_uses_private_copies_and_preserves_restart(tmp_path):
+    from contextlib import closing
+    import sqlite3
+    from factorlab.strategies.deployment import DeploymentStore
+    from factorlab.strategies.runtime_contract import measure_state
+    from factorlab.trading.portfolio_execution import PortfolioStore
+    from factorlab.trading.storage import PaperStore
+
+    database = tmp_path / 'strategy-deployment.sqlite3'
+    with closing(DeploymentStore(database)):
+        pass
+    with closing(PortfolioStore(tmp_path / 'portfolio.sqlite3')) as capital:
+        capital.db.execute("INSERT INTO events VALUES('ownership', 'immutable-owner')")
+        capital.db.commit()
+    journal = tmp_path / 'journal'
+    journal.mkdir()
+    with closing(PaperStore(journal / 'controller.sqlite3')) as controller:
+        controller.db.execute("INSERT INTO events VALUES('unknown-order', 'original-unknown')")
+        controller.db.commit()
+    first = measure_state(database)
+    assert first == measure_state(database)
+    assert {row['path'] for row in first['ledgers']} == {
+        'portfolio.sqlite3', 'journal/controller.sqlite3'}
+    with closing(sqlite3.connect(journal / 'controller.sqlite3')) as controller:
+        assert controller.execute("SELECT payload FROM events WHERE id='unknown-order'").fetchone() == ('original-unknown',)
+    with closing(sqlite3.connect(tmp_path / 'portfolio.sqlite3')) as capital:
+        assert capital.execute("SELECT payload FROM events WHERE id='ownership'").fetchone() == ('immutable-owner',)
+
+
+def test_alpaca_filenames_distinguish_committed_historical_versions(tmp_path):
+    from contextlib import closing
+    from hashlib import sha256
+    from factorlab.strategies.deployment import DeploymentStore
+    from factorlab.strategies.runtime_contract import measure_state
+    from factorlab.trading.storage import dumps
+
+    database = tmp_path / 'strategy-deployment.sqlite3'
+    binding = {'instance_id': 'historical', 'account_id': 'synthetic'}
+    event = {'binding': binding, 'event_id': 'same-watermark', 'panel': 'x' * 10000}
+    events = tmp_path / 'events'
+    events.mkdir()
+    for version in ('previous', 'current'):
+        key = sha256(dumps([[[key, binding[key]] for key in sorted(binding)],
+                            version, event['event_id']]).encode()).hexdigest()
+        (events / (key + '.json')).write_text(dumps(event))
+    with closing(DeploymentStore(database)) as store:
+        store.db.execute('INSERT INTO instance_decisions VALUES(?,?,?,?,?)',
+                         ('historical', 'previous', event['event_id'], 'identity', '{}'))
+        store.db.commit()
+    assert len(measure_state(database)['payloads']) == 1
+    with closing(DeploymentStore(database)) as store:
+        store.db.execute('INSERT INTO instance_decisions VALUES(?,?,?,?,?)',
+                         ('historical', 'current', event['event_id'], 'identity', '{}'))
+        store.db.commit()
+    assert measure_state(database)['payloads'] == []
+    (events / ('0' * 64 + '.json')).write_text(dumps(event))
+    assert len(measure_state(database)['payloads']) == 1
+
+
+def test_large_historical_inputs_stream_without_retained_payloads(tmp_path):
+    from contextlib import closing
+    from factorlab.strategies.deployment import DeploymentStore
+    from factorlab.strategies.runtime_contract import measure_state, require_contract
+    from factorlab.trading.storage import PaperStore, dumps
+
+    database = tmp_path / 'strategy-deployment.sqlite3'
+    with closing(DeploymentStore(database)) as store:
+        store.db.executemany('INSERT INTO instance_decisions VALUES(?,?,?,?,?)',
+            [('historical', 'package', str(i), 'identity', '{}') for i in range(100)])
+        store.db.commit()
+    journal = tmp_path / 'journal'
+    journal.mkdir()
+    path = journal / 'controller.sqlite3'
+    with closing(PaperStore(path)) as store:
+        store.db.execute('CREATE TABLE demo_instance_inputs(instance_id,package_id,event_id,payload)')
+        store.db.executemany('INSERT INTO demo_instance_inputs VALUES(?,?,?,?)',
+            [('historical', 'package', str(i), dumps({'event_id': str(i), 'panel': 'x' * 100000}))
+             for i in range(100)])
+        store.db.commit()
+    original = measure_state(database)
+    assert original['payloads'] == []
+    assert original['frozen_inputs'] == []
+    before = dict(schemas={}, enums={}, roundtrips=[], worker={}, state=original)
+    with closing(PaperStore(path)) as store:
+        store.db.execute("UPDATE demo_instance_inputs SET payload=? WHERE event_id='50'",
+                         (dumps({'event_id': '50', 'panel': 'changed'}),))
+        store.db.commit()
+    changed = measure_state(database)
+    assert changed['payloads'] == []
+    with pytest.raises(ValueError, match='ledger contents'):
+        require_contract(before, dict(before, state=changed))
 
 
 @pytest.fixture(scope='module')
