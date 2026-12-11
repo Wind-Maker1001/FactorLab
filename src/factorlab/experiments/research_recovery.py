@@ -1,4 +1,5 @@
 """Task recovery from immutable lifecycle receipts; no separate recovery store."""
+from factorlab.experiments.workload_registry import workload_scope
 from contextlib import contextmanager
 from dataclasses import dataclass
 from importlib import metadata
@@ -18,11 +19,12 @@ def installed_identity(provenance):
     return dict(build=provenance, sources=source_receipts(Path(str(files('factorlab')))))
 
 
+@workload_scope()
 def workload_identity(name):
     """Bind external provider builds and validated worker pins before recovery."""
     from packaging.requirements import Requirement
     from factorlab.experiments.research_tasks import ENTRIES
-    from factorlab.experiments.workload_registry import installed_workloads
+    from factorlab.experiments.workload_registry import installed_workloads, workload_provider
 
     if name in ENTRIES:
         return None
@@ -34,17 +36,17 @@ def workload_identity(name):
         if actual not in requirement.specifier:
             raise ValueError('Unsatisfied workload worker requirement: ' + text)
         requirements[text] = actual
-    for entry in metadata.entry_points(group='factorlab.workloads'):
-        if name in entry.load()():
-            distribution = entry.dist
-            return dict(entry_point=dict(name=entry.name, value=entry.value),
-                        distribution=dict(name=distribution.metadata['Name'],
-                                          version=distribution.version,
-                                          record=distribution.read_text('RECORD'),
-                                          direct_url=distribution.read_text('direct_url.json')),
-                        requirements=requirements)
+    entry = workload_provider(name)
+    distribution = entry.dist
+    return dict(entry_point=dict(name=entry.name, value=entry.value),
+                distribution=dict(name=distribution.metadata['Name'],
+                                  version=distribution.version,
+                                  record=distribution.read_text('RECORD'),
+                                  direct_url=distribution.read_text('direct_url.json')),
+                requirements=requirements)
 
 
+@workload_scope()
 def task_identity(task, manifest, manifest_path, installed_code, identities):
     provider = workload_identity(task['entry'])
     if provider is not None:

@@ -1,4 +1,5 @@
 """Normalize registered workload dimensions before resource admission."""
+from factorlab.experiments.workload_registry import workload_scope
 from importlib.resources import files
 import json
 
@@ -62,6 +63,7 @@ def execution_parameters(task):
     return dict(defaults) | task['parameters']
 
 
+@workload_scope()
 def admission_task(task, input_root):
     params = execution_parameters(task)
     from factorlab.experiments.workload_registry import installed_workloads
@@ -133,12 +135,11 @@ def admission_task(task, input_root):
             from factorlab.experiments.model_lifecycle_tasks import validate_inputs
             validate_inputs({name: input_path(input_root, value)
                              for name, value in task['inputs'].items()}, params['stage'])
-        study = None
         if task['entry'] == 'parameter_robustness':
             from factorlab.experiments.robustness_workloads import validate_inputs
             validate_inputs({name: input_path(input_root, value)
                              for name, value in task['inputs'].items()})
-        workers = study.workers if study is not None else params.get('workers', 1)
+        workers = params.get('workers', 1)
         # Retain panel, transformed scores/labels and bounded per-worker state.
         workspace = total * (16 if task['entry'] in {'factor_research'} else 8)
         if task['entry'] == 'stationary_bootstrap':
@@ -157,8 +158,6 @@ def admission_task(task, input_root):
         elif task['entry'] == 'overfitting':
             workspace += total * params['batch_size'] * 4
         estimated = workspace + (workers + 1) * 256 * 1024**2
-        if study is not None:
-            estimated = max(estimated, study.memory_mb * 1024**2)
         normalized = dict(params, estimated_host_bytes=estimated)
     elif task['entry'] == 'multi_mechanism':
         definition = json.loads(input_path(input_root, task['inputs']['definition']).read_text(encoding='utf-8'))

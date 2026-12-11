@@ -1,4 +1,5 @@
 """Read-only projections of registered research contracts and experiment evidence."""
+from factorlab.experiments.workload_registry import workload_scope
 import json
 from pathlib import Path
 
@@ -137,6 +138,7 @@ def input_formats(entry, parameters, names):
     return formats
 
 
+@workload_scope()
 def describe(entry):
     """Project every actual registered entry, including entries added by other work."""
     from .workload_registry import installed_workloads
@@ -229,6 +231,7 @@ def describe(entry):
                 metadata_status='DECLARED' if entry in PURPOSES or metadata else 'NOT_DECLARED')
 
 
+@workload_scope()
 def capabilities():
     from .workload_registry import installed_workloads
     return dict(interface_version=1,

@@ -4,6 +4,8 @@ import json
 from functools import partial
 from pathlib import Path
 
+from .workload_registry import workload_scope
+
 
 def _schema(properties, required=(), **constraints):
     return dict(type='object', properties=properties, required=list(required),
@@ -51,12 +53,16 @@ class ResearchInputError(ValueError):
 
 
 def _at(path, function, *args, **kwargs):
+    from factorlab.experiments.research_service import MissingTrackerIndex
     try:
         return function(*args, **kwargs)
+    except MissingTrackerIndex as error:
+        raise ResearchInputError('/tracker', error) from error
     except (OSError, ValueError) as error:
         raise ResearchInputError(path, error) from error
 
 
+@workload_scope()
 def _invoke(name, arguments):
     from factorlab.experiments import research_discovery as discovery
     from factorlab.experiments import research_service as service
@@ -109,8 +115,6 @@ def _invoke(name, arguments):
     if name == 'status':
         return _at('/source', service.status, args['source'])
     tracker = args.pop('tracker')
-    if not (tracker / 'index.sqlite3').is_file():
-        raise ResearchInputError('/tracker', 'Tracker index is absent: select an existing indexed store')
     from factorlab.experiments.tracker import _id
     if 'after' in args:
         _at('/after', _id, args['after'])
