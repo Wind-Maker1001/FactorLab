@@ -14,11 +14,6 @@ from factorlab.experiments.tracker import ExperimentTracker, SAFETY
 MAX_BYTES = 8 * 1024 * 1024
 STATES = {s: s for s in (
     "SOFTWARE_ACCEPTED", "RESEARCH_COMPLETED", "PARTIAL", "BLOCKED", "NOT_RUN", "UNKNOWN")}
-STATES.update({
-    "P6_R01_REAL_ROBUSTNESS_COMPLETED": "RESEARCH_COMPLETED",
-    "P6_D01_RESEARCH_INPUT_READY": "PARTIAL",
-    "P6_E01_BLOCKED_EVIDENCE": "BLOCKED",
-})
 SECRET = re.compile(r"password|passwd|secret|token|credential|api[_-]?key|private[_-]?key|authorization|cookie", re.I)
 
 
@@ -47,8 +42,18 @@ def public(value, *, redact_paths=True):
     return value
 
 
-def status(raw):
-    return {"status": STATES.get(raw, "UNKNOWN"), "raw_status": raw or "UNKNOWN"}
+def status(raw, mapping=None):
+    return {"status": STATES.get((mapping or {}).get(raw, raw), "UNKNOWN"),
+            "raw_status": raw or "UNKNOWN"}
+
+
+def nested(data, keys):
+    """Select an explicit JSON object path; absent values remain null."""
+    for key in keys:
+        if not isinstance(data, dict) or key not in data:
+            return None
+        data = data[key]
+    return data
 
 
 def within(path, root):
@@ -113,6 +118,8 @@ class Catalog:
     def __init__(self, config):
         config = Path(config).resolve(strict=True)
         settings = json.loads(config.read_text(encoding="utf-8"))
+        if settings.get("console_schema", 1) != 1:
+            raise ValueError("Unsupported Console schema")
         self.projects = {}
         self.resources = {}
         self.stores = {}
@@ -133,7 +140,26 @@ class Catalog:
                 key = identifier + ":" + name
                 self.resources[key] = (path, root)
                 files[name] = key
-            self.projects[identifier] = {"id": identifier, "title": project["title"], "files": files}
+            category = project.get("category", "evidence")
+            if category not in {"results", "quality", "evidence"}:
+                raise ValueError("Unknown project category")
+            state = project.get("status", {})
+            projections = project.get("evidence", [])
+            for source in ([state] if state else []) + projections:
+                if source["file"] not in files or Path(source["file"]).suffix != ".json":
+                    raise ValueError("Projection source must be an allowlisted JSON file")
+                paths = [source.get("field", ["status"])] if source is state else list(source.get("fields", {}).values())
+                if any(not isinstance(keys, list) or not all(isinstance(key, str) for key in keys)
+                       for keys in paths):
+                    raise ValueError("Projection paths must be lists of object keys")
+            if any(value not in STATES for value in state.get("mapping", {}).values()):
+                raise ValueError("Unknown mapped research status")
+            self.projects[identifier] = {
+                "id": identifier, "title": project["title"], "files": files,
+                "category": category, "description": project.get("description", ""),
+                "provenance": project.get("provenance", {}),
+                "status": state, "evidence": projections,
+            }
         for store in settings.get("trackers", []):
             identifier = store["id"]
             if not re.fullmatch(r"[a-z0-9-]+", identifier) or identifier in self.stores:
@@ -173,9 +199,8 @@ class Catalog:
             raise ValueError("Unknown filter column")
         result, total, options = [], 0, {}
         for row in rows:
-            for column in ("strategy", "year", "symbol", "industry", "omitted_symbol"):
-                if column in row:
-                    options.setdefault(column, set()).add(row[column])
+            for column in columns:
+                options.setdefault(column, set()).add(row[column])
             if any(row[k] != v for k, v in filters.items() if v):
                 continue
             if offset <= total < offset + limit:
@@ -189,9 +214,10 @@ class Catalog:
         projects = []
         for project in self.projects.values():
             identifier = project["id"]
-            names = {"p6-r01": "real-summary.json", "p6-d01": "manifest.json", "p6-e01": "receipt.json"}
-            source = names.get(identifier)
+            state = project["status"]
+            source = state.get("file")
             evidence = self.optional_json(identifier, source) if source else None
+            raw = nested(evidence, state.get("field", ["status"]))
             reports, missing = [], []
             for name, key in project["files"].items():
                 if not self.resources[key][0].exists():
@@ -199,32 +225,35 @@ class Catalog:
                 elif Path(name).suffix in {".md", ".png", ".csv"}:
                     reports.append({"name": name, "id": key})
             projects.append({"id": identifier, "title": project["title"],
-                             **status(evidence.get("status") if evidence else None),
+                             "category": project["category"],
+                             "description": public(project["description"]),
+                             "provenance": public(project["provenance"]),
+                             **status(raw, state.get("mapping")),
                              "status_source": source or "UNKNOWN", "reports": reports,
                              "missing": missing})
         return {"projects": projects, "safety": SAFETY, "milestones": public(self.milestones)}
 
     def evidence(self, project):
-        if project == "p6-r01":
-            data = self.optional_json(project, "real-summary.json")
-            fields = ("status", "scope", "return_basis", "total_return", "total_return_status",
-                      "source_manifest_sha256", "real_accounts_run", "securities", "years", "frozen_sample",
-                      "code", "environment", "strategy_parameters", "observations")
-            return {k: public(data.get(k)) for k in fields} if data else {"status": "UNKNOWN"}
-        if project == "p6-d01":
-            quality = public(self.optional_json(project, "quality.json"))
-            manifest = self.optional_json(project, "manifest.json")
-            if not manifest:
-                return {"status": "UNKNOWN", "quality": quality}
-            content = self.content(project + ":manifest.json")
-            return {"quality": quality, "manifest_sha256": hashlib.sha256(content).hexdigest(),
-                    **{k: manifest.get(k) for k in ("status", "historical_pit", "hfq_verified", "formal_admission",
-                                                    "prepared_at", "bars_sha256", "source_manifest_sha256")}}
-        if project == "p6-e01":
-            receipt = self.optional_json(project, "receipt.json")
-            fields = ("status", "total_return_status", "total_return", "evidence_sha256", "blockers", "strategies")
-            return {k: public(receipt.get(k)) for k in fields} if receipt else {"status": "UNKNOWN"}
-        raise KeyError(project)
+        settings = self.projects[project]
+        result = {}
+        for source in settings["evidence"]:
+            name = source["file"]
+            key = project + ":" + name
+            content = self.content(key) if self.resources[key][0].exists() else None
+            data = json.loads(content) if content is not None else None
+            fields = source.get("fields")
+            value = {output: nested(data, path) for output, path in fields.items()} if fields is not None else data
+            if "key" in source:
+                result[source["key"]] = value
+            elif value is not None:
+                result.update(value)
+            if "sha256" in source:
+                result[source["sha256"]] = hashlib.sha256(content).hexdigest() if content is not None else None
+        state = settings["status"]
+        data = self.optional_json(project, state["file"]) if state else None
+        raw = nested(data, state.get("field", ["status"]))
+        result["status"] = result.get("status") or raw or "UNKNOWN"
+        return public(result)
 
     @contextmanager
     def tracker(self, identifier):

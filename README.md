@@ -52,8 +52,8 @@ Ridge、LightGBM、XGBoost，输出 Fast/Execution 回测、统计、图表、�
 
 ## 本地研究控制台
 
-在仓库根目录运行 `python -m factorlab.console --config configs/console/public-research.json`，
-打开 <http://127.0.0.1:8765> 浏览已有研究、策略结果、数据质量和证据状态。
+安装后在任意目录运行 `python -m factorlab.console`，
+打开 <http://127.0.0.1:8765> 浏览明确标记的独立合成示例。具体研究通过 `--config PATH` 接入外部配置，项目投影与历史结果由 FactorLab-Research 管理。
 只读、离线、无前端构建；配置与安全边界见[启动说明](docs/user/research-console.md)。
 
 ## 文档与证据

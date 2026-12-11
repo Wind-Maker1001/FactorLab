@@ -1,46 +1,85 @@
 {
+  "console_schema": 1,
   "projects": [
     {
-      "id": "p6-r01", "title": "P6-R01 · 多证券策略稳健性",
-      "root": "../../docs/validation/p6-r01",
-      "files": ["REPORT.md", "real-summary.json", "overall.csv", "annual.csv", "industry.csv", "leave_one_security_out.csv", "account-metrics.csv", "exposure-returns.png"]
+      "id": "synthetic-results",
+      "title": "合成示例 · 结果",
+      "description": "SYNTHETIC：演示对象计数，不是证券、金融收益或真实研究结果。",
+      "category": "results",
+      "root": "../../src/factorlab/console/example",
+      "files": [
+        "summary.json",
+        "observations.csv",
+        "README.md"
+      ],
+      "status": {
+        "file": "summary.json",
+        "field": [
+          "result",
+          "state"
+        ],
+        "mapping": {
+          "DEMO_READY": "PARTIAL"
+        }
+      },
+      "evidence": [
+        {
+          "file": "summary.json",
+          "fields": {
+            "qualification": [
+              "qualification"
+            ],
+            "result": [
+              "result"
+            ]
+          }
+        }
+      ]
     },
     {
-      "id": "p6-d01", "title": "P6-D01 · 数据质量",
-      "root": "../../docs/validation/p6-d01",
-      "files": ["REPORT.md", "quality.json", "manifest.json", "year-coverage.csv"]
+      "id": "synthetic-quality",
+      "title": "合成示例 · 数据质量",
+      "description": "SYNTHETIC：仅展示演示行计数；不认证任何真实数据。",
+      "category": "quality",
+      "root": "../../src/factorlab/console/example",
+      "files": [
+        "quality.json"
+      ],
+      "status": {
+        "file": "quality.json"
+      },
+      "evidence": [
+        {
+          "file": "quality.json",
+          "key": "quality",
+          "sha256": "source_sha256"
+        }
+      ]
     },
     {
-      "id": "p6-e01", "title": "P6-E01 · 公司行为证据",
-      "root": "../../docs/validation/p6-e01",
-      "files": ["REPORT.md", "receipt.json", "EVENT_EVIDENCE.csv", "FIELD_COVERAGE.csv"]
+      "id": "synthetic-evidence",
+      "title": "合成示例 · 缺失证据",
+      "description": "SYNTHETIC：故意未提供证据文件，状态保持 UNKNOWN，不补造数据或图表。",
+      "category": "evidence",
+      "root": "../../src/factorlab/console/example",
+      "files": [
+        "unavailable.json"
+      ],
+      "status": {
+        "file": "unavailable.json"
+      },
+      "evidence": [
+        {
+          "file": "unavailable.json",
+          "fields": {
+            "observation": [
+              "observation"
+            ]
+          }
+        }
+      ]
     }
   ],
   "trackers": [],
-  "milestones": [
-    {
-      "project": "p6-r01", "pr": "#71",
-      "title": "P6-R01: 真实历史多证券、多年份策略稳健性研究",
-      "url": "https://github.com/Wind-Maker1001/FactorLab/pull/71",
-      "status": "LOCAL_COMMIT_PRESENT — GitHub/CI: UNKNOWN",
-      "snapshot_at": "2026-11-10", "source": "origin/main @ 2fffbee; commit 06c021e",
-      "report": "p6-r01:REPORT.md", "experiment_identity": "UNKNOWN"
-    },
-    {
-      "project": "p6-d01", "pr": "#70",
-      "title": "P6-D01：多证券真实历史研究输入准备",
-      "url": "https://github.com/Wind-Maker1001/FactorLab/pull/70",
-      "status": "LOCAL_COMMIT_PRESENT — GitHub/CI: UNKNOWN",
-      "snapshot_at": "2026-11-10", "source": "origin/main @ 2fffbee; commit 4b1d917",
-      "report": "p6-d01:REPORT.md", "experiment_identity": "UNKNOWN"
-    },
-    {
-      "project": "p6-e01", "pr": "#69",
-      "title": "research: bound 601857 dividend rights on saved 2018 holdings",
-      "url": "https://github.com/Wind-Maker1001/FactorLab/pull/69",
-      "status": "LOCAL_COMMIT_PRESENT — GitHub/CI: UNKNOWN",
-      "snapshot_at": "2026-11-10", "source": "origin/main @ 2fffbee; commit f875668",
-      "report": "p6-e01:REPORT.md", "experiment_identity": "UNKNOWN"
-    }
-  ]
+  "milestones": []
 }

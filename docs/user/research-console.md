@@ -1,82 +1,93 @@
 # 本地研究控制台
 
-在仓库根目录、已有 FactorLab Python 3.13/3.14 环境中运行：
+安装 FactorLab 后，在任意工作目录运行：
 
 ```powershell
-python -m pip install -e .
-python -m factorlab.console --config configs/console/public-research.json
+python -m factorlab.console
 ```
 
-打开 <http://127.0.0.1:8765>。端口可通过 `--port 8766` 改变；监听地址固定为 `127.0.0.1`。关闭终端或按 Ctrl+C 停止。
-界面和图表资源均本地提供，无 CDN、Node 构建、账户、数据库服务或额外 Python 运行依赖。
-安装 wheel 的用户仍需单独配置本地公开报告目录；研究报告不嵌入软件 wheel。
+打开 <http://127.0.0.1:8765>；`--port 8766` 可更改端口，监听地址固定为 `127.0.0.1`。Ctrl+C 停止。
+默认使用随 wheel 安装的 **SYNTHETIC 合成示例**：中性对象计数、数据质量和故意缺失的证据，不是金融结果，不依赖 Research 或历史归档。
+仓库中的 `configs/console/public-research.json` 展示同一示例。界面资源本地提供，无前端构建或额外 Console 运行依赖。
 
-此控制台的默认公开证据范围仅为 P6-R01、P6-D01、P6-E01；它不是通用研究任务调度界面，也不展示 cross_strategy 或 model_benchmark 的新运行。后两者通过研究 CLI 及其保存的研究产物使用。
+具体研究的配置、数据投影和结果由 [FactorLab-Research](https://github.com/Wind-Maker1001/FactorLab-Research) 管理。通过外部配置接入：
 
-## 数据配置
+```powershell
+python -m factorlab.console --config D:/Research/console.json
+```
 
-配置中的路径相对于**配置文件所在目录**解析，与启动时工作目录无关。默认配置只开放三组已有公开派生证据。
-`projects[].root` 是允许的公开研究根目录，`files` 是明确允许读取的文件名清单，不支持目录通配符。
-不要把包含凭证的报告或未经允许的供应商数据加入清单。新增缺失文件后重启服务以更新资源目录。
+## 声明式配置（console_schema: 1）
 
-默认配置没有本地 Tracker 路径，所以实验数为 0；这不表示 P6 研究未执行。公开研究摘要与实验记录是不同的数据源。
-要浏览已有实验，复制配置到私有位置，在 `trackers` 中明确加入允许的研究存储：
+路径相对于**配置文件所在目录**解析，不受工作目录影响。`projects[].root` 必须是已存在的允许根目录，`files` 仅接受显式 basename，不支持通配符或目录遍历。
+JSON 投影的来源必须已登记在该项目的文件白名单中。配置是操作者的信任边界，不应加入含凭证或未经授权的供应商材料。
 
 ```json
 {
-  "id": "local-research",
-  "root": "D:/Research/approved-experiments",
-  "project": "p6-r01",
-  "strategy": "UNKNOWN"
+  "console_schema": 1,
+  "projects": [{
+    "id": "example",
+    "title": "Synthetic example",
+    "description": "SYNTHETIC — not financial results",
+    "category": "results",
+    "root": "approved-summary",
+    "files": ["summary.json", "quality.json", "observations.csv", "REPORT.md"],
+    "status": {
+      "file": "summary.json",
+      "field": ["result", "state"],
+      "mapping": {"INPUT_READY": "PARTIAL"}
+    },
+    "evidence": [
+      {"file": "summary.json", "fields": {"count": ["result", "count"]}},
+      {"file": "quality.json", "key": "quality", "sha256": "quality_sha256"}
+    ],
+    "provenance": {"source_commit": "original commit", "original_path": "original report location"}
+  }],
+  "trackers": [],
+  "milestones": []
 }
 ```
 
-`project` / `strategy` 是本地存储的显式分组标签，不是从模型名推测的运行属性；混合策略存储应使用 `UNKNOWN`，不要补造身份。
-存储沿用 ExperimentTracker 的 `experiments/*.json` 和 `runs/*.json`。控制台验证原记录及绑定，复用 query、compare、reproduction；
-只在内存建立一次请求所需的查询索引，不访问持久化 SQLite。没有 run 的定义计入已发现定义数，但不会生成虚构运行。
-日期筛选接受已保存运行时间的前缀。历史比较要求同一存储、相容数据/测试窗/标签/成本/样本/评估身份，并沿用 Tracker 对成功执行和证据资格的限制。
+- `category` 为 `results`、`quality` 或 `evidence`，决定通用导航分组，默认 `evidence`。
+- `status.file` 指定状态来源；`field` 是对象键列表，默认 `["status"]`。`mapping` 仅把明确原始状态映射到规范研究状态，原始状态和来源同时保留。
+- `evidence` 按列表顺序组合来源。`fields` 把输出名映射到嵌套对象键列表；空列表选择整个对象。未设置 `fields` 时选择整个 JSON 对象，操作者应确认其公开范围。
+- `key` 将所选数据放入嵌套字段；未设置时合并对象顶层字段。输出名应互不冲突。`sha256` 保存原始文件字节的摘要，不对脱敏结果计算摘要。
+- 来源缺失时字段为 null，嵌套整个来源为 null，摘要为 null；状态来源缺失为 UNKNOWN。独立的其他来源仍可展示，不回退到归档、不生成图表或金融结果。
+- `description` 保存项目自己的研究含义和边界；`provenance` 保存原提交、历史路径及归档定位。它们不触发路径读取或外部请求。
 
-实验详情显示配置、身份、已记录的 Python/平台/常见库版本、指标和校验收据。未知值保持未知。
-原命令不传到浏览器，完整进程环境不传到浏览器，常见凭证字段及绝对本地路径被遮蔽；产物路径不被跟随。
-复现信息是保存的证据，不是新执行或产物完整性认证；`artifact_verification` 明确为 NOT_RUN。
+复杂科研计算和项目汇总由 Research 在展示前完成。Console 仅做字段选择、状态映射、摘要和分页展示，无 Python 插件、表达式执行或科研计算引擎。
 
-## 浏览方式与研究含义
+规范状态为 SOFTWARE_ACCEPTED、RESEARCH_COMPLETED、PARTIAL、BLOCKED、NOT_RUN、UNKNOWN；其他未显式映射的值为 UNKNOWN。
+SUCCEEDED 只表示执行成功，不自动升级研究状态。文件存在、修改时间或数值正负不构成状态依据。
 
-- 左侧导航切换六个视图；顶部研究项目筛选控制项目范围。与所选项目不匹配的专用视图会明确提示。
-- 策略页切换总体、年度、行业、逐证券剔除或独立账户统计，再选择策略、指标及适用的年度/证券。
-  图中一个圆点表示一个行级统计，不是一条组合净值；悬停或键盘聚焦可查精确值，同源表格保留原始精度。
-  多页数据的图只展示当前页，不对筛选后的数据另算一套汇总。
-- 54 是每策略的独立证券年度账户数，324 是六策略账户结果行数。年度账户会重置，不能跨年连成组合收益。
-- 原始价格收益已经扣交易成本；现金分红权益不是实际到账现金。总收益不可用时保持 null，不转成 0。
-- D01 的 24 证券、22,955 合格证券日、445 拒绝日、43 连续区间是研究输入质量，不是正式历史 PIT 或 HFQ 认证。
-- 报告打开为本地纯文本，PNG 为本地图片；Markdown 中的 HTML/脚本不会执行。表格可横向滚动。
-- 默认采用单指标、单色点图。圆点位置、标签、悬停及表格共同表达数值，不靠颜色区分策略；支持强制颜色和打印。
+## Tracker 与浏览
 
-任务状态始终同时展示规范状态、原始状态和来源。P6-R01 的明确完成状态映射为 RESEARCH_COMPLETED；
-P6-D01 的研究输入就绪映射为 PARTIAL，保留未认证边界；P6-E01 的证据阻塞映射为 BLOCKED。
-已明确保存的 SOFTWARE_ACCEPTED、RESEARCH_COMPLETED、PARTIAL、BLOCKED、NOT_RUN、UNKNOWN 原样呈现；其他值为 UNKNOWN。
-SUCCEEDED 只表示执行状态，不自动表示研究完成或软件验收。不得通过文件名、文件存在、修改时间或数值正负升级状态。
+在 `trackers` 中显式登记本地存储，例如：
 
-`milestones` 可保存显式 GitHub 链接、PR 标题、本地阶段、报告 ID、实验身份、快照时间和来源。
-默认三条记录来自 2026-11-10 获取的本地 origin/main 提交信息，GitHub/CI 状态为 UNKNOWN；它们不是实时 API 查询结果。
-只有 HTTPS GitHub 链接会成为外部可点击链接。没有认证、后台同步或自动轮询。
+```json
+{"id": "local-research", "root": "approved-experiments", "project": "example", "strategy": "UNKNOWN"}
+```
+
+`project` / `strategy` 是显式分组标签，混合存储应使用 UNKNOWN。记录沿用 ExperimentTracker 的 `experiments/*.json` 和 `runs/*.json`。
+控制台复用验证、query、compare 和 reproduction，仅在内存建立索引，不访问持久化 SQLite。没有 run 的定义计入定义数，不生成虚构运行。
+比较须来自同一存储并满足既有数据、窗口、标签、成本、样本、评估和资格身份规则。
+
+结果、质量、证据视图按项目展示投影摘要、允许的 CSV、已有 PNG 和 Markdown 报告。CSV 按原列名筛选、分页，保留原始数值精度；空单元格为 null，零不变。
+表格 API 的 `id`、`offset`、`limit` 专用于资源及分页；列筛选使用 `filter.<原列名>`，例如 `?id=example:observations.csv&filter.id=row-a&filter.limit=10&offset=0&limit=25`。未知列、未命名空间化的额外参数、重复参数和非法分页均拒绝。
+请求最多 20 个参数；表格最多同时启用 17 个列筛选（其余 3 个留给资源和分页），响应中的 `max_filters` 公布该边界。所有列仍可浏览和选择；达到上限时，UI 禁用尚未启用列的非空选项并提示，取消一个条件即可选择其他列。取消条件会删除对应请求参数；空筛选值表示不筛选，不用于选择空单元格。直接请求超过 17 个筛选参数（即使省略分页参数）返回 400，空值参数也占用请求额度。列名和值通过 URL 编码传输，`filter.` 后的完整名称按原 CSV 列名验证，不解释为路径或嵌套字段。
+未配置类别或缺失材料明确显示。Markdown 以纯文本打开，不执行 HTML；不存在的报告没有虚构链接。
+`milestones` 保存显式快照，不是实时 GitHub/CI 状态；只有 HTTPS GitHub URL 形成外链，不认证、同步或轮询。
 
 ## 数据访问与安全边界
 
-- 只有固定 API 路由和启动时登记的资源 ID 可被读取，不接受文件路径、命令或动态 Python 代码。
-- 每次读取重新解析真实路径；文件和 Tracker 记录必须留在明确允许的根目录，符号链接逃逸被拒绝。
-- 单文件读取上限 8 MiB；表格最多每页 100 行，默认只传 50 行；账户页只传 30 行。大账本不在默认清单中。
-- JSON 证据按视图投影，不开放整个 manifest、供应商原始文件或研究目录下载。自定义 CSV 也须是允许公开的派生摘要。
-- GET 是唯一数据方法。POST/PUT/PATCH/DELETE 等返回 405；无订单、账户、交易、训练、回测或编辑入口。
-- Host 与 Origin 必须为本地服务地址；拒绝跨站请求，不提供 CORS；CSP 禁止内联脚本、外部资源、表单和嵌入。
-  报告用纯文本及明确 MIME，禁用 MIME 嗅探；错误响应不返回堆栈或本地路径。
-- 配置是本机操作者的信任边界。允许文件中的公开文字会被展示；不要配置含私密信息的报告。
-  该服务不是同机恶意进程之间的隔离机制，不应通过代理暴露公网。
+- 只有固定 API 路由和启动时登记的资源 ID，不接受任意文件路径或命令。
+- 每次读取重新解析真实路径；资源及 Tracker 记录必须留在允许根目录，拒绝符号链接逃逸。
+- 单文件读取上限 8 MiB；表格每页最多 100 行。修改文件清单后重启以更新资源目录。
+- JSON 通过投影和脱敏读取，不提供原文件下载；CSV、Markdown 和 PNG 必须自行确认可公开。
+- 原命令、完整进程环境和产物路径不跟随；常见凭证字段与绝对本地路径被遮蔽。复现展示不是执行或产物完整性认证，`artifact_verification` 为 NOT_RUN。
+- 仅 GET 读取，其他方法返回 405；无订单、账户、交易、训练、回测或编辑入口。
+- 保持本地 Host / Origin 校验和跨站拒绝，无 CORS；CSP 禁止内联脚本、外部资源、表单和嵌入。错误不返回堆栈或本地路径。
+- 不通过代理暴露公网；服务不提供同机恶意进程隔离。
 
-定向验证：
-
-```powershell
-python -m pytest tests/research/test_console.py tests/research/test_experiment_tracker.py -q
-```
+定向验证：`python -m pytest tests/research/test_console.py -q`。
 
 始终保持：`NO LIVE MONEY / PIT_UNVERIFIED / HFQ_UNVERIFIED / FORMAL_ADMISSION_BLOCKED`。
