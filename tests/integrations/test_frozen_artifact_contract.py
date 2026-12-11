@@ -62,6 +62,19 @@ def test_package_append_and_rollback():
                                     new_sources=old_sources, direction='rollback')
 
 
+def test_refresh_rejects_strategy_code_change():
+    previous = artifact()
+    old_manifest, old_sources = package(previous)
+    new_manifest, new_sources = package(previous)
+    new_sources['strategy.py'] = 'def build(): return 1\n'
+    new_manifest['files']['strategy.py'] = sha256(new_sources['strategy.py'].encode()).hexdigest()
+    new_manifest.pop('package_id')
+    new_manifest['package_id'] = digest(new_manifest)
+    with pytest.raises(ValueError, match='code files changed'):
+        verify_artifact_refresh_packages(old_manifest, new_manifest,
+                                         old_sources=old_sources, new_sources=new_sources)
+
+
 @pytest.mark.parametrize('change', ['record', 'compatibility', 'drop', 'coverage'])
 def test_refresh_rejects_runtime_changes(change):
     previous = artifact()

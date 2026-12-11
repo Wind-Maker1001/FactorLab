@@ -11,7 +11,6 @@ COMPARISON_CAPABILITIES = {
     'benchmark': 'UNSUPPORTED',
     'multi_mechanism': 'UNSUPPORTED',
     'factor_research': 'UNSUPPORTED',
-    'alpha_discovery': 'UNSUPPORTED',
     'stationary_bootstrap': 'UNSUPPORTED',
     'overfitting': 'UNSUPPORTED',
     'regime_optimization': 'UNSUPPORTED',
@@ -50,7 +49,6 @@ def positive(value, name, integer=False):
 INPUT_FORMATS = ('.json', '.csv', '.npy', '.npz', '.parquet')
 POSITIVE_INTEGERS = ('paths', 'steps', 'assets', 'batch_size', 'workers', 'block_size')
 FACTOR_STAGES = ('qualify', 'universe', 'freeze', 'factors')
-ALPHA_STAGES = ('freeze', 'screen', 'test', 'account', 'export')
 MULTI_STAGES = ('history', 'overlay_ablation', 'bh_lifecycle', 'cross_sectional_replay')
 LIFECYCLE_STAGES = ('train', 'infer', 'fuse')
 PERMUTATION_VARIANTS = ('joint_bar', 'independent_template')
@@ -93,7 +91,7 @@ def at(path, function, *args, **kwargs):
 def output_levels(entry):
     if entry == 'regime_optimization':
         return ('summary', 'audit')
-    if entry in {'grid_scan', 'factor_research', 'alpha_discovery',
+    if entry in {'grid_scan', 'factor_research',
                  'stationary_bootstrap', 'overfitting'}:
         return ('summary',)
     return ('summary', 'standard', 'full')
@@ -118,7 +116,7 @@ def parameter_contract(entry, name):
             contract['condition'] = {'stage': 'cross_sectional_replay'}
         return contract
     if name == 'stage':
-        values = {'factor_research': FACTOR_STAGES, 'alpha_discovery': ALPHA_STAGES,
+        values = {'factor_research': FACTOR_STAGES,
                   'multi_mechanism': MULTI_STAGES, 'model_lifecycle': LIFECYCLE_STAGES}
         return dict(type='string', enum=list(values[entry]), required=entry != 'factor_research')
     if name in ('first_seed_only', 'statistics', 'omit_sndk', 'build_packages'):
@@ -131,11 +129,6 @@ def parameter_contract(entry, name):
         return dict(type='number', exclusive_minimum=0, exclusive_maximum=1, finite=True)
     if name == 'benchmark_sharpe':
         return dict(type='number', finite=True)
-    if name == 'source_names' and entry == 'alpha_discovery':
-        return dict(type='array', minimum_items=1, unique_items=True,
-                    required_when={'stage': 'freeze'},
-                    items=dict(type='string', format='existing-factorlab-python-source',
-                               portable_relative_path=True, prefix='factorlab/', suffix='.py'))
     if name == 'null_variants':
         return dict(type='array', minimum_items=1, unique_items=True,
                     items={'type': 'string', 'enum': list(PERMUTATION_VARIANTS)})
@@ -203,11 +196,9 @@ def input_contract(entry, params):
     if entry == 'regime_optimization':
         return dict(required=['definition', 'data'], allowed=['definition', 'data'],
                     additional_pattern=r'data_.*')
-    if entry in {'factor_research', 'alpha_discovery'}:
-        trees = ['data'] if entry == 'factor_research' else ['data', 'terminal_funding', 'study']
-        required = (['data'] if params.get('stage') == 'qualify' else ['definition', 'data']) if entry == 'factor_research' else (['config', 'data'] if params.get('stage') == 'freeze' else ['study', 'data'])
-        return dict(required=required, allowed=['definition', 'config', *trees],
-                    additional_pattern='(?:' + '|'.join(trees) + ')_.*')
+    if entry == 'factor_research':
+        return dict(required=['data'] if params.get('stage') == 'qualify' else ['definition', 'data'],
+                    allowed=['definition', 'config', 'data'], additional_pattern='data_.*')
     names = (['definition', 'data'] if entry in {
         'cross_strategy', 'model_drift', 'parameter_robustness', 'multi_mechanism',
         'grid_scan', 'stationary_bootstrap', 'overfitting'} else ['definition'] if entry == 'static_grid'

@@ -109,7 +109,7 @@ def admission_task(task, input_root):
         estimated = admission_bytes({name: input_path(input_root, value)
                                      for name, value in task['inputs'].items()})
         normalized = dict(params, estimated_host_bytes=estimated)
-    elif task['entry'] in {'factor_research', 'alpha_discovery',
+    elif task['entry'] in {'factor_research',
                          'stationary_bootstrap', 'overfitting', 'regime_optimization',
                          'parameter_robustness', 'model_lifecycle'}:
         from zipfile import ZipFile
@@ -140,7 +140,7 @@ def admission_task(task, input_root):
                              for name, value in task['inputs'].items()})
         workers = study.workers if study is not None else params.get('workers', 1)
         # Retain panel, transformed scores/labels and bounded per-worker state.
-        workspace = total * (16 if task['entry'] in {'factor_research', 'alpha_discovery'} else 8)
+        workspace = total * (16 if task['entry'] in {'factor_research'} else 8)
         if task['entry'] == 'stationary_bootstrap':
             import numpy as np
             with ZipFile(input_path(input_root, task['inputs']['data'])) as archive:

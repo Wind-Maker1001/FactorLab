@@ -488,7 +488,7 @@ nonlegacy consumers use methods, not SQL against legacy tables.
 
 ## Research package handoff and local execution
 
-`factorlab.strategies.research_handoff.build_research_package` converts an
+`factorlab_research.funding_carry.package.build_research_package` in FactorLab-Research converts an
 explicitly supported frozen research identity into this existing package format.
 The Funding Carry adapter uses `target_weights`, declares shorting, and keeps
 causal warm-up in its versioned JSON state. Construction verifies original

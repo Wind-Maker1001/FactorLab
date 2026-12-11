@@ -117,6 +117,14 @@ def test_wait_flat_preserves_nonzero_positions_until_v2_switch(tmp_path):
     controller = DeploymentController(view, adapter,
         load_strategy=lambda version: old_strategy if version == old_manifest['package_id']
         else LoadedStrategy.from_strategy_package(new_release, trusted=True))
+    refresh = dict(new_manifest, migration='artifact_refresh')
+    refresh.pop('package_id')
+    refresh['package_id'] = digest(refresh)
+    with pytest.raises(ValueError, match='artifact_refresh requires V2 package with model_artifact'):
+        view.request(refresh, candidate(refresh, 'one', expected=old_manifest['package_id'],
+                                       selection='invalid-refresh'))
+    assert view.snapshot()['active'] == old_manifest['package_id']
+    assert adapter.facts['positions'] == [{'symbol': 'AAPL', 'quantity': '3'}]
     switch = view.request(new_manifest, candidate(new_manifest, 'one', expected=old_manifest['package_id'], selection='wait-flat'))
     assert switch == view.request(new_manifest, candidate(new_manifest, 'one', expected=old_manifest['package_id'], selection='wait-flat'))
     waiting = controller.step()

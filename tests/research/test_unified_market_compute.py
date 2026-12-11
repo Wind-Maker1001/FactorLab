@@ -50,25 +50,6 @@ def test_frozen_42_formulas_and_24_candidates_exact():
         assert_frame_equal(actual[name].eq(0), expected[name].eq(0), check_exact=True)
 
 
-def test_alpha_scores_frozen_reference():
-    from factorlab.research.alpha_discovery import mechanism_scores
-    data = panel()
-    eligible = data.field('close').notna()
-    old = baseline_module('src/factorlab/research/alpha_discovery.py')
-    expected = old.mechanism_scores(data, eligible)
-    actual = mechanism_scores(data, eligible)
-    for name in expected[0]:
-        if name in ('residual_continuation', 'isolated_liquidity_reversal', 'residual_reversal_24'):
-            assert_frame_equal(actual[0][name], expected[0][name], rtol=5e-12, atol=1e-15)
-        else:
-            assert_frame_equal(actual[0][name], expected[0][name], check_exact=True)
-    for position, (before, after) in enumerate(zip(expected[1:], actual[1:])):
-        if position == 1:
-            assert_frame_equal(before, after, rtol=5e-12, atol=1e-15)
-        elif isinstance(before, pd.DataFrame):
-            assert_frame_equal(before, after, check_exact=True)
-        else:
-            pd.testing.assert_series_equal(before, after, check_exact=True)
 
 
 def test_array_rolling_reference_and_cpu_policy():
