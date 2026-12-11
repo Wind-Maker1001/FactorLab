@@ -9,7 +9,7 @@ import pytest
 from factorlab.metrics.risk import (
     compound_nav, downside_rms, nav_drawdowns, sample_beta, sortino_ratio,
 )
-from factorlab.metrics.risk import performance
+from factorlab.metrics.risk import crypto_daily_performance, performance
 from factorlab.research.supplement_metrics import execution_metrics, return_metrics
 from factorlab.research.automatic import write_json as _write
 
@@ -120,9 +120,10 @@ def samples():
 
 
 
+@pytest.mark.parametrize('entry', [performance, crypto_daily_performance])
 @pytest.mark.parametrize('r', samples())
 @pytest.mark.parametrize('market_kind', ['none', 'variable', 'zero', 'partial', 'one', 'missing'])
-def test_crypto_exact_reference(r, market_kind):
+def test_crypto_exact_reference(entry, r, market_kind):
     m = None if market_kind == 'none' else np.linspace(-.01, .02, len(r))
     if market_kind == 'zero':
         m[:] = 0.
@@ -133,7 +134,7 @@ def test_crypto_exact_reference(r, market_kind):
     elif market_kind == 'missing':
         m[:] = np.nan
     with np.errstate(all='ignore'):
-        assert_exact(performance(r, m), crypto_reference(r, m))
+        assert_exact(entry(r, m), crypto_reference(r, m))
 
 
 @pytest.mark.parametrize('r', samples())
@@ -146,8 +147,9 @@ def test_empty_and_origin_contracts():
     np.testing.assert_array_equal(compound_nav(np.array([])), [1.])
     r = np.array([-.2, .25])
     np.testing.assert_array_equal(nav_drawdowns(compound_nav(r)), [0., -.19999999999999996, 0.])
-    with pytest.raises(ZeroDivisionError):
-        performance([])
+    for entry in (performance, crypto_daily_performance):
+        with pytest.raises(ZeroDivisionError):
+            entry([])
     with pytest.raises(ZeroDivisionError):
         return_metrics([])
 
