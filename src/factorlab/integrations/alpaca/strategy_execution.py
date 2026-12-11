@@ -11,12 +11,10 @@ import json
 
 
 class AlpacaDecisionExecution:
-    def __init__(self, executor, assets, spec, binding, allocation, *, clock, quote_provider=None,
-                 allocation_policy='legacy'):
+    def __init__(self, executor, assets, spec, binding, allocation, *, clock, quote_provider=None):
         self.executor, self.assets, self.spec = executor, assets, spec
         self.binding, self.allocation, self.clock = binding, allocation, clock
         self.quote_provider = quote_provider
-        self.allocation_policy = allocation_policy
 
     def bind_market(self, service, data):
         def quotes(symbols):
@@ -115,7 +113,5 @@ class AlpacaDecisionExecution:
                 if direct is not None else tuple(weights if deltas is None else deltas)), now=self.clock(),
             economic_multipliers=multipliers or None,
             quantity_deltas=deltas, direct_orders=direct, record_risk_rejection=True,
-            allocation_policy=self.allocation_policy,
-            order_sequence=(decision.order_sequence if self.allocation_policy == 'original_order' else None),
             signal_inputs=dict(package_id=receipt['package_id'], event_id=receipt['event_id'],
                                input_identity=receipt['input_identity']))

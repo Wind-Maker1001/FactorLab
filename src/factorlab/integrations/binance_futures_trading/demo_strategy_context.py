@@ -53,6 +53,20 @@ class DemoStrategyContext:
 
     def observe(self, symbol, kind, *, event_id, observed_at, effective_at, source, payload,
                 received_at=None):
+        with self.store.transaction():
+            return self._observe(symbol, kind, event_id=event_id, observed_at=observed_at,
+                effective_at=effective_at, source=source, payload=payload, received_at=received_at)
+
+    def observe_batch(self, symbol, observations):
+        """Commit a complete acquisition page atomically after validating every identity."""
+        if not observations:
+            return
+        with self.store.transaction():
+            for observation in observations:
+                self._observe(symbol, **observation)
+
+    def _observe(self, symbol, kind, *, event_id, observed_at, effective_at, source, payload,
+                 received_at=None):
         utc(observed_at)
         if received_at is not None:
             utc(received_at)
@@ -67,39 +81,38 @@ class DemoStrategyContext:
             observation['received_at'] = received_at
         key = identity((symbol, kind, event_id))
         encoded = dumps(observation)
-        with self.store.transaction():
-            existing = self.store.db.execute('SELECT payload FROM demo_strategy_observations WHERE id=?', (key,)).fetchone()
-            if existing is not None:
-                saved = decode(json.loads(existing[0]))
-                repeated = dict(observation, observed_at=saved['observed_at'])
-                repeated.pop('received_at', None)
-                immutable = dict(saved)
-                immutable.pop('received_at', None)
-                enriched = dict(saved)
-                if kind in {'funding_settlement', 'funding_forecast'}:
-                    optional = {'source_endpoint', 'settlement_time', 'income_type'} if kind == 'funding_settlement' else {
-                        'source_endpoint', 'index_price', 'next_settlement_at', 'exchange_observed_at'}
-                    old_payload, new_payload = dict(saved['payload']), dict(observation['payload'])
-                    for field in optional:
-                        if old_payload.get(field) is None:
-                            if field in new_payload:
-                                old_payload[field] = new_payload[field]
-                            elif field in old_payload:
-                                new_payload[field] = old_payload[field]
-                        elif new_payload.get(field) is None:
+        existing = self.store.db.execute('SELECT payload FROM demo_strategy_observations WHERE id=?', (key,)).fetchone()
+        if existing is not None:
+            saved = decode(json.loads(existing[0]))
+            repeated = dict(observation, observed_at=saved['observed_at'])
+            repeated.pop('received_at', None)
+            immutable = dict(saved)
+            immutable.pop('received_at', None)
+            enriched = dict(saved)
+            if kind in {'funding_settlement', 'funding_forecast'}:
+                optional = {'source_endpoint', 'settlement_time', 'income_type'} if kind == 'funding_settlement' else {
+                    'source_endpoint', 'index_price', 'next_settlement_at', 'exchange_observed_at'}
+                old_payload, new_payload = dict(saved['payload']), dict(observation['payload'])
+                for field in optional:
+                    if old_payload.get(field) is None:
+                        if field in new_payload:
+                            old_payload[field] = new_payload[field]
+                        elif field in old_payload:
                             new_payload[field] = old_payload[field]
-                    immutable['payload'], repeated['payload'] = old_payload, new_payload
-                    enriched['payload'] = old_payload
-                if immutable != repeated or observed_at < saved['observed_at']:
-                    raise SafetyBlocked('strategy observation identity conflict')
-                if 'received_at' not in enriched and received_at is not None:
-                    enriched['received_at'] = received_at
-                if enriched != saved:
-                    self.store.db.execute('UPDATE demo_strategy_observations SET payload=? WHERE id=?',
-                                          (dumps(enriched), key))
-                return False
-            self.store.db.execute('INSERT INTO demo_strategy_observations VALUES(?,?,?,?,?)',
-                (key, symbol, kind, observed_at.isoformat(), encoded))
+                    elif new_payload.get(field) is None:
+                        new_payload[field] = old_payload[field]
+                immutable['payload'], repeated['payload'] = old_payload, new_payload
+                enriched['payload'] = old_payload
+            if immutable != repeated or observed_at < saved['observed_at']:
+                raise SafetyBlocked('strategy observation identity conflict')
+            if 'received_at' not in enriched and received_at is not None:
+                enriched['received_at'] = received_at
+            if enriched != saved:
+                self.store.db.execute('UPDATE demo_strategy_observations SET payload=? WHERE id=?',
+                                      (dumps(enriched), key))
+            return False
+        self.store.db.execute('INSERT INTO demo_strategy_observations VALUES(?,?,?,?,?)',
+            (key, symbol, kind, observed_at.isoformat(), encoded))
         return True
 
     def history(self, symbol, kind, *, at, history_limit, source=None, effective_through=None,

@@ -102,20 +102,10 @@ class PaperStrategyExecution:
             # Reversal closes before opening; collateral admission remains live.
             for phase in range(2):
                 account = c.account()
-                legs = plan_targets(account=account, equity=max(D(0), min(equity, self.capital_limit)),
+                legs = plan_targets(account=account, equity=min(equity, self.capital_limit),
                     weights=weights, prices={q.instrument_id: q.price for q in injected},
                     steps=self.steps, owned_symbols=set(weights), fee_rate=c.broker.state.fee_rate,
                     margin=True)
-                holdings = {p.instrument_id: p.quantity for p in account.positions}
-                marks = {p.instrument_id: p.mark_price for p in account.positions}
-                marks.update({q.instrument_id: q.price for q in injected})
-                projected = dict(holdings)
-                projected.update({leg.symbol: leg.target for leg in legs})
-                opening = any(leg.target and (leg.target * holdings.get(leg.symbol, D(0)) <= 0
-                    or abs(leg.target) > abs(holdings.get(leg.symbol, D(0)))) for leg in legs)
-                if opening and sum((abs(quantity) * marks[symbol]
-                        for symbol, quantity in projected.items()), D(0)) > self.capital_limit:
-                    raise ValueError('projected portfolio exceeds paper capital limit')
                 for n, leg in enumerate(legs):
                     current = next((p.quantity for p in c.account().positions
                                     if p.instrument_id == leg.symbol), D(0))

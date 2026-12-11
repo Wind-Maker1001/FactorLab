@@ -14,8 +14,7 @@ import weakref
 
 from factorlab.trading.storage import dumps, decode
 from .model import model_effective_at, require_model_effective
-from .protocol import (MAX_REQUEST_BYTES, StrategySpecV2, V1, V2, json_value, read_spec,
-                       read_decision, spec_payload)
+from .protocol import (StrategySpecV2, V1, V2, json_value, read_spec, read_decision, spec_payload)
 
 WORKER = Path(__file__).with_name('worker.py')
 SOURCE_ROOT = Path(__file__).resolve().parents[2]
@@ -529,7 +528,6 @@ class LoadedStrategy:
             raise ValueError('explicit trusted=True is required for Python strategy code')
         self.timeout = timeout
         self._closed = False
-        self.last_worker_receipt = None
         self._active_slots: set[_ExecutionSlot] = set()
         self._finalizer = weakref.finalize(self, _cleanup_slots, self._active_slots)
         self._model_payload = None
@@ -605,7 +603,6 @@ class LoadedStrategy:
         instance = cls.__new__(cls)
         instance.timeout = timeout
         instance._closed = False
-        instance.last_worker_receipt = None
         instance._active_slots = set()
         instance._finalizer = weakref.finalize(instance, _cleanup_slots, instance._active_slots)
         instance.manifest_path = root / 'manifest.json'
@@ -677,21 +674,11 @@ class LoadedStrategy:
         return instance
 
     def _call(self, operation, event=None, state=None):
-        requested_at = time.monotonic_ns()
-        self.last_worker_receipt = None
-        request = dict(operation=operation, manifest=self.manifest, event=event, state=state)
-        payload_bytes = dumps(request).encode('utf-8')
-        if len(payload_bytes) > MAX_REQUEST_BYTES:
-            raise StrategyWorkerError('strategy request exceeds size limit')
         deadline = time.monotonic() + float(self.timeout)
         pool_limit = worker_pool_limit()
         slot = _WORKER_POOL.acquire(self, limit=pool_limit, deadline=deadline)
         vm_lease = None
         proc = None
-        receipt = dict(operation=operation, requested_monotonic_ns=requested_at,
-                       requested_at=time.time(), parent_pid=os.getpid(), code_sha256=self.code_sha256,
-                       package_id=getattr(self, 'package_manifest', {}).get('package_id'),
-                       telemetry=None, outcome='failed')
         try:
             vm_limit = worker_vm_limit()
             if vm_limit is not None:
@@ -713,19 +700,17 @@ class LoadedStrategy:
                     dest = root / self.manifest['model']['file']
                     dest.parent.mkdir(parents=True, exist_ok=True)
                     dest.write_bytes(self._model_payload)
+                request = dict(operation=operation, manifest=self.manifest, event=event, state=state)
+                payload_bytes = dumps(request).encode('utf-8')
                 # No inherited environment, user HOME, current directory, handles,
                 # PYTHONPATH, cloud credentials or Demo credential store location.
                 environment = {key: os.environ[key] for key in ('SYSTEMROOT', 'WINDIR') if key in os.environ}
-                # Bound native pools before importing numerical dependencies.
-                environment.update(OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='1',
-                                   OMP_NUM_THREADS='1', NUMEXPR_NUM_THREADS='1')
 
                 with slot.lock:
                     if self._closed or slot.cancelled or _WORKER_POOL.is_shutting_down():
                         raise StrategyWorkerError('strategy loader is closed')
                     if time.monotonic() >= deadline:
                         raise StrategyWorkerError('strategy worker timed out')
-                    spawn_requested_at = time.monotonic_ns()
                     proc = subprocess.Popen(
                         [sys.executable, '-I', '-B', str(WORKER), str(SOURCE_ROOT), str(root)],
                         stdin=subprocess.PIPE,
@@ -736,15 +721,10 @@ class LoadedStrategy:
                         close_fds=True,
                     )
                     slot.proc = proc
-                    receipt.update(
-                        pid=proc.pid, spawn_requested_monotonic_ns=spawn_requested_at,
-                        spawned_monotonic_ns=time.monotonic_ns())
 
                 stdout_bytes, oversized = _communicate_bounded(proc, payload_bytes, deadline=deadline)
                 returncode = proc.returncode
                 _terminate_and_reap(proc)
-                receipt['reaped_monotonic_ns'] = time.monotonic_ns()
-                receipt['returncode'] = proc.returncode
                 proc = None
 
                 if self._closed or slot.cancelled:
@@ -753,30 +733,19 @@ class LoadedStrategy:
                     raise StrategyWorkerError('strategy worker failed (no decision committed)')
                 try:
                     response = decode(json.loads(stdout_bytes.decode('utf-8')))
-                    receipt['telemetry'] = response.get('telemetry')
                     if response.get('error'):
                         raise StrategyWorkerError(response['error'])
-                    value = response['value']
-                    receipt['outcome'] = 'succeeded'
-                    return value
+                    return response['value']
                 except (KeyError, UnicodeDecodeError, json.JSONDecodeError) as error:
                     raise StrategyWorkerError('invalid strategy worker response') from error
         finally:
             if proc is not None:
                 _terminate_and_reap(proc)
-                receipt['reaped_monotonic_ns'] = time.monotonic_ns()
-                receipt['returncode'] = proc.returncode
-            receipt['completed_monotonic_ns'] = time.monotonic_ns()
-            self.last_worker_receipt = receipt
             with slot.lock:
                 slot.proc = None
             if vm_lease is not None:
                 vm_lease.release()
             _WORKER_POOL.release(slot)
-            monitor_dir = os.environ.get('FACTORLAB_WORKER_RECEIPT_DIR')
-            if monitor_dir:
-                from factorlab._filesystem import record_worker_receipt
-                record_worker_receipt(monitor_dir, dict(receipt, observed_at=time.time()))
 
     def close(self):
         _WORKER_POOL.close_strategy(self)

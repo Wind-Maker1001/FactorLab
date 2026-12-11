@@ -10,11 +10,6 @@ _EXPORTS = {
     "OptimizationResult": ".optimizer",
     "OptimizerConfig": ".optimizer",
     "PortfolioOptimizer": ".optimizer",
-    "ReturnCalibration": ".optimizer",
-    "DenseRisk": ".risk",
-    "StatisticalRisk": ".risk",
-    "RiskMetadata": ".risk",
-    "estimate_risk": ".risk",
     "ExecutionFeedback": ".feedback",
     "FeedbackDecision": ".feedback",
     "SaleRestriction": ".feedback",
@@ -22,8 +17,7 @@ _EXPORTS = {
 
 __all__ = ["ExecutionFeedback", "FeedbackDecision", "SaleRestriction", "TopKPortfolio", "equal_weights", "rebalance_dates", "select_top_k",
            "OptimizationError", "OptimizationInput", "OptimizationResult",
-           "OptimizerConfig", "PortfolioOptimizer", "ReturnCalibration",
-           "DenseRisk", "StatisticalRisk", "RiskMetadata", "estimate_risk"]
+           "OptimizerConfig", "PortfolioOptimizer"]
 
 
 def __getattr__(name: str):

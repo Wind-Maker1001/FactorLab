@@ -25,7 +25,7 @@ from .grid import GridStrategy, _parse_naive_timestamp
 
 
 _CHECKPOINT = 'grid_execution'
-_CHECKPOINT_VERSION = 5
+_CHECKPOINT_VERSION = 4
 _MAX_WORKING_ORDERS = 1000  # The PaperStore order budget.
 _MAX_ATR_WINDOW = 4096
 _DECISION_FIELDS = (
@@ -251,7 +251,6 @@ class GridExecution:
         self._turnover = ZERO
         self._revision = self._baseline = None
         self._authority_order_cache = {}
-        self._authority_pages = {}
 
     def _stage(self):
         staged = copy(self)
@@ -743,7 +742,7 @@ class GridExecution:
                     else:
                         self.reverse_remainders.pop(remainder_key, None)
 
-    def _authority(self, state, cursor, *, legacy=False):
+    def _authority(self, state, cursor):
         if (state.account_id, state.market, set(state.instruments)) != (
                 self.account_id, self.market, {self.instrument_id}):
             raise ValueError('Paper account deployment mismatch')
@@ -751,42 +750,22 @@ class GridExecution:
                                state.cash, state.positions, state.quotes]).encode())
         cache = self._authority_order_cache
         confirmations = state.confirmations
-        page, page_index = [], 0
-
-        def flush():
-            nonlocal page_index
-            encoded = tuple(page)
-            cached_page = self._authority_pages.get(page_index)
-            if cached_page is None or cached_page[0] != encoded:
-                cached_page = (encoded, sha256(b''.join(encoded)).digest())
-                self._authority_pages[page_index] = cached_page
-            digest.update(cached_page[1])
-            page.clear()
-            page_index += 1
-
         for key, record in state.orders.items():
             conf = confirmations.get(key)
             cached = cache.get(key)
             if cached is not None and cached[0] is record and cached[1] is conf:
-                encoded = cached[2]
-            else:
-                # A restart changes presentation to UNKNOWN, preserving confirmed facts.
-                normalized = record
-                snapshot = record.snapshot
-                if snapshot.status == OrderStatus.UNKNOWN and snapshot.reconcile_required:
-                    normalized = replace(record, snapshot=replace(snapshot, status=record.confirmed_status,
-                                                                  reconcile_required=False))
-                encoded = dumps([key, normalized, conf]).encode()
-                if type(record) is OrderRecord and (conf is None or type(conf).__name__ == 'OrderEvent'):
-                    cache[key] = (record, conf, encoded)
-            if legacy:
-                digest.update(encoded)
-            else:
-                page.append(encoded)
-                if len(page) == 64:
-                    flush()
-        if page:
-            flush()
+                digest.update(cached[2])
+                continue
+            # A restart changes presentation to UNKNOWN, preserving confirmed facts.
+            normalized = record
+            snapshot = record.snapshot
+            if snapshot.status == OrderStatus.UNKNOWN and snapshot.reconcile_required:
+                normalized = replace(record, snapshot=replace(snapshot, status=record.confirmed_status,
+                                                              reconcile_required=False))
+            encoded = dumps([key, normalized, conf]).encode()
+            if type(record) is OrderRecord and (conf is None or type(conf).__name__ == 'OrderEvent'):
+                cache[key] = (record, conf, encoded)
+            digest.update(encoded)
         return digest.hexdigest()
 
     def _paper_deployment(self, controller):
@@ -799,9 +778,9 @@ class GridExecution:
         payload = saved['checkpoint']
         if saved.get('revision') != _fingerprint(payload):
             raise ValueError('corrupt Grid checkpoint')
-        if payload['version'] not in (4, _CHECKPOINT_VERSION) or payload['deployment'] != deployment:
+        if payload['version'] != _CHECKPOINT_VERSION or payload['deployment'] != deployment:
             raise ValueError('incompatible Grid checkpoint deployment')
-        if payload['authority'] != self._authority(state, cursor, legacy=payload['version'] == 4):
+        if payload['authority'] != self._authority(state, cursor):
             raise ValueError('Grid checkpoint requires authority reconciliation')
         return saved['revision'], payload
 
@@ -819,7 +798,7 @@ class GridExecution:
 
     def restore_decision_checkpoint(self, payload):
         """Restore decisions without manufacturing broker orders, fills or balances."""
-        if self.delivery or payload['version'] not in (4, _CHECKPOINT_VERSION):
+        if self.delivery or payload['version'] != _CHECKPOINT_VERSION:
             raise ValueError('fresh engine and compatible Grid checkpoint required')
         for name in _DECISION_FIELDS:
             setattr(self, name, payload['decision'][name])

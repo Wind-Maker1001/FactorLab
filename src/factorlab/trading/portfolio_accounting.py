@@ -172,13 +172,6 @@ class PortfolioReport:
     corporate_cash_flow: Decimal = ZERO
 
 
-def economic_nav(equity, adjustments=()):
-    """Value non-cash recognized assets and charges without funding cash balances."""
-    if len({item.adjustment_id for item in adjustments}) != len(adjustments):
-        raise ValueError("duplicate research adjustment")
-    return equity + sum((item.amount for item in adjustments), ZERO)
-
-
 def build_portfolio_report(
     *,
     starting_inventory: Mapping[str, OwnedPosition],
@@ -330,13 +323,14 @@ def build_portfolio_report(
     available = settlement[0].available if settlement else ZERO
     signed_decimal_value(cash, "report cash")
     signed_decimal_value(available, "report available cash")
-    nav = economic_nav(official_equity, adjustments)
-    adjustment = nav - official_equity
+    if len({item.adjustment_id for item in adjustments}) != len(adjustments):
+        raise ValueError("duplicate research adjustment")
+    adjustment = sum((item.amount for item in adjustments), ZERO)
     notional = sum((fill.notional for fill in fills), ZERO)
     return PortfolioReport(
         official_equity, cash, available, cash / official_equity,
         Decimal(1) - sum(target_weights.values(), ZERO), tuple(adjustments), adjustment,
-        nav, tuple(rows), tuple(fills),
+        official_equity + adjustment, tuple(rows), tuple(fills),
         sum((row.realized_pnl for row in rows), ZERO),
         sum((row.unrealized_pnl for row in rows), ZERO),
         sum((fill.fee for fill in fills), ZERO), sum((fill.slippage_cost for fill in fills), ZERO),

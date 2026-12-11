@@ -9,6 +9,7 @@ Tier 2: Full dynamic strategy lifecycle simulation over jointly generated causal
 """
 from __future__ import annotations
 
+from concurrent.futures import ProcessPoolExecutor
 import json
 import math
 import os
@@ -16,15 +17,17 @@ from pathlib import Path
 import subprocess
 import tempfile
 from time import perf_counter, process_time
-from typing import Any, TYPE_CHECKING
+from typing import Any
 
 import numpy as np
 import pandas as pd
 
-from .config import DEFAULT_TICKERS, ExternalValidationConfig, MonteCarloValidationConfig
+from factorlab.compute import ComputeConfig
+from factorlab.research.monte_carlo import MonteCarloConfig, MonteCarloInput, MonteCarloRunner
+from factorlab.research.monte_carlo.reliability import repeat_summary, summarize_paths, wilson_interval
 
-if TYPE_CHECKING:
-    from .replay import MarketPanel
+from .config import DEFAULT_TICKERS, ExternalValidationConfig, MonteCarloValidationConfig
+from .replay import MarketPanel
 
 # 9 joint price dimensions: 8 universe tickers + SP500TR benchmark
 JOINT_ASSETS: tuple[str, ...] = (*DEFAULT_TICKERS, "SP500TR")
@@ -124,9 +127,6 @@ def run_tier1_fast_portfolio_mc(
     output_dir: Path,
 ) -> dict[str, Any]:
     """Tier 1: Fast fixed-weight multi-asset MC using existing FactorLab MonteCarloRunner (GPU if available)."""
-    from factorlab.compute import ComputeConfig
-    from factorlab.research.monte_carlo import MonteCarloConfig, MonteCarloInput, MonteCarloRunner
-    from factorlab.research.monte_carlo.reliability import summarize_paths
     mc_cfg = config.monte_carlo
     assets = [c for c in calib["assets"] if c != "SP500TR"]
     ret_mat = calib["returns"][:, : len(assets)]
@@ -564,32 +564,28 @@ def _fast_ridge_residual_forecast(
     mm = np.full(n_days, np.nan, dtype=np.float64)
     mm[1:] = sp[1:] / sp[:-1] - 1.0
 
-    # Preserve the centered-window reduction order rather than subtracting
-    # cumulative raw moments, which lose precision for near-constant markets.
-    windows = np.lib.stride_tricks.sliding_window_view
+    # Rolling 63-day beta to SP500TR
     beta = np.full((n_days, n_assets), np.nan, dtype=np.float64)
-    if n_days > 63:
-        m_win = windows(mm[1:], 63)
-        m_var = np.var(m_win, axis=1, ddof=1)
-        valid = m_var > 1e-16
-        mc = m_win[valid] - m_win[valid].mean(axis=1, keepdims=True)
-        r_win = np.moveaxis(windows(rr[1:], 63, axis=0), -1, 1)[valid]
-        r_win -= r_win.mean(axis=1, keepdims=True)
-        r_win *= mc[:, :, None]
-        beta[np.flatnonzero(valid) + 63] = r_win.sum(axis=1) / (62.0 * m_var[valid, None])
-        del m_win, mc, r_win
+    for t in range(63, n_days):
+        m_win = mm[t - 62 : t + 1]
+        m_var = np.var(m_win, ddof=1)
+        if m_var > 1e-16:
+            mc = m_win - m_win.mean()
+            r_win = rr[t - 62 : t + 1]
+            rc = r_win - r_win.mean(axis=0, keepdims=True)
+            beta[t] = (rc * mc[:, None]).sum(axis=0) / (62.0 * m_var)
 
     label = (fwd - beta * sp_fwd[:, None]) / (risk * math.sqrt(5.0))
 
     # Trend (close/ma28 - 1), relative5 (rolling 5 sum of residual), market21
     ma28 = np.full((n_days, n_assets), np.nan, dtype=np.float64)
-    if n_days >= 28:
-        ma28[27:] = windows(close, 28, axis=0).mean(axis=-1)
+    for t in range(27, n_days):
+        ma28[t] = close[t - 27 : t + 1].mean(axis=0)
     trend = close / ma28 - 1.0
 
     rel5 = np.full((n_days, n_assets), np.nan, dtype=np.float64)
-    if n_days >= 5:
-        rel5[4:] = windows(residual, 5, axis=0).sum(axis=-1)
+    for t in range(4, n_days):
+        rel5[t] = residual[t - 4 : t + 1].sum(axis=0)
 
     mkt21 = np.full(n_days, np.nan, dtype=np.float64)
     mkt21[21:] = sp[21:] / sp[:-21] - 1.0
@@ -644,31 +640,40 @@ def _fast_ridge_residual_forecast(
 
 
 def _tilt_fixed_budget_np(w: np.ndarray, score: np.ndarray, fraction: float) -> np.ndarray:
-    from factorlab.strategies.target_math import tilt_fixed_budget
-    return tilt_fixed_budget(w, score, fraction)
+    active = (w > 0.0) & np.isfinite(score)
+    if int(active.sum()) < 2:
+        return w
+    wa = w[active]
+    sa = np.clip(score[active], -2.0, 2.0)
+    w_mean = float(np.sum(wa * sa) / np.sum(wa))
+    centered = sa - w_mean
+    denom = max(1.0, float(np.max(np.abs(centered))))
+    out = w.copy()
+    out[active] = wa * (1.0 + fraction * centered / denom)
+    return out
 
 
-def _row_quantile(values: np.ndarray, q: float) -> np.ndarray:
-    """Linear row quantiles, excluding NaNs and retaining all-missing rows."""
-    ordered = np.sort(values, axis=1)
-    count = np.sum(~np.isnan(ordered), axis=1)
-    rank = np.maximum(count - 1, 0) * q
-    lower = np.floor(rank).astype(np.intp)
-    upper = np.minimum(lower + 1, np.maximum(count - 1, 0))
-    rows = np.arange(len(values))
-    left, right = ordered[rows, lower], ordered[rows, upper]
-    fraction = rank - lower
-    difference = right - left
-    # Match NumPy's linear interpolation arithmetic on either side of 0.5.
-    result = np.where(fraction >= .5,
-                      right - difference * (1 - fraction), left + difference * fraction)
-    result[count == 0] = np.nan
-    return result
-
-
-def _reference_path_indicators(close, sp, eligible, row_quantile):
+def _simulate_paired_path_strategies(
+    close: np.ndarray,
+    opening: np.ndarray,
+    volume: np.ndarray,
+    sp: np.ndarray,
+    *,
+    warmup_days: int,
+    omit_sndk: bool,
+    fee_rate: float = 0.001,
+    slippage_bps: float = 0.0,
+    volume_cap_ratio: float = 0.001,
+    initial_capital: float = 300_000.0,
+) -> dict[str, dict[str, float]]:
+    """Run full dynamic V69, V179, and V182 on ONE shared simulated path (paired comparison)."""
     n_days, n_assets = close.shape
-    idx_qqq = 7
+    # Ticker indices: 0:AAPL, 1:SNDK, 2:BA, 3:C, 4:JPM, 5:GE, 6:TQQQ, 7:QQQ
+    idx_sndk, idx_tqqq, idx_qqq = 1, 6, 7
+    base_target = np.array([0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04 / 3.0, 0.04], dtype=np.float64)
+    eligible = [i for i in range(n_assets) if (i != idx_sndk or not omit_sndk)]
+    stock_idx = [0, 1, 2, 3, 4, 5]
+
     # Precompute all strictly causal daily indicators ONCE for the shared path
     df_c = pd.DataFrame(close)
     df_sp = pd.Series(sp)
@@ -693,9 +698,8 @@ def _reference_path_indicators(close, sp, eligible, row_quantile):
     mvar42 = qqq_r.rolling(42).var().replace(0.0, np.nan)
     cov42 = d_el.rolling(42).cov(qqq_r)
     res42 = (d_el.rolling(42).var() - cov42.pow(2).div(mvar42, axis=0)).clip(lower=0.0).pow(0.5)
-    res42_values = res42.to_numpy(dtype=np.float64)
-    q75 = _row_quantile(res42_values, .75)
-    high_el = res42_values > q75[:, None]
+    q75 = res42.quantile(0.75, axis=1)
+    high_el = res42.gt(q75, axis=0).to_numpy(dtype=bool)
     high = np.zeros((n_days, n_assets), dtype=bool)
     high[:, eligible] = high_el
     cross = close > (ma28 * (1.0 + 0.5 * vol21))
@@ -721,108 +725,136 @@ def _reference_path_indicators(close, sp, eligible, row_quantile):
     down_jump = (down_sq.rolling(10).mean() / down_sq.rolling(63).mean().replace(0.0, np.nan)).pow(0.5).to_numpy(dtype=np.float64)
     semidev63 = down_sq.rolling(63).mean().pow(0.5).to_numpy(dtype=np.float64)
 
-    return {'ma28': ma28, 'qqq_ma63': qqq_ma63, 'vol21': vol21, 'breadth': breadth, 'breadth_diff10': breadth_diff10, 'high': high, 'confirmed': confirmed, 'sp_fast63': sp_fast63, 'sp_slow126': sp_slow126, 'sp_long200': sp_long200, 'sp_dd': sp_dd, 'sp_trend': sp_trend, 'residual_np': residual_np, 'risk42': risk42, 'rel10': rel10, 'score42': score42, 'dd42': dd42, 'down_jump': down_jump, 'semidev63': semidev63}
-
-
-def _simulate_paired_path_strategies(
-    close: np.ndarray,
-    opening: np.ndarray,
-    volume: np.ndarray,
-    sp: np.ndarray,
-    *,
-    warmup_days: int,
-    omit_sndk: bool,
-    fee_rate: float = 0.001,
-    slippage_bps: float = 0.0,
-    volume_cap_ratio: float = 0.001,
-    initial_capital: float = 300_000.0,
-    indicator_backend: str = "array",
-    account_backend: str = "python",
-    trace: dict | None = None,
-) -> dict[str, dict[str, float]]:
-    """Run full dynamic V69, V179, and V182 on ONE shared simulated path (paired comparison)."""
-    if indicator_backend not in ("reference", "array"):
-        raise ValueError(f"Unknown Tier-2 indicator backend: {indicator_backend}")
-    if account_backend not in ("python", "native"):
-        raise ValueError(f"Unknown Tier-2 account backend: {account_backend}")
-    n_days, n_assets = close.shape
-    # Ticker indices: 0:AAPL, 1:SNDK, 2:BA, 3:C, 4:JPM, 5:GE, 6:TQQQ, 7:QQQ
-    idx_sndk, idx_tqqq, idx_qqq = 1, 6, 7
-    from factorlab.strategies import target_math as math_targets
-    base_target = math_targets.BASE_TARGET
-    eligible = [i for i in range(n_assets) if (i != idx_sndk or not omit_sndk)]
-    stock_idx = [0, 1, 2, 3, 4, 5]
-
-    from .tier2_indicators import prepare
-    builder = _reference_path_indicators if indicator_backend == "reference" else prepare
-    indicators = builder(close, sp, eligible, _row_quantile)
-    ma28 = indicators["ma28"]
-    qqq_ma63 = indicators["qqq_ma63"]
-    vol21 = indicators["vol21"]
-    breadth = indicators["breadth"]
-    breadth_diff10 = indicators["breadth_diff10"]
-    high = indicators["high"]
-    confirmed = indicators["confirmed"]
-    sp_fast63 = indicators["sp_fast63"]
-    sp_slow126 = indicators["sp_slow126"]
-    sp_long200 = indicators["sp_long200"]
-    sp_dd = indicators["sp_dd"]
-    sp_trend = indicators["sp_trend"]
-    residual_np = indicators["residual_np"]
-    risk42 = indicators["risk42"]
-    rel10 = indicators["rel10"]
-    score42 = indicators["score42"]
-    dd42 = indicators["dd42"]
-    down_jump = indicators["down_jump"]
-    semidev63 = indicators["semidev63"]
-
     # Weekly rebalance schedule: every 5 trading days starting at warmup_days
     rebal_days = list(range(warmup_days, n_days, 5))
     rebal_set = set(rebal_days)
     signal_days = [d - 1 for d in rebal_days]
     forecast = _fast_ridge_residual_forecast(close, residual_np, score42, risk42, breadth, sp, eligible, signal_days)
 
-    if account_backend == "native":
-        from .tier2_native import simulate
-        return simulate(close, opening, volume, sp, indicators, forecast,
-                        warmup_days=warmup_days, omit_sndk=omit_sndk,
-                        fee_rate=fee_rate, slippage_bps=slippage_bps,
-                        volume_cap_ratio=volume_cap_ratio, initial_capital=initial_capital,
-                        trace=trace)
-
     def _compute_targets(version: str, prev: int, prices: np.ndarray, valid: np.ndarray, held: np.ndarray) -> np.ndarray:
-        # Tier-2 excludes infinite policy features; native pandas retains comparisons.
-        finite = math_targets.finite_features
-        b = finite(breadth[prev])
-        qqq_fast = finite(qqq_ma63[prev])
-        market_fast = finite(sp_fast63[prev])
-        w = math_targets.band(prices, valid, held, ma28[prev], vol21[prev],
-                              qqq_fast, b, base_target, omit_sndk)
-        weak = (not np.isfinite(b) or b < .5) or (not np.isfinite(qqq_ma63[prev]) or prices[7] <= qqq_ma63[prev])
-        w = 1.10 * math_targets.weak_exit(w, held, prices, ma28[prev], weak)
-        w = math_targets.confirm_entry(w, held, high[prev], confirmed[prev])
-        if version == 'v69':
+        # 1. V69 base
+        fast = ma28[prev]
+        qqq_on = bool(valid[idx_qqq] and np.isfinite(qqq_ma63[prev]) and prices[idx_qqq] > qqq_ma63[prev])
+        bw = 0.5 * vol21[prev]
+        enter = prices > (fast * (1.0 + bw))
+        stay = (held > 0.0) & (prices >= (fast * (1.0 - bw)))
+        w = np.where(enter | stay, base_target, 0.0)
+        b_val = breadth[prev]
+        if qqq_on and np.isfinite(b_val) and b_val >= 2.0 / 3.0:
+            w = w * 1.10
+        if not qqq_on:
+            w[idx_qqq] = 0.0
+            w[idx_tqqq] = 0.0
+        if omit_sndk:
+            w[idx_sndk] = 0.0
+        w = np.where(valid, w, 0.0)
+
+        # V51 WeakExit
+        weak_v51 = (not np.isfinite(b_val) or b_val < 0.5) or (not np.isfinite(qqq_ma63[prev]) or prices[idx_qqq] <= qqq_ma63[prev])
+        if weak_v51:
+            w = np.where((held > 0.0) & (prices <= fast), 0.0, w)
+        # V61 Scaled
+        w = 1.10 * w
+        # V69 high-vol entry confirm
+        w = np.where((held <= 0.0) & high[prev] & (~confirmed[prev]), 0.0, w)
+
+        if version == "v69":
             return w
-        rising = sp[prev] > finite(sp_slow126[prev])
-        weak = b < .5 and sp[prev] <= market_fast
-        w = math_targets.giveback(w, held, dd42[prev], rel10[prev])
-        w = math_targets.cap(w, math_targets.V100_LIMIT, gross=w.sum())
-        w = math_targets.ridge_confirm(w, held, finite(forecast[prev]), high[prev])
-        w = math_targets.cap(w, math_targets.V100_LIMIT, gross=w.sum())
-        w = math_targets.dual_strength(w, finite(score42[prev]), finite(down_jump[prev]), rising, b, weak)
-        w = math_targets.cap(w, math_targets.V100_LIMIT, gross=w.sum())
-        w = w * math_targets.EXPOSURE_SCALE
-        w = math_targets.cap(w, math_targets.GROSS_LIMIT, gross=w.sum())
-        w = math_targets.recovery_defence(w, finite(sp_dd[prev]), b, finite(sp_trend[prev]))
-        w[stock_idx] = math_targets.tilt_fixed_budget(w[stock_idx], score42[prev, stock_idx], .30)
+
+        # 2. V100 rules = ('giveback', 'ridge_confirm', 'dual_strength') with 0.375 cap after each rule
+        sp_val = sp[prev]
+        rising = bool(np.isfinite(sp_slow126[prev]) and sp_val > sp_slow126[prev])
+        weak_mkt = bool(np.isfinite(b_val) and b_val < 0.5 and np.isfinite(sp_fast63[prev]) and sp_val <= sp_fast63[prev])
+        sc = score42[prev]
+
+        # rule 1: giveback
+        wk_st = (held > 0.0) & (dd42[prev] < -0.08) & (rel10[prev] < 0.0)
+        w = np.where(wk_st, 0.88 * w, w)
+        if w.sum() > 0.375:
+            w = w * (0.375 / w.sum())
+        # rule 2: ridge_confirm
+        fc = forecast[prev]
+        low_fc = np.isfinite(fc) & (fc < -0.10) & high[prev] & (held <= 0.0)
+        w = np.where(low_fc, 0.5 * w, w)
+        if w.sum() > 0.375:
+            w = w * (0.375 / w.sum())
+        # rule 3: dual_strength
+        if rising and np.isfinite(b_val) and b_val >= 2.0 / 3.0:
+            cand = [i for i in range(n_assets) if i != idx_tqqq and w[i] > 0.0 and np.isfinite(sc[i]) and sc[i] > 0.15]
+            cand.sort(key=lambda i: -sc[i])
+            for i in cand[:2]:
+                w[i] += 0.006
+        elif weak_mkt:
+            dj = down_jump[prev]
+            w = np.where(np.isfinite(dj) & (dj > 1.20), 0.9 * w, w)
+        if w.sum() > 0.375:
+            w = w * (0.375 / w.sum())
+
+        # 3. V105: scale=4, gross_limit=0.90
+        w = w * 4.0
+        if w.sum() > 0.90:
+            w = w * (0.90 / w.sum())
+
+        # 4. V125: defence='recovery', allocation='relative'
+        dd_v, tr_v = sp_dd[prev], sp_trend[prev]
+        if np.isfinite(dd_v) and np.isfinite(b_val) and np.isfinite(tr_v):
+            if dd_v < -0.10 and b_val < 0.5 and tr_v < 0.5:
+                w = w * 0.65
+        st_w = w[stock_idx]
+        st_sc = sc[stock_idx]
+        w[stock_idx] = _tilt_fixed_budget_np(st_w, st_sc, 0.30)
         growth = w.copy()
-        defensive = math_targets.fixed_reserve(
-            math_targets.tail_budget(math_targets.half_entry(growth, held), np.where(np.isfinite(semidev63[prev]), semidev63[prev], 0.)),
-            compact_sum=True)
-        share = math_targets.blend_share('trend' if version == 'v179' else 'market_recovery',
-            sp[prev], finite(sp_long200[prev]), b, finite(breadth_diff10[prev]), market_fast)
-        result = growth * share + defensive * (1. - share)
-        return math_targets.cap(result, math_targets.GROSS_LIMIT, gross=result.sum())
+
+        # 5. V150: entry_rule='half'
+        d_w = np.where((held <= 0.0) & (growth > 0.0), 0.5 * growth, growth)
+
+        # 6. V161: risk_rule='tail_budget'
+        before = d_w.copy()
+        active_idx = np.where(d_w > 0.0)[0]
+        if len(active_idx) >= 2:
+            sd_a = semidev63[prev, active_idx]
+            r_a = np.where(np.isfinite(sd_a), sd_a * d_w[active_idx], 0.0)
+            r_max = float(r_a.sum()) * 0.32
+            for j, a_i in enumerate(active_idx):
+                if r_a[j] > r_max and r_a[j] > 0.0:
+                    d_w[a_i] *= r_max / r_a[j]
+            freed = float(before.sum() - d_w.sum())
+            if freed >= 1e-12:
+                recip = (d_w > 0.0) & (d_w >= before - 1e-12) & (d_w < 0.22)
+                recip[idx_tqqq] = False
+                if recip.any():
+                    hr = np.minimum(0.22 - d_w[recip], 0.04)
+                    hr_sum = float(hr.sum())
+                    if hr_sum > 0.0:
+                        d_w[recip] += hr * min(1.0, freed / hr_sum)
+            else:
+                d_w = before
+
+        # 7. V165: reserve_rule='fixed'
+        tot = float(d_w.sum())
+        if 0.0 < tot < 0.90 - 1e-10:
+            add = min(0.90 - tot, 0.10 * tot)
+            elig_r = d_w > 0.0
+            r_sum = float(d_w[elig_r].sum())
+            if r_sum > 0.0 and add > 0.0:
+                extra = np.where(elig_r, d_w * (add / r_sum), 0.0)
+                extra = np.minimum(extra, 0.04)
+                extra[idx_tqqq] = min(extra[idx_tqqq], 0.012)
+                d_w = d_w + extra
+        defensive = d_w
+
+        # 8. V179 vs V182 Blend
+        if version == "v179":
+            cond = bool(np.isfinite(sp_long200[prev]) and sp_val > sp_long200[prev] and np.isfinite(b_val) and b_val >= 0.5)
+            share = 0.75 if cond else 0.25
+        else:
+            bd = breadth_diff10[prev]
+            cond = bool(np.isfinite(bd) and bd > 0.10 and np.isfinite(sp_fast63[prev]) and sp_val > sp_fast63[prev])
+            share = 0.75 if cond else 0.40
+        out_w = growth * share + defensive * (1.0 - share)
+        if out_w.sum() > 0.90:
+            out_w = out_w * (0.90 / out_w.sum())
+        return out_w
 
     slip = slippage_bps / 10_000.0
     out_metrics: dict[str, dict[str, float]] = {}
@@ -835,13 +867,7 @@ def _simulate_paired_path_strategies(
         total_fills = 0
         exp_sum = 0.0
         eval_days = n_days - warmup_days
-        if trace is not None:
-            trace[version] = np.empty((eval_days, 38))
         for t in range(warmup_days, n_days):
-            if trace is not None:
-                trace_weights = np.zeros(n_assets)
-                trace_qty = np.zeros(n_assets)
-                trace_fees = np.zeros(n_assets)
             if t in rebal_set:
                 prev = t - 1
                 px_prev = close[prev]
@@ -849,8 +875,6 @@ def _simulate_paired_path_strategies(
                 valid = np.isfinite(px_prev) & (px_prev > 0.0)
                 tradable = valid & np.isfinite(vol_prev) & (vol_prev >= 0.0)
                 w = _compute_targets(version, prev, px_prev, valid, held)
-                if trace is not None:
-                    trace_weights = w.copy()
                 h_val = np.where(tradable, held * px_prev, 0.0)
                 nav_prev = float(cash + h_val.sum())
                 sells, buys = [], []
@@ -880,8 +904,6 @@ def _simulate_paired_path_strategies(
                         continue
                     tv = qty * px_ex
                     fee = tv * fee_rate
-                    if trace is not None:
-                        trace_qty[s], trace_fees[s] = -qty, fee
                     held[s] -= qty
                     if abs(held[s]) < 1e-12:
                         held[s] = 0.0
@@ -898,8 +920,6 @@ def _simulate_paired_path_strategies(
                         continue
                     tv = qty * px_ex
                     fee = tv * fee_rate
-                    if trace is not None:
-                        trace_qty[s], trace_fees[s] = qty, fee
                     held[s] += qty
                     cash -= tv + fee
                     total_fees += fee
@@ -914,10 +934,6 @@ def _simulate_paired_path_strategies(
             if dd_t > max_dd:
                 max_dd = dd_t
             exp_sum += val_t / nav_t if nav_t > 0.0 else 0.0
-            if trace is not None:
-                trace[version][t - warmup_days] = np.r_[
-                    cash, nav_t, dd_t, val_t / nav_t if nav_t > 0.0 else 0.0,
-                    total_fees, total_fills, held, trace_qty, trace_fees, trace_weights]
 
         out_metrics[version] = {
             "terminal_nav": float(nav_t),
@@ -950,10 +966,6 @@ def _worker_simulate_chunk(task: dict[str, Any]) -> list[dict[str, dict[str, flo
     w_len = warmup_close.shape[0]
     eq_indices = [i for i in range(8) if (i != 1 or include_sndk)]
 
-    from .tier2_native import resolve_accounts
-    account_backend = task.get("account_backend")
-    if account_backend is None:
-        account_backend = "native" if resolve_accounts().backend == "tier2-zig" else "python"
     chunk_out = []
     for pid in path_ids:
         ret, gaps, vrat = generate_joint_path(model, params, n_steps=horizon, seed=seed, path_id=int(pid))
@@ -985,23 +997,12 @@ def _worker_simulate_chunk(task: dict[str, Any]) -> list[dict[str, dict[str, flo
             sp,
             warmup_days=w_len,
             omit_sndk=not include_sndk,
-            account_backend=account_backend,
-            indicator_backend=task.get("indicator_backend", "array"),
             fee_rate=fee_rate,
             slippage_bps=slippage_bps,
             volume_cap_ratio=volume_cap_ratio,
         )
         chunk_out.append(res)
     return chunk_out
-
-
-def prepare_tier2_calibration(calib: dict[str, Any], *, block_size: int = 20) -> dict[str, Any]:
-    """Fit the existing joint model and bind its historical strategy warmup."""
-    return dict(
-        params=_fit_joint_model_params(calib, block_size=block_size),
-        **{key: calib[key] for key in ("warmup_close", "warmup_open", "warmup_vol", "warmup_sp", "include_sndk")},
-        vol_medians=np.array([float(calib["vol_median"].get(t, 1e7)) for t in DEFAULT_TICKERS], dtype=np.float64),
-    )
 
 
 def run_tier2_dynamic_strategy_mc(
@@ -1011,35 +1012,56 @@ def run_tier2_dynamic_strategy_mc(
     primary_window: str = "history_20y",
 ) -> dict[str, Any]:
     """Tier 2: Full dynamic strategy lifecycle MC with progressive scaling, multi-seed convergence & paired tests."""
-    from factorlab.research.monte_carlo.reliability import repeat_summary, summarize_paths, wilson_interval
     mc_cfg = config.monte_carlo
     started = perf_counter()
     cpu_started = process_time()
 
-    from .tier2_parallel import Tier2StudyPool
-
-    calibrations = {name: prepare_tier2_calibration(calib, block_size=mc_cfg.block_size)
-                    for name, calib in calib_by_window.items()}
+    primary_calib = calib_by_window[primary_window]
+    primary_params = _fit_joint_model_params(primary_calib, block_size=mc_cfg.block_size)
+    vol_medians = np.array([float(primary_calib["vol_median"].get(t, 1e7)) for t in DEFAULT_TICKERS], dtype=np.float64)
 
     max_workers = max(1, min(mc_cfg.max_workers, os.cpu_count() or 4))
 
     def _run_batch(
         model: str,
-        window: str,
+        params: dict[str, Any],
+        calib: dict[str, Any],
         n_paths: int,
         seed: int,
         *,
         fee_rate: float = 0.001,
         slippage_bps: float = 0.0,
         volume_cap_ratio: float = 0.001,
-        pool: Tier2StudyPool,
+        pool: ProcessPoolExecutor,
     ) -> dict[str, list[dict[str, float]]]:
-        rows = pool.run(window, model, n_paths, seed, horizon=mc_cfg.horizon_days,
-                        fee_rate=fee_rate, slippage_bps=slippage_bps, volume_cap_ratio=volume_cap_ratio)
+        v_meds = np.array([float(calib["vol_median"].get(t, 1e7)) for t in DEFAULT_TICKERS], dtype=np.float64)
+        chunk_size = max(8, math.ceil(n_paths / (max_workers * 2)))
+        tasks = []
+        for begin in range(0, n_paths, chunk_size):
+            end = min(n_paths, begin + chunk_size)
+            tasks.append(
+                {
+                    "model": model,
+                    "params": params,
+                    "seed": seed,
+                    "path_ids": list(range(begin, end)),
+                    "horizon": mc_cfg.horizon_days,
+                    "warmup_close": calib["warmup_close"],
+                    "warmup_open": calib["warmup_open"],
+                    "warmup_vol": calib["warmup_vol"],
+                    "warmup_sp": calib["warmup_sp"],
+                    "vol_medians": v_meds,
+                    "include_sndk": calib["include_sndk"],
+                    "fee_rate": fee_rate,
+                    "slippage_bps": slippage_bps,
+                    "volume_cap_ratio": volume_cap_ratio,
+                }
+            )
         by_strat: dict[str, list[dict[str, float]]] = {"v69": [], "v179": [], "v182": []}
-        for row in rows:
-            for s in ("v69", "v179", "v182"):
-                by_strat[s].append(row[s])
+        for chunk_res in pool.map(_worker_simulate_chunk, tasks):
+            for row in chunk_res:
+                for s in ("v69", "v179", "v182"):
+                    by_strat[s].append(row[s])
         return by_strat
 
     def _summarize_strat_runs(
@@ -1095,14 +1117,14 @@ def run_tier2_dynamic_strategy_mc(
     calibration_sensitivity_rows: list[dict[str, Any]] = []
     execution_stress_mc_rows: list[dict[str, Any]] = []
 
-    with Tier2StudyPool(max_workers, calibrations) as pool:
+    with ProcessPoolExecutor(max_workers=max_workers) as pool:
         # 1. Progressive statistical convergence curve on primary models (sync_mbb & corr_gbm)
         #    Scales: 256 -> 512 -> 1024 -> 2048 -> 4096 across all 5 seeds (nested prefix reuse per seed!)
         max_conv_n = max(mc_cfg.tier2_path_scales)
         for model in ("sync_mbb", "corr_gbm"):
             for seed in mc_cfg.seeds:
                 t0 = perf_counter()
-                full_runs = _run_batch(model, primary_window, max_conv_n, seed, pool=pool)
+                full_runs = _run_batch(model, primary_params, primary_calib, max_conv_n, seed, pool=pool)
                 batch_sec = perf_counter() - t0
                 for n_scale in mc_cfg.tier2_path_scales:
                     sub = {s: full_runs[s][:n_scale] for s in ("v69", "v179", "v182")}
@@ -1134,7 +1156,7 @@ def run_tier2_dynamic_strategy_mc(
         if mc_cfg.tier2_max_scale > max_conv_n:
             t10 = perf_counter()
             runs_10k = _run_batch(
-                "sync_mbb", primary_window, mc_cfg.tier2_max_scale, mc_cfg.seeds[0], pool=pool
+                "sync_mbb", primary_params, primary_calib, mc_cfg.tier2_max_scale, mc_cfg.seeds[0], pool=pool
             )
             sec_10k = perf_counter() - t10
             expanded_10k = {
@@ -1152,7 +1174,7 @@ def run_tier2_dynamic_strategy_mc(
         for model in mc_cfg.models:
             for seed in mc_cfg.seeds[:3]:
                 t0 = perf_counter()
-                runs = _run_batch(model, primary_window, comp_n, seed, pool=pool)
+                runs = _run_batch(model, primary_params, primary_calib, comp_n, seed, pool=pool)
                 summ = _summarize_strat_runs(runs, seed=seed)
                 model_comparison_rows.append(
                     {
@@ -1167,9 +1189,10 @@ def run_tier2_dynamic_strategy_mc(
 
         # 3. Calibration window sensitivity (target_4y vs history_10y vs history_20y) at 2,048 paths
         for wname, cal in calib_by_window.items():
+            w_params = _fit_joint_model_params(cal, block_size=mc_cfg.block_size)
             for model in ("sync_mbb", "student_t_garch"):
                 t0 = perf_counter()
-                runs = _run_batch(model, wname, comp_n, mc_cfg.seeds[0], pool=pool)
+                runs = _run_batch(model, w_params, cal, comp_n, mc_cfg.seeds[0], pool=pool)
                 summ = _summarize_strat_runs(runs, seed=mc_cfg.seeds[0])
                 calibration_sensitivity_rows.append(
                     {
@@ -1193,7 +1216,8 @@ def run_tier2_dynamic_strategy_mc(
                 t0 = perf_counter()
                 runs = _run_batch(
                     model,
-                    primary_window,
+                    primary_params,
+                    primary_calib,
                     comp_n,
                     mc_cfg.seeds[0],
                     fee_rate=fee,

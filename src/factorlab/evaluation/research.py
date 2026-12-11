@@ -186,14 +186,6 @@ class ResearchEvaluation:
         return self.predictions(name, result.predictions, folds=folds,
             top_k=top_k, minimum_cross_section=minimum_cross_section)
 
-    def ensemble(self, name, result, members, *, labels, folds, top_k=20,
-                 minimum_cross_section=2):
-        """Diagnose frozen fusion with separate retrospective labels and fold audit."""
-        from factorlab.evaluation.ensemble import evaluate_ensemble
-
-        return evaluate_ensemble(self, name, result, members, labels=labels,
-            folds=folds, top_k=top_k, minimum_cross_section=minimum_cross_section)
-
     def factors(self, name, frame, factor_names, *, minimum_cross_section=20, quantiles=5):
         """Evaluate factor diagnostics, not executable returns or fitted models."""
         sample = self._sample(frame, ["date", "symbol"])
@@ -263,15 +255,6 @@ class ResearchEvaluation:
         receipts = {"benchmark": frame_hash(sample[["date", "benchmark_return", "benchmark_nav"]])}
         return EvaluationResult(name, "benchmark" if benchmark_only else "portfolio",
             self.context, metrics, tables, receipts)
-
-    def overfitting(self, name, returns, *, search, partitions=8, batch_size=128,
-                    benchmark_sharpe=0.0, confidence=0.95):
-        """Diagnose a declared search family without changing selection or admission."""
-        from factorlab.evaluation.overfitting import evaluate_overfitting
-
-        return evaluate_overfitting(self, name, returns, search=search,
-            partitions=partitions, batch_size=batch_size,
-            benchmark_sharpe=benchmark_sharpe, confidence=confidence)
 
     def ablation(self, name, daily):
         """Recompute existing receipt-based descriptive factorial comparisons."""

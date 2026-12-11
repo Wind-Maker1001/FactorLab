@@ -113,8 +113,6 @@ def diagnose_redundancy(
         (i, j) for i, j in combinations(range(len(names)), 2) if i < len(candidates)
     ]
     count = len(pairs)
-    left = np.array([i for i, _ in pairs], dtype=int)
-    right = np.array([j for _, j in pairs], dtype=int)
     # Summary-only callers retain O(factors**2) evidence, without daily rows.
     if not summary_only and local["date"].nunique() * count > config.max_diagnostic_records:
         raise DiscoveryError(
@@ -145,50 +143,40 @@ def diagnose_redundancy(
             variance = np.maximum(squares - sums * sums / n, 0)
             corr = covariance / np.sqrt(variance * variance.T)
         corr = np.clip(corr, -1, 1)
-        paired = n[left, right].astype(int)
-        coverage = paired / len(cross)
-        coverage_sum += coverage
-        total_pairs += paired
-        same = np.empty(count, dtype=bool)
-        # Bound temporary comparisons to 64 pairs rather than rows * all pairs.
-        for start in range(0, count, 64):
-            stop = start + 64
-            a, b = left[start:stop], right[start:stop]
-            present_a, present_b = finite[:, a], finite[:, b]
-            same[start:stop] = np.all(
-                (present_a == present_b)
-                & (~present_a | (values[:, a] == values[:, b])), axis=0
-            )
-        identical &= same
-        enough = paired >= config.minimum_cross_section
-        correlations = np.where(enough, corr[left, right], np.nan)
-        # Missing counterpart rows may contain the column's huge extreme,
-        # making the paired scaled variation underflow or cancel. Recompute
-        # that pair from its own observations rather than invent a verdict.
-        unstable = enough & (
-            ~np.isfinite(correlations)
-            | (variance[left, right] < 1e-12)
-            | (variance[right, left] < 1e-12)
-        )
-        for index in np.flatnonzero(unstable):
-            i, j = pairs[index]
+        for index, (i, j) in enumerate(pairs):
+            paired = int(n[i, j])
+            coverage = paired / len(cross)
+            coverage_sum[index] += coverage
+            total_pairs[index] += paired
             pair_mask = finite[:, i] & finite[:, j]
-            correlations[index] = _paired_pearson(values[pair_mask, i], values[pair_mask, j])
-        valid = np.isfinite(correlations)
-        valid_dates += valid
-        signed += np.where(valid, correlations, 0)
-        absolute += np.where(valid, np.abs(correlations), 0)
-        if not summary_only:
-            for index, (i, j) in enumerate(pairs):
+            same = np.array_equal(finite[:, i], finite[:, j]) and np.array_equal(
+                values[pair_mask, i], values[pair_mask, j]
+            )
+            identical[index] &= same
+            value = corr[i, j] if paired >= config.minimum_cross_section else np.nan
+            # Missing counterpart rows may contain the column's huge extreme,
+            # making the paired scaled variation underflow or cancel. Recompute
+            # that pair from its own observations rather than invent a verdict.
+            if paired >= config.minimum_cross_section and (
+                not np.isfinite(value)
+                or variance[i, j] < 1e-12
+                or variance[j, i] < 1e-12
+            ):
+                value = _paired_pearson(values[pair_mask, i], values[pair_mask, j])
+            if np.isfinite(value):
+                valid_dates[index] += 1
+                signed[index] += value
+                absolute[index] += abs(value)
+            if not summary_only:
                 daily_rows.append(
                     {
                         "date": date,
                         "left": names[i],
                         "right": names[j],
-                        "observations": int(paired[index]),
-                        "pair_coverage": coverage[index],
-                        "pearson": correlations[index],
-                        "same_values_and_missing_mask": bool(same[index]),
+                        "observations": paired,
+                        "pair_coverage": coverage,
+                        "pearson": value,
+                        "same_values_and_missing_mask": bool(same),
                     }
                 )
     dates = local["date"].nunique()

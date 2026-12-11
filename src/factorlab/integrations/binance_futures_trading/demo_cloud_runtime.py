@@ -75,8 +75,7 @@ def systemd_unit_state(unit):
     try:
         result = subprocess.run(
             ['systemctl', 'show', unit,
-             '--property=Id,LoadState,ActiveState,SubState,MainPID,NRestarts,Result,'
-             'ExecMainStatus,ExecMainStartTimestamp,InvocationID'],
+             '--property=Id,LoadState,ActiveState,SubState,MainPID,NRestarts,Result,ExecMainStatus,ExecMainStartTimestamp'],
             capture_output=True, text=True, timeout=5, check=False,
         )
     except (OSError, subprocess.SubprocessError):
@@ -102,7 +101,6 @@ def systemd_unit_state(unit):
         result=properties.get('Result') or None,
         exec_main_status=parse_int('ExecMainStatus'),
         exec_main_start_timestamp=properties.get('ExecMainStartTimestamp') or None,
-        invocation_id=properties.get('InvocationID') or None,
     )
 
 
@@ -486,7 +484,7 @@ def evaluate_health(root, *, max_age=90, unit=None, allow_missing=False):
         alive=alive, ready=ready,
         uptime_seconds=now - payload['started_at'] if alive else None,
         market_fresh=market_fresh, market_batch_age_seconds=market_age,
-        account_recovered=account_recovered,
+        account_recovered=account_recovered, account_age_seconds=account_age,
         positions=payload.get('positions') if account_recovered else None,
         equity=payload.get('equity') if account_recovered else None,
         nav_usdt=payload.get('nav_usdt') if account_recovered else None,
@@ -551,7 +549,6 @@ def main(argv=None):
     parser.add_argument('--markdown', action='store_true')
     parser.add_argument('--destination', type=Path)
     parser.add_argument('--task-mailbox', type=Path)
-    parser.add_argument('--gzip', action='store_true', help='publish independent gzip database snapshots')
     parser.add_argument('--backup', type=Path)
     parser.add_argument('--package', type=Path)
     parser.add_argument('--target-machine-id')
@@ -642,7 +639,7 @@ def main(argv=None):
                        poll_seconds=args.poll_seconds, min_free_bytes=args.min_free_bytes)
         if args.destination is None:
             parser.error('backup requires --destination')
-        backup_state(root, args.destination, task_mailbox=args.task_mailbox, compressed=args.gzip)
+        backup_state(root, args.destination, task_mailbox=args.task_mailbox)
         return 0
     except (SafetyBlocked, DemoCredentialStoreError, ValueError, KeyError, TypeError, OSError, sqlite3.DatabaseError):
         print(json.dumps(dict(event='cloud_start_refused', reason='STATE_OR_CONFIGURATION_ERROR')), flush=True)

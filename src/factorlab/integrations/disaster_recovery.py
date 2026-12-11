@@ -9,7 +9,6 @@ from pathlib import Path
 import re
 import shutil
 import stat
-import subprocess
 import tempfile
 from time import monotonic, process_time
 
@@ -178,16 +177,12 @@ def finish_alpaca_backup(recovery_file, state_root, runner):
         storage._sync_directory(recovery_file.parent)
 
 
-def scheduled_alpaca_backup(state_root, backup_root, release, recovery_file, keep, runner, *, revision=None,
-                            snapshot_timeout=300):
+def scheduled_alpaca_backup(state_root, backup_root, release, recovery_file, keep, runner):
     from .binance_futures_trading.demo_cloud_backup import generate_backup_name, parse_backup_timestamp
 
     if keep < 1:
         raise ValueError('at least one verified backup must be kept')
-    if snapshot_timeout <= 0:
-        raise ValueError('snapshot timeout must be positive')
-    revision = release.resolve(strict=True).name if revision is None else revision
-    storage.recovery_metadata('alpaca', revision)
+    revision = release.resolve(strict=True).name
     destination = backup_root / generate_backup_name(backup_root)
     interrupted = runner.is_unit_active(ALPACA_UNIT)
     downtime = 0.0
@@ -209,13 +204,12 @@ def scheduled_alpaca_backup(state_root, backup_root, release, recovery_file, kee
         snapshot = runner.run_python_module(MODULE, [
                 'snapshot', '--market', 'alpaca', '--state-root', str(state_root), '--destination',
                 str(destination), '--revision', revision, '--periodic',
-            ], on_snapshot_ready=resume, timeout=snapshot_timeout)
+            ], on_snapshot_ready=resume)
         snapshot.check_returncode()
-        verification = runner.run_python_module(MODULE, ['describe', '--backup', str(destination)],
-                                                timeout=snapshot_timeout)
-        verification.check_returncode()
     finally:
         finish_alpaca_backup(recovery_file, state_root, runner)
+    verification = runner.run_python_module(MODULE, ['describe', '--backup', str(destination)])
+    verification.check_returncode()
     backups = [(parsed, path) for path in backup_root.iterdir()
                if (parsed := parse_backup_timestamp(path.name)) is not None and path.is_dir()]
     # The copy just verified survives retention even if the source clock moved backwards.
@@ -252,10 +246,7 @@ def main(argv=None):
         if command == 'schedule-alpaca':
             sub.add_argument('--backup-root', type=Path, required=True)
             sub.add_argument('--release', type=Path, required=True)
-            sub.add_argument('--revision', help='full deployed Git commit when the release directory uses a label')
             sub.add_argument('--keep', type=int, default=14)
-            sub.add_argument('--snapshot-timeout', type=int, default=300,
-                             help='snapshot child timeout in seconds; fit within the service deadline')
     for command in ('describe', 'recover', 'take-over'):
         sub = commands.add_parser(command)
         sub.add_argument('--backup', type=Path, required=True)
@@ -287,7 +278,7 @@ def main(argv=None):
                 with socket.socket(fileno=int(os.environ['FACTORLAB_SNAPSHOT_READY_FD'])) as channel:
                     channel.settimeout(120)
                     with storage.periodic_recovery_snapshot(
-                        args.state_root, args.destination, args.market, args.revision, compressed=True,
+                        args.state_root, args.destination, args.market, args.revision,
                     ) as complete:
                         channel.sendall(b'R')
                         if channel.recv(1) != b'C':
@@ -308,7 +299,12 @@ def main(argv=None):
             storage._root(destination.parent)
             if destination == root or root in destination.parents:
                 raise SafetyBlocked('backup destination must be outside the source tree')
-            storage.cleanup_snapshot_workspaces(destination.parent, destination.name)
+            staging = destination.with_name('.' + destination.name + '.partial')
+            if staging.exists():
+                storage._no_symlinks(staging)
+                storage._private(staging, directory=True)
+                shutil.rmtree(staging)
+                storage._sync_directory(staging.parent)
             result = {'cleaned': True}
         elif args.command in ('schedule-alpaca', 'finish-alpaca-backup'):
             from .binance_futures_trading.demo_cloud_backup import SystemdRunner
@@ -318,8 +314,7 @@ def main(argv=None):
                 finish_alpaca_backup(args.recovery_file, args.state_root, runner)
                 return 0
             result = scheduled_alpaca_backup(args.state_root, args.backup_root, args.release,
-                                            args.recovery_file, args.keep, runner, revision=args.revision,
-                                            snapshot_timeout=args.snapshot_timeout)
+                                            args.recovery_file, args.keep, runner)
         elif args.command == 'describe':
             result = storage.verify_snapshot(args.backup)
             result['snapshot_sha256'] = storage.file_sha256(args.backup / storage._RECOVERY_MANIFEST)
@@ -331,9 +326,6 @@ def main(argv=None):
         result.update(command_elapsed_seconds=monotonic() - timer, cpu_seconds=process_time() - cpu)
         print(json.dumps(result, default=str, sort_keys=True))
         return 1 if args.command == 'take-over' and not result['published_for_execution'] else 0
-    except subprocess.CalledProcessError as error:
-        diagnostic = (error.stderr or '')[-8192:]
-        parser.exit(1, f'Backup subprocess exited {error.returncode}: {diagnostic}\n')
     except (OSError, ValueError, KeyError, SafetyBlocked) as error:
         parser.exit(1, f'{type(error).__name__}: {error}\n')
 

@@ -1,7 +1,7 @@
 """Official nontrade evidence retained in the existing portfolio journal."""
 import json
-from datetime import date, datetime, timedelta
-from decimal import Decimal as D, InvalidOperation
+from datetime import date, timedelta
+from decimal import Decimal as D
 from zoneinfo import ZoneInfo
 
 from factorlab.trading.storage import decode
@@ -43,54 +43,6 @@ def read_announcements(http, *, since, until):
     if missing:
         raise PreparationIncomplete('CORPORATE_ANNOUNCEMENT_DISAPPEARED:' + min(missing))
     return list(records.values())
-
-
-def execution_quantity_ratios(http, calendar, symbols, *, signal_cutoff, execution_at,
-                              recorded_actions=()):
-    """Resolve intervening share units from complete official announcement windows."""
-    first = signal_cutoff.astimezone(ZoneInfo(calendar.timezone)).date()
-    last = execution_at.astimezone(ZoneInfo(calendar.timezone)).date()
-    announcements = read_announcements(http, since=first.isoformat(), until=last.isoformat())
-    ratios, terms = {}, set()
-    for row in announcements:
-        symbol = row.get('initiating_symbol')
-        if symbol not in symbols or row['ca_type'].lower() != 'split':
-            continue
-        ex_date = row.get('ex_date')
-        if not ex_date:
-            raise PreparationIncomplete('SPLIT_EFFECTIVE_DATE_REQUIRED:' + symbol)
-        effective = datetime.combine(date.fromisoformat(ex_date), datetime.min.time(),
-                                     ZoneInfo(calendar.timezone))
-        if not signal_cutoff < effective <= execution_at:
-            continue
-        try:
-            old, new = D(str(row['old_rate'])), D(str(row['new_rate']))
-        except (KeyError, InvalidOperation) as error:
-            raise PreparationIncomplete('INVALID_OFFICIAL_SPLIT_TERMS:' + symbol) from error
-        if not old.is_finite() or not new.is_finite() or old <= 0 or new <= 0:
-            raise PreparationIncomplete('INVALID_OFFICIAL_SPLIT_TERMS:' + symbol)
-        ratio = new / old
-        ratios[symbol] = ratios.get(symbol, D(1)) * ratio
-        terms.add((symbol, ex_date, ratio))
-    for action in recorded_actions:
-        symbol, ratio = action['symbol'], action['quantity_ratio']
-        if symbol not in symbols or ratio == 1:
-            continue
-        effective = action.get('effective_at')
-        if effective is None:
-            ex_date = action.get('evidence', {}).get('announcement', {}).get('ex_date')
-            if ex_date is None:
-                raise PreparationIncomplete('SPLIT_EFFECTIVE_DATE_REQUIRED:' + symbol)
-            effective = datetime.combine(date.fromisoformat(ex_date), datetime.min.time(),
-                                         ZoneInfo(calendar.timezone))
-        else:
-            effective = (effective if isinstance(effective, datetime)
-                         else datetime.fromisoformat(effective.replace('Z', '+00:00')))
-        ex_date = effective.astimezone(ZoneInfo(calendar.timezone)).date().isoformat()
-        if (signal_cutoff < effective <= execution_at
-                and (symbol, ex_date, ratio) not in terms):
-            raise PreparationIncomplete('MISSING_OFFICIAL_SPLIT_TERMS:' + symbol)
-    return ratios
 
 
 class CorporateReceiptJournal:

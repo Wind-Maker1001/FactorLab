@@ -9,6 +9,7 @@ from .protocol import SafetyBlocked
 
 def native_orders(store, binding, package_id):
     from factorlab.trading.storage import dumps
+
     with store.transaction():
         store.db.execute('CREATE TABLE IF NOT EXISTS demo_native_order_projection ('
             'binding TEXT NOT NULL, package_id TEXT NOT NULL, native_id TEXT NOT NULL, '
@@ -38,13 +39,18 @@ def native_orders(store, binding, package_id):
         return dict(store.db.execute('SELECT native_id,client_id FROM demo_native_order_projection '
             'WHERE binding=? AND package_id=?', (dumps(dict(sorted(binding.items()))), package_id)))
 
-
 def grid_context(host, runtime):
     binding = runtime.store.binding()
     executor = host.owner.execution.executor
-    funds = host.session.adapter.read_facts().usdt()
+    adapter = host.session.adapter
+    facts = adapter.read_facts(sync_funding=True)
+    funds = facts.usdt()
+    adapter._require_fresh_account_read(
+        facts.observed_at, facts.read_started_monotonic, adapter.clock())
     snapshot = executor.capital_policy.risk_snapshot(executor, binding['account_id'],
-        official_equity=funds['walletBalance'] + funds['unrealizedProfit'])
+        official_equity=funds['walletBalance'] + funds['unrealizedProfit'], margin=facts)
+    adapter._require_fresh_account_read(
+        facts.observed_at, facts.read_started_monotonic, adapter.clock())
     risk = next(value for value in snapshot.strategies if value.capital.strategy_id == binding['instance_id'])
     if not snapshot.reconciled or not risk.complete:
         return None

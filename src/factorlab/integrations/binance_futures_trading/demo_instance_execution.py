@@ -32,10 +32,6 @@ class DemoInstanceExecutionAdapter:
             raise SafetyBlocked('Demo instance market/account mismatch')
         if self.executor is None or getattr(self.executor, 'capital_policy', None) is None:
             raise SafetyBlocked('new Demo instances require the shared capital admission policy')
-        if 'closed_bar' in spec.data['data_types'] and spec.schedule['kind'] == 'interval':
-            from .demo_market_feed import INTERVALS
-            if spec.schedule['interval_seconds'] not in INTERVALS.values():
-                raise SafetyBlocked('unsupported Demo closed-bar interval')
         if spec.capital['currency'] != 'USDT':
             raise SafetyBlocked('Demo instance capital must be denominated in USDT')
         policy = self.executor.capital_policy.futures_margin_policy(

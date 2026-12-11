@@ -17,6 +17,7 @@ docs/research/evidence/factor-discovery-private-v2/** -text whitespace=cr-at-eol
 # New source layout; historical byte policies above remain unmodified.
 src/factorlab/** text eol=lf
 *.py text eol=lf
+src/factorlab/demo.py -text
 *.yaml text eol=lf
 *.yml text eol=lf
 *.toml text eol=lf

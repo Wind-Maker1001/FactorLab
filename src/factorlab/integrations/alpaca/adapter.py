@@ -251,11 +251,10 @@ class AlpacaAdapter:
 
     def _snapshot(self, facts, *, recovered_orders=None):
         rows = self._positions()
-        requirements, initial_requirements = {}, {}
+        requirements = {}
         if facts.multiplier is not None and facts.multiplier >= D(2):
             for row in rows:
                 asset = self.read_asset(row['symbol'])
-                initial_requirements[row['symbol']] = (D('.5') if asset['marginable'] else D(1))
                 if asset.get('maintenance_margin_requirement') is not None:
                     requirements[row['symbol']] = maintenance_rate(D(row['current_price']),
                         short=D(row['qty']) < Z,
@@ -293,8 +292,7 @@ class AlpacaAdapter:
                                maintenance_margin=facts.maintenance_margin,
                                margin_multiplier=facts.multiplier,
                                shorting_enabled=facts.shorting_enabled,
-                               maintenance_requirements=requirements,
-                               initial_requirements=initial_requirements)
+                               maintenance_requirements=requirements)
 
     def _admission(self, intent, price, account, facts, *, enforce_sellable=False, margin_policy=None):
         if (facts.status != "ACTIVE" or facts.account_blocked or facts.trading_blocked

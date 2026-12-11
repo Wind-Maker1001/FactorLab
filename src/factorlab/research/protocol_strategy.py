@@ -3,7 +3,7 @@ from decimal import Decimal as D
 from dataclasses import asdict
 from pathlib import Path
 
-from factorlab.experiments.lifecycle import artifact_receipt, start_run
+from factorlab.dataset.identity import file_hash
 from factorlab.experiments.tracker import ExperimentTracker, _id
 from factorlab.strategies.decision_runtime import DecisionJournal, SignalAdapter, ControllerExecution, OrderStrategyRuntime
 from factorlab.trading.contracts import OrderIntent, OrderType, Side, TERMINAL
@@ -61,7 +61,7 @@ class ResearchTargetRuntime:
 
 def run_protocol_research(strategy, controller, events, *, symbol, interval_seconds,
                           deployment_id, store, experiment_id, run_id, step_size=D('.01'),
-                          source_kind='SYNTHETIC', output=None, command=None):
+                          source_kind='SYNTHETIC'):
     """Consume explicit causal events using existing PaperBroker execution.
 
     The caller supplies quotes/fills (no OHLC liquidity inference). All decisions
@@ -82,10 +82,10 @@ def run_protocol_research(strategy, controller, events, *, symbol, interval_seco
         dataset={'source_kind': source_kind, 'events': 'explicit causal observations and fills'},
         label={'name': 'protocol_strategy'}, windows={'train': None, 'validation': None, 'test': None},
         walk_forward={'mode': 'fixed_no_fit'}, costs={'fee_rate': str(controller.broker.state.fee_rate)})
+    tracker.create_experiment(experiment_id, definition)
     code = {'commit': None, 'tree': None, 'strategy_sha256': strategy.code_sha256}
-    recording = start_run(tracker, experiment_id, run_id, definition,
-        provenance=dict(code=code, environment={}),
-        command=command or ['run_protocol_research'], qualification=source_kind,
+    tracker.append_run(experiment_id, run_id + '-start', code=code, environment={},
+        command=['run_protocol_research'], status='RUNNING', qualification=source_kind,
         validation={'binding': strategy.binding})
     status = 'FAILED'
     try:
@@ -106,18 +106,19 @@ def run_protocol_research(strategy, controller, events, *, symbol, interval_seco
         status = 'FAILED'
         raise
     finally:
-        evidence = Path(output).resolve() if output is not None else tracker.root / 'evidence'
-        evidence.mkdir(parents=True, exist_ok=True)
+        evidence = tracker.root / 'evidence'
+        evidence.mkdir(exist_ok=True)
         path = evidence / (run_id + '.json')
         # An immutable export remains inspectable even if the working account
         # continues to receive events after the research run.
         with path.open('x', encoding='utf-8') as stream:
             stream.write(dumps(dict(binding=strategy.binding, account=asdict(controller.account()),
                 journal=list(controller.store.db.execute('SELECT id,payload FROM events ORDER BY rowid')))))
-        recording.finish(status=status,
+        tracker.append_run(experiment_id, run_id, code=code, environment={}, command=['run_protocol_research'],
+            status=status, qualification=source_kind,
             validation={'binding': strategy.binding, 'state_version': strategy.spec.state_version,
                         'final_state_identity': identity(journal._latest()),
                         'sample_hash': identity(list(controller.store.db.execute('SELECT id,payload FROM events ORDER BY rowid')))},
-            artifacts={'journal': artifact_receipt(path)},
+            artifacts={'journal': {'path': str(path), 'sha256': file_hash(path)}},
             portfolio_metrics={'orders': len(controller.broker.state.orders)})
     return runner

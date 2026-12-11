@@ -108,33 +108,25 @@ def simulate(bars, *, fee_bps=4, slip_bps=6, quantity=None, targets=None):
     return pd.DataFrame(rows), pd.DataFrame(fills, columns=columns)
 
 
-def fifo_control(fills, mark, *, allow_short=False):
-    """Independent FIFO economics; opt-in signed lots support derivative shorts.
-
-    Both sides' opening/closing fees are allocated pro rata to matched lots.
-    No short-sale proceeds or collateral cash are invented by this P&L audit.
-    """
+def fifo_control(fills, mark):
     lots, matched = deque(), D(0)
     for row in fills.itertuples():
         q, price, fee = map(D, (row.executed_shares, row.execution_price, row.fee))
-        sign = 1 if row.side == 'BUY' else -1
-        original, remaining_fee = q, fee
-        while q and lots and lots[0][3] != sign:
-            lot = lots[0]
-            take = min(q, lot[0])
-            opening_fee, closing_fee = lot[2]*take/lot[0], fee*take/original
-            matched += take*(price-lot[1])*lot[3]-opening_fee-closing_fee
-            lot[0] -= take
-            lot[2] -= opening_fee
-            q -= take
-            remaining_fee -= closing_fee
-            if not lot[0]:
-                lots.popleft()
-        if q:
-            if sign < 0 and not allow_short:
-                raise ValueError('FIFO sale exceeds owned long quantity')
-            lots.append([q, price, remaining_fee, sign])
-    residual = sum((q*(D(mark)-price)*sign-fee for q, price, fee, sign in lots), D(0))
+        if row.side == 'BUY':
+            lots.append([q, price, fee])
+        else:
+            original = q
+            while q:
+                lot = lots[0]
+                take = min(q, lot[0])
+                buy_fee = lot[2]*take/lot[0]
+                matched += take*(price-lot[1])-buy_fee-fee*take/original
+                lot[0] -= take
+                lot[2] -= buy_fee
+                q -= take
+                if not lot[0]:
+                    lots.popleft()
+    residual = sum((q*(D(mark)-price)-fee for q, price, fee in lots), D(0))
     return dict(sold_fifo_net=float(matched), residual_net=float(residual))
 
 

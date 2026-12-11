@@ -241,10 +241,9 @@ class MarketWorker:
                     async for event in stream.events():
                         last = event.received_at
                         with db:
-                            if event.channel != 'quotes':
-                                db.execute('INSERT INTO events(received_at,channel,symbol,payload) VALUES (?,?,?,?)',
-                                           (event.received_at.isoformat(), event.channel, event.symbol,
-                                            json.dumps(event.payload)))
+                            db.execute('INSERT INTO events(received_at,channel,symbol,payload) VALUES (?,?,?,?)',
+                                       (event.received_at.isoformat(), event.channel, event.symbol,
+                                        json.dumps(event.payload)))
                             retention.prune(now())
                         self.update(state='CONNECTED', last_event_at=event.received_at.isoformat(), error=None)
                         delay = 1
@@ -446,7 +445,7 @@ class Supervisor:
                     while not supervisor.stop.is_set():
                         supervisor.poll()
                         try:
-                            return socket.recv(timeout=min(timeout, supervisor.interval, 1))
+                            return socket.recv(timeout=min(timeout, supervisor.interval))
                         except TimeoutError:
                             continue
                     raise InterruptedError('service stopping')

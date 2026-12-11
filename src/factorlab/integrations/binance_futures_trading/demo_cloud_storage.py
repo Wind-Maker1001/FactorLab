@@ -4,18 +4,16 @@ from contextlib import ExitStack, closing, contextmanager, nullcontext
 import ctypes
 from datetime import datetime, timezone
 import errno
-import gzip
-from hashlib import file_digest, sha256
+from hashlib import file_digest
 import json
 import os
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 import re
 import shutil
 import sqlite3
 import stat
 import tempfile
 from uuid import uuid4
-import zlib
 
 from .protocol import SafetyBlocked
 
@@ -99,8 +97,6 @@ def _integrity(path, *, recover=False):
     with closing(_connect(path, writable=recover, timeout=5 if recover else 0)) as connection:
         if connection.execute('PRAGMA integrity_check').fetchall() != [('ok',)]:
             raise SafetyBlocked(f'SQLite integrity check failed: {path}')
-        from factorlab.strategies.deployment_receipts import validate_receipt_storage
-        validate_receipt_storage(connection)
 
 
 def storage_metrics(root):
@@ -282,154 +278,8 @@ def file_sha256(path):
         return file_digest(stream, 'sha256').hexdigest()
 
 
-_COMPRESSION_MANIFEST = 'compression-manifest.json'
-MAX_EXPANDED_BYTES = 64 * 1024 ** 3
-WORKSPACE_MARGIN = 256 * 1024 ** 2
-
-
-def _require_space(parent, required):
-    available = shutil.disk_usage(parent).free
-    if available < required:
-        raise SafetyBlocked(f'insufficient snapshot workspace: required_bytes={required} '
-                            f'available_bytes={available} deficit_bytes={required - available}')
-
-
-def cleanup_snapshot_workspaces(parent, name):
-    """Remove only one stopped snapshot worker's unpublished workspaces."""
-    parent = _root(parent)
-    if _snapshot_name(name) != Path(name).name:
-        raise SafetyBlocked('workspace cleanup requires a snapshot basename')
-    prefixes = ('.snapshot-create-' + name + '.', '.snapshot-expand-' + name + '.',
-                '.restore-drill-' + name + '.', '.retention-' + name + '.')
-    for path in parent.iterdir():
-        if path.name.startswith(prefixes) or path.name == '.' + name + '.partial':
-            _no_symlinks(path)
-            _private(path, directory=True)
-            _inventory(path)
-            shutil.rmtree(path)
-    _sync_directory(parent)
-
-
-def _snapshot_name(name):
-    if (not isinstance(name, str) or not name or '\\' in name or ':' in name
-            or PurePosixPath(name).is_absolute() or PurePosixPath(name).as_posix() != name
-            or any(part in ('.', '..') for part in name.split('/'))):
-        raise SafetyBlocked('unsafe snapshot inventory path')
-    return name
-
-
-def _compress_snapshot(root, names):
-    records = {}
-    for name in names:
-        source = root / name
-        target = root / (name + '.gz')
-        size, digest = source.stat().st_size, file_sha256(source)
-        with source.open('rb') as reader, target.open('xb') as output:
-            os.chmod(target, 0o600)
-            with gzip.GzipFile(filename='', mode='wb', fileobj=output, mtime=0, compresslevel=6) as writer:
-                shutil.copyfileobj(reader, writer, 1024 * 1024)
-            output.flush()
-            os.fsync(output.fileno())
-        records[name] = dict(path=name + '.gz', bytes=size, sha256=digest,
-                             stored_bytes=target.stat().st_size, stored_sha256=file_sha256(target))
-        source.unlink()
-    _, files = _inventory(root)
-    atomic_json(root / _COMPRESSION_MANIFEST, dict(version=1, codec='gzip', databases=records,
-        files={path.relative_to(root).as_posix(): file_sha256(path) for path in files}))
-
-
-@contextmanager
-def snapshot_view(root, *, work_parent=None, workspace_copies=1, max_expanded_bytes=MAX_EXPANDED_BYTES):
-    """Expand an independently compressed snapshot privately, with bounded output and cleanup.
-
-    The recovery manifest is copied byte-for-byte; its digest remains the fencing identity.
-    workspace_copies reserves expansion plus any simultaneously restored SQLite tree.
-    """
-    root = _root(root)
-    marker = root / _COMPRESSION_MANIFEST
-    if not marker.exists():
-        yield root
-        return
-    _, files = _inventory(root)
-    encoded = json.loads(marker.read_bytes())
-    if encoded.get('version') != 1 or encoded.get('codec') != 'gzip':
-        raise SafetyBlocked('unsupported snapshot compression manifest')
-    records, inventory = encoded['databases'], encoded['files']
-    actual = {path.relative_to(root).as_posix(): file_sha256(path) for path in files if path != marker}
-    if actual != inventory or not records:
-        raise SafetyBlocked('compressed snapshot inventory or digest mismatch')
-    stored = set()
-    for name, record in records.items():
-        _snapshot_name(name)
-        if (_snapshot_name(record['path']) != name + '.gz' or name in inventory
-                or record['path'] not in inventory or record['path'] in stored
-                or type(record['bytes']) is not int or record['bytes'] < 0
-                or type(record['stored_bytes']) is not int or record['stored_bytes'] < 0
-                or record['stored_bytes'] != (root / record['path']).stat().st_size
-                or record['stored_sha256'] != inventory[record['path']]):
-            raise SafetyBlocked('invalid compressed database inventory')
-        stored.add(record['path'])
-    for name in inventory:
-        _snapshot_name(name)
-    expanded_bytes = sum(record['bytes'] for record in records.values()) + sum(
-        (root / name).stat().st_size for name in inventory if name not in stored)
-    if expanded_bytes > max_expanded_bytes:
-        raise SafetyBlocked('snapshot decompression exceeds the expanded byte limit')
-    parent = _root(root.parent if work_parent is None else work_parent)
-    _require_space(parent, workspace_copies * expanded_bytes + WORKSPACE_MARGIN)
-    with tempfile.TemporaryDirectory(prefix='.snapshot-expand-' + root.name + '.', dir=parent) as temporary:
-        expanded = Path(temporary)
-        for name in inventory:
-            if name in stored:
-                continue
-            target = expanded / name
-            _root(target.parent, create=True)
-            with (root / name).open('rb') as reader, target.open('xb') as writer:
-                os.chmod(target, 0o600)
-                shutil.copyfileobj(reader, writer, 1024 * 1024)
-        for name, record in records.items():
-            target = expanded / name
-            _root(target.parent, create=True)
-            digest, count = sha256(), 0
-            try:
-                with gzip.open(root / record['path'], 'rb') as reader, target.open('xb') as writer:
-                    os.chmod(target, 0o600)
-                    while block := reader.read(min(1024 * 1024, record['bytes'] - count + 1)):
-                        count += len(block)
-                        if count > record['bytes']:
-                            raise SafetyBlocked('snapshot decompression exceeds declared size')
-                        digest.update(block)
-                        writer.write(block)
-            except (EOFError, gzip.BadGzipFile, zlib.error) as error:
-                raise SafetyBlocked('corrupt gzip snapshot') from error
-            if count != record['bytes'] or digest.hexdigest() != record['sha256']:
-                raise SafetyBlocked('expanded snapshot size or digest mismatch')
-        captured = json.loads((expanded / _BACKUP_MANIFEST).read_bytes())
-        databases, _ = _inventory(expanded)
-        if set(captured['databases']) != set(records):
-            raise SafetyBlocked('compressed snapshot database inventory mismatch')
-        _verify_database_manifest(expanded, databases)
-        if (expanded / _RECOVERY_MANIFEST).exists():
-            _verify_snapshot(expanded)
-        else:
-            expected = set(databases) | set(_strategy_files(expanded)) | {expanded / _BACKUP_MANIFEST}
-            expected |= {expanded / name for name in ('binding.json', _QUARANTINE) if (expanded / name).exists()}
-            if set(_inventory(expanded)[1]) != expected:
-                raise SafetyBlocked('compressed snapshot expanded inventory mismatch')
-            for path in databases:
-                _integrity(path)
-        yield expanded
-
-
-def verify_snapshot(root, *, max_expanded_bytes=MAX_EXPANDED_BYTES):
+def verify_snapshot(root):
     """Verify the complete offsite inventory and SQLite content without opening writers."""
-    with snapshot_view(root, max_expanded_bytes=max_expanded_bytes) as expanded:
-        if expanded != _root(root):
-            return json.loads((expanded / _RECOVERY_MANIFEST).read_bytes())
-        return _verify_snapshot(expanded)
-
-
-def _verify_snapshot(root):
     root = _root(root)
     manifest_path = root / _RECOVERY_MANIFEST
     _private(manifest_path)
@@ -460,21 +310,8 @@ def _verify_database_manifest(root, databases):
     return manifest
 
 
-def _snapshot_required(root, databases, *, compressed=False):
-    required = sum(path.stat().st_size for path in databases)
-    required += sum(path.stat().st_size for path in _strategy_files(root))
-    if (root / 'binding.json').exists():
-        required += (root / 'binding.json').stat().st_size
-    if compressed:
-        required += sum(path.stat().st_size + path.stat().st_size // 1000 + 65536
-                        for path in databases)
-    return required + WORKSPACE_MARGIN
-
-
-def _snapshot(root, destination, databases, *, quarantine, task_mailbox=None, metadata=None,
-              compressed=False):
-    _require_space(destination.parent, _snapshot_required(root, databases, compressed=compressed))
-    staging = Path(tempfile.mkdtemp(prefix='.snapshot-create-' + destination.name + '.', dir=destination.parent))
+def _snapshot(root, destination, databases, *, quarantine, task_mailbox=None, metadata=None):
+    staging = Path(tempfile.mkdtemp(prefix='.' + destination.name + '-', dir=destination.parent))
     try:
         _copy_databases(root, staging, databases, task_mailbox=task_mailbox)
         for path in _strategy_files(root):
@@ -498,29 +335,26 @@ def _snapshot(root, destination, databases, *, quarantine, task_mailbox=None, me
         names = sorted((_TASK_MAILBOX if path == task_mailbox else path.relative_to(root)).as_posix()
                        for path in databases)
         _finish_snapshot(staging, destination, names, binding.exists(),
-                         metadata if not quarantine else None, compressed=compressed)
+                         metadata if not quarantine else None)
     finally:
         if staging.exists():
             shutil.rmtree(staging)
     return destination
 
 
-def _finish_snapshot(staging, destination, names, binding, metadata, *, compressed=False):
+def _finish_snapshot(staging, destination, names, binding, metadata):
     atomic_json(staging / _BACKUP_MANIFEST, dict(version=1, databases=names, binding=binding))
     if metadata is not None:
         _, files = _inventory(staging)
         atomic_json(staging / _RECOVERY_MANIFEST, dict(metadata, version=1,
             files={path.relative_to(staging).as_posix(): file_sha256(path) for path in files}))
-    if compressed:
-        _compress_snapshot(staging, names)
     for directory, _, _ in os.walk(staging, topdown=False, onerror=_walk_error):
         _sync_directory(Path(directory))
     _publish(staging, destination)
 
 
 @contextmanager
-def periodic_recovery_snapshot(root, destination, market, revision, *, task_mailbox=None,
-                               compressed=False):
+def periodic_recovery_snapshot(root, destination, market, revision, *, task_mailbox=None):
     """Pin a coherent periodic cut while stopped; complete it after restarting writers.
 
     The yielded callable copies pinned WAL transactions and open immutable package
@@ -539,7 +373,7 @@ def periodic_recovery_snapshot(root, destination, market, revision, *, task_mail
         with ExitStack() as pinned:
             readers, files = {}, {}
             with recovery_lock(root, market), _freeze_databases(
-                    root, destination, task_mailbox=task_mailbox, validate=False, compressed=compressed) as databases:
+                    root, destination, task_mailbox=task_mailbox, validate=False) as databases:
                 if not databases:
                     raise SafetyBlocked('the source contains no account databases')
                 if (root / _QUARANTINE).exists():
@@ -578,7 +412,7 @@ def periodic_recovery_snapshot(root, destination, market, revision, *, task_mail
                         shutil.copyfileobj(source, writer)
                         writer.flush()
                         os.fsync(writer.fileno())
-                _finish_snapshot(staging, destination, names, has_binding, metadata, compressed=compressed)
+                _finish_snapshot(staging, destination, names, has_binding, metadata)
                 return destination
 
             yield complete
@@ -588,7 +422,7 @@ def periodic_recovery_snapshot(root, destination, market, revision, *, task_mail
 
 
 @contextmanager
-def _freeze_databases(root, destination, *, task_mailbox=None, validate=True, compressed=False):
+def _freeze_databases(root, destination, *, task_mailbox=None, validate=True):
     # The caller owns session.lock. SQLite reservations also exclude concurrent STOP.
     with ExitStack() as stack:
         databases, _ = _inventory(root)
@@ -601,7 +435,9 @@ def _freeze_databases(root, destination, *, task_mailbox=None, validate=True, co
             if (root / _TASK_MAILBOX).exists():
                 raise SafetyBlocked('external TaskMailbox snapshot path already exists')
             databases.append(task_mailbox)
-        _require_space(destination.parent, _snapshot_required(root, databases, compressed=compressed))
+        required = sum(path.stat().st_size for path in databases)
+        if shutil.disk_usage(destination.parent).free < required + 256 * 1024 * 1024:
+            raise SafetyBlocked('insufficient backup destination space')
         for path in databases:
             connection = stack.enter_context(closing(_connect(path, writable=True)))
             connection.execute('BEGIN IMMEDIATE')
@@ -611,7 +447,7 @@ def _freeze_databases(root, destination, *, task_mailbox=None, validate=True, co
         yield databases
 
 
-def _frozen_snapshot(root, destination, *, quarantine, task_mailbox=None, compressed=False):
+def _frozen_snapshot(root, destination, *, quarantine, task_mailbox=None):
     from .demo_runtime import operator_lock
 
     root = _root(root)
@@ -619,23 +455,18 @@ def _frozen_snapshot(root, destination, *, quarantine, task_mailbox=None, compre
     if task_mailbox is not None:
         task_mailbox = Path(os.path.abspath(task_mailbox))
     with operator_lock(root, allow_quarantined=True), _freeze_databases(
-        root, destination, task_mailbox=task_mailbox, compressed=compressed,
+        root, destination, task_mailbox=task_mailbox,
     ) as databases:
         if quarantine:
             _verify_database_manifest(root, databases)
         if not quarantine and os.environ.get('FACTORLAB_DR_REVISION'):
             metadata = recovery_metadata('binance', os.environ['FACTORLAB_DR_REVISION'])
-            kwargs = dict(quarantine=False, task_mailbox=task_mailbox, metadata=metadata)
-            if compressed:
-                kwargs['compressed'] = True
-            return _snapshot(root, destination, databases, **kwargs)
-        kwargs = dict(quarantine=quarantine, task_mailbox=task_mailbox)
-        if compressed:
-            kwargs['compressed'] = True
-        return _snapshot(root, destination, databases, **kwargs)
+            return _snapshot(root, destination, databases, quarantine=False, task_mailbox=task_mailbox,
+                             metadata=metadata)
+        return _snapshot(root, destination, databases, quarantine=quarantine, task_mailbox=task_mailbox)
 
 
-def backup_state(root, dest, *, task_mailbox=None, compressed=False):
+def backup_state(root, dest, *, task_mailbox=None):
     """Publish an offline, coherent SQLite + binding backup; never copy credentials.
 
     All operators must be stopped. Active SQLite writers or an operator lock cause
@@ -643,20 +474,12 @@ def backup_state(root, dest, *, task_mailbox=None, compressed=False):
     An external TaskMailbox is frozen with the journals and stored at
     external/task-mailbox/tasks.sqlite3; restore never writes to its live path.
     """
-    return _frozen_snapshot(root, dest, quarantine=False, task_mailbox=task_mailbox, compressed=compressed)
+    return _frozen_snapshot(root, dest, quarantine=False, task_mailbox=task_mailbox)
 
 
 def restore_state(source, dest):
     """Restore without resetting budgets; persist GET-only recovery quarantine."""
-    source = _root(source)
-    if (source / _COMPRESSION_MANIFEST).exists():
-        destination = _destination(source, dest)
-        with snapshot_view(source, work_parent=destination.parent, workspace_copies=2) as expanded:
-            if (expanded / _RECOVERY_MANIFEST).exists():
-                return restore_verified_state(expanded, destination,
-                                              json.loads((expanded / _RECOVERY_MANIFEST).read_bytes()))
-            databases, _ = _inventory(expanded)
-            return _snapshot(expanded, destination, databases, quarantine=True)
+    source = Path(source)
     if (source / _RECOVERY_MANIFEST).exists():
         manifest = verify_snapshot(source)
         return restore_verified_state(source, dest, manifest)
@@ -687,8 +510,7 @@ def recovery_lock(root, market):
 
 
 def recovery_snapshot(root, destination, market, revision, *, task_mailbox=None,
-                      final_target=None, configuration_sha256=None, replication_capture=None,
-                      compressed=False):
+                      final_target=None, configuration_sha256=None, replication_capture=None):
     """Capture the frozen internal ledger. A final snapshot durably seals its source.
 
     replication_capture(databases) runs under the same writer freeze as SQLite
@@ -711,7 +533,7 @@ def recovery_snapshot(root, destination, market, revision, *, task_mailbox=None,
                     or any(seal['metadata'][key] != metadata[key] for key in metadata if key != 'captured_at')):
                 raise SafetyBlocked('source is quarantined or sealed for another transfer')
             metadata = seal['metadata']
-        with _freeze_databases(root, destination, task_mailbox=task_mailbox, compressed=compressed) as databases:
+        with _freeze_databases(root, destination, task_mailbox=task_mailbox) as databases:
             if not databases:
                 raise SafetyBlocked('the source contains no account databases')
             if replication_capture is not None:
@@ -723,18 +545,13 @@ def recovery_snapshot(root, destination, market, revision, *, task_mailbox=None,
                 atomic_json(marker, dict(version=1, reason=_DR_SOURCE,
                                          destination=str(destination), metadata=metadata))
             return _snapshot(root, destination, databases, quarantine=False,
-                             task_mailbox=task_mailbox, metadata=metadata, compressed=compressed)
+                             task_mailbox=task_mailbox, metadata=metadata)
 
 
 def restore_verified_state(source, dest, manifest):
     """Copy a verified, published snapshot without locking or changing the backup itself."""
     source = _root(source)
     destination = _destination(source, dest)
-    if (source / _COMPRESSION_MANIFEST).exists():
-        with snapshot_view(source, work_parent=destination.parent, workspace_copies=2) as expanded:
-            if json.loads((expanded / _RECOVERY_MANIFEST).read_bytes()) != manifest:
-                raise SafetyBlocked('recovery manifest differs from the verified snapshot')
-            return restore_verified_state(expanded, destination, manifest)
     captured = json.loads((source / _BACKUP_MANIFEST).read_bytes())
     databases = [source / name for name in captured['databases']]
     if any(name not in manifest['files'] for name in captured['databases']):

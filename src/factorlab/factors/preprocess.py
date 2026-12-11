@@ -71,11 +71,8 @@ def preprocess_cross_sections(
     missing = set(["date"] + names).difference(frame.columns)
     if missing:
         raise SchemaError("Preprocess input missing columns %s" % sorted(missing))
-    if method == "none":
-        raw = frame.loc[:, names].add_prefix(raw_prefix)
-        return pd.concat([frame.copy(), raw], axis=1)
     if method not in {"mad", "quantile"}:
-        raise ConfigurationError("Winsorization method must be mad, quantile or none")
+        raise ConfigurationError("Winsorization method must be mad or quantile")
     if minimum_count < 1:
         raise ConfigurationError("minimum_count must be positive")
     if not 0 <= lower_quantile < upper_quantile <= 1:

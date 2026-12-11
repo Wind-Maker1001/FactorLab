@@ -58,21 +58,12 @@ class AlpacaAccount:
 
 
 def maintenance_rate(price, *, short, asset_requirement):
-    """Asset percentage with Alpaca long-price and short per-share maintenance floors."""
+    """Official asset percentage with Reg-T short-stock per-share maintenance floors."""
     requirement = asset_requirement / D(100)
     if short:
         floor = max(D(1), D('2.5') / price) if price < D(5) else max(D('.3'), D(5) / price)
         return max(requirement, floor)
-    floor = D(1) if price < D('2.50') else (D('.5') if price <= D(6) else D('.3'))
-    return max(requirement, floor)
-
-
-def opening_maintenance_per_share(price, *, short, asset_requirement):
-    """Reserve the greatest maintenance over prices executable within a limit."""
-    amount = price * maintenance_rate(price, short=short, asset_requirement=asset_requirement)
-    if short:
-        return amount
-    return max(amount, min(price, D('2.50')), min(price, D(6)) * D('.5'))
+    return requirement
 
 
 def order_parameters(intent, asset):

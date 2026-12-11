@@ -74,11 +74,11 @@ class PaperState:
 class PaperBroker:
     """Inject into TradingController; the controller owns transactions.
 
-    Equity and crypto spot default to cash purchases and owned-inventory sales.
-    Explicit equity_margin enables signed Alpaca USD inventory with policy margin rates.
-    USD-M uses linear one-way positions with 100% entry-notional collateral
-    and explicit funding settlements, without leverage, liquidation,
-    settlement conversion or exchange fee claims.
+    Equity defaults to cash purchases and owned-inventory sales. Explicit
+    equity_margin enables signed Alpaca USD inventory with policy margin rates.
+    USD-M uses linear,
+    one-way positions with 100% entry-notional collateral, no leverage,
+    liquidation, funding, settlement conversion or exchange fee claims.
     """
     def __init__(self, market: Market, account_id: str, instruments: tuple[Instrument, ...],
                  balances: dict[str, Decimal], *, fee_rate: Decimal = Decimal("0.001"),
@@ -167,9 +167,7 @@ class PaperBroker:
             policy_reason = self.margin_policy_reason()
             if policy_reason is not None:
                 raise InsufficientCollateral(policy_reason)
-        futures_reduction = self.state.market == Market.BINANCE_USDM and reducing
-        if self._insufficient_collateral(account) and not (
-                deficit_reduction or reducing_submission or futures_reduction):
+        if self._insufficient_collateral(account) and not (deficit_reduction or reducing_submission):
             raise InsufficientCollateral("insufficient collateral at simulated fill price")
         return True
 
@@ -177,8 +175,6 @@ class PaperBroker:
         """Book a confirmed funding settlement without altering fills, fees or positions."""
         if not isinstance(event, FundingEvent):
             raise ValueError("FundingEvent required")
-        if self.state.market == Market.BINANCE_SPOT:
-            raise DataQualityError("crypto spot has no perpetual funding settlements")
         if event.account_id != self.state.account_id:
             raise DataQualityError("funding event account mismatch")
         if event.asset not in self.state.cash:
@@ -251,10 +247,10 @@ class PaperBroker:
                 old.quantity, self.state.short_proceeds.get(symbol, ZERO), signed, price)
         if intent.reduce_only and (old.quantity * signed >= 0 or abs(signed) > abs(old.quantity)):
             raise ValueError("reduce-only fill would increase risk")
-        if self.state.market in {Market.BINANCE_EQUITY, Market.ALPACA_US_EQUITY, Market.BINANCE_SPOT}:
+        if self.state.market in {Market.BINANCE_EQUITY, Market.ALPACA_US_EQUITY}:
             if new_quantity < 0 and (self.state.equity_margin is None or
                     (not self.state.equity_margin.allow_short and new_quantity < min(ZERO, old.quantity))):
-                raise ValueError("cash-funded paper inventory does not support short sales")
+                raise ValueError("paper equity does not support short sales")
             self.state.cash[currency] -= signed * price + fee
         else:
             realized = ZERO
@@ -386,11 +382,9 @@ class PaperBroker:
             if opening:
                 add(intent.instrument_id, opening, mark, short, pending=True)
             buying += remaining * mark if not short else opening * mark * policy.equity_initial_rate(True)
-        for reason, ceiling in policy.exposure_limits(account.official_equity):
-            value = gross if reason == 'GROSS' else effective
-            if ceiling is not None and value > ceiling:
-                return 'EQUITY_POLICY_' + reason + '_LIMIT'
         for reason, value, ceiling in (
+                ('GROSS', gross, policy.max_gross_exposure),
+                ('EFFECTIVE_GROSS', effective, policy.max_effective_gross_exposure),
                 ('INITIAL_MARGIN', initial, policy.max_initial_margin),
                 ('MAINTENANCE_MARGIN', maintenance, policy.max_maintenance_margin),
                 ('BUYING_POWER', buying, policy.max_buying_power)):

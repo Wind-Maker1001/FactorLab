@@ -1,5 +1,4 @@
 """Instance event ownership and recovery over the shared Alpaca account runner."""
-from decimal import Decimal
 from hashlib import sha256
 import json
 import os
@@ -34,19 +33,9 @@ class AlpacaInstance:
         funding = store.allocation(self.binding['account_id'], owner)
         if funding is None or funding['allocation_id'] != self.binding['allocation_id']:
             raise ValueError('registered instance allocation required')
-        allocation = dict(allocation_id=funding['allocation_id'], currency='USD',
-                          capital=funding['capital'], cash=store.cash(account.account_id, owner),
-                          positions=store.holdings(account.account_id, owner))
-        if 'nav_adjustment' in self.spec.data.get('allocation_fields', ()):
-            from factorlab.trading.equity_financing import EconomicCharges
-            charges = EconomicCharges(store).adjustments(
-                account.account_id, owner, currency='USD', through=account.observed_at)
-            allocation['nav_adjustment'] = sum((charge.amount for charge in charges), Decimal(0))
-        if 'margin_call' in self.spec.data.get('allocation_fields', ()):
-            if account.official_equity is None or account.maintenance_margin is None:
-                raise StrategyInputUnavailable('official equity and maintenance margin required')
-            allocation['margin_call'] = account.official_equity < account.maintenance_margin
-        return allocation
+        return dict(allocation_id=funding['allocation_id'], currency='USD',
+                    capital=funding['capital'], cash=store.cash(account.account_id, owner),
+                    positions=store.holdings(account.account_id, owner))
 
     def event(self, service, window, account):
         binding_key = [[field, self.binding[field]] for field in sorted(self.binding)]
@@ -54,33 +43,11 @@ class AlpacaInstance:
         directory = self.root / 'events'
         directory.mkdir(mode=0o700, parents=True, exist_ok=True)
         destination = directory / (key + '.json')
-        signal_account_required = (
-            self.spec.data.get('adjustment_basis') == 'yahoo_ratio'
-            and {'margin_call', 'nav_adjustment'} <= set(self.spec.data.get('allocation_fields', ()))
-            and self.spec.schedule.get('event') == 'session_open')
         if destination.exists():
-            event = decode(json.loads(destination.read_text(encoding='utf-8')))
-            if (signal_account_required
-                    and not {'signal_allocation', 'execution_quantity_ratios'} <= event['context'].keys()):
-                raise StrategyInputUnavailable('persisted event lacks historical signal account basis')
-            return event
+            return decode(json.loads(destination.read_text(encoding='utf-8')))
         orders = self.orders() if 'order_event' in self.spec.data['data_types'] else ()
         event = self.data.event(service, self.spec, self.binding, self.allocation(account), window,
                                owned_orders=orders)
-        if signal_account_required:
-            from .corporate_actions import execution_quantity_ratios
-            from .signal_account import signal_allocation
-
-            recorded_actions = (decode(json.loads(payload)) for payload, in self.runner.store.db.execute(
-                'SELECT payload FROM portfolio_corporate_actions WHERE account=? AND strategy=?',
-                (self.binding['account_id'], self.binding['instance_id'])))
-            event['context']['execution_quantity_ratios'] = execution_quantity_ratios(
-                self.runner.executor.adapter.http, service.calendar, self.spec.symbols,
-                signal_cutoff=window.signal_cutoff, execution_at=account.observed_at,
-                recorded_actions=recorded_actions)
-            event['context']['signal_allocation'] = signal_allocation(
-                self.runner.store, self.binding['account_id'], self.binding['instance_id'],
-                window.signal_cutoff)
         if self.runner.store.capital_policy.equity_margin_policy(
                 self.binding['account_id'], self.binding['instance_id']) is not None:
             fields = ('buying_power', 'regt_buying_power', 'non_marginable_buying_power',

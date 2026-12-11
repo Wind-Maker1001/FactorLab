@@ -88,9 +88,6 @@ BINDING_FIELDS = frozenset({'market', 'account_id', 'instance_id', 'allocation_i
 OBSERVATION_TYPES = frozenset({'closed_bar', 'quote', 'order_event', 'funding_forecast',
                                'funding_settlement', 'volatility'})
 REFERENCE_TYPES = (OBSERVATION_TYPES - {'order_event'}) | {'feature', 'prediction'}
-# A complete 39-asset, 252-session adjusted-bar request exceeds 4 MiB.
-MAX_REQUEST_BYTES = 8 * 1024 * 1024
-MAX_EVENT_OBSERVATIONS = 20000
 
 
 def _validate_inputs(data, symbols):
@@ -104,20 +101,12 @@ def _validate_inputs(data, symbols):
             or len(nullable) != len(set(nullable))
             or nullable and not data.get('warmup_bars', 0)):
         raise ValueError('invalid historical nullable bar fields')
-    warmup = data.get('warmup_bars', 0)
-    batch = data.get('warmup_batch_bars', 24)
-    if (type(warmup) is not int or not 0 <= warmup <= 100000
-            or type(batch) is not int or not 1 <= batch <= 1000
-            or warmup and (not data['historical_observations'] or 'closed_bar' not in data['data_types'])):
-        raise ValueError('invalid historical warmup requirements')
     references = data.get('references', {})
     if not isinstance(references, dict) or set(references) & set(symbols):
         raise ValueError('reference symbols must be separate from trading symbols')
     if references and data['data_types'][0] != 'closed_bar':
         raise ValueError('reference data requires a closed-bar decision event')
-    history_limit = max(data['history_limit'], batch) if warmup else data['history_limit']
-    total_history = len(symbols) * len(data['data_types']) * (history_limit + 1)
-    reference_history = 0
+    total_history = 0
     for symbol, streams in references.items():
         if (not isinstance(symbol, str) or not symbol.strip() or not isinstance(streams, dict)
                 or not streams or not set(streams) <= REFERENCE_TYPES):
@@ -135,12 +124,9 @@ def _validate_inputs(data, symbols):
                     or not requirement['price_basis'].strip() or type(requirement['interval_seconds']) is not int
                     or requirement['interval_seconds'] <= 0):
                 raise ValueError('reference bars require an explicit price basis and interval')
-            reference_history += requirement['history_limit']
-            total_history += requirement['history_limit'] + 1
-    if reference_history > 16384:
+            total_history += requirement['history_limit']
+    if total_history > 4096:
         raise ValueError('reference histories exceed the event budget')
-    if total_history > MAX_EVENT_OBSERVATIONS:
-        raise ValueError('declared histories and latest observations exceed the event budget')
     for name in ('account_fields', 'allocation_fields'):
         fields = data.get(name, [])
         if (not isinstance(fields, list) or any(not isinstance(field, str) or not field.strip() for field in fields)
@@ -228,7 +214,6 @@ class DecisionV2:
     orders: tuple[OrderIntent, ...] = ()
     cancellations: tuple[dict, ...] = ()
     state: dict = field(default_factory=dict)
-    order_sequence: tuple[str, ...] | None = None
 
     def validate(self, spec, symbol=None):
         if not isinstance(spec, StrategySpecV2) or self.kind != spec.decision_kind:
@@ -239,11 +224,6 @@ class DecisionV2:
         if (not isinstance(self.targets, dict) or not set(self.targets) <= set(spec.symbols)
                 or len(self.targets) > 1000 or self.kind == 'target_weight' and len(self.targets) > 1):
             raise ValueError('invalid target symbols')
-        if self.order_sequence is not None and (
-                self.kind not in {'quantity_deltas', 'target_quantities'}
-                or len(self.order_sequence) != len(set(self.order_sequence))
-                or set(self.order_sequence) != set(self.targets)):
-            raise ValueError('order sequence must identify every quantity target exactly once')
         for value in self.targets.values():
             if not isinstance(value, Decimal) or not value.is_finite():
                 raise ValueError('targets must be finite Decimals')
@@ -282,11 +262,8 @@ class UnifiedStrategyV2(Protocol):
 
 def decision_payload(decision):
     if isinstance(decision, DecisionV2):
-        payload = dict(protocol=V2, kind=decision.kind, targets=decision.targets,
-                       orders=list(decision.orders), cancellations=list(decision.cancellations), state=decision.state)
-        if decision.order_sequence is not None:
-            payload['order_sequence'] = list(decision.order_sequence)
-        return payload
+        return dict(protocol=V2, kind=decision.kind, targets=decision.targets,
+                    orders=list(decision.orders), cancellations=list(decision.cancellations), state=decision.state)
     return dict(target_weight=decision.target_weight, orders=list(decision.orders),
                 cancellations=list(decision.cancellations), state=decision.state)
 

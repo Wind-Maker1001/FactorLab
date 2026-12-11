@@ -1,6 +1,6 @@
 """NO LIVE MONEY: Scheduled coherent backup, retention, and isolated DR verification."""
 
-from contextlib import closing, nullcontext
+from contextlib import closing
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 import argparse
@@ -56,14 +56,6 @@ def utc_now():
 
 
 def classify_backup_error(exc):
-    if isinstance(exc, subprocess.TimeoutExpired):
-        for command, category in (
-            ('drill-restore', 'RESTORE_DRILL_TIMEOUT'),
-            ('verify', 'BACKUP_VERIFICATION_TIMEOUT'),
-            ('prune', 'BACKUP_RETENTION_TIMEOUT'),
-        ):
-            if command in exc.cmd:
-                return category
     message = str(exc).lower()
     if isinstance(exc, sqlite3.OperationalError) and ('locked' in message or 'busy' in message):
         return 'LOCK_CONTENTION'
@@ -512,17 +504,13 @@ def inspect_state_snapshot(root, *, expect_backup_manifest=False, expect_quarant
     )
 
 
-def verify_backup(backup_dir, *, work_parent=None):
+def verify_backup(backup_dir):
     """Validate a completed backup snapshot directory."""
-    root = storage._root(backup_dir)
-    _check_no_forbidden_secret_files(root, storage._inventory(root)[1])
-    with storage.snapshot_view(root, work_parent=work_parent) as expanded:
-        if (expanded / storage._RECOVERY_MANIFEST).exists():
-            storage._verify_snapshot(expanded)
-        report = inspect_state_snapshot(expanded, expect_backup_manifest=True, expect_quarantine=False)
-        report['path'] = str(root)
-        report['total_bytes'] = sum(path.stat().st_size for path in storage._inventory(root)[1])
-        return report
+    return inspect_state_snapshot(
+        backup_dir,
+        expect_backup_manifest=True,
+        expect_quarantine=False,
+    )
 
 
 def create_backup(state_root, backup_root, *, name=None, now_utc=None, task_mailbox=None):
@@ -532,7 +520,7 @@ def create_backup(state_root, backup_root, *, name=None, now_utc=None, task_mail
     if parse_backup_timestamp(backup_name) is None:
         raise SafetyBlocked(f'backup name must match {BACKUP_PREFIX}YYYYMMDDTHHMMSSZ: {backup_name}')
     destination = backup_root / backup_name
-    return storage.backup_state(state_root, destination, task_mailbox=task_mailbox, compressed=True)
+    return storage.backup_state(state_root, destination, task_mailbox=task_mailbox)
 
 
 def _compare_snapshot_invariants(source_report, restored_report):
@@ -630,12 +618,10 @@ def drill_restore(backup_dir, *, work_parent=None, keep_restored=False):
     backup_dir = storage._root(backup_dir)
     source_report = verify_backup(backup_dir)
     parent = storage._root(work_parent if work_parent is not None else backup_dir.parent)
-    prefix = '.kept-restore-drill-' if keep_restored else '.restore-drill-'
-    drill_base = Path(tempfile.mkdtemp(prefix=prefix + backup_dir.name + '.', dir=parent))
+    drill_base = Path(tempfile.mkdtemp(prefix='.restore-drill-', dir=parent))
     if os.name != 'nt':
         drill_base.chmod(0o700)
     restored_dir = drill_base / 'restored-state'
-    passed = False
     try:
         storage.restore_state(backup_dir, restored_dir)
         restored_report = inspect_state_snapshot(
@@ -669,15 +655,14 @@ def drill_restore(backup_dir, *, work_parent=None, keep_restored=False):
                 task_mailbox=restored_report['task_mailbox'],
             ),
         )
-        passed = True
         return result
     finally:
-        if not (keep_restored and passed) and drill_base.exists():
+        if not keep_restored and drill_base.exists():
             shutil.rmtree(drill_base)
 
 
 def prune_backups(backup_root, *, retention_days=DEFAULT_RETENTION_DAYS,
-                  min_valid_copies=DEFAULT_MIN_VALID_COPIES, now_utc=None, work_parent=None):
+                  min_valid_copies=DEFAULT_MIN_VALID_COPIES, now_utc=None):
     """Remove expired backups while strictly preserving at least min_valid_copies verified snapshots."""
     if type(retention_days) is not int or retention_days < 1:
         raise ValueError('retention_days must be an integer >= 1')
@@ -696,7 +681,7 @@ def prune_backups(backup_root, *, retention_days=DEFAULT_RETENTION_DAYS,
         if created_at is None:
             continue
         try:
-            report = verify_backup(child, work_parent=work_parent)
+            report = verify_backup(child)
             entries.append(dict(
                 name=child.name,
                 path=child,
@@ -1013,8 +998,7 @@ class SystemdRunner:
             return None
 
 
-def _preflight_backup_space(state_root, backup_root, *, min_free_bytes=MIN_FREE_BYTES,
-                            task_mailbox=None, drill=False):
+def _preflight_backup_space(state_root, backup_root, *, min_free_bytes=MIN_FREE_BYTES, task_mailbox=None):
     state_root = Path(state_root)
     backup_root = Path(backup_root)
     if not state_root.is_dir():
@@ -1034,13 +1018,8 @@ def _preflight_backup_space(state_root, backup_root, *, min_free_bytes=MIN_FREE_
         storage._no_symlinks(mailbox)
         state_bytes += mailbox.stat().st_size
     free_bytes = shutil.disk_usage(backup_root).free
-    # Creation holds the SQLite cut plus incompressible gzip output. A drill
-    # holds the published gzip snapshot, its expansion, and the restored tree.
-    required_bytes = state_bytes * (3 if drill else 2) + state_bytes // 1000 + 65536 + min_free_bytes
-    if free_bytes < required_bytes:
-        raise SafetyBlocked(f'insufficient backup destination space: required={required_bytes}, '
-                            f'available={free_bytes}, deficit={required_bytes - free_bytes}, '
-                            f'drill={drill}')
+    if free_bytes < state_bytes + min_free_bytes:
+        raise SafetyBlocked('insufficient backup destination space')
     return state_bytes, free_bytes
 
 
@@ -1112,22 +1091,6 @@ def _restore_maintenance(runner, state_root, window, **kwargs):
     return error
 
 
-def cleanup_scheduled_workspaces(backup_root, name):
-    backup_root = storage._root(backup_root)
-    if parse_backup_timestamp(name) is None:
-        raise SafetyBlocked('workspace cleanup requires a published backup name')
-    storage.cleanup_snapshot_workspaces(backup_root, name)
-
-
-def _cleanup_scheduled_workspaces(runner, backup_root, name):
-    if name is not None:
-        runner.run_python_module(
-            'factorlab.integrations.binance_futures_trading.demo_cloud_backup',
-            ['cleanup-workspaces', '--backup-root', str(backup_root), '--name', name],
-            timeout=30,
-        ).check_returncode()
-
-
 def _publish_status(runner, backup_root, payload):
     runner.run_python_module(
         'factorlab.integrations.binance_futures_trading.demo_cloud_backup',
@@ -1164,7 +1127,6 @@ def recover_scheduled_backup(
                        systemd_termination=termination)
     if pending or payload['completed_at'] is None:
         payload['completed_at'] = utc_now().isoformat()
-    _cleanup_scheduled_workspaces(runner, backup_root, payload['backup_name'])
     _publish_status(runner, backup_root, payload)
     recovery_file.unlink()
     return payload
@@ -1181,10 +1143,6 @@ def run_scheduled_backup(
     min_valid_copies=DEFAULT_MIN_VALID_COPIES,
     min_free_bytes=MIN_FREE_BYTES,
     reconcile_timeout=DEFAULT_RECONCILE_TIMEOUT,
-    backup_timeout=300,
-    verification_timeout=120,
-    drill_timeout=600,
-    retention_timeout=180,
     drill=False,
     skip_service_control=False,
     recovery_file=None,
@@ -1259,7 +1217,7 @@ def run_scheduled_backup(
 
         # 2. Check free disk space BEFORE stopping Execute to avoid pointless downtime.
         _preflight_backup_space(state_root, backup_root, min_free_bytes=min_free_bytes,
-                                task_mailbox=task_mailbox, drill=drill)
+                                task_mailbox=task_mailbox)
 
         backup_name = generate_backup_name(backup_root, now_utc=started_dt)
         backup_dest = backup_root / backup_name
@@ -1291,10 +1249,10 @@ def run_scheduled_backup(
 
             proc = runner.run_python_module(
                 'factorlab.integrations.binance_futures_trading.demo_cloud_runtime',
-                ['backup', '--state-root', str(state_root), '--destination', str(backup_dest), '--gzip']
+                ['backup', '--state-root', str(state_root), '--destination', str(backup_dest)]
                 + (['--task-mailbox', str(task_mailbox)] if task_mailbox is not None else []),
                 state_root=state_root,
-                timeout=backup_timeout,
+                timeout=300,
             )
             if proc.returncode != 0:
                 detail = (proc.stderr or proc.stdout or '').strip()
@@ -1323,7 +1281,7 @@ def run_scheduled_backup(
         verify_proc = runner.run_python_module(
             'factorlab.integrations.binance_futures_trading.demo_cloud_backup',
             ['verify', '--backup', str(backup_dest)],
-            timeout=verification_timeout,
+            timeout=120,
         )
         if verify_proc.returncode != 0:
             detail = (verify_proc.stderr or verify_proc.stdout or '').strip()
@@ -1338,7 +1296,7 @@ def run_scheduled_backup(
             drill_proc = runner.run_python_module(
                 'factorlab.integrations.binance_futures_trading.demo_cloud_backup',
                 ['drill-restore', '--backup', str(backup_dest)],
-                timeout=drill_timeout,
+                timeout=180,
             )
             if drill_proc.returncode != 0:
                 detail = (drill_proc.stderr or drill_proc.stdout or '').strip()
@@ -1347,7 +1305,6 @@ def run_scheduled_backup(
 
         # 6. Prune expired backups ONLY after the new backup has passed verification.
         if status_payload['verified']:
-            status_payload['retention']['skipped_reason'] = 'retention_failed'
             prune_proc = runner.run_python_module(
                 'factorlab.integrations.binance_futures_trading.demo_cloud_backup',
                 [
@@ -1355,9 +1312,8 @@ def run_scheduled_backup(
                     '--backup-root', str(backup_root),
                     '--retention-days', str(retention_days),
                     '--min-valid-copies', str(min_valid_copies),
-                    '--workspace-name', status_payload['backup_name'],
                 ],
-                timeout=retention_timeout,
+                timeout=180,
             )
             if prune_proc.returncode != 0:
                 detail = (prune_proc.stderr or prune_proc.stdout or '').strip()
@@ -1372,7 +1328,6 @@ def run_scheduled_backup(
         if not backup_succeeded:
             status_payload['retention']['skipped_reason'] = 'backup_failed'
 
-    _cleanup_scheduled_workspaces(runner, backup_root, status_payload['backup_name'])
     status_payload['completed_at'] = now_fn().isoformat()
     if recovery_file is None:
         _publish_status(runner, backup_root, status_payload)
@@ -1386,10 +1341,6 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     subparsers = parser.add_subparsers(dest='action', required=True)
 
-    p_cleanup = subparsers.add_parser('cleanup-workspaces', help='Clean stopped scheduled worker workspaces')
-    p_cleanup.add_argument('--backup-root', type=Path, required=True)
-    p_cleanup.add_argument('--name', required=True)
-
     p_verify = subparsers.add_parser('verify', help='Deep read-only verification of a backup snapshot')
     p_verify.add_argument('--backup', type=Path, required=True)
 
@@ -1402,7 +1353,6 @@ def main(argv=None):
     p_prune.add_argument('--backup-root', type=Path, required=True)
     p_prune.add_argument('--retention-days', type=int, default=DEFAULT_RETENTION_DAYS)
     p_prune.add_argument('--min-valid-copies', type=int, default=DEFAULT_MIN_VALID_COPIES)
-    p_prune.add_argument('--workspace-name')
 
     p_record = subparsers.add_parser('record-status', help='Record sanitized backup status and history')
     p_record.add_argument('--backup-root', type=Path, required=True)
@@ -1420,10 +1370,6 @@ def main(argv=None):
     p_sched.add_argument('--min-valid-copies', type=int, default=DEFAULT_MIN_VALID_COPIES)
     p_sched.add_argument('--min-free-bytes', type=int, default=MIN_FREE_BYTES)
     p_sched.add_argument('--reconcile-timeout', type=float, default=DEFAULT_RECONCILE_TIMEOUT)
-    p_sched.add_argument('--backup-timeout', type=float, default=300)
-    p_sched.add_argument('--verification-timeout', type=float, default=120)
-    p_sched.add_argument('--drill-timeout', type=float, default=600)
-    p_sched.add_argument('--retention-timeout', type=float, default=180)
     p_sched.add_argument('--drill-restore', action='store_true')
     p_sched.add_argument('--skip-service-control', action='store_true')
     p_sched.add_argument('--recovery-directory', type=Path)
@@ -1440,9 +1386,6 @@ def main(argv=None):
         os.umask(0o077)
 
     try:
-        if args.action == 'cleanup-workspaces':
-            cleanup_scheduled_workspaces(args.backup_root, args.name)
-            return 0
         if args.action == 'verify':
             result = verify_backup(args.backup)
             print(json.dumps(result, default=str), flush=True)
@@ -1452,21 +1395,11 @@ def main(argv=None):
             print(json.dumps(result, default=str), flush=True)
             return 0
         if args.action == 'prune':
-            if args.workspace_name is not None and parse_backup_timestamp(args.workspace_name) is None:
-                raise SafetyBlocked('retention workspace requires a published backup name')
-            workspace = (
-                tempfile.TemporaryDirectory(
-                    prefix='.retention-' + args.workspace_name + '.',
-                    dir=storage._root(args.backup_root),
-                ) if args.workspace_name is not None else nullcontext(None)
+            result = prune_backups(
+                args.backup_root,
+                retention_days=args.retention_days,
+                min_valid_copies=args.min_valid_copies,
             )
-            with workspace as work_parent:
-                result = prune_backups(
-                    args.backup_root,
-                    retention_days=args.retention_days,
-                    min_valid_copies=args.min_valid_copies,
-                    work_parent=work_parent,
-                )
             print(json.dumps(result, default=str), flush=True)
             return 0
         if args.action == 'record-status':
@@ -1484,10 +1417,6 @@ def main(argv=None):
                 min_valid_copies=args.min_valid_copies,
                 min_free_bytes=args.min_free_bytes,
                 reconcile_timeout=args.reconcile_timeout,
-                backup_timeout=args.backup_timeout,
-                verification_timeout=args.verification_timeout,
-                drill_timeout=args.drill_timeout,
-                retention_timeout=args.retention_timeout,
                 drill=args.drill_restore,
                 skip_service_control=args.skip_service_control,
                 recovery_file=(args.recovery_directory / os.environ['INVOCATION_ID']

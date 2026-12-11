@@ -159,17 +159,12 @@ def funding(rows, symbol, start, end):
         if row['symbol'] != symbol or not start <= int(row['fundingTime']) < end:
             raise DataQualityError('funding record outside requested contract/range')
         _decimal(row['fundingRate'])
-        # Historical funding responses use an empty string when no settlement
-        # mark is supplied. Preserve the rate and an explicit missing mark.
-        mark_price = row.get('markPrice')
-        if mark_price == '':
-            mark_price = None
-        if mark_price is not None:
-            _decimal(mark_price, nonnegative=True)
+        if row.get('markPrice') is not None:
+            _decimal(row['markPrice'], nonnegative=True)
         kind = row.get('rateType')
         if kind is not None and kind not in {'Regular', 'Special'}:
             raise DataQualityError('unknown funding rateType; retain raw response for schema review')
-        records.append([int(row['fundingTime']), row['fundingRate'], mark_price, kind])
+        records.append([int(row['fundingTime']), row['fundingRate'], row.get('markPrice'), kind])
     frame = pd.DataFrame(records, columns=FUNDING_COLUMNS)
     frame['funding_time'] = pd.to_datetime(frame.funding_time, unit='ms', utc=True)
     for field in FUNDING_COLUMNS[1:]:
@@ -197,12 +192,11 @@ def mark(row, symbol):
     return frame
 
 
-def paginate(client, endpoint, *, symbol, start, end, archive, interval=None,
-             kline_limit=1500):
+def paginate(client, endpoint, *, symbol, start, end, archive, interval=None):
     """Inclusive Binance endTime is derived from our exclusive end boundary."""
     cursor, output = start, []
     key = 'fundingTime' if endpoint == 'fundingRate' else 0
-    limit = kline_limit if endpoint == 'klines' else 1000
+    limit = 1500 if endpoint == 'klines' else 1000
     while cursor < end:
         identity_key = 'pair' if endpoint == 'indexPriceKlines' else 'symbol'
         params = {identity_key: symbol, 'startTime': cursor, 'endTime': end - 1, 'limit': limit}

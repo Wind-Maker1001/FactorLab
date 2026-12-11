@@ -1,7 +1,7 @@
 """Close-quote research driven exclusively by authoritative Paper transactions."""
 from dataclasses import asdict, replace
 from datetime import datetime, timedelta, timezone
-from decimal import Decimal, ROUND_CEILING, ROUND_HALF_EVEN
+from decimal import Decimal, ROUND_CEILING
 import json
 from pathlib import Path
 
@@ -13,7 +13,7 @@ from factorlab.experiments.provenance import capture_provenance
 from factorlab.evaluation.research import EvaluationContext, ResearchEvaluation, compare_results
 from factorlab.strategies.grid import GridConfig
 from factorlab.strategies.grid_execution import GridExecution, _project_paper_account, project_paper_account
-from factorlab.trading.contracts import FundingEvent, funding_event_id, Market, OrderIntent, OrderType, Side, OrderStatus, Position, ZERO, decimal_value
+from factorlab.trading.contracts import Market, OrderIntent, OrderType, Side, OrderStatus, Position, ZERO, decimal_value
 from factorlab.trading.control import RiskLimits, TradingController, RiskRejected
 from factorlab.trading.execution import execution_candidate
 from factorlab.trading.paper import Instrument, PaperBroker, Quote, InsufficientCollateral
@@ -94,8 +94,7 @@ def run_experiment(output, *, bars, config, rules, capital, fee_rate, slippage,
                    account_id='research-grid', max_exit_quantity=None,
                    scenario=None, synthetic_capacity=None, inventory_risk=None,
                    research_wal=False, grid_factory=None, provenance=None,
-                   research_execution=None, in_memory_store=False, return_artifacts=False,
-                   funding=None):
+                   research_execution=None, in_memory_store=False, return_artifacts=False):
     """Run one fresh dedicated equity Paper account and save auditable receipts.
 
     Capital is total starting equity; declared inventory is an endowed position,
@@ -103,9 +102,6 @@ def run_experiment(output, *, bars, config, rules, capital, fee_rate, slippage,
     fee_estimate is solely the Grid reservation schedule, including any minimum
     fee assumption; Paper always charges proportional fee_rate, never minima.
     Orders consume a shared bar-volume budget at close, only on later bars.
-    Optional funding requires hourly futures and zero endowed inventory; timestamp,
-    rate and mark_price settle carried holdings at their exact UTC instants before
-    the next hourly close observation/fills, including funding first at exact ties.
     """
     if grid_factory is not None and (inventory_risk is not None or no_trade or buy_hold):
         raise ValueError('research Grid factory requires a dedicated strategy arm')
@@ -124,29 +120,6 @@ def run_experiment(output, *, bars, config, rules, capital, fee_rate, slippage,
     elif synthetic_capacity is not None:
         raise ValueError('synthetic capacity requires CLOSE_ONLY_SCENARIO')
     bars = _bars(bars, start, end, interval, close_only=close_only)
-    funding_schedule = []
-    if funding is not None:
-        if interval != '1h' or market != Market.BINANCE_USDM or no_trade or buy_hold:
-            raise ValueError('historical funding requires an hourly futures Grid arm')
-        # TODO: support endowed first-open funding once Grid can bind without an observation.
-        if config.initial_inventory:
-            raise ValueError('historical funding requires zero initial inventory')
-        funding = funding.loc[:, ['timestamp', 'rate', 'mark_price']].copy()
-        funding['timestamp'] = pd.to_datetime(funding.timestamp, utc=True)
-        if (funding.timestamp.isna().any() or funding.timestamp.duplicated().any()
-                or not funding.timestamp.is_monotonic_increasing):
-            raise ValueError('funding requires unique ordered UTC settlement timestamps')
-        bar_times = pd.to_datetime([bar['time'] for bar in bars], utc=True)
-        if research_execution is not None:
-            raise ValueError('historical funding requires the hourly close execution clock')
-        window = funding.loc[funding.timestamp.between(
-            bar_times[0], bar_times[-1] + pd.Timedelta(hours=1) - pd.Timedelta(microseconds=1))]
-        for row in window.itertuples(index=False):
-            rate, mark = D(row.rate), D(row.mark_price)
-            if not rate.is_finite():
-                raise ValueError('finite funding rate required')
-            decimal_value(mark, 'funding mark_price', positive=True)
-            funding_schedule.append((row.timestamp, rate, mark))
     capital, fee_rate, slippage, participation = map(D, (capital, fee_rate, slippage, participation))
     decimal_value(capital, 'capital', positive=True)
     decimal_value(fee_rate, 'fee_rate')
@@ -211,9 +184,6 @@ def run_experiment(output, *, bars, config, rules, capital, fee_rate, slippage,
             market=market, instrument_id=instrument_id, initial_equity=capital,
             fee_rate=fee_rate, fees=fee_estimate, max_exit_quantity=max_exit_quantity)
         rows, trades, risk = [], [], []
-        funding_rows = []
-        funding_to_date = ZERO
-        funding_cursor = 0
         order_details = {}
         lifecycle = []
         last_risk = None
@@ -281,27 +251,6 @@ def run_experiment(output, *, bars, config, rules, capital, fee_rate, slippage,
                 budget -= quantity
 
         for bar in bars:
-            day_funding = ZERO
-            while (funding_cursor < len(funding_schedule)
-                   and funding_schedule[funding_cursor][0] <= pd.Timestamp(close_time(bar))):
-                settlement, rate, mark = funding_schedule[funding_cursor]
-                funding_cursor += 1
-                position = broker.state.positions.get(instrument_id)
-                quantity = position.quantity if position else ZERO
-                amount = (-quantity * mark * rate).quantize(D('0.00000001'), rounding=ROUND_HALF_EVEN)
-                day_funding += amount
-                if amount:
-                    now[0] = settlement.to_pydatetime()
-                    tran_id = f'historical-{settlement.value}'
-                    event = FundingEvent(account_id=account_id, tran_id=tran_id,
-                        symbol=instrument_id, asset=currency, income_type='FUNDING_FEE',
-                        amount=amount, event_time=now[0], source='offline-funding-model',
-                        event_id=funding_event_id('FUNDING_FEE', tran_id),
-                        metadata=dict(mark_price=str(mark), rate=str(rate)))
-                    grid.apply_funding_paper(controller, event, delivery=grid.delivery + 1)
-                funding_to_date += amount
-                funding_rows.append(dict(timestamp=settlement, rate=str(rate), mark_price=str(mark),
-                    quantity=str(quantity), amount=str(amount)))
             now[0] = close_time(bar)
             hour_close = now[0]
             close = D(bar['close'])
@@ -406,8 +355,7 @@ def run_experiment(output, *, bars, config, rules, capital, fee_rate, slippage,
                 expiry_reseeds=grid.expiry_reseeds, range_rebuilds=grid.rebuilds,
                 reseed_pending=grid.pending_expiry_reseed is not None,
                 unrealized=float(unrealized),
-                realized_gross=float(account.equity - capital - unrealized + fees_to_date - funding_to_date),
-                **(dict(funding=float(day_funding)) if funding is not None else {}),
+                realized_gross=float(account.equity - capital - unrealized + fees_to_date),
                 net_exposure=float(account.inventory * close),
                 equity=float(account.equity), cash=float(broker.state.cash[currency]),
                 inventory=float(account.inventory), committed=float(account.committed),
@@ -433,7 +381,7 @@ def run_experiment(output, *, bars, config, rules, capital, fee_rate, slippage,
             evaluation_daily, evaluation_ledger = daily.copy(), ledger.copy()
             if interval == '1h':
                 evaluation_daily.date = evaluation_daily.date.dt.tz_convert('UTC').dt.tz_localize(None).dt.normalize()
-                sums = {'transaction_cost', 'fee', 'slippage', 'turnover', 'funding'}
+                sums = {'transaction_cost', 'fee', 'slippage', 'turnover'}
                 evaluation_daily = evaluation_daily.groupby('date', as_index=False).agg(
                     {c: 'sum' if c in sums else 'last' for c in daily.columns if c != 'date'})
                 for prefix in ('strategy', 'benchmark'):
@@ -456,9 +404,7 @@ def run_experiment(output, *, bars, config, rules, capital, fee_rate, slippage,
                            price='later-bar close quote', participation=str(participation),
                            slippage=str(slippage), actual_fee_model='proportional', fee_rate=str(fee_rate)),
             config=asdict(config), rules=asdict(rules), capital=str(capital),
-            market=market.value, instrument_id=instrument_id,
-            funding='NOT_SIMULATED' if funding is None else dict(model='historical-settlement-before-close',
-                amount=str(funding_to_date), settlements=funding_rows),
+            market=market.value, instrument_id=instrument_id, funding='NOT_SIMULATED',
             fee_budget=dict(rules=[asdict(rule) for rule in grid.fees.rules],
                 minimum_fees_applied_by_broker=False, estimated_cost=str(estimated_total),
                 actual_fees=str(sum((D(t['fee']) for t in trades), ZERO)),
@@ -474,8 +420,6 @@ def run_experiment(output, *, bars, config, rules, capital, fee_rate, slippage,
         if research_execution is not None:
             final['execution'].update(research_execution.model())
         if write_files:
-            if funding is not None:
-                pd.DataFrame(funding_rows).to_csv(output / 'funding.csv', index=False)
             daily.to_csv(output / 'daily.csv', index=False)
             ledger.to_csv(output / 'trades.csv', index=False)
             _write(output / 'evaluation.json', result.to_dict())
@@ -499,8 +443,7 @@ def run_experiment(output, *, bars, config, rules, capital, fee_rate, slippage,
                 market=market.value, instrument_id=instrument_id,
                 fee_estimate=[asdict(rule) for rule in grid.fees.rules]))
         if return_artifacts:
-            order_events = [ev for _, ev in store.order_events()]
-            fill_events = [ev for ev in order_events if ev.fill_price is not None]
+            fill_events = [ev for _, ev in store.order_events() if ev.fill_price is not None]
             funding_events_all = [ev for _, ev in store.funding_events()] if hasattr(store, 'funding_events') else []
             artifacts = {
                 'daily': daily,
@@ -508,11 +451,8 @@ def run_experiment(output, *, bars, config, rules, capital, fee_rate, slippage,
                 'trades': trades,
                 'ledger': ledger,
                 'result': final,
-                'order_events': order_events,
                 'fill_events': fill_events,
                 'funding_events': funding_events_all,
-                **({'funding_ledger': pd.DataFrame(funding_rows, columns=[
-                    'timestamp', 'rate', 'mark_price', 'quantity', 'amount'])} if funding is not None else {}),
                 'state': store.load(),
             }
             return result, artifacts

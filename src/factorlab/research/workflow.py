@@ -15,8 +15,6 @@ from factorlab.data.research_input import ResearchInputAdapter
 from factorlab.dataset.identity import file_hash, json_hash, frame_hash
 from factorlab.experiments import ExperimentTracker
 from factorlab.experiments.provenance import capture_provenance
-from factorlab.experiments.lifecycle import (artifact_receipts, capture_run_provenance,
-    reserve_run, source_receipts, start_run)
 from factorlab.experiments.tracker import SAFETY
 from factorlab.research.config import load_config, load_runtime, validate_config, read_json, EXECUTION as CONTRACT
 from factorlab.strategies.custom import run_custom_strategy
@@ -38,7 +36,8 @@ def _save(path, value):
 
 
 def _source_identity():
-    return source_receipts(ROOT)
+    return {str(p.relative_to(ROOT)).replace('\\', '/'): file_hash(p)
+            for p in sorted((ROOT / 'src/factorlab').rglob('*.py'))}
 
 
 def _inputs(config, runtime):
@@ -128,7 +127,7 @@ def _execute(config, runtime, samples, output):
 
 
 def _artifacts(output):
-    return artifact_receipts(output)
+    return {p.name: dict(path=str(p.resolve()), sha256=file_hash(p)) for p in sorted(output.iterdir()) if p.is_file()}
 
 
 def _report(output, config, lifecycle, metrics, command, store, run_id):
@@ -166,9 +165,18 @@ def run(config_path, runtime_path, *, output, store, experiment_id, run_id, comm
     runtime = load_runtime(runtime_path, config['task'])
     output = Path(output).resolve()
     tracker = ExperimentTracker(store)
-    reserve_run(tracker, run_id)
+    # Reserve identities before engine execution; no existing receipt is replaced.
+    for identifier in (run_id, run_id + '-start'):
+        if (tracker.root / 'runs' / (identifier + '.json')).exists():
+            raise FileExistsError(identifier)
+    if (tracker.root / 'experiments' / (experiment_id + '.json')).exists():
+        if tracker.get_experiment(experiment_id)['payload'] != _definition(config):
+            raise ValueError('existing experiment definition differs')
+    else:
+        tracker.create_experiment(experiment_id, _definition(config))
     output.mkdir(parents=True, exist_ok=False)
-    provenance = capture_run_provenance(ROOT, source_identity=True)
+    provenance = capture_provenance(ROOT)
+    provenance['code']['source_sha256'] = _source_identity()
     command = list(command or [sys.executable, '-I', str(ROOT / 'tools/research/workflow.py'), 'run',
         '--config', str(Path(config_path).resolve()), '--runtime', str(Path(runtime_path).resolve()), '--output', str(output),
         '--store', str(tracker.root), '--experiment-id', experiment_id, '--run-id', run_id])
@@ -176,9 +184,8 @@ def run(config_path, runtime_path, *, output, store, experiment_id, run_id, comm
                      reason=None, unfinished_stages=['PREPARATION', 'INPUT_VALIDATION', 'EXECUTION', 'REPORT'])
     validation = dict(workflow_schema=1, config_sha256=json_hash(config), lifecycle=lifecycle.copy(), safety=SAFETY,
                       execution=CONTRACT, sample_hash=None, evaluation=None)
-    recording = start_run(tracker, experiment_id, run_id, _definition(config),
-        provenance=provenance, command=command, qualification=config['data']['source_kind'],
-        validation=validation, reuse_experiment=True)
+    tracker.append_run(experiment_id, run_id + '-start', **provenance, command=command, status='RUNNING',
+                       qualification=config['data']['source_kind'], validation=validation)
     metrics = {}
     status = 'FAILED'
     try:
@@ -213,8 +220,8 @@ def run(config_path, runtime_path, *, output, store, experiment_id, run_id, comm
         status = 'FAILED'
         lifecycle.update(status='REPORT_FAILED', stage='REPORT', unfinished_stages=['REPORT'],
                          reason=f'{type(exc).__name__}: {exc}', ended_at=_now())
-    return recording.finish(status=status, portfolio_metrics=metrics,
-        artifacts=_artifacts(output), validation=validation)
+    return tracker.append_run(experiment_id, run_id, **provenance, command=command, status=status,
+        qualification=config['data']['source_kind'], portfolio_metrics=metrics, artifacts=_artifacts(output), validation=validation)
 
 
 def inspect(store, run_id):

@@ -33,10 +33,8 @@ class SessionCalendar:
         return getattr(self, '_end', self.schedule.index[-1])
 
     def is_session(self, day):
-        day = session_date(day)
-        if day < self.coverage_start or day > self.coverage_end:
-            raise ContractError('calendar coverage insufficient')
-        return day in self.schedule.index
+        self.sessions(day, day)
+        return session_date(day) in self.schedule.index
 
     def shift(self, date, count):
         day = session_date(date)

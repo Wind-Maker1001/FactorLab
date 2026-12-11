@@ -63,7 +63,10 @@ class AlpacaPortfolioAdapter:
     def _absent_order(self, client_order_id):
         rejection = self.adapter.store.get('rejection:' + client_order_id)
         if rejection is not None:
-            order = self.store.portfolio_order(client_order_id)
+            row = self.store.db.execute('SELECT plan FROM portfolio_orders WHERE id=?',
+                                        (client_order_id,)).fetchone()
+            order = next(o for o in self.store.orders(row[0])
+                if o['record'].snapshot.intent.client_order_id == client_order_id)
             return OrderEvent(client_order_id, None, OrderStatus.REJECTED, D(0), None,
                 order['record'].observed_at, 'alpaca-paper-http-rejection:' + str(rejection['status']),
                 'alpaca-paper-http-rejection:' + client_order_id)
@@ -75,19 +78,20 @@ class AlpacaPortfolioAdapter:
     def _project_order(self, client_order_id, details, executions):
         if details['client_order_id'] != client_order_id:
             raise ValueError('Alpaca client order identity mismatch')
-        order = self.store.portfolio_order(client_order_id)
+        row = self.store.db.execute('SELECT plan FROM portfolio_orders WHERE id=?',
+                                    (client_order_id,)).fetchone()
+        plan = self.store.plan(row[0])
+        order = next(o for o in self.store.orders(plan['id'])
+                     if o['record'].snapshot.intent.client_order_id == client_order_id)
         intent = order['record'].snapshot.intent
         unique = {}
         for execution in executions:
             identity = execution['id']
             if identity in unique and unique[identity] != execution:
                 raise ValueError('Alpaca execution identity changed')
-            side = execution['side'].upper()
-            if side == 'SELL_SHORT':
-                side = 'SELL'
             if (execution['order_id'] != details['exchange_order_id']
                     or execution['symbol'] != intent.instrument_id
-                    or Side(side) != intent.side):
+                    or Side(execution['side'].upper()) != intent.side):
                 raise ValueError('Alpaca execution belongs to another instrument or order')
             unique[identity] = execution
         quantity = sum((D(row['qty']) for row in unique.values()), D(0))
@@ -119,7 +123,10 @@ class AlpacaPortfolioAdapter:
     def submit_order(self, intent, *, risk_admission=None):
         price = intent.limit_price
         if price is None:
-            price = self.store.portfolio_order(intent.client_order_id)['reservation_price']
+            row = self.store.db.execute('SELECT plan FROM portfolio_orders WHERE id=?',
+                                        (intent.client_order_id,)).fetchone()
+            price = next(order['reservation_price'] for order in self.store.orders(row[0])
+                         if order['record'].snapshot.intent.client_order_id == intent.client_order_id)
         try:
             if risk_admission is None:
                 self.adapter.submit_order(intent, reservation_price=price)

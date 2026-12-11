@@ -62,10 +62,6 @@ def _snapshot(mapping: Mapping, depth: int = 0) -> Mapping:
             raise InvalidModelSpec("duplicate mapping key: " + key)
         if isinstance(value, Mapping):
             value = _snapshot(value, depth + 1)
-        elif isinstance(value, (tuple, list)):
-            if key != "hidden_layers" or not value or not all(type(item) is int and item > 0 for item in value):
-                raise InvalidModelSpec("Layer widths must be positive integers")
-            value = tuple(value)
         elif not isinstance(value, (str, Real, bool, type(None))):
             raise InvalidModelSpec("unsupported parameter value: " + key)
         result[key] = value
@@ -112,21 +108,11 @@ class ModelSpec:
             raise InvalidModelSpec("duplicate feature columns")
         object.__setattr__(self, "features", features)
 
-    def __reduce__(self):
-        parameters = {key: dict(value) if isinstance(value, Mapping) else value
-                      for key, value in self.parameters.items()}
-        return (type(self), (self.model_id, self.implementation_version, parameters,
-                            self.features, self.seed, self.threads, self.profile_id))
-
 
 @dataclass(frozen=True)
 class ModelCapabilities:
     same_environment_repeatable: bool = True
     supports_partial_fit: bool = False
-    input_representation: str = "tabular"
-    supports_sample_weight: bool = False
-    supports_validation: bool = False
-    supports_early_stopping: bool = False
 
 
 @dataclass(frozen=True)
@@ -143,35 +129,6 @@ class FeatureRequirement:
     price_basis: str | None = None
     max_lookback: int | None = None
     target_id: str | None = None
-    representation: str = "tabular"
-    sequence_length: int = 1
-    calendar_id: str | None = None
-    mask_policy: str = "FINITE_AVAILABLE"
-    history_policy: str = "EXPLICIT_CALENDAR_NO_FILL"
-    availability_column: str | None = None
-
-    def __post_init__(self) -> None:
-        columns = tuple(self.ordered_columns)
-        if not columns or len(set(columns)) != len(columns):
-            raise InvalidModelSpec("Unique nonempty ordered feature columns required")
-        for column in columns:
-            _text(column, "feature column")
-        object.__setattr__(self, "ordered_columns", columns)
-        if self.representation not in {"tabular", "sequence"}:
-            raise InvalidModelSpec("Input representation must be tabular or sequence")
-        if type(self.sequence_length) is not int or self.sequence_length < 1:
-            raise InvalidModelSpec("Positive integer sequence length required")
-        if self.representation == "tabular" and self.sequence_length != 1:
-            raise InvalidModelSpec("Tabular inputs have no history axis")
-        if self.dtype not in {"float32", "float64"}:
-            raise InvalidModelSpec("Model inputs require float32 or float64")
-        if self.mask_policy != "FINITE_AVAILABLE" or self.history_policy != "EXPLICIT_CALENDAR_NO_FILL":
-            raise InvalidModelSpec("Unsupported mask or history policy")
-
-    @property
-    def axes(self) -> tuple[str, ...]:
-        return (("batch", "time", "feature") if self.representation == "sequence"
-                else ("batch", "feature"))
 
 
 @dataclass(frozen=True)
@@ -199,16 +156,9 @@ class ModelRegistration:
 
     def requirements(self, spec: ModelSpec) -> FeatureRequirement:
         fixed = self.model_id == "factor_score"
-        if self.model_id in {"mlp", "gru"}:
-            sequence = self.model_id == "gru"
-            return FeatureRequirement(
-                tuple(ref.column for ref in spec.features), "train_mean_mask", "reject", True,
-                dtype="float32", representation="sequence" if sequence else "tabular",
-                sequence_length=spec.parameters["sequence_length"] if sequence else 1)
         return FeatureRequirement(
             tuple(ref.column for ref in spec.features),
-            "neutral_zero" if fixed else (
-                "reject" if spec.parameters.get("preprocessing") == "external" else "train_median"),
+            "neutral_zero" if fixed else "train_median",
             "allowed" if fixed else "reject", not fixed,
         )
 
@@ -294,18 +244,6 @@ def build_xgboost(spec: ModelSpec) -> XGBoostResearchModel:
                                 random_seed=spec.seed, n_jobs=spec.threads, **spec.parameters)
 
 
-def build_mlp(spec: ModelSpec) -> ResearchModel:
-    from .neural import MLPResearchModel
-    return MLPResearchModel(feature_names=tuple(ref.column for ref in spec.features),
-                            random_seed=spec.seed, n_jobs=spec.threads, **spec.parameters)
-
-
-def build_gru(spec: ModelSpec) -> ResearchModel:
-    from .neural import GRUResearchModel
-    return GRUResearchModel(feature_names=tuple(ref.column for ref in spec.features),
-                            random_seed=spec.seed, n_jobs=spec.threads, **spec.parameters)
-
-
 def _legacy_catalog() -> ModelCatalogSnapshot:
     registry = ModelRegistry()
     definitions = (
@@ -323,30 +261,6 @@ def _legacy_catalog() -> ModelCatalogSnapshot:
     for model_id, defaults, builder in definitions:
         registry.register(ModelRegistration(model_id, "legacy-v1", defaults, builder,
                                             legacy_constructor=_LEGACY_CLASSES[model_id]))
-    # New identities include expanded training options without rewriting legacy receipts.
-    for model_id, defaults, builder in definitions:
-        if model_id == "factor_score":
-            continue
-        parameters = dict(defaults)
-        parameters["preprocessing"] = "median_standard" if model_id == "ridge" else "median"
-        if model_id == "ridge":
-            parameters["solver"] = "auto"
-        if model_id == "lightgbm":
-            parameters.update(deterministic=None, force_col_wise=None)
-        registry.register(ModelRegistration(
-            model_id, "training-v1", parameters, builder,
-            ModelCapabilities(supports_sample_weight=True, supports_validation=True,
-                              supports_early_stopping=model_id != "ridge")))
-    neural = dict(dropout=0.1, learning_rate=0.001, max_epochs=30,
-                  batch_size=256, device="cpu")
-    registry.register(ModelRegistration("mlp", "neural-v1",
-        dict(neural, hidden_layers=(32, 16)), build_mlp,
-        ModelCapabilities(supports_sample_weight=True, supports_validation=True,
-                          supports_early_stopping=True)))
-    registry.register(ModelRegistration("gru", "neural-v1",
-        dict(neural, hidden_size=16, num_layers=1, sequence_length=20), build_gru,
-        ModelCapabilities(input_representation="sequence", supports_sample_weight=True,
-                          supports_validation=True, supports_early_stopping=True)))
     return registry.freeze()
 
 
@@ -397,15 +311,7 @@ def validate_spec(spec: ModelSpec, catalog: ModelCatalogSnapshot = DEFAULT_CATAL
     for key, value in parameters.items():
         if key == "weights":
             continue
-        if key in ("preprocessing", "solver", "device"):
-            _text(value, key)
-        elif key == "hidden_layers":
-            if not value or any(type(width) is not int or width < 1 for width in value):
-                raise InvalidModelSpec("hidden_layers requires positive widths")
-        elif key in ("deterministic", "force_col_wise"):
-            if value is not None and type(value) is not bool:
-                raise InvalidModelSpec(key + " must be boolean or None")
-        elif key in ("normalize_by_absolute_weight", "fit_intercept"):
+        if key in ("normalize_by_absolute_weight", "fit_intercept"):
             if type(value) is not bool:
                 raise InvalidModelSpec(key + " must be boolean")
         elif not _numeric(value):

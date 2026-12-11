@@ -208,11 +208,21 @@ class PaperStore:
     disposable research accounts; it does not relax transaction durability.
     """
     def __init__(self, path, *, max_orders=1000, max_events=10000, continuous_capacity=False,
-                 research_wal=False):
+                 research_wal=False, diagnostic_role="other", diagnostic_sink=None):
         if type(continuous_capacity) is not bool:
             raise ValueError("continuous_capacity must be a bool")
         if not 1 <= max_orders <= 1000 or not 1 <= max_events <= 10000:
             raise ValueError("storage limits exceed paper metadata budget")
+        if diagnostic_role not in {"other", "controller", "protocol"}:
+            raise ValueError("invalid diagnostic role")
+        if diagnostic_sink is not None:
+            import socket
+            if (type(diagnostic_sink) is not socket.socket
+                    or diagnostic_sink.family != socket.AF_UNIX
+                    or diagnostic_sink.getsockopt(socket.SOL_SOCKET, socket.SO_TYPE) != socket.SOCK_DGRAM):
+                raise ValueError("diagnostic sink requires a local datagram socket")
+        self.diagnostic_sink = diagnostic_sink
+        self.diagnostic_role = diagnostic_role
         self.continuous_capacity = continuous_capacity
         self.max_orders = None if continuous_capacity else max_orders
         self.max_events = None if continuous_capacity else max_events
@@ -226,8 +236,6 @@ class PaperStore:
         self._encoded_orders_json = {}
         self._encoded_confirmations_json = {}
         self._encoded_funding_json = {}
-        self._record_cache = {}
-        self._records_loaded = False
         self.db = sqlite3.connect(path, isolation_level=None)
         if research_wal:
             self.db.execute("PRAGMA journal_mode=WAL")
@@ -235,102 +243,78 @@ class PaperStore:
         self.db.execute("CREATE TABLE IF NOT EXISTS snapshot (id INTEGER PRIMARY KEY CHECK(id=1), version INTEGER NOT NULL, payload TEXT NOT NULL)")
         self.db.execute("CREATE TABLE IF NOT EXISTS events (id TEXT PRIMARY KEY, payload TEXT NOT NULL)")
         capacity_key = 'paper-store:continuous-capacity'
-        if not continuous_capacity and self.event_payload(capacity_key) is not None:
+        if continuous_capacity:
+            self.record_metadata(capacity_key, True)
+        elif self.event_payload(capacity_key) is not None:
             self.continuous_capacity = True
             self.max_orders = None
             self.max_events = None
-        self._incremental = self.continuous_capacity
-        if self._incremental:
-            self._initialize_incremental_snapshot()
 
-    def _initialize_incremental_snapshot(self):
-        with self.transaction():
-            self.record_metadata('paper-store:continuous-capacity', True)
-            kind = self.db.execute("SELECT type FROM sqlite_master WHERE name='snapshot'").fetchone()[0]
-            if kind == 'view':
-                return
-            self._incremental = False
-            previous = self.load()
-            self._incremental = True
-            self.db.execute("ALTER TABLE snapshot RENAME TO snapshot_legacy")
-            self.db.execute("CREATE TABLE snapshot_core (id INTEGER PRIMARY KEY CHECK(id=1), version INTEGER NOT NULL, payload TEXT NOT NULL, revision INTEGER NOT NULL)")
-            self.db.execute("CREATE TABLE snapshot_records (kind TEXT NOT NULL, identity TEXT NOT NULL, ordinal INTEGER NOT NULL, payload TEXT NOT NULL, PRIMARY KEY(kind,identity))")
-            self.db.execute("CREATE INDEX snapshot_record_order ON snapshot_records(kind,ordinal)")
-            self.db.execute("""CREATE VIEW snapshot AS SELECT id,version,
-                json_set(payload,
-                    '$.fields.orders.map', json((SELECT '[' || COALESCE(group_concat(payload,','),'') || ']' FROM (SELECT payload FROM snapshot_records WHERE kind='orders' ORDER BY ordinal))),
-                    '$.fields.confirmations.map', json((SELECT '[' || COALESCE(group_concat(payload,','),'') || ']' FROM (SELECT payload FROM snapshot_records WHERE kind='confirmations' ORDER BY ordinal)))) AS payload
-                FROM snapshot_core""")
-            self.db.execute("""CREATE TRIGGER snapshot_update INSTEAD OF UPDATE ON snapshot BEGIN
-                DELETE FROM snapshot_records;
-                INSERT INTO snapshot_records SELECT 'orders', json_extract(value,'$[0]'), CAST(key AS INTEGER), value FROM json_each(NEW.payload,'$.fields.orders.map');
-                INSERT INTO snapshot_records SELECT 'confirmations', json_extract(value,'$[0]'), CAST(key AS INTEGER), value FROM json_each(NEW.payload,'$.fields.confirmations.map');
-                UPDATE snapshot_core SET version=NEW.version,
-                    payload=json_set(NEW.payload,'$.fields.orders.map',json('[]'),'$.fields.confirmations.map',json('[]')),
-                    revision=revision+1 WHERE id=OLD.id;
-                END""")
-            if previous is not None:
-                self._save_incremental(previous)
-            self.db.execute("DROP TABLE snapshot_legacy")
-            self._cached_payload = self._cached_state = None
+    def _sqlite_failure(self, primary, phase, started, cleanup=None):
+        if not isinstance(primary, sqlite3.Error) and not isinstance(cleanup, sqlite3.Error):
+            return
+        if self.diagnostic_sink is None:
+            return
+        import socket
 
-    def _save_incremental(self, state):
-        row = self.db.execute("SELECT payload,revision FROM snapshot_core WHERE id=1").fetchone()
-        if row != self._cached_payload:
-            self._records_loaded = False
-        if not self._records_loaded:
-            self._record_cache.clear()
-            for kind, key, ordinal, payload in self.db.execute(
-                    "SELECT kind,identity,ordinal,payload FROM snapshot_records"):
-                self._record_cache.setdefault(kind, {})[key] = (None, ordinal, payload)
-            self._records_loaded = True
-        enc = _ENCODER.encode
-        changes = []
-        for kind, values in (('orders', state.orders), ('confirmations', state.confirmations)):
-            cache = self._record_cache.setdefault(kind, {})
-            removed = cache.keys() - values.keys()
-            self.db.executemany("DELETE FROM snapshot_records WHERE kind=? AND identity=?",
-                ((kind, key) for key in removed))
-            for key in removed:
-                del cache[key]
-            for ordinal, (key, value) in enumerate(values.items()):
-                prior = cache.get(key)
-                immutable = type(value) in (OrderRecord, contracts.OrderEvent)
-                if prior is not None and prior[0] is value and prior[1] == ordinal and immutable:
-                    continue
-                payload = enc([key, encode(value)])
-                if prior is None or prior[1:] != (ordinal, payload):
-                    changes.append((kind, key, ordinal, payload))
-                cache[key] = (value, ordinal, payload)
-        self.db.executemany("INSERT INTO snapshot_records VALUES(?,?,?,?) ON CONFLICT(kind,identity) DO UPDATE SET ordinal=excluded.ordinal,payload=excluded.payload", changes)
-        core = PaperState(**{f.name: getattr(state, f.name) for f in fields(PaperState)})
-        core.orders, core.confirmations = {}, {}
-        payload = self._dumps_paper_state(core)
-        self.db.execute("INSERT INTO snapshot_core VALUES(1,?,?,1) ON CONFLICT(id) DO UPDATE SET version=excluded.version,payload=excluded.payload,revision=revision+1",
-            (contracts.CONTRACT_VERSION, payload))
-        revision = self.db.execute("SELECT revision FROM snapshot_core WHERE id=1").fetchone()[0]
-        self._cached_payload = (payload, revision)
-        self._cached_state = _clone_paper_state(state)
+        def safe_chain(error):
+            result, seen = [], set()
+            while error is not None and id(error) not in seen and len(result) < 8:
+                seen.add(id(error))
+                code = getattr(error, 'sqlite_errorcode', None)
+                name = getattr(error, 'sqlite_errorname', None)
+                result.append(dict(type=next((t.__name__ for t in (
+                    sqlite3.IntegrityError, sqlite3.OperationalError, sqlite3.ProgrammingError,
+                    sqlite3.InternalError, sqlite3.NotSupportedError, sqlite3.DataError,
+                    sqlite3.DatabaseError, sqlite3.InterfaceError, sqlite3.Error)
+                    if isinstance(error, t)), 'non_sqlite_exception'),
+                    code=code if type(code) is int and 0 <= code <= 2147483647 else None,
+                    name=name if isinstance(name, str) and len(name) <= 64 and name.startswith('SQLITE_')
+                    and name.isascii() and all(c.isupper() or c.isdigit() or c == '_' for c in name)
+                    else None))
+                error = error.__cause__ if error.__cause__ is not None else (
+                    None if error.__suppress_context__ else error.__context__)
+            return result
+
+        try:
+            payload = json.dumps(dict(event='sqlite_transaction_failure', role=self.diagnostic_role,
+                phase=phase, elapsed_seconds=time.perf_counter() - started,
+                primary=safe_chain(primary), cleanup_phase='ROLLBACK' if cleanup is not None else None,
+                cleanup=safe_chain(cleanup)), separators=(',', ':')).encode('ascii')
+            if len(payload) <= 4096:
+                self.diagnostic_sink.send(payload, socket.MSG_DONTWAIT | socket.MSG_NOSIGNAL)
+        except Exception:
+            # Drop on full/closed sinks; never retry or replace the transaction exception.
+            pass
 
     @contextmanager
     def transaction(self):
         started_at = datetime.now(timezone.utc)
         started = time.perf_counter()
-        self.db.execute("BEGIN IMMEDIATE")
+        try:
+            self.db.execute("BEGIN IMMEDIATE")
+        except BaseException as primary:
+            self._sqlite_failure(primary, 'BEGIN', started)
+            raise
+        phase = 'BODY'
         try:
             yield
+            phase = 'COMMIT'
             commit_started = time.perf_counter()
             try:
                 self.db.execute("COMMIT")
             finally:
                 self.commit_seconds += time.perf_counter() - commit_started
                 self.commit_count += 1
-        except BaseException:
-            self.db.execute("ROLLBACK")
+        except BaseException as primary:
+            try:
+                self.db.execute("ROLLBACK")
+            except BaseException as cleanup:
+                self._sqlite_failure(primary, phase, started, cleanup)
+                raise
             self._cached_payload = None
             self._cached_state = None
-            self._record_cache.clear()
-            self._records_loaded = False
+            self._sqlite_failure(primary, phase, started)
             raise
         finally:
             self.transaction_count += 1
@@ -411,35 +395,6 @@ class PaperStore:
         )
 
     def load(self):
-        if self._incremental and not self.db.in_transaction:
-            self.db.execute("BEGIN")
-            try:
-                loaded = self.load()
-                self.db.execute("COMMIT")
-                return loaded
-            except BaseException:
-                self.db.execute("ROLLBACK")
-                raise
-        if self._incremental:
-            row = self.db.execute("SELECT version,payload,revision FROM snapshot_core WHERE id=1").fetchone()
-            if row is None:
-                return None
-            if row[0] != contracts.CONTRACT_VERSION:
-                raise ValueError("unsupported persisted contract version")
-            token = row[1:]
-            if self._cached_state is not None and token == self._cached_payload:
-                return _clone_paper_state(self._cached_state)
-            loaded = decode(json.loads(row[1]))
-            self._record_cache.clear()
-            for kind, key, ordinal, payload in self.db.execute(
-                    "SELECT kind,identity,ordinal,payload FROM snapshot_records ORDER BY kind,ordinal"):
-                _, value = decode(json.loads(payload))
-                getattr(loaded, kind)[key] = value
-                self._record_cache.setdefault(kind, {})[key] = (value, ordinal, payload)
-            self._records_loaded = True
-            self._cached_payload = token
-            self._cached_state = _clone_paper_state(loaded)
-            return loaded
         row = self.db.execute("SELECT version,payload FROM snapshot WHERE id=1").fetchone()
         if row is None:
             return None
@@ -455,18 +410,8 @@ class PaperStore:
         return loaded
 
     def save(self, state):
-        if not self.db.in_transaction:
-            with self.transaction():
-                return self.save(state)
-        if not self._incremental and self.event_payload('paper-store:continuous-capacity') is not None:
-            self.continuous_capacity = self._incremental = True
-            self.max_orders = self.max_events = None
-            self._cached_payload = self._cached_state = None
         if self.max_orders is not None and len(state.orders) > self.max_orders:
             raise ValueError("paper order storage budget exhausted")
-        if self._incremental and type(state) is PaperState:
-            self._save_incremental(state)
-            return
         payload = self._dumps_paper_state(state)
         if not self.continuous_capacity and len(payload.encode("utf-8")) > 32 * 1024 * 1024:
             raise ValueError("paper snapshot storage budget exhausted")
@@ -499,17 +444,15 @@ class PaperStore:
 
     def order_events(self):
         """Yield authoritative reports in journal insertion order."""
-        for cursor, payload in self.db.execute("SELECT rowid, payload FROM events ORDER BY rowid"):
-            event = decode(json.loads(payload))
-            if isinstance(event, contracts.OrderEvent):
-                yield cursor, event
+        for cursor, payload in self.db.execute(
+                "SELECT rowid, payload FROM events WHERE json_extract(payload, '$.type')='OrderEvent' ORDER BY rowid"):
+            yield cursor, decode(json.loads(payload))
 
     def funding_events(self):
         """Yield authoritative confirmed funding settlements in journal insertion order."""
-        for cursor, payload in self.db.execute("SELECT rowid, payload FROM events ORDER BY rowid"):
-            event = decode(json.loads(payload))
-            if isinstance(event, contracts.FundingEvent):
-                yield cursor, event
+        for cursor, payload in self.db.execute(
+                "SELECT rowid, payload FROM events WHERE json_extract(payload, '$.type')='FundingEvent' ORDER BY rowid"):
+            yield cursor, decode(json.loads(payload))
 
     def record_metadata(self, event_id, value):
         """Append strategy evidence to the existing journal, without economic posting."""

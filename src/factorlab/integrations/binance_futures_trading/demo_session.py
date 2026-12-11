@@ -365,10 +365,13 @@ class DemoSession:
         finally:
             self.last_recovery_seconds = perf_counter() - started
 
-    def _require_absent(self, client_order_id, *, symbol=None):
+    def _require_absent(self, client_order_id, *, symbol=None, read=None):
         symbol = self.symbol if symbol is None else symbol
         try:
-            self.client.request('GET', '/fapi/v1/order', {'symbol': symbol, 'origClientOrderId': client_order_id})
+            if read is None:
+                self.client.request('GET', '/fapi/v1/order', {'symbol': symbol, 'origClientOrderId': client_order_id})
+            else:
+                read()
         except ExchangeError as error:
             if error.code == -2013 and error.category == 'ORDER_NOT_FOUND':
                 return
@@ -521,8 +524,8 @@ class DemoSession:
         try:
             result = self.controller.submit(intent)
         except RiskRejected as error:
-            if error.decision.reason == 'STALE_RULES':
-                raise DataQualityError('STALE_RULES') from error
+            if error.decision.reason in {'STALE_RULES', 'STALE_QUOTE'}:
+                raise DataQualityError(error.decision.reason) from error
             raise
         if result is None:
             self._mark_write_uncertain(receipt_index, 'POST', intent.client_order_id)

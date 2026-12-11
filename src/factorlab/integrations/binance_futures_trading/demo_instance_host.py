@@ -29,6 +29,7 @@ class DemoInstanceHost:
         self.boot_id = uuid4().hex
         self.controllers, self.adapters = {}, {}
         self.instance_status = {}
+        self._completed_bar_field_scans = {}
         path = Path(directory) / 'portfolio.sqlite3'
         from .demo_legacy_migration import account_history_source, start_account_history
         if not path.is_file() and account_history_source(session) is None:
@@ -139,6 +140,7 @@ class DemoInstanceHost:
                 'WHERE symbol=? AND interval_seconds=? AND closed_at=?', key).fetchone()
             if row is None:
                 store.db.execute('INSERT INTO demo_instance_bars VALUES(?,?,?,?)', (*key, dumps(payload)))
+                self._completed_bar_field_scans.pop((bar.symbol, bar.interval_seconds), None)
                 return bar
             original = ClosedBar(**decode(json.loads(row[0])))
             saved = asdict(original)
@@ -157,6 +159,7 @@ class DemoInstanceHost:
             if enriched != saved:
                 store.db.execute('UPDATE demo_instance_bars SET payload=? '
                     'WHERE symbol=? AND interval_seconds=? AND closed_at=?', (dumps(enriched), *key))
+                self._completed_bar_field_scans.pop((bar.symbol, bar.interval_seconds), None)
             return ClosedBar(**enriched)
 
     def closed_bar(self, bar, *, historical=False, replay_acknowledged=True):
@@ -534,8 +537,7 @@ class DemoInstanceHost:
             except (DataQualityError, FeedPaused, TimeoutError, ConnectionError):
                 continue
             if observations is not None:
-                for observation in observations:
-                    self.context.observe(symbol, **observation)
+                self.context.observe_batch(symbol, observations.observations)
                 if required_start is not None:
                     if (observations.before is None and observations.after is not None
                             and required_kinds <= observations.kinds):
@@ -600,7 +602,12 @@ class DemoInstanceHost:
         from factorlab.strategies.identity import content_identity
 
         store = self.owner.execution.store
-        for start, end in sorted(windows):
+        key = symbol, seconds
+        signature = tuple(fields), tuple(sorted(windows))
+        if (not store.db.in_transaction
+                and self._completed_bar_field_scans.get(key) == signature):
+            return None
+        for start, end in signature[1]:
             missing = ' OR '.join(
                 "NOT EXISTS (SELECT 1 FROM json_each(payload,'$.map') AS field "
                 "WHERE json_extract(field.value,'$[0]')=? "
@@ -624,6 +631,8 @@ class DemoInstanceHost:
             if pending:
                 opened = pending[0][0] - timedelta(seconds=seconds)
                 return round(opened.timestamp()*1000), len(pending), tuple(receipt for _, receipt in pending)
+        if not store.db.in_transaction:
+            self._completed_bar_field_scans[key] = signature
         return None
 
     def historical_bar_field_unavailable(self, payload, fields, field):
@@ -680,6 +689,7 @@ class DemoInstanceHost:
                 for opened, bar in by_open.items()):
             raise DataQualityError('bar field acquisition request mismatch')
         store = self.owner.execution.store
+        self._completed_bar_field_scans.pop((symbol, seconds), None)
         with store.transaction():
             for bar in bars:
                 self.freeze_bar(bar, transactional=False)
@@ -785,8 +795,6 @@ class DemoInstanceHost:
                     full_history.add(key)
         store = self.owner.execution.store
         warmup_windows = self._warmup_bar_windows()
-        from .demo_bar_acquisition import BarAcquisition
-        acquisition = BarAcquisition(store)
         for (symbol, seconds), history_limit in requirements.items():
             row = store.db.execute('SELECT payload FROM demo_instance_bars '
                 'WHERE symbol=? AND interval_seconds=? ORDER BY closed_at DESC LIMIT 1',
@@ -805,31 +813,14 @@ class DemoInstanceHost:
                 repair = self._bar_field_request(symbol, seconds, fields, windows)
                 if repair is not None:
                     after, request_limit, _ = repair
-            historical_request = repair is None and after is not None and any(
-                round(start.timestamp() * 1000) <= after
-                and after + request_limit * seconds * 1000 <= round(end.timestamp() * 1000)
-                for start, end in warmup_windows.get((symbol, seconds), ()))
-            if historical_request and not acquisition.ready(
-                    symbol, seconds, after, request_limit, self.session._now()):
-                continue
             try:
                 bars = sources.bars(symbol, intervals[seconds], after=after, history_limit=request_limit)
             except ExchangeError as error:
-                if historical_request:
-                    acquisition.complete(symbol, seconds, after, request_limit,
-                        self.session._now(), 'EXCHANGE_ERROR:' + str(error.code))
-                    continue
                 if error.code != -1121:
                     raise
                 continue
-            except (DataQualityError, FeedPaused, TimeoutError, ConnectionError) as error:
-                if historical_request:
-                    acquisition.complete(symbol, seconds, after, request_limit,
-                        self.session._now(), type(error).__name__)
+            except (DataQualityError, FeedPaused, TimeoutError, ConnectionError):
                 continue
-            if historical_request and bars is not None:
-                acquisition.complete(symbol, seconds, after, request_limit,
-                    self.session._now(), 'RETURNED' if bars else 'EMPTY')
             if bars is None and repair is not None:
                 continue
             if repair is not None:
@@ -991,3 +982,4 @@ class DemoInstanceDeployment:
         funds = session.adapter.read_facts().usdt()
         owner.execution.advance(decision_id, equity=funds['walletBalance'] + funds['unrealizedProfit'],
                                 quotes=quotes, rules=rules, now=session._now())
+

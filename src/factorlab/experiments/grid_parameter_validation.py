@@ -81,6 +81,20 @@ def freeze_windows(snapshot, start='2026-07-15T00:00:00Z',
     return manifest
 
 
+def _metrics(result, prices, config):
+    columns = {name: result.trace[:, :, i] for i, name in enumerate(COLUMNS)}
+    return [dict(net_return=float(columns['equity'][i, -1] / float(config.capital) - 1),
+                 maximum_drawdown=float(columns['maximum_drawdown'][i, -1]),
+                 fills=int(columns['fills'][i, -1]),
+                 maximum_committed=float(columns['committed'][i].max()),
+                 maximum_inventory=float(columns['inventory'][i].max()),
+                 terminal_inventory=float(columns['inventory'][i, -1]),
+                 fees=float(columns['total_fees'][i, -1]),
+                 slippage=float(columns['total_slippage'][i, -1]),
+                 turnover=float(sum(row[4] * row[5] for row in result.fills[i])))
+            for i in range(len(prices))]
+
+
 def replay_windows(manifest, configs, backend='cpu'):
     """Evaluate (id, BatchGridConfig) pairs under crossed cost/capacity stresses."""
     from factorlab.experiments.grid_parameter_study import METRICS, passive_paths, reduce_paths

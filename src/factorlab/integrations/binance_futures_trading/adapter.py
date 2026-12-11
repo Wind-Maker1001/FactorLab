@@ -333,16 +333,13 @@ class FuturesAdapter:
             if self.client.environment is not Environment.DEMO or self.account_id != expected:
                 raise SafetyBlocked('Demo account identity changed; recovery blocked')
 
-    def query_order(self, client_order_id):
+    def query_order(self, client_order_id, *, read=None):
         self._validate_network_identity()
         order = self.order(client_order_id)
-        parameters = dict(symbol=order.intent.instrument_id)
-        if order.exchange_order_id is None:
-            parameters['origClientOrderId'] = client_order_id
-        else:
-            parameters['orderId'] = order.exchange_order_id
         try:
-            row = self.client.request('GET', '/fapi/v1/order', parameters)
+            row = (self.client.request('GET', '/fapi/v1/order',
+                                      dict(symbol=order.intent.instrument_id, origClientOrderId=client_order_id))
+                   if read is None else read())
             return self._rest_order(row, client_order_id)
         except (DataQualityError, ValueError, KeyError, TypeError):
             self._uncertain(client_order_id)

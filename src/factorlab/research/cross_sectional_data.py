@@ -1,5 +1,5 @@
 """Observed-history panels with explicit decision-time eligibility."""
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from copy import deepcopy
 import json
 from pathlib import Path
@@ -16,16 +16,6 @@ class ResearchPanel:
     qualification: list[dict]
     data_version: dict | None = None
     source_identity: dict | None = None
-    open_interest: dict[str, pd.DataFrame] = field(default_factory=dict)
-
-    def oi_field(self, index, *, name='open_interest', retrospective=False, max_age='5min'):
-        """Align OI to after-close instants for bar-open-labelled research rows."""
-        from .open_interest import align_observations
-        decisions = pd.DatetimeIndex(index) + pd.Timedelta(hours=1)
-        values = {symbol: align_observations(frame, decisions, field=name,
-                  retrospective=retrospective, max_age=max_age).to_numpy()
-                  for symbol, frame in self.open_interest.items()}
-        return pd.DataFrame(values, index=index).reindex(columns=self.bars)
 
     def field(self, name):
         """Align observed bars only; absent hours remain missing."""
@@ -84,8 +74,8 @@ class ResearchPreparation:
         return load_public_panel(root, version, preparation=self)
 
 
-def load_public_panel(root, version=None, *, preparation=None, symbols=None):
-    """Read observed history, optionally restricted to explicitly named symbols."""
+def load_public_panel(root, version=None, *, preparation=None):
+    """Read normalized collector output or an immutable research data version."""
     root = Path(root)
     data_version = None
     if (root / 'versions').is_dir():
@@ -94,13 +84,8 @@ def load_public_panel(root, version=None, *, preparation=None, symbols=None):
         manifest = {'symbols': {s: v['qualification'] for s, v in data_version['symbols'].items()}}
     else:
         manifest = json.loads((root / 'qualification_manifest.json').read_text(encoding='utf-8'))
-    selected = tuple(manifest['symbols']) if symbols is None else tuple(symbols)
-    if ((symbols is not None and not selected) or len(set(selected)) != len(selected)
-            or set(selected) - manifest['symbols'].keys()):
-        raise ValueError('symbols must be unique names present in the selected data version')
-    bars, funding, metadata, qualification, oi = {}, {}, {}, [], {}
-    for symbol in selected:
-        recorded = manifest['symbols'][symbol]
+    bars, funding, metadata, qualification = {}, {}, {}, []
+    for symbol, recorded in manifest['symbols'].items():
         directory = root / symbol
         if data_version is None:
             frame = pd.read_parquet(directory / 'bars_1h.parquet')
@@ -117,13 +102,6 @@ def load_public_panel(root, version=None, *, preparation=None, symbols=None):
                                          'quote_volume', 'taker_buy_volume', 'taker_buy_quote_volume'])
             events = read_parts('funding', ['funding_time', 'funding_rate', 'mark_price'])
             contract = data_version['symbols'][symbol]['contract']
-        if data_version is not None:
-            observations = read_parts('open_interest', ['observation_time'])
-        else:
-            oi_path = directory / 'open_interest.parquet'
-            observations = pd.read_parquet(oi_path) if oi_path.exists() else pd.DataFrame()
-        if len(observations):
-            oi[symbol] = observations
         frame = frame.set_index('open_time').sort_index()
         frame.index = pd.to_datetime(frame.index, utc=True)
         for name in ['open', 'high', 'low', 'close', 'volume', 'quote_volume',
@@ -149,7 +127,7 @@ def load_public_panel(root, version=None, *, preparation=None, symbols=None):
             metadata[symbol] = dict(contract=contract, first_observed_open=first,
                                     onboard=onboard, current_rules_only=True)
     return ResearchPanel(bars, funding, metadata, qualification, data_version,
-                         data_version['source_identity'] if data_version else None, oi)
+                         data_version['source_identity'] if data_version else None)
 
 
 def eligibility(panel, *, min_history_hours, liquidity_hours, min_quote_volume,

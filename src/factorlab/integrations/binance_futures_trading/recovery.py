@@ -1321,6 +1321,9 @@ def audit_history(adapter, *, symbols=None, audit_batch_size=None, include_incom
             WHERE archived=1 AND exchange_order_id IS NOT NULL
             ORDER BY COALESCE(last_audit_at, '') ASC, client_order_id ASC
             LIMIT ?''', (batch_size,)).fetchall()
+        from concurrent.futures import ThreadPoolExecutor
+
+        audits = []
         for row in candidates:
             cid = row[0]
             meta = dict(
@@ -1339,13 +1342,19 @@ def audit_history(adapter, *, symbols=None, audit_batch_size=None, include_incom
                 adapter._uncertain(cid)
                 _latch_audit_failure(adapter, 'CONFLICT', f'persisted recovery record mismatch for {cid}')
                 raise DataQualityError(f'persisted order recovery record inconsistent for {cid}')
+            audits.append((meta, record, quote))
 
+        adapter._validate_network_identity()
+        with ThreadPoolExecutor(max_workers=4, thread_name_prefix='demo-archive-audit') as pool:
+            responses = {meta['client_order_id']: pool.submit(adapter.client.request, 'GET',
+                '/fapi/v1/order', dict(symbol=record.snapshot.intent.instrument_id,
+                                      origClientOrderId=meta['client_order_id']))
+                for meta, record, _ in audits}
+        for meta, record, quote in audits:
+            cid = meta['client_order_id']
             try:
                 adapter._validate_network_identity()
-                raw_order = adapter.client.request(
-                    'GET', '/fapi/v1/order',
-                    dict(symbol=record.snapshot.intent.instrument_id, origClientOrderId=cid),
-                )
+                raw_order = responses[cid].result()
             except ExchangeError as exc:
                 if exc.code == -2013 and exc.category == 'ORDER_NOT_FOUND' and _is_exchange_retention_pruned(meta, now):
                     with adapter.store.transaction():

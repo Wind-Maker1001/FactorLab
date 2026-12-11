@@ -2,7 +2,6 @@
 from contextlib import contextmanager
 from datetime import datetime, timezone
 import json
-import logging
 import sqlite3
 from time import time
 from threading import Lock
@@ -187,20 +186,9 @@ class DeploymentStore:
 
     @contextmanager
     def atomic(self):
-        if self.db.in_transaction:
-            self.db.execute('SAVEPOINT deployment_atomic')
-            try:
-                yield
-            except BaseException:
-                self.db.execute('ROLLBACK TO deployment_atomic')
-                self.db.execute('RELEASE deployment_atomic')
-                raise
-            else:
-                self.db.execute('RELEASE deployment_atomic')
-        else:
-            with self.db:
-                self.db.execute('BEGIN IMMEDIATE')
-                yield
+        with self.db:
+            self.db.execute('BEGIN IMMEDIATE')
+            yield
 
     def close(self):
         self.db.close()
@@ -705,6 +693,7 @@ class DeploymentStore:
                             (self.instance_id, recovery.lastrowid, manifest['package_id']))
             return self.snapshot()
 
+
     def activate(self, switch, checkpoint, watermark, facts, boot):
         with self.atomic():
             if not self.is_current(switch):
@@ -851,8 +840,6 @@ class DeploymentController:
         except (OSError, TimeoutError) as error:
             s.transition(switch, switch['phase'], reason=type(error).__name__)
         except Exception as error:
-            logging.getLogger(__name__).exception('Strategy activation failed: instance=%s switch=%s phase=%s',
-                s.instance_id, switch['id'], switch['phase'])
             if switch['phase'] == 'ROLLBACK':
                 s.transition(switch, 'ROLLBACK', reason='ROLLBACK_FAILED:' + type(error).__name__)
             else:
