@@ -15,7 +15,6 @@ import pyarrow.parquet as pq
 from factorlab.forward.integrity import assert_no_link_components
 from .contract import CONTRACT, SCHEMA, IntradayDataError, json_bytes
 from .normalize import logical_update, portable
-from .source import file_sha
 
 
 def implementation_sha():
@@ -97,12 +96,17 @@ def verify_partition(folder, receipt=None):
         receipt = json.loads(assert_no_link_components(folder / "receipt.json").read_text(encoding="utf-8"))
     if receipt["contract"] != json.loads(json_bytes(CONTRACT)):
         raise IntradayDataError("PARTITION_CONTRACT_MISMATCH")
-    path = folder / "bars.parquet"
-    if file_sha(path) != receipt["parquet_sha256"]:
-        raise IntradayDataError("PARQUET_HASH_MISMATCH")
-    parquet = pq.ParquetFile(path)
-    if not parquet.schema_arrow.equals(SCHEMA, check_metadata=True):
-        raise IntradayDataError("PARQUET_SCHEMA_MISMATCH")
+    with assert_no_link_components(folder / "bars.parquet").open("rb") as handle:
+        if hashlib.file_digest(handle, "sha256").hexdigest() != receipt["parquet_sha256"]:
+            raise IntradayDataError("PARQUET_HASH_MISMATCH")
+        handle.seek(0)
+        with pq.ParquetFile(handle) as parquet:
+            if not parquet.schema_arrow.equals(SCHEMA, check_metadata=True):
+                raise IntradayDataError("PARQUET_SCHEMA_MISMATCH")
+            return _verify_partition_content(receipt, parquet)
+
+
+def _verify_partition_content(receipt, parquet):
     digest, rows = hashlib.sha256(), 0
     samples = {(day["source_id"], s["source_row"]): s["normalized"]
                for day in receipt["days"] for s in day["samples"]}

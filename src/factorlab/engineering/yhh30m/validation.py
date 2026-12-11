@@ -1,5 +1,6 @@
 """Shared reader/CLI binding checks; historical producer hashes remain intact."""
 
+from contextlib import contextmanager
 from datetime import date
 import hashlib
 import json
@@ -10,7 +11,6 @@ import pyarrow.parquet as pq
 
 from factorlab.forward.integrity import assert_no_link_components
 from .contract import CONTRACT, SCHEMA, IntradayDataError, json_bytes
-from .source import file_sha
 
 
 def require(condition, message):
@@ -84,11 +84,12 @@ def load_catalog(root):
     return catalog
 
 
+@contextmanager
 def checked_partition(root, catalog, part):
     receipt_path, path = artifact(root, part["receipt"]), artifact(root, part["parquet"])
-    require(file_sha(receipt_path) == part["receipt_sha256"] and file_sha(path) == part["parquet_sha256"],
-            "INTRADAY_ARTIFACT_HASH_MISMATCH")
-    receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+    content = receipt_path.read_bytes()
+    require(hashlib.sha256(content).hexdigest() == part["receipt_sha256"], "INTRADAY_ARTIFACT_HASH_MISMATCH")
+    receipt = json.loads(content.decode("utf-8"))
     selection = catalog["selection"]
     require(receipt.get("contract") == CONTRACT and receipt.get("schema") == CONTRACT["schema"] and
             receipt.get("audit_evidence") == selection["audit_evidence"] and
@@ -96,7 +97,7 @@ def checked_partition(root, catalog, part):
             "INTRADAY_RECEIPT_SOURCE_BINDING_MISMATCH")
     require(receipt.get("identity") == part["identity"] and receipt.get("month") == part["month"] and
             receipt.get("rows") == part["rows"] and receipt.get("parquet_sha256") == part["parquet_sha256"] and
-            receipt.get("parquet_bytes") == part["parquet_bytes"] == path.stat().st_size and
+            receipt.get("parquet_bytes") == part["parquet_bytes"] and
             receipt.get("output_roundtrip_verified") is True and digest(receipt.get("logical_sha256")),
             "INTRADAY_RECEIPT_MISMATCH")
     days = receipt.get("days", [])
@@ -118,7 +119,13 @@ def checked_partition(root, catalog, part):
                     normalized.get("trade_date") == day["date"], "INTRADAY_SAMPLE_BINDING_MISMATCH")
             seen.add(row)
     require(rows == receipt["rows"], "INTRADAY_RECEIPT_DAILY_COUNTS_MISMATCH")
-    parquet = pq.ParquetFile(path)
-    require(parquet.metadata.num_rows == part["rows"] and parquet.schema_arrow.equals(SCHEMA, check_metadata=True),
-            "INTRADAY_SCHEMA_OR_METADATA_COUNTS_MISMATCH")
-    return receipt, parquet
+    with path.open("rb") as handle:
+        require(hashlib.file_digest(handle, "sha256").hexdigest() == part["parquet_sha256"],
+                "INTRADAY_ARTIFACT_HASH_MISMATCH")
+        require(handle.seek(0, 2) == part["parquet_bytes"], "INTRADAY_RECEIPT_MISMATCH")
+        handle.seek(0)
+        with pq.ParquetFile(handle) as parquet:
+            require(parquet.metadata.num_rows == part["rows"] and
+                    parquet.schema_arrow.equals(SCHEMA, check_metadata=True),
+                    "INTRADAY_SCHEMA_OR_METADATA_COUNTS_MISMATCH")
+            yield receipt, parquet
