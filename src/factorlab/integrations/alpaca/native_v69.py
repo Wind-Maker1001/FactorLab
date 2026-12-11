@@ -22,11 +22,20 @@ NATIVE_V69_WRAPPER = b'from factorlab.strategies.v69_runtime import V69AlpacaStr
 
 class NativeDeployment(AlpacaDeployment):
     def prepare(self, version):
+        if not self.instance.is_native_package(version):
+            if self.instance.load_package is None:
+                raise ValueError('package handoff requires the shared StrategyInstances host')
+            self.instance.prepare_package(version)
+            return
         strategy = self.instance.load(version)
         NativeExecution(self.instance).qualify(strategy.spec, self.instance.binding, {})
 
     def activated(self, version):
-        self.instance.bind_package(version)
+        if self.instance.is_native_package(version):
+            self.instance.bind_package(version)
+        else:
+            self.instance.activate_package(version)
+            self.instance.handed_off = True
         super().activated(version)
 
 
@@ -80,6 +89,8 @@ class NativeExecution:
 class NativeWeeklyExecution(WeeklyExecution):
     def __init__(self, root, adapter, *, clock, revision, runner=None, deployments=None):
         super().__init__(root, adapter, clock=clock, runner=runner)
+        self.handed_off = False
+        self.load_package = None
         self.owns_deployments = deployments is None
         facts = adapter.read_account_details()
         declaration = V69AlpacaStrategy(facts.account_id).describe()
@@ -127,6 +138,7 @@ class NativeWeeklyExecution(WeeklyExecution):
                     raise ValueError('matching reconciled native account required')
             self.view.adopt_existing(manifest, {'checkpoint': checkpoint}, watermark, evidence, verify=verify)
         self.releases = root / 'strategy-releases'
+        self.native_files = manifest['files']
         self.loaded = {manifest['package_id']: self.strategy}
         self.bind_package(self.view.snapshot()['active'])
         self.controller = DeploymentController(self.view,
@@ -143,10 +155,15 @@ class NativeWeeklyExecution(WeeklyExecution):
         return [self.store.plan(identity) for identity, in rows]
 
     def load(self, package_id):
+        if self.load_package is not None and not self.is_native_package(package_id):
+            return self.load_package(package_id)
         if package_id not in self.loaded:
             self.loaded[package_id] = LoadedStrategy.from_strategy_package(
                 self.releases / package_id, trusted=True)
         return self.loaded[package_id]
+
+    def is_native_package(self, package_id):
+        return self.view.manifest(package_id)['files'] == self.native_files
 
     def bind_package(self, package_id):
         self.strategy = self.load(package_id)
@@ -156,11 +173,14 @@ class NativeWeeklyExecution(WeeklyExecution):
                                               allocation={'currency': 'USD', 'cash': facts.cash})
 
     def tick(self, service, window, at, facts):
+        self.controller.adapter.market_service = service
         if self.view.pending() is not None or self.view.activation_callback() is not None:
             for receipt in self.view.outstanding(self.package_id):
                 self.runtime.adapter.execute(receipt)
                 self.view.acknowledge(receipt)
             snapshot = self.controller.step()
+            if self.handed_off:
+                return
             if self.view.pending() is not None or self.view.activation_callback() is not None:
                 self.state.update(state='SWITCHING', switch=snapshot['switch'])
                 return
