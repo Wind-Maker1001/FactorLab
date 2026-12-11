@@ -387,23 +387,37 @@ async function csvBrowser(parent, id, title) {
     body = el("div");
   outer.append(f, body);
   let offset = 0;
-  const selected = {};
+  const selected = Object.create(null);
+  const controls = new Map();
+  const boundary = el("p", "", "note");
+  outer.append(boundary);
+  function updateControls(maxFilters) {
+    const active = Object.keys(selected).length;
+    boundary.textContent = `已启用 ${active} / ${maxFilters} 个筛选条件；取消条件后可选择其他列。`;
+    controls.forEach((control, key) => {
+      for (const option of control.options)
+        option.disabled = option.value !== "" && active >= maxFilters && !("filter." + key in selected);
+    });
+  }
   async function load(first = false) {
     const d = await api("/api/table", { id, ...selected, offset, limit: 25 });
     if (first)
       for (const key of Object.keys(d.options))
         if (d.options[key])
-          select(
+          controls.set(key, select(
             f,
-            labels[key] || key,
+            Object.hasOwn(labels, key) ? labels[key] : key,
             [["", "全部"], ...d.options[key].map((v) => [v, v])],
             "",
             (v) => {
-              selected["filter." + key] = v;
+              if (v === "") delete selected["filter." + key];
+              else selected["filter." + key] = v;
               offset = 0;
+              updateControls(d.max_filters);
               return load();
             },
-          );
+          ));
+    updateControls(d.max_filters);
     body.replaceChildren();
     table(body, d.rows, d.columns);
     pager(

@@ -7,7 +7,10 @@ from urllib.parse import parse_qs, urlsplit
 
 from factorlab.console.data import Catalog
 
-CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+MAX_QUERY_FIELDS = 20
+MAX_TABLE_FILTERS = MAX_QUERY_FIELDS - 3
+
+CSP ="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 
 
 def one(query, key, default=""):
@@ -83,7 +86,7 @@ class Handler(BaseHTTPRequestHandler):
             url = urlsplit(self.path)
             if url.scheme or url.netloc:
                 raise ValueError("Absolute request target")
-            query = parse_qs(url.query, keep_blank_values=True, max_num_fields=20)
+            query = parse_qs(url.query, keep_blank_values=True, max_num_fields=MAX_QUERY_FIELDS)
             catalog = self.server.catalog
             if url.path in {"/", "/app.js", "/style.css"}:
                 if query:
@@ -106,7 +109,10 @@ class Handler(BaseHTTPRequestHandler):
                 if any(not name.startswith("filter.") for name in query):
                     raise ValueError("Unknown parameter")
                 selected = {name.removeprefix("filter."): one(query, name) for name in list(query)}
+                if len(selected) > MAX_TABLE_FILTERS:
+                    raise ValueError("Too many column filters")
                 result = catalog.table(key, selected, offset, limit)
+                result["max_filters"] = MAX_TABLE_FILTERS
             elif url.path == "/api/experiments":
                 offset, limit = page(query)
                 selected = filters(query, ("project", "date", "model", "strategy", "status", "execution_status"))

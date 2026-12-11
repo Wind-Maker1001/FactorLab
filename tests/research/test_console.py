@@ -294,6 +294,42 @@ def test_http_csv_control_named_columns_and_combined_pagination(tmp_path):
         assert code == 200 and b'selected["filter." + key] = v' in body
 
 
+def test_wide_csv_browser_and_request_boundary(tmp_path):
+    import csv
+    import subprocess
+    from urllib.parse import urlencode
+
+    columns = ["id", "offset", "limit", "", "a &+=中文", "filter.id", "__proto__"] + [f"column-{i}" for i in range(16)]
+    value = "a &+=中文"
+    with (tmp_path / "rows.csv").open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(columns)
+        writer.writerows([[value] * len(columns)] * 30)
+        writer.writerow([""] * len(columns))
+    config = tmp_path / "console.json"
+    config.write_text(json.dumps({"projects": [{"id": "wide", "title": "Synthetic wide CSV",
+        "root": ".", "files": ["rows.csv"]}]}), encoding="utf-8")
+    with running(Catalog(config)) as server:
+        base = {"id": "wide:rows.csv", "offset": 1, "limit": 2}
+        selected = {"filter." + key: value for key in columns[:17]}
+        code, _, body = request(server, "/api/table?" + urlencode({**base, **selected}))
+        result = json.loads(body)
+        assert code == 200 and result["max_filters"] == 17
+        assert result["total"] == 30 and len(result["rows"]) == 2
+        assert result["offset"] == 1 and len(result["columns"]) == 23
+        for parameters in ({**base, **selected, "filter." + columns[17]: value},
+                           {"id": base["id"], **selected, "filter." + columns[17]: value}):
+            assert request(server, "/api/table?" + urlencode(parameters))[0] == 400
+        for suffix in ("filter.unknown=", "filter.id=x&filter.id=", "extra=", "filter.unknown=x"):
+            assert request(server, "/api/table?" + urlencode(base) + "&" + suffix)[0] == 400
+        code, _, body = request(server, "/api/table?" + urlencode({**base, "filter.id": ""}))
+        assert code == 200 and json.loads(body)["total"] == 31
+        completed = subprocess.run(["node", str(Path(__file__).with_name("console_csv_filters.cjs")),
+            str(ROOT / "src/factorlab/console/static/app.js"), f"http://127.0.0.1:{server.server_port}"],
+            capture_output=True, text=True, encoding="utf-8", timeout=30)
+        assert completed.returncode == 0, completed.stdout + completed.stderr
+
+
 def test_http_experiment_detail_compare(synthetic):
     catalog, _ = synthetic
     with running(catalog) as server:
