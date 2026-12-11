@@ -1,4 +1,6 @@
 """Research workload contracts supplied by trusted installed distributions."""
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from importlib import metadata
 import re
@@ -34,11 +36,47 @@ class Workload:
         object.__setattr__(self, 'description', MappingProxyType(dict(self.description)))
 
 
+_scope = ContextVar('workload_registry_scope', default=None)
+
+
+@contextmanager
+def workload_scope():
+    """Share one lazy provider snapshot across nested orchestration calls."""
+    if _scope.get() is not None:
+        yield
+        return
+    token = _scope.set({})
+    try:
+        yield
+    finally:
+        _scope.reset(token)
+
+
+def _snapshot():
+    scope = _scope.get()
+    if scope is None:
+        return _load_workloads()
+    if 'snapshot' not in scope:
+        scope['snapshot'] = _load_workloads()
+    return scope['snapshot']
+
+
 def installed_workloads():
+    """Return scoped definitions, or a fresh snapshot for standalone access."""
+    return _snapshot()[0]
+
+
+def workload_provider(name):
+    """Return the entry point that supplied a validated workload."""
+    return _snapshot()[1][name]
+
+
+def _load_workloads():
     """Load named definitions; reject ambiguous installed providers."""
     from factorlab.experiments.research_tasks import ENTRIES
 
     workloads = {}
+    providers = {}
     for entry in metadata.entry_points(group='factorlab.workloads'):
         supplied = entry.load()()
         for name, workload in supplied.items():
@@ -54,4 +92,5 @@ def installed_workloads():
                    for requirement in workload.requirements):
                 raise ValueError('Workload worker requirements must be pinned distributions')
             workloads[name] = workload
-    return MappingProxyType(workloads)
+            providers[name] = entry
+    return MappingProxyType(workloads), MappingProxyType(providers)

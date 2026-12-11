@@ -1,4 +1,5 @@
 """Maintenance adapter for the existing isolated Research Runner."""
+from factorlab.experiments.workload_registry import workload_scope
 from pathlib import Path
 import json
 import os
@@ -43,6 +44,7 @@ class ResearchHandler:
         self.prepare = prepare
         self.dispatch = dispatch
 
+    @workload_scope()
     def recover(self, work, directory, operation):
         for attempt in sorted(directory.glob('attempt-*'), reverse=True):
             state_path = attempt/'state.json'
@@ -75,6 +77,7 @@ class ResearchHandler:
             raise NotReady('Previous research worker is still running')
         return None
 
+    @workload_scope()
     def execute(self, work, directory, operation):
         from factorlab.experiments.research_batch import run_batch
         manifest = work.payload['manifest']

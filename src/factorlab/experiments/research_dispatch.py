@@ -1,6 +1,8 @@
 """Dispatch registered tasks into independent local and bounded Colab lanes."""
+from factorlab.experiments.workload_registry import workload_scope
 
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from contextvars import copy_context
 from copy import deepcopy
 from importlib.resources import files
 import json
@@ -65,6 +67,7 @@ def collect_cloud(job, destination):
     return result
 
 
+@workload_scope()
 def dispatch(manifest_path, output, wheel=None, cloud=None, wsl_distro=None,
              controller_python=None, colab_executable='colab', gpu='L4', *,
              parallel=False, resume=False, campaign_root=None, campaign_budget_cu=None):
@@ -253,7 +256,8 @@ def _dispatch(manifest_path, output, wheel, cloud, wsl_distro,
                 return dict(state='FAILED', error=f'{type(exc).__name__}: {exc}')
         if parallel:
             with ThreadPoolExecutor(max_workers=2, thread_name_prefix='research-dispatch') as executor:
-                pending = {executor.submit(execute, action): key for key, action in lanes.items()}
+                pending = {executor.submit(copy_context().run, execute, action): key
+                           for key, action in lanes.items()}
                 for key in lanes:
                     report[key].update(state='RUNNING')
                 save(journal, report)

@@ -4,17 +4,22 @@ from pathlib import Path
 
 from .research_discovery import result_summary, validate_report
 from .research_tasks import load_manifest
+from .workload_registry import workload_scope
 
 
 def status(source):
     return json.loads((Path(source) / 'state.json').read_text(encoding='utf-8'))
 
 
+class MissingTrackerIndex(ValueError):
+    """The requested store has no existing query index."""
+
+
 def _tracker(path):
     from .tracker import ExperimentTracker
     path = Path(path)
     if not (path / 'index.sqlite3').is_file():
-        raise ValueError('Tracker index is absent: select an existing indexed store')
+        raise MissingTrackerIndex('Tracker index is absent: select an existing indexed store')
     return ExperimentTracker(path, readonly=True)
 
 
@@ -124,6 +129,7 @@ def match(requirements, **data_options):
     return report
 
 
+@workload_scope()
 def plan(manifest_path, *, cloud=None, json_output=True):
     from .research_selection import probe_resources, select_task, ResourceRefusal
     from .research_workloads import admission_task

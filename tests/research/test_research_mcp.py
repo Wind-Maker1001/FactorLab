@@ -50,8 +50,13 @@ def test_stdio_discovery_errors_and_no_write(tmp_path):
             report = await session.call_tool(name, args)
             assert report.isError
             assert report.structuredContent['errors'][0]['path'] == path
-        report = await session.call_tool('results', {'tracker': str(tmp_path / 'missing')})
-        assert report.isError and not (tmp_path / 'missing').exists()
+        for name, arguments in (
+                ('results', {}), ('result', {'run_id': 'r1'}),
+                ('reproduce', {'run_id': 'r1'}), ('compare', {'run_ids': ['r1', 'r2']})):
+            report = await session.call_tool(name, {'tracker': str(tmp_path / 'missing')} | arguments)
+            assert report.isError
+            assert report.structuredContent['errors'][0]['path'] == '/tracker'
+            assert not (tmp_path / 'missing').exists()
         report = await session.call_tool('data', {'inventory': str(tmp_path / 'absent.csv')})
         assert report.structuredContent['errors'][0]['path'] == '/inventory'
         malformed = tmp_path / 'malformed.csv'
@@ -63,6 +68,39 @@ def test_stdio_discovery_errors_and_no_write(tmp_path):
         assert report.isError and report.structuredContent['errors'][0]['path'] == '/manifest'
         assert not output.exists()
     session_test(check)
+
+
+@pytest.mark.parametrize('name, arguments', [
+    ('results', {}), ('result', {'run_id': 'r1'}),
+    ('reproduce', {'run_id': 'r1'}), ('compare', {'run_ids': ['r1', 'r2']})])
+def test_tracker_existence_check_owned_by_service(tmp_path, definition, monkeypatch, name, arguments):
+    from pathlib import Path
+    from factorlab.experiments.research_mcp import _invoke, ResearchInputError
+
+    tracker = ExperimentTracker(tmp_path / 'tracker')
+    tracker.create_experiment('e1', definition)
+    for run_id in ('r1', 'r2'):
+        add(tracker, run_id)
+    index = tracker.root / 'index.sqlite3'
+    original = Path.is_file
+    probes = []
+
+    def is_file(path):
+        if path == index:
+            probes.append(path)
+        return original(path)
+
+    monkeypatch.setattr(Path, 'is_file', is_file)
+    _invoke(name, dict(tracker=str(tracker.root), **arguments))
+    assert len(probes) == 1
+
+    missing = tmp_path / 'missing'
+    with pytest.raises(research_service.MissingTrackerIndex):
+        getattr(research_service, name)(missing, **arguments)
+    with pytest.raises(ResearchInputError) as error:
+        _invoke(name, dict(tracker=str(missing), **arguments))
+    assert error.value.path == '/tracker'
+    assert not missing.exists()
 
 
 def test_stdio_tracker_pages_comparison_and_artifact_reference(tmp_path, definition):

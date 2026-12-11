@@ -69,6 +69,81 @@ def test_external_invalid_parameters_and_bindings(installed, tmp_path):
         validate_manifest(value)
 
 
+def test_registry_scope_is_lazy_nested_and_fresh(installed, monkeypatch):
+    calls = []
+    entry = SimpleNamespace(load=lambda: lambda: calls.append(1) or {'synthetic_scale': installed})
+    monkeypatch.setattr(workload_registry.metadata, 'entry_points', lambda **_: [entry])
+    with workload_registry.workload_scope():
+        assert calls == []
+    with workload_registry.workload_scope():
+        first = workload_registry.installed_workloads()
+        with workload_registry.workload_scope():
+            assert workload_registry.installed_workloads() is first
+            assert workload_registry.workload_provider('synthetic_scale') is entry
+        with pytest.raises(TypeError):
+            first['other'] = installed
+    assert len(calls) == 1
+    assert workload_registry.installed_workloads() is not first
+    assert workload_registry.installed_workloads() is not first
+    assert len(calls) == 3
+
+
+def test_registry_scope_resets_after_failure(installed, monkeypatch):
+    calls = []
+    entry = SimpleNamespace(load=lambda: lambda: calls.append(1) or {'synthetic_scale': installed})
+    monkeypatch.setattr(workload_registry.metadata, 'entry_points', lambda **_: [entry])
+    with pytest.raises(RuntimeError):
+        with workload_registry.workload_scope():
+            workload_registry.installed_workloads()
+            raise RuntimeError('failed operation')
+    with workload_registry.workload_scope():
+        workload_registry.installed_workloads()
+    assert len(calls) == 2
+
+
+def test_public_operations_load_provider_once(installed, monkeypatch, tmp_path):
+    from factorlab.experiments.research_discovery import capabilities
+    calls = []
+    entry = SimpleNamespace(load=lambda: lambda: calls.append(1) or {'synthetic_scale': installed})
+    monkeypatch.setattr(workload_registry.metadata, 'entry_points', lambda **_: [entry])
+    (tmp_path / 'input.json').write_text('{"value": 7}')
+    for operation in (lambda: validate_manifest(manifest(), tmp_path),
+                      capabilities,
+                      lambda: admission_task(manifest()['tasks'][0], tmp_path),
+                      lambda: execute_task(manifest()['tasks'][0], 'cpu', tmp_path, tmp_path, 'a' * 40)):
+        before = len(calls)
+        operation()
+        assert len(calls) == before + 1
+
+
+def test_provider_identity_uses_validated_snapshot(installed, monkeypatch):
+    from factorlab.experiments.research_recovery import workload_identity
+    calls = []
+    distribution = SimpleNamespace(metadata={'Name': 'synthetic-provider'}, version='1.0',
+                                   read_text=lambda name: {'RECORD': 'record', 'direct_url.json': 'url'}[name])
+    entry = SimpleNamespace(name='synthetic', value='synthetic:factory', dist=distribution,
+                            load=lambda: lambda: calls.append(1) or {'synthetic_scale': installed})
+    monkeypatch.setattr(workload_registry.metadata, 'entry_points', lambda **_: [entry])
+    assert workload_identity('synthetic_scale') == dict(
+        entry_point=dict(name='synthetic', value='synthetic:factory'),
+        distribution=dict(name='synthetic-provider', version='1.0', record='record', direct_url='url'),
+        requirements={})
+    assert len(calls) == 1
+
+
+@pytest.mark.parametrize('workers', [None, 3])
+def test_admission_worker_estimate(installed, monkeypatch, tmp_path, workers):
+    from factorlab.experiments import regime_workloads
+    monkeypatch.setattr(regime_workloads, 'study_inputs', lambda _: None)
+    source = tmp_path / 'input.json'
+    source.write_text('{}')
+    parameters = {} if workers is None else {'workers': workers}
+    task = dict(entry='regime_optimization', parameters=parameters, inputs={'data': source.name})
+    admitted = admission_task(task, tmp_path)
+    expected_workers = 1 if workers is None else workers
+    assert admitted['parameters']['estimated_host_bytes'] == source.stat().st_size * 8 + (expected_workers + 1) * 256 * 1024**2
+
+
 def test_public_workload_cannot_be_shadowed(installed, monkeypatch):
     entry = SimpleNamespace(load=lambda: lambda: {'benchmark': installed})
     monkeypatch.setattr(workload_registry.metadata, 'entry_points', lambda **_: [entry])

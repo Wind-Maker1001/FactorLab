@@ -1,4 +1,5 @@
 """Sequential, isolated registered research tasks, locally or in one Colab runtime."""
+from factorlab.experiments.workload_registry import workload_scope
 import argparse
 import importlib.metadata as metadata
 from importlib.resources import files
@@ -58,6 +59,7 @@ def environment(device, *, extras=None):
                 dependency_constraints_validated=True)
 
 
+@workload_scope()
 def execute_task(task, device, output, input_root, commit):
     import numpy as np
     from factorlab.compute import ComputeConfig
@@ -253,6 +255,7 @@ def execute_task(task, device, output, input_root, commit):
     save(output/'report.json', report)
 
 
+@workload_scope()
 def worker(spec_path):
     spec = json.loads(Path(spec_path).read_text(encoding='utf-8'))
     output = Path(spec['output'])
@@ -367,6 +370,7 @@ def unpack_results(source, destination, *, max_bytes=8*1024**3, max_files=10000)
     return report
 
 
+@workload_scope()
 def run_batch(manifest_path, output, *, remote=False, timeout=None, cu_rate_per_hour=0., cu_balance=0.,
               resume=False, cancel=None, remote_device='gpu'):
     manifest_path = Path(manifest_path).resolve()
@@ -604,6 +608,7 @@ def catalog_report(args, parser):
         raise SystemExit(2)
 
 
+@workload_scope()
 def main():
     parser = ResearchArgumentParser(description=__doc__)
     parser.add_argument('action', choices=('dispatch', 'local', 'remote', 'worker', 'bundle', 'unpack',

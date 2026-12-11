@@ -1,4 +1,5 @@
 """Versioned, allowlisted research submissions; placement is not a numerical backend."""
+from factorlab.experiments.workload_registry import workload_scope
 import json
 import math
 from pathlib import Path, PurePosixPath
@@ -122,6 +123,7 @@ def version_input_root(inputs, version, symbols):
     return root
 
 
+@workload_scope()
 def validate_manifest(manifest, root=None):
     allowed = {'schema_version', 'commit', 'timeout_seconds', 'budget_cu', 'tasks'}
     if not isinstance(manifest, dict):
@@ -144,8 +146,6 @@ def validate_manifest(manifest, root=None):
         raise ManifestError('At least one task is required', path='/tasks')
     from factorlab.experiments.workload_registry import installed_workloads
     workloads = installed_workloads()
-    if set(workloads) & set(ENTRIES):
-        raise ValueError('Installed workload shadows a public entry')
     ids = set()
     for index, task in enumerate(manifest['tasks']):
         base = '/tasks/' + str(index)
@@ -302,6 +302,7 @@ def validate_manifest(manifest, root=None):
     return manifest
 
 
+@workload_scope()
 def load_manifest(path):
     path = Path(path).resolve()
     return validate_manifest(json.loads(path.read_text(encoding='utf-8')), path.parent)
