@@ -468,7 +468,7 @@ def execute(scores, bars, dates, symbols, config, scheme, output, *, dataset_id,
     from datetime import date
     from factorlab.backtest.execution import AShareExecutionBacktester, ExecutionBacktestConfig
     from factorlab.backtest.fees import FeeRule, FeeSchedule
-    from factorlab.strategies.real_shared_portfolio import audit_ledger
+    from factorlab.backtest.valuation import audit_ledger
     from factorlab.errors import SchemaError
     import json
     output.mkdir()

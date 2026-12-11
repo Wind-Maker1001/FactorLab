@@ -99,7 +99,7 @@ def advance(session, targets):
 def qualify_scenario(result, source, evidence, observations, valuation, day, *, expected_shares):
     """Ordinary evidence for all other holdings; separate identity for assumed marks."""
     from dataclasses import replace
-    from factorlab.strategies.real_shared_portfolio import qualify_valuations
+    from factorlab.backtest.valuation import qualify_valuations
     mask = result.positions.symbol.eq(valuation.symbol) & result.positions.date.eq(day)
     ordinary = replace(result, positions=result.positions.loc[~mask])
     marks = qualify_valuations(ordinary, source, evidence, None,
@@ -147,7 +147,7 @@ def consume_scenario(state, valuation, *, expected_shares):
 
 def continue_qualified_fold(session, dates, targets, bars, evidence, observations, accepted, *, tracked_symbol):
     """Retain detached ledger frames from the last session to pass qualification."""
-    from factorlab.strategies.real_shared_portfolio import qualify_valuations
+    from factorlab.backtest.valuation import qualify_valuations
     qualified, blocker = [], None
     for day in dates:
         previous = session.snapshot
