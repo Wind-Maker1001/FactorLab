@@ -399,7 +399,7 @@ async function csvBrowser(parent, id, title) {
             [["", "全部"], ...d.options[key].map((v) => [v, v])],
             "",
             (v) => {
-              selected[key] = v;
+              selected["filter." + key] = v;
               offset = 0;
               return load();
             },

@@ -72,6 +72,7 @@ SUCCEEDED 只表示执行成功，不自动升级研究状态。文件存在、�
 比较须来自同一存储并满足既有数据、窗口、标签、成本、样本、评估和资格身份规则。
 
 结果、质量、证据视图按项目展示投影摘要、允许的 CSV、已有 PNG 和 Markdown 报告。CSV 按原列名筛选、分页，保留原始数值精度；空单元格为 null，零不变。
+表格 API 的 `id`、`offset`、`limit` 专用于资源及分页；列筛选使用 `filter.<原列名>`，例如 `?id=example:observations.csv&filter.id=row-a&filter.limit=10&offset=0&limit=25`。未知列、未命名空间化的额外参数、重复参数和非法分页均拒绝。
 未配置类别或缺失材料明确显示。Markdown 以纯文本打开，不执行 HTML；不存在的报告没有虚构链接。
 `milestones` 保存显式快照，不是实时 GitHub/CI 状态；只有 HTTPS GitHub URL 形成外链，不认证、同步或轮询。
 

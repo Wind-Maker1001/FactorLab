@@ -37,7 +37,7 @@ def smoke(arguments, cwd):
         for identifier in ("synthetic-results", "synthetic-quality", "synthetic-evidence"):
             assert request(port, "/api/evidence?project=" + identifier)[0] == 200
         assert json.loads(request(port, "/api/evidence?project=synthetic-evidence")[1])["status"] == "UNKNOWN"
-        assert request(port, "/api/table?id=synthetic-results:observations.csv&group=sample-a")[0] == 200
+        assert request(port, "/api/table?id=synthetic-results:observations.csv&filter.group=sample-a")[0] == 200
         assert request(port, "/report?id=synthetic-results:README.md")[0] == 200
         assert request(port, "/api/overview", "POST")[0] == 405
         return overview

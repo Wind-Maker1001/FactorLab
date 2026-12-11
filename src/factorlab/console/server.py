@@ -103,7 +103,9 @@ class Handler(BaseHTTPRequestHandler):
             elif url.path == "/api/table":
                 key = one(query, "id")
                 offset, limit = page(query)
-                selected = {name: one(query, name) for name in list(query)}
+                if any(not name.startswith("filter.") for name in query):
+                    raise ValueError("Unknown parameter")
+                selected = {name.removeprefix("filter."): one(query, name) for name in list(query)}
                 result = catalog.table(key, selected, offset, limit)
             elif url.path == "/api/experiments":
                 offset, limit = page(query)

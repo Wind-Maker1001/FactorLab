@@ -254,8 +254,44 @@ def test_http_readonly_security_and_assets(catalog):
         assert request(server, "/api/overview", headers={"Host": "evil.example"})[0] == 403
         assert request(server, "/api/overview", headers={"Origin": "https://evil.example"})[0] == 403
         assert request(server, "/api/overview", headers={"Sec-Fetch-Site": "cross-site"})[0] == 403
-        data = json.loads(request(server, "/api/table?id=sample-results%3Aannual.csv&group=sample-b&year=2051")[2])
+        data = json.loads(request(server, "/api/table?id=sample-results%3Aannual.csv&filter.group=sample-b&filter.year=2051")[2])
         assert len(data["rows"]) == 1
+
+
+def test_http_csv_control_named_columns_and_combined_pagination(tmp_path):
+    from urllib.parse import urlencode
+
+    (tmp_path / "rows.csv").write_text(
+        "id,offset,limit,group\na,first,small,x\na,first,small,x\n"
+        "b,second,large,x\na,first,small,y\n", encoding="utf-8")
+    config = tmp_path / "console.json"
+    config.write_text(json.dumps({"projects": [{"id": "test", "title": "Synthetic",
+        "root": ".", "files": ["rows.csv"]}]}), encoding="utf-8")
+    with running(Catalog(config)) as server:
+        base = {"id": "test:rows.csv"}
+        for column, value, count in (("id", "a", 3), ("offset", "first", 3),
+                                     ("limit", "large", 1), ("group", "y", 1)):
+            code, _, body = request(server, "/api/table?" + urlencode({
+                **base, "filter." + column: value}))
+            assert code == 200
+            result = json.loads(body)
+            assert result["total"] == count
+            assert all(row[column] == value for row in result["rows"])
+        code, _, body = request(server, "/api/table?" + urlencode({**base,
+            "filter.id": "a", "filter.offset": "first", "filter.limit": "small",
+            "filter.group": "x", "offset": 1, "limit": 1}))
+        result = json.loads(body)
+        assert code == 200 and result["total"] == 2
+        assert result["offset"] == 1 and result["limit"] == 1
+        assert result["rows"] == [{"id": "a", "offset": "first", "limit": "small", "group": "x"}]
+        for query in ("filter.unknown=x", "filter.=x", "group=x", "secret=x",
+                      "filter.id=a&filter.id=b", "id=other", "offset=0&offset=1",
+                      "limit=1&limit=2", "offset=-1", "limit=0", "limit=101", "offset=bad"):
+            assert request(server, "/api/table?" + urlencode(base) + "&" + query)[0] == 400
+        assert request(server, "/api/table?id=../../private.csv&filter.id=a")[0] == 404
+        assert request(server, "/api/table?" + urlencode(base), "POST")[0] == 405
+        code, _, body = request(server, "/app.js")
+        assert code == 200 and b'selected["filter." + key] = v' in body
 
 
 def test_http_experiment_detail_compare(synthetic):
