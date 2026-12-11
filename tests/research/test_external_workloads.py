@@ -62,6 +62,7 @@ def test_resource_binding_shared_by_admission_and_execution(installed, monkeypat
         parameters, memory_limit=task['memory_budget_mb'], deadline=task['timeout_seconds']))
     entry = SimpleNamespace(load=lambda: lambda: {'synthetic_scale': bound})
     monkeypatch.setattr(workload_registry.metadata, 'entry_points', lambda **_: [entry])
+    (tmp_path / 'input.json').write_text('{"value": 7}')
     task = manifest()['tasks'][0]
     parameters = execution_parameters(task)
     assert parameters == dict(count=2, memory_limit=64, deadline=30)

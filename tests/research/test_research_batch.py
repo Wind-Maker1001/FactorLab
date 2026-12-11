@@ -373,34 +373,6 @@ def test_probe_consuming_deadline_prevents_worker_launch(local_batch, monkeypatc
     assert not (output / 'first/worker.json').exists()
 
 
-@pytest.mark.parametrize('status', ['COMPLETED', 'PARTIAL', 'FAILED'])
-def test_benchmark_caps_configuration_and_retains_partial_report(tmp_path, manifest, monkeypatch, status):
-    from factorlab.experiments import monte_carlo_benchmark as benchmark
-    task = dict(manifest['tasks'][0], entry='benchmark',
-                parameters={'benchmark': tasks.BENCHMARKS[0]},
-                memory_budget_mb=384, gpu_memory_limit_mb=256, timeout_seconds=12)
-    resources = tmp_path / 'resources'
-    resources.mkdir()
-    (resources / (tasks.BENCHMARKS[0] + '.json')).write_text(json.dumps(dict(
-        cells=[dict(gpu_memory_limit_mb=128), dict(gpu_memory_limit_mb=1024)])))
-    monkeypatch.setattr(batch, 'files', lambda package: tmp_path)
-    seen = []
-    def run_study(config, output, **kwargs):
-        seen.append(config)
-        assert config['host_memory_budget_mb'] == 384
-        assert config['budget_seconds'] == 12
-        assert [cell['gpu_memory_limit_mb'] for cell in config['cells']] == [128, 256]
-        return dict(status=status, outcomes=[dict(state='TIMED_OUT')])
-    monkeypatch.setattr(benchmark, 'run_study', run_study)
-    if status == 'COMPLETED':
-        batch.execute_task(task, 'cpu', tmp_path, tmp_path, manifest['commit'])
-    else:
-        with pytest.raises(RuntimeError, match='incomplete'):
-            batch.execute_task(task, 'cpu', tmp_path, tmp_path, manifest['commit'])
-    assert len(seen) == 1
-    report = json.loads((tmp_path / 'report.json').read_text())
-    assert report['status'] == status
-    assert report['outcomes'] == [dict(state='TIMED_OUT')]
 
 
 def test_worker_verifies_declared_outputs(tmp_path, manifest, monkeypatch):

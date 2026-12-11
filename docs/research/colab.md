@@ -288,11 +288,10 @@ number and are at most 64 characters. Seeds are uint32 values.
 | `gbm` | `paths`, `steps`, `assets`, `batch_size`, `seed` | Empty mapping | `report.json`, `samples.npz` |
 | `bootstrap` | `paths`, `steps`, `assets`, `batch_size`, `seed` | Optional `returns` | `report.json`, `samples.npz` |
 | `static_grid` | `paths`, `batch_size`, `seed` | Required `definition` | `report.json`, `terminal.npy` |
-| `benchmark` | `benchmark`, `first_seed_only`, `statistics`, `workers` | Empty mapping | `report.json`, files under `study/` |
 
-Registered benchmark names are `mc_colab_02_reliability` and
-`mc_colab_02_scale`. They use packaged study configurations, not arbitrary
-scripts or import paths. GBM and bootstrap execution defaults are 100000 paths,
+Project-specific benchmark recipes and their CPU Batch provider are distributed
+by [FactorLab-Research](https://github.com/Wind-Maker1001/FactorLab-Research/tree/main/projects/monte_carlo).
+The public wheel does not supply those recipes. GBM and bootstrap execution defaults are 100000 paths,
 252 steps, one asset, batch 1024 and seed 1729. A bootstrap `returns` input is a
 NumPy archive containing `returns` and `timestamps`; it is loaded without pickle.
 Without that input, bootstrap uses the registered synthetic input generator.
@@ -364,16 +363,6 @@ subprocesses. With GPU discovery enabled, `nvidia-smi` supplies actual GPU names
 free/total memory and utilization; discovery does not import CuPy. Host memory
 uses native Windows/Linux facilities, with optional psutil for other hosts.
 These are resource snapshots, not guarantees of future availability.
-
-Registered benchmark cells run sequentially. Admission estimates each cell
-separately and takes the peak seed wave, bounded by the selected seed count
-and CPU workers; GPU studies require one requested worker. Selection and
-execution share the per-cell memory planner. Automatic GPU batches use the
-effective task/cell pool cap and 80% of observed free device memory; the CUDA
-context reserve is separate from the pool cap. GPU host admission uses the
-pool-cap-only batch consistently in selection and execution, even when device
-free memory shrinks the actual batch. Disk-backed admission is used
-only when the configured host budget forces it and statistics are disabled.
 
 `select_task(task, resources, cloud=None)` returns placement, numerical device,
 reason, evidence and conservative host/GPU byte estimates. Unsupported time and
