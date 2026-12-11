@@ -17,12 +17,12 @@ from typing import Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
 import numpy as np
 import pandas as pd
-from pandas.api.types import is_bool_dtype, is_complex_dtype, is_numeric_dtype
 
 from factorlab.compute import ComputeConfig
 from factorlab.metrics.prediction import (
     PredictionEvaluation,
     PredictionMetricError,
+    _validate_numeric,
     evaluate_predictions,
 )
 from factorlab.models.factor_score import FactorScoreModel
@@ -293,16 +293,10 @@ def _normalise_dates(values: pd.Series, name: str) -> pd.Series:
 def _validate_numeric_column(
     data: pd.DataFrame, column: str, *, allow_nan: bool
 ) -> None:
-    series = data[column]
-    if not is_numeric_dtype(series.dtype) or is_bool_dtype(series.dtype):
-        raise WalkForwardRunError("%s must be numeric (not bool)" % column)
-    if is_complex_dtype(series.dtype):
-        raise WalkForwardRunError("%s must be real-valued" % column)
-    values = series.to_numpy(dtype=float, copy=False)
-    if np.isinf(values).any():
-        raise WalkForwardRunError("%s must not contain infinity" % column)
-    if not allow_nan and np.isnan(values).any():
-        raise WalkForwardRunError("%s must not contain missing values" % column)
+    try:
+        _validate_numeric(data, column, allow_nan=allow_nan)
+    except PredictionMetricError as exc:
+        raise WalkForwardRunError(str(exc)) from exc
 
 
 def _overall_row(evaluation: PredictionEvaluation) -> pd.Series:

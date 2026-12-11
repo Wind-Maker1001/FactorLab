@@ -13,6 +13,7 @@ from factorlab.compute import (BackendCapability, BackendStatus, ComputeConfig,
     ComputeMemoryError, Device, probe_runtime, resolve_compute)
 from factorlab.dataset.identity import json_hash
 from factorlab.evaluation.research import EVIDENCE, MetricValue
+from factorlab.metrics.risk import _loss_tail
 
 
 @dataclass(frozen=True)
@@ -116,25 +117,6 @@ class MonteCarloResult:
             "terminal_quantiles": self.terminal_quantiles,
             "drawdown_quantiles": self.drawdown_quantiles,
             "evidence": list(EVIDENCE), "financial_evidence": False}
-
-
-def _loss_tail(losses, confidence):
-    """Linear VaR and fractional-boundary worst-tail mean, including negative losses."""
-    var = float(np.quantile(losses, confidence))
-    n = len(losses)
-    tail_mass = (1 - confidence) * n
-    whole = int(np.floor(tail_mass))
-    fraction = tail_mass - whole
-    needed = whole + (1 if fraction else 0)
-    if needed < n:
-        kth = n - needed
-        descending = np.sort(np.partition(losses, kth)[kth:])[::-1]
-    else:
-        descending = np.sort(losses)[::-1]
-    tail_sum = descending[:whole].sum()
-    if fraction:
-        tail_sum += fraction * descending[whole]
-    return var, float(tail_sum / tail_mass)
 
 
 def _vector(value, n, name):
