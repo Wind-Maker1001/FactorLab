@@ -56,7 +56,9 @@ def execution_parameters(task):
     from factorlab.experiments.workload_registry import installed_workloads
     workload = installed_workloads().get(task['entry'])
     defaults = workload.defaults if workload is not None else execution_defaults(task['entry'])
-    return dict(defaults) | task['parameters']
+    parameters = dict(defaults) | task['parameters']
+    return (workload.bind_resources(parameters, task)
+            if workload is not None and workload.bind_resources is not None else parameters)
 
 
 @workload_scope()

@@ -102,8 +102,6 @@ def test_registered_entries(manifest, tmp_path, entry):
         (tmp_path / 'definition.json').write_text('{}')
         np.save(tmp_path / 'prices.npy', np.ones((2, 3)))
         task.update(parameters={}, inputs={'definition': 'definition.json', 'data': 'prices.npy'})
-    elif entry == 'benchmark':
-        task['parameters'] = {'benchmark': tasks.BENCHMARKS[0]}
     elif entry == 'multi_mechanism':
         (tmp_path / 'definition.json').write_text('{}')
         np.savez(tmp_path / 'data.npz', timestamps=np.arange(2))
