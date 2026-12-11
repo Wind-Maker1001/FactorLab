@@ -108,6 +108,41 @@ def activate(store, manifest, release, instance):
     return view, strategy, adapter, controller
 
 
+def test_wait_flat_preserves_nonzero_positions_until_v2_switch(tmp_path):
+    old_manifest, old_release = package(tmp_path, '1', migration='preserve', from_versions=())
+    new_manifest, new_release = package(tmp_path, '2')
+    view, old_strategy, adapter, _ = activate(DeploymentStore(tmp_path / 'deploy.db'),
+                                               old_manifest, old_release, 'one')
+    adapter.facts['positions'] = [{'symbol': 'AAPL', 'quantity': '3'}]
+    controller = DeploymentController(view, adapter,
+        load_strategy=lambda version: old_strategy if version == old_manifest['package_id']
+        else LoadedStrategy.from_strategy_package(new_release, trusted=True))
+    switch = view.request(new_manifest, candidate(new_manifest, 'one', expected=old_manifest['package_id'], selection='wait-flat'))
+    assert switch == view.request(new_manifest, candidate(new_manifest, 'one', expected=old_manifest['package_id'], selection='wait-flat'))
+    waiting = controller.step()
+    assert waiting['active'] == old_manifest['package_id']
+    assert waiting['switch']['phase'] == 'DRAINING'
+    assert waiting['switch']['reason'] == 'WAIT_OLD_POSITIONS'
+    assert not [action for action in adapter.actions if action[0] == 'reduce']
+    assert view.checkpoint() == {}
+    adapter.failure = 'network'
+    assert controller.step()['active'] == old_manifest['package_id']
+    adapter.failure = None
+    adapter.facts['positions'] = []
+    adapter.facts['unknown'] = ['original-order']
+    assert controller.step()['switch']['reason'] == 'ORDER_STATE_UNCONFIRMED'
+    adapter.facts['unknown'] = []
+    adapter.facts['orders'] = [dict(client_id='original-order', status='NEW', reduce_only=False)]
+    assert controller.step()['switch']['reason'] == 'WAIT_TERMINAL_ORDERS'
+    assert ('cancel', 'original-order') in adapter.actions
+    adapter.facts['orders'] = [dict(client_id='original-order', status='CANCELED', reduce_only=False)]
+    adapter.boot_id = 'offline-restarted'
+    controller = DeploymentController(view, adapter, load_strategy=controller.load_strategy)
+    activated = controller.step()
+    assert activated['active'] == new_manifest['package_id']
+    assert view.checkpoint() == {'migrations': 1, 'migrated_from': '1'}
+
+
 def test_two_instances_load_decide_and_recover_independently(tmp_path, monkeypatch):
     manifest, release = package(tmp_path)
     monkeypatch.setenv('FACTORLAB_TEST_CREDENTIAL', 'must-not-be-in-worker')

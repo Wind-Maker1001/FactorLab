@@ -80,6 +80,10 @@ Health records the release, PID, persistent process-start count, heartbeat, reco
 
 ## Code rollback and recovery
 
+Retain the exact installed native runtime release, its wheel/environment and its `--revision` identity until the native instance has completed its package transition. Historical native wrapper packages import their original public V69 module; a new closed package does not make those wrappers executable under a runtime from which that module has been removed. Restore the original code/environment against the surviving state root, not a replacement journal or a newly adopted instance. Do not rewrite package manifests, runtime admissions, frozen events or issued receipts to make an old wrapper appear to be a new closed package.
+
+Native-to-closed-package replacement is a strategy interface transition under `wait_flat`, not a model `artifact_refresh` or another `adopt_existing`. No automatic liquidation is authorized. If waiting for flatness is unsuitable, keep the native runtime selected rather than bypassing the position gate. UNKNOWN orders and unconfirmed decisions retain their original recovery owner and identities.
+
 Stop only `factorlab-alpaca-paper.service`. Select a retained release with the same database schema, atomically repoint `/opt/factorlab-alpaca/current` and restart. Never restore an older database to roll back code; keep runtime/account/market SQLite and sidecars together. The initial runtime schema is additive; a future incompatible schema change must provide explicit migration and rollback compatibility before deployment. Do not use an older release with an incompatible schema.
 
 Validate process interruption and restart against the same state root, preserving start counts, account binding, journals and report baseline. Boot wiring can be inspected without rebooting the host; an actual host reboot must be coordinated with other running services. Network fault tests must affect only this service, not host-global routes/firewalls or Binance.
