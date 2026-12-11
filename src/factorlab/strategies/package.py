@@ -329,9 +329,18 @@ def verify_packaged_model_artifact(manifest, sources):
     if expected_hash not in {lf_hash, crlf_hash}:
         raise ValueError('model_artifact source digest mismatch')
     kind = ma['kind']
+    from .frozen_artifact import extract_artifact, validate_frozen_model, validate_legacy_ridge
+    if kind == 'frozen_model':
+        art = validate_frozen_model(extract_artifact(raw_text))
+        if art['artifact_sha256'] != ma['artifact_sha256']:
+            raise ValueError('model_artifact artifact_sha256 mismatch')
+        if art['covered_start'] != ma['covered_start'] or art['covered_end'] != ma['covered_end']:
+            raise ValueError('model_artifact coverage metadata mismatch')
+        if art['schema_version'] != ma['schema_version']:
+            raise ValueError('model_artifact schema_version mismatch')
+        return art
     if kind == 'qlib_v100_monthly_ridge':
-        from .qlib_blend_ridge import extract_frozen_artifact_from_module_source
-        art = extract_frozen_artifact_from_module_source(raw_text)
+        art = validate_legacy_ridge(extract_artifact(raw_text))
         if art['artifact_sha256'] != ma['artifact_sha256']:
             raise ValueError('model_artifact artifact_sha256 mismatch')
         if art['covered_start'] != ma['covered_start'] or art['covered_end'] != ma['covered_end']:
@@ -413,9 +422,11 @@ def verify_artifact_refresh_packages(
     old_art = verify_packaged_model_artifact(old_manifest, old_sources)
     new_art = verify_packaged_model_artifact(new_manifest, new_sources)
     kind = old_manifest['model_artifact']['kind']
-    if kind == 'qlib_v100_monthly_ridge':
-        from .qlib_blend_ridge import verify_ridge_artifact_compatibility
-        verify_ridge_artifact_compatibility(old_art, new_art, direction=direction)
+    from .frozen_artifact import verify_frozen_refresh, verify_legacy_refresh
+    if kind == 'frozen_model':
+        verify_frozen_refresh(old_art, new_art, direction=direction)
+    elif kind == 'qlib_v100_monthly_ridge':
+        verify_legacy_refresh(old_art, new_art, direction=direction)
     else:
         raise ValueError(f'unsupported model_artifact kind for artifact_refresh: {kind!r}')
 

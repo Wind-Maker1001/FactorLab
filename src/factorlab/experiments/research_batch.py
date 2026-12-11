@@ -66,7 +66,14 @@ def execute_task(task, device, output, input_root, commit):
     from factorlab.experiments.research_workloads import execution_parameters
     params = execution_parameters(task)
     started = monotonic()
-    if task['entry'] == 'strategy_package_replay':
+    from factorlab.experiments.workload_registry import installed_workloads
+    workload = installed_workloads().get(task['entry'])
+    if workload is not None:
+        if device not in workload.devices:
+            raise ValueError('Placement unavailable for installed workload')
+        inputs = {name: input_path(input_root, value) for name, value in task['inputs'].items()}
+        report = workload.execute(params, inputs, output, commit)
+    elif task['entry'] == 'strategy_package_replay':
         if device != 'cpu':
             raise ValueError('Trusted local package research is CPU-only')
         from factorlab.experiments.strategy_package_workloads import admission_bytes, run_strategy_package
@@ -301,8 +308,22 @@ def worker(spec_path):
             spec['task']['inputs']['definition']).read_text(encoding='utf-8'))
         model_id = definition.get('model_spec', {}).get('model_id')
         extras = ('research',) + (('research-neural',) if model_id in ('mlp', 'gru') else ())
+    from factorlab.experiments.workload_registry import installed_workloads
+    workload = installed_workloads().get(spec['task']['entry'])
+    if workload is not None:
+        extras = workload.public_extras
+        from importlib import metadata
+        from packaging.requirements import Requirement
+        for text in workload.requirements:
+            requirement = Requirement(text)
+            if metadata.version(requirement.name) not in requirement.specifier:
+                raise ValueError('Unsatisfied workload worker requirement: ' + text)
     observed = (environment(spec['compute_device']) if extras is None else
                 environment(spec['compute_device'], extras=extras))
+    if workload is not None:
+        observed['workload_requirements'] = {
+            Requirement(text).name: metadata.version(Requirement(text).name)
+            for text in workload.requirements}
     from factorlab.compute.parallel import apply_single_thread_blas_limits, inspect_threadpools
     observed['numerical_threads'] = apply_single_thread_blas_limits()
     save(output/'environment.json', observed)

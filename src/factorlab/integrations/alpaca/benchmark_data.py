@@ -20,8 +20,10 @@ from urllib.request import Request, urlopen
 import numpy as np
 import pandas as pd
 
-from factorlab.strategies.v179_v182 import BENCHMARK_SERIES, DISALLOWED_BENCHMARK_SUBSTITUTES
-from .cloud_execution import PreparationIncomplete
+from .corporate_actions import PreparationIncomplete
+
+BENCHMARK_SERIES = '^SP500TR'
+DISALLOWED_BENCHMARK_SUBSTITUTES = frozenset({'SPY', 'QQQ', 'IVV', 'VOO', '^GSPC', 'SPX', '^SPX'})
 
 ALPACA_BENCHMARK_CAPABILITY = {
     'alpaca_stocks_api_supports_sp500tr': False,

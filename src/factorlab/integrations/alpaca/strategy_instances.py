@@ -1,5 +1,6 @@
 """Shared-package multi-instance host; one existing Alpaca execution journal."""
 from decimal import Decimal as D
+from hashlib import sha256
 from pathlib import Path
 from uuid import uuid4
 
@@ -17,7 +18,7 @@ from .strategy_deployment import AlpacaDeployment
 from .strategy_execution import AlpacaDecisionExecution
 from .strategy_runtime import AlpacaInstance
 from .corporate_actions import CorporateReceiptJournal, read_announcements
-from .cloud_execution import PreparationIncomplete
+from .corporate_actions import PreparationIncomplete
 from .market_data.cache import MarketCache
 
 
@@ -105,7 +106,10 @@ class StrategyInstances:
                 self._retired.add(owner)
                 self.state['instances'][owner] = {'state': 'RETIRED'}
                 continue
-            if registration.get('native_v69', False):
+            active = view.snapshot()['active']
+            if (registration.get('native_v69', False)
+                    and (active is None or view.manifest(active)['files'] == {
+                        'strategy.py': sha256(b'from factorlab.strategies.v69_runtime import V69AlpacaStrategy as Strategy\n').hexdigest()})):
                 from .native_v69 import NativeWeeklyExecution
                 native = NativeWeeklyExecution(self.root, adapter, clock=clock, revision=revision,
                     runner=self.runner, deployments=self.deployments)
@@ -113,6 +117,9 @@ class StrategyInstances:
                     raise ValueError('native V69 registration must preserve its original binding')
                 if policy is not None:
                     self.store.capital_policy.qualify(native.strategy.spec, binding)
+                native.load_package = self.load
+                native.prepare_package = lambda version, owner=owner: self._prepare_native_handoff(owner, version)
+                native.activate_package = lambda version, owner=owner: self._activate_native_handoff(owner, version)
                 self.native[owner] = native
                 continue
             snapshot = view.snapshot()
@@ -127,6 +134,21 @@ class StrategyInstances:
             from .financing import FinancingLifecycle
             self.financing = FinancingLifecycle(self.store, adapter, facts.account_id,
                                                 configuration['financing'])
+
+    def _prepare_native_handoff(self, owner, package):
+        instance = self._construct_instance(owner, package, self.adapter.recover())
+        if instance.runtime is None:
+            raise StrategyPackageError(instance.state['reason'])
+        deployment = AlpacaDeployment(instance, self.views[owner], boot_id=self.boot_id)
+        service = self.native[owner].controller.adapter.market_service
+        deployment.market_service = service
+        if service is not None:
+            deployment.market_service_for_spec = lambda spec: self._instance_service(
+                instance, service, self.clock(), spec=spec)
+        deployment.prepare(package)
+
+    def _activate_native_handoff(self, owner, package):
+        self.attach(owner, package, self.adapter.recover())
 
     def attach(self, owner, package, account):
         self._bind(owner, package, account)
@@ -143,11 +165,21 @@ class StrategyInstances:
 
     def load(self, package_id):
         if package_id not in self.loaded:
+            manifest, _ = load_package_sources(self.releases / package_id)
+            if manifest['files'] == {
+                    'strategy.py': sha256(b'from factorlab.strategies.v69_runtime import V69AlpacaStrategy as Strategy\n').hexdigest()}:
+                raise StrategyPackageError('native wrapper requires its original native runtime; restore the exact previous runtime')
             self.loaded[package_id] = LoadedStrategy.from_strategy_package(
                 self.releases / package_id, trusted=True)
         return self.loaded[package_id]
 
     def _bind(self, owner, package_id, account):
+        instance = self._construct_instance(owner, package_id, account)
+        self.instances[owner] = instance
+        self.state['instances'][owner] = dict(instance.state)
+        return instance
+
+    def _construct_instance(self, owner, package_id, account):
         view = self.views[owner]
         spec = manifest_spec(view.manifest(package_id))
         assets = StrategyAssets(self.adapter, self.store, clock=self.clock,
@@ -169,8 +201,6 @@ class StrategyInstances:
             instance.runtime = InstanceDecisionRuntime(strategy, view, execution, allocation=allocation)
         except (StrategyPackageError, StrategyAssetIneligible) as error:
             instance.state.update(state='PACKAGE_BLOCKED', reason=str(error))
-        self.instances[owner] = instance
-        self.state['instances'][owner] = dict(instance.state)
         return instance
 
     @property
@@ -347,7 +377,7 @@ class StrategyInstances:
                 if package is not None:
                     self.attach(owner, package, account)
         self.runner.executor.enforce_portfolio_risk(facts.account_id, account=account)
-        for owner, native in self.native.items():
+        for owner, native in tuple(self.native.items()):
             if owner in retired:
                 continue
             if service.client.feed != 'iex':
@@ -358,6 +388,10 @@ class StrategyInstances:
                                     reason={symbol: blocked[symbol] for symbol in affected})
             else:
                 native.tick(service, window, at, facts)
+            if native.handed_off:
+                self.native.pop(owner)
+                native.close()
+                continue
             self.state['instances'][owner] = dict(native.state)
         for owner, instance in tuple(self.instances.items()):
             if owner in retired:
