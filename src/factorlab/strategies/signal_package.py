@@ -72,21 +72,23 @@ def build_signal_plan(plan_path):
 
 
 def build_signal_model_refresh(*, baseline_release, model_artifact, code_commit, destination):
-    """Replace only a declared frozen Ridge module in an installed signal release."""
+    """Replace only the declared frozen model module in an installed signal release."""
     from copy import deepcopy
     from .package import read_package, verify_packaged_model_artifact, verify_artifact_refresh_packages
-    from .qlib_blend_ridge import dump_artifact_python_module
 
     baseline, payload = read_package(baseline_release)
     old_sources = {name: data.decode('utf-8') for name, data in payload.items()}
     verify_packaged_model_artifact(baseline, old_sources)
     manifest = deepcopy(baseline)
     metadata = manifest['model_artifact']
-    for key in ('kind', 'schema_version', 'artifact_sha256', 'covered_start', 'covered_end', 'omit_sndk'):
+    for key in ('kind', 'schema_version', 'artifact_sha256', 'covered_start', 'covered_end'):
         metadata[key] = model_artifact[key]
-    if 'fitted_months' in metadata:
-        metadata['fitted_months'] = len(model_artifact['models'])
-    payload[metadata['file']] = dump_artifact_python_module(model_artifact).encode('utf-8')
+    for key in ('omit_sndk', 'fitted_months'):
+        if key in metadata:
+            metadata[key] = (len(model_artifact['models']) if key == 'fitted_months'
+                             else model_artifact[key])
+    serialized = json.dumps(model_artifact, sort_keys=True, allow_nan=False)
+    payload[metadata['file']] = ('import json\nMODEL_ARTIFACT = json.loads(' + repr(serialized) + ')\n').encode('utf-8')
     manifest.update(code_commit=code_commit, migration='artifact_refresh')
     manifest['evidence']['model_artifact_sha256'] = model_artifact['artifact_sha256']
     with tempfile.TemporaryDirectory(prefix='factorlab-signal-refresh-') as directory:

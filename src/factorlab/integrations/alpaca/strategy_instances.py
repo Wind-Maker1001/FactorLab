@@ -17,7 +17,7 @@ from .strategy_deployment import AlpacaDeployment
 from .strategy_execution import AlpacaDecisionExecution
 from .strategy_runtime import AlpacaInstance
 from .corporate_actions import CorporateReceiptJournal, read_announcements
-from .cloud_execution import PreparationIncomplete
+from .corporate_actions import PreparationIncomplete
 from .market_data.cache import MarketCache
 
 

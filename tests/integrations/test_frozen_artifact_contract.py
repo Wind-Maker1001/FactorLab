@@ -90,6 +90,31 @@ def test_digest_and_zero_execution():
         extract_artifact('import json\nMODEL_ARTIFACT = json.loads("{}")\nraise RuntimeError()')
 
 
+def test_refresh_builder_accepts_generic_envelope(tmp_path):
+    from factorlab.strategies.package import build_package, install_package, load_package_sources
+    from factorlab.strategies.signal_package import build_signal_model_refresh
+
+    previous = artifact()
+    manifest, sources = package(previous)
+    source = tmp_path / 'source'
+    source.mkdir()
+    for name, text in sources.items():
+        (source / name).write_text(text, encoding='utf-8')
+    original = tmp_path / 'original.zip'
+    build_package(source, manifest, original)
+    release, _ = install_package(original, tmp_path / 'releases')
+    following = deepcopy(previous)
+    following['records']['2026-02'] = {'coefficient': 0.5}
+    following['covered_end'] = '2026-02-28'
+    following['artifact_sha256'] = artifact_digest(following)
+    archive = tmp_path / 'refresh.zip'
+    build_signal_model_refresh(baseline_release=release, model_artifact=following,
+                               code_commit='b' * 40, destination=archive)
+    refreshed, _ = install_package(archive, tmp_path / 'releases')
+    installed, payload = load_package_sources(refreshed)
+    assert verify_packaged_model_artifact(installed, payload) == following
+
+
 def test_package_verifier_needs_only_standard_library():
     source = str(Path(__file__).resolve().parents[2] / 'src')
     manifest, sources = package(artifact())
