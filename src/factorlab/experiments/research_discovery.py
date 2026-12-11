@@ -16,15 +16,10 @@ PURPOSES = {
     'multi_mechanism': 'Registered multi-mechanism historical and account replay',
     'factor_research': 'Qualified universe and frozen factor research',
     'alpha_discovery': 'Frozen Alpha screening, testing and account evaluation',
-    'strategy_replay': 'Independent historical strategy account replay',
-    'tier2_mc': 'Conditional strategy risk simulation',
-    'v179_v182_ridge': 'Pinned monthly Ridge training and strategy-package research',
     'stationary_bootstrap': 'Historical stationary-bootstrap uncertainty estimation',
     'overfitting': 'Declared-search overfitting diagnostics',
-    'permutation_replay': 'Permutation-null account replay',
     'regime_optimization': 'Regime-conditional account allocation optimization',
     'parameter_robustness': 'Frozen parameter-surface robustness analysis',
-    'strategy_stress': 'Declared-scenario strategy account stress research',
     'model_benchmark': 'Frozen-panel model benchmark arm',
     'model_lifecycle': 'Explicit model training, inference and receipt fusion',
 }
@@ -71,7 +66,7 @@ ENTRY_METADATA = {
                          'Credit prediction is not trading or lending authorization'],
         result_types=['credit_risk_study'], required_outputs=['definition.json', 'study.json']),
     'financial_econometrics': dict(
-        financial_purpose='Time-series, Fama–MacBeth, panel and announcement-event econometric research',
+        financial_purpose='Time-series, Fama鈥揗acBeth, panel and announcement-event econometric research',
         inputs={'definition': {'formats': ['.json'], 'schema_version': 1},
                 'data': {'formats': ['.csv', '.parquet']}},
         additional_inputs='Event studies require events and calendar tables; optional candidate audit table',
@@ -109,13 +104,10 @@ ENTRY_METADATA = {
 def input_formats(entry, parameters, names):
     """Actual adapter payload formats, distinct from the upload allowlist."""
     formats = {name: {'formats': ['.json']} for name in names}
-    if entry == 'v179_v182_ridge':
-        return {name: {'formats': ['.parquet']} for name in names}
     if 'data' in formats:
         if entry == 'grid_scan':
             formats['data'] = {'formats': ['.npy'], 'payload': 'float64 path-by-observation matrix'}
-        elif entry in {'multi_mechanism', 'strategy_replay', 'tier2_mc',
-                       'stationary_bootstrap', 'permutation_replay'}:
+        elif entry in {'multi_mechanism', 'stationary_bootstrap'}:
             formats['data'] = {'formats': ['.npz'], 'payload': 'Named numeric arrays; object arrays prohibited'}
         elif entry in {'financial_econometrics', 'credit_risk'}:
             formats['data'] = {'formats': ['.csv', '.parquet']}
@@ -143,9 +135,6 @@ def input_formats(entry, parameters, names):
         formats['returns'] = {'formats': ['.npz'], 'payload': 'returns numeric matrix'}
     if 'checkpoint' in formats:
         formats['checkpoint'] = {'formats': ['.npz'], 'payload': 'Trusted declared model checkpoint'}
-    if entry == 'strategy_stress':
-        formats['definition']['additional_artifacts'] = [
-            'Strategy-specific JSON definitions, NPZ market arrays and Parquet bars/weights/funding; explicitly bound by definition']
     return formats
 
 
@@ -170,13 +159,8 @@ def describe(entry):
     example_parameters = ({'stage': 'freeze', 'source_names': ['factorlab/research/alpha_discovery.py']} if entry == 'alpha_discovery' else
                           {'stage': 'history'} if entry == 'multi_mechanism' else
                           {'stage': 'train'} if entry == 'model_lifecycle' else
-                          {'benchmark': tasks.BENCHMARKS[0]} if entry == 'benchmark' else
-                          {'target_month': '2026-01', 'generated_at': '2026-01-01T00:00:00+00:00'}
-                          if entry == 'v179_v182_ridge' else {})
+                          {'benchmark': tasks.BENCHMARKS[0]} if entry == 'benchmark' else {})
     contract = input_contract(entry, defaults | example_parameters)
-    if entry == 'v179_v182_ridge':
-        from factorlab.experiments.ridge_workloads import RIDGE_INPUTS
-        contract = dict(required=sorted(RIDGE_INPUTS), allowed=sorted(RIDGE_INPUTS))
     required_outputs = metadata.get('required_outputs', ['report.json'])
     if entry == 'model_benchmark':
         from factorlab.experiments.model_benchmark_workloads import output_files

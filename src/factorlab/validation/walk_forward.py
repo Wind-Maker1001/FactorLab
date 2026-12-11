@@ -354,6 +354,7 @@ class WalkForwardRunner:
         dynamic_factor_score_weighting: Optional[str] = None,
         compute: ComputeConfig | None = None,
         model_specs: Sequence[ModelSpec] | None = None,
+        catalog=DEFAULT_CATALOG,
         early_stopping_rounds: int | None = None,
     ) -> None:
         if compute is not None and not isinstance(compute, ComputeConfig):
@@ -364,8 +365,9 @@ class WalkForwardRunner:
                 "splitter must be an ExpandingWalkForwardSplitter"
             )
         canonical_model = str(model_name).strip().lower().replace("-", "_")
+        self.catalog = catalog
         self.model_specs = None if model_specs is None else tuple(
-            validate_spec(spec).spec for spec in model_specs)
+            validate_spec(spec, self.catalog).spec for spec in model_specs)
         if self.model_specs is not None:
             if not self.model_specs:
                 raise WalkForwardRunError("model_specs must not be empty")
@@ -1111,8 +1113,9 @@ class WalkForwardRunner:
                     references = {ref.column: ref for ref in spec.features}
                     spec = dataclass_replace(spec, features=tuple(
                         references[name] for name in self.feature_names))
-                spec = validate_spec(spec).spec
-                model = create_model(validate_spec(spec))
+                validated = validate_spec(spec, self.catalog)
+                spec = validated.spec
+                model = create_model(validated, self.catalog)
                 model._wfo_spec = spec
             elif self.model_name == "ridge":
                 model = create_legacy_model(
@@ -1174,7 +1177,8 @@ class WalkForwardRunner:
                     validation_label_exit_dates=pd.Series(valid_labeled[exit_date_col].to_numpy(), index=valid_index),
                     feature_identity=model._wfo_spec.features,
                     model_identity=model._wfo_spec.model_id + "/" + model._wfo_spec.implementation_version,
-                    input_layout="sequence" if model._wfo_spec.model_id == "gru" else "tabular"))
+                    input_layout=self.catalog.resolve(model._wfo_spec.model_id,
+                        model._wfo_spec.implementation_version).requirements(model._wfo_spec).representation))
                 model.training_context_["selection_used"] = True
                 model.training_context_["selection_label_exit"] = str(valid_labeled[exit_date_col].max())
                 model._wfo_fit_inputs_sha256 = json_hash({
@@ -1284,7 +1288,7 @@ class WalkForwardRunner:
     def _model_input(self, model, frame, role):
         if self.model_specs is None:
             return frame.loc[:, self.feature_names]
-        requirement = DEFAULT_CATALOG.resolve(model._wfo_spec.model_id,
+        requirement = self.catalog.resolve(model._wfo_spec.model_id,
             model._wfo_spec.implementation_version).requirements(model._wfo_spec)
         if requirement.representation == "sequence":
             from factorlab.dataset.sampling import HistorySampler, InputBatch

@@ -6,7 +6,6 @@ from pathlib import Path
 
 import pandas as pd
 
-from factorlab.dataset.identity import json_hash
 from factorlab.models.receipts import PredictionReceipt, utc
 from factorlab.models.rolling import RollingDefinition, RollingResult, assemble_rolling
 
@@ -105,43 +104,3 @@ def assemble_model_references(inputs: tuple[ReceiptInput, ...], *, definition: R
     for streams in references.values():
         streams['prediction'].sort(key=lambda item: (item['payload']['date'], item['observed_at'], item['effective_at']))
     return ModelReferences(references, result)
-
-
-def freeze_and_register(*, contract_path, observation_contract, replay_definition,
-                        maintenance_configuration, store, root, now, events=(),
-                        cpu=1, memory_mb=1024):
-    """Freeze research identities and materialize existing maintenance state only.
-
-    The caller supplies a complete existing prospective observation contract and
-    maintenance configuration. Registration records WAITING nodes, never executes
-    a handler or launches an official strategy. Evidence qualification remains
-    owned by prospective handlers/qualify_evidence, not this registration.
-    """
-    from factorlab.experiments.maintenance import Coordinator, Registry, validate_contract
-    from factorlab.experiments import maintenance_prospective
-    from factorlab.forward.prospective import save_contract
-
-    observations = maintenance_configuration.get('observation')
-    if not observations:
-        raise ValueError('Maintenance observation binding is required')
-    for observation in observations.values():
-        paths = observation['protocol_path']
-        paths = paths.values() if isinstance(paths, dict) else (paths,)
-        if any(Path(path).resolve() != Path(contract_path).resolve() for path in paths):
-            raise ValueError('Maintenance observation must use this frozen contract')
-    registry = Registry()
-    maintenance_prospective.register(
-        registry, publication_root=maintenance_configuration['publication_root'])
-    maintenance = validate_contract(maintenance_prospective.build_contract(
-        maintenance_configuration), registry)
-    binding = dict(replay_definition=replay_definition,
-                   maintenance_configuration=maintenance_configuration)
-    frozen = dict(observation_contract, strategy_package_research=binding)
-    if observation_contract['strategy_id'] != replay_definition['package_id']:
-        raise ValueError('Frozen strategy identity differs from package')
-    contract_id = save_contract(contract_path, frozen)
-    maintenance['id'] += ':' + contract_id
-    coordinator = Coordinator(store, registry, root, cpu=cpu, memory_mb=memory_mb)
-    key = coordinator.materialize(maintenance, utc(now).to_pydatetime(), events)
-    return dict(contract_id=contract_id, definition_id=json_hash(replay_definition),
-                maintenance_key=key, coordinator=coordinator, maintenance_contract=maintenance)

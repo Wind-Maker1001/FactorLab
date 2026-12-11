@@ -5,7 +5,8 @@ import pytest
 
 from factorlab.experiments.maintenance import NotReady, identity
 from factorlab.experiments.maintenance_model_drift import ModelDriftHandler
-from factorlab.experiments.maintenance_models import build_contract
+from factorlab.experiments.maintenance import Registry, validate_contract
+from tests.research.test_maintenance import contract, node
 
 
 @pytest.fixture
@@ -24,12 +25,14 @@ def context(tmp_path):
 
 
 def test_diagnostics_only_contract_has_no_producer_nodes(context):
-    config = dict(context['configuration'], id='diagnostics', version='1',
-        node_resources=dict(cpu=1, memory_mb=512), retry=dict(attempts=1),
-        start='2025-01-01T00:00:00Z', periods=[])
-    contract = build_contract(config)
-    assert [node['handler'] for node in contract['nodes']] == ['model_drift']
-    assert contract['nodes'][0]['depends_on'] == []
+    definition = contract([node('diagnostic', handler='model_drift', diagnostic='ridge')])
+    definition['nodes'][0]['resources']['memory_mb'] = context['node']['resources']['memory_mb']
+    registry = Registry()
+    handler = ModelDriftHandler()
+    registry.register('model_drift', '1', handler)
+    validate_contract(definition, registry)
+    work = handler.prepare(dict(context, node=definition['nodes'][0]))
+    assert work.parameters['protocol'] == {}
 
 
 def test_changed_label_vintage_and_protocol_change_work_identity(context):

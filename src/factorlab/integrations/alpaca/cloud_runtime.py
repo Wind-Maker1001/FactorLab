@@ -21,7 +21,7 @@ from .market_data.stream import AlpacaStream, StreamDisconnected, StreamRecovery
 from .stream import trade_updates
 
 NY = ZoneInfo('America/New_York')
-SYMBOLS = ('AAPL', 'SNDK', 'BA', 'C', 'JPM', 'GE', 'TQQQ', 'QQQ')
+SYMBOLS = ()
 
 
 def now():
@@ -359,21 +359,14 @@ class MarketWorker:
 
 class Supervisor:
     def __init__(self, root, config, *, symbols=SYMBOLS, interval=15, revision='unknown',
-                 execute_v69=False, instances_configuration=None, feed='iex'):
+                 instances_configuration=None, feed='iex'):
         self.root, self.config, self.symbols = root, config, tuple(symbols)
         self.interval, self.revision = interval, revision
         self.stop = threading.Event()
         self.store = RuntimeStore(root)
-        if execute_v69 and feed != 'iex':
-            raise ValueError('original V69 input provenance requires IEX')
-        if execute_v69 and instances_configuration is not None:
-            raise ValueError('legacy V69 and generic instance configuration cannot own the same runtime')
-        enabled = execute_v69 or instances_configuration is not None
+        enabled = instances_configuration is not None
         self.adapter = AlpacaAdapter((PaperHTTP if enabled else ObservationHTTP)(config), root / 'account.sqlite3')
         self.execution = None
-        if execute_v69:
-            from .native_v69 import NativeWeeklyExecution
-            self.execution = NativeWeeklyExecution(root, self.adapter, clock=now, revision=revision)
         if instances_configuration is not None:
             from .strategy_instances import StrategyInstances
             self.execution = StrategyInstances(root, self.adapter, instances_configuration,
@@ -397,7 +390,7 @@ class Supervisor:
                      pid=os.getpid(), starts=self.store.starts, revision=self.revision,
                      mode='EXECUTE' if self.execution else 'OBSERVE', market=self.market.snapshot(),
                      strategy=self.execution.state if self.execution else
-                         {'state': 'NOT_ENABLED', 'name': 'v69-original', 'frequency': 'natural-week'},
+                         {'state': 'NOT_ENABLED'},
                      execution=self.execution.execution if self.execution else
                          {'state': 'WAITING_E03_HANDOVER', 'enabled': False})
         rest = value.get('market_rest')
@@ -489,19 +482,6 @@ class Supervisor:
             report['strategy_return'] = None
             if self.execution and 'instances' in self.execution.state:
                 report['instances'] = self.execution.report()
-            if self.execution and self.execution.identity:
-                from dataclasses import asdict
-                plan = self.execution.store.plan(self.execution.identity)
-                report['target_weights'] = {s: str(w) for s, w in plan['request']['weights'].items()}
-                report['original_v69_task'] = dict(identity=self.execution.identity,
-                    signal_inputs=plan['request']['signal_inputs'], accounting=None)
-                report['execution_ledger_return'] = None
-                if self.execution.execution['state'] != 'BLOCKED_INPUTS':
-                    accounting = self.execution.runner.report(self.execution.identity)
-                    report['original_v69_task']['accounting'] = asdict(accounting)
-                    report['execution_ledger_return'] = str(
-                        (accounting.realized_pnl + accounting.unrealized_pnl + accounting.corporate_cash_flow)
-                        / accounting.initial_capital)
             report['actual_weights'] = {p['symbol']: str(Decimal(p['market_value']) / facts.equity)
                                         for p in report['positions']} if facts.equity else {}
             self.store.report(at, report)
@@ -599,8 +579,6 @@ def main(argv=None):
         'FACTORLAB_ALPACA_STATE_ROOT', '/var/lib/factorlab-alpaca-paper'))
     parser.add_argument('--credential-file', default=os.environ.get('FACTORLAB_ALPACA_SECRET_FILE'))
     parser.add_argument('--revision', default='unknown')
-    parser.add_argument('--execute-v69', action='store_true',
-                        default=os.environ.get('FACTORLAB_ALPACA_EXECUTE_V69') == '1')
     parser.add_argument('--symbols', default=','.join(SYMBOLS))
     parser.add_argument('--instances', type=Path)
     parser.add_argument('--feed', choices=('iex', 'sip'), default='iex')
@@ -629,8 +607,8 @@ def main(argv=None):
                 return 0
             instances = (json.loads(args.instances.read_text(encoding='utf-8'))
                          if args.instances is not None else None)
-            runtime = Supervisor(root, config, symbols=args.symbols.split(','), revision=args.revision,
-                                 execute_v69=args.execute_v69, instances_configuration=instances,
+            runtime = Supervisor(root, config, symbols=tuple(filter(None, args.symbols.split(','))), revision=args.revision,
+                                 instances_configuration=instances,
                                  feed=args.feed)
             for signum in (signal.SIGTERM, signal.SIGINT):
                 signal.signal(signum, lambda *_: runtime.stop.set())

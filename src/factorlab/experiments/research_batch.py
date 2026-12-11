@@ -141,44 +141,27 @@ def execute_task(task, device, output, input_root, commit):
         from factorlab.experiments.model_lifecycle_tasks import run_model_lifecycle
         inputs = {name: input_path(input_root, value) for name, value in task['inputs'].items()}
         report = run_model_lifecycle(inputs, output, **params)
-    elif task['entry'] == 'v179_v182_ridge':
-        if device != 'cpu':
-            raise ValueError('Ridge training is CPU-only')
-        from factorlab.experiments.ridge_workloads import run_registered_ridge
-        inputs = {name: input_path(input_root, value) for name, value in task['inputs'].items()}
-        report = run_registered_ridge(params, inputs, output, commit)
     elif task['entry'] == 'regime_optimization':
         if device != 'cpu':
             raise ValueError('Regime optimization is CPU-only')
         from factorlab.experiments.regime_workloads import run_regime_optimization
         inputs = {name: input_path(input_root, value) for name, value in task['inputs'].items()}
         report = run_regime_optimization(inputs, output, **params)
-    elif task['entry'] in {'parameter_robustness', 'strategy_stress'}:
+    elif task['entry'] == 'parameter_robustness':
         if device != 'cpu':
-            raise ValueError('Robustness and stress research are CPU-only')
+            raise ValueError('Robustness research is CPU-only')
+        from factorlab.experiments.robustness_workloads import run_parameter_robustness
         inputs = {name: input_path(input_root, value) for name, value in task['inputs'].items()}
-        if task['entry'] == 'parameter_robustness':
-            from factorlab.experiments.robustness_workloads import run_parameter_robustness
-            report = run_parameter_robustness(inputs, output)
-        else:
-            from factorlab.experiments.stress_workloads import run_strategy_stress, validate_inputs
-            _, study = validate_inputs(inputs)
-            if study.memory_mb > task['memory_budget_mb']:
-                raise ValueError('Stress study memory exceeds task memory budget')
-            report = run_strategy_stress(inputs, output)
-    elif task['entry'] in {'stationary_bootstrap', 'overfitting', 'permutation_replay'}:
+        report = run_parameter_robustness(inputs, output)
+    elif task['entry'] in {'stationary_bootstrap', 'overfitting'}:
         if device != 'cpu':
             raise ValueError('Statistical research is CPU-only')
         definition_path = input_path(input_root, task['inputs']['definition'])
         data_path = input_path(input_root, task['inputs']['data'])
-        if task['entry'] == 'permutation_replay':
-            from factorlab.experiments.permutation_workloads import run_permutation_replay
-            report = run_permutation_replay(definition_path, data_path, output, **params)
-        else:
-            from factorlab.experiments.statistical_workloads import run_stationary_bootstrap, run_overfitting
-            run = run_stationary_bootstrap if task['entry'] == 'stationary_bootstrap' else run_overfitting
-            report = run(definition_path, data_path, output, **params)
-    elif task['entry'] in {'factor_research', 'alpha_discovery', 'strategy_replay', 'tier2_mc'}:
+        from factorlab.experiments.statistical_workloads import run_stationary_bootstrap, run_overfitting
+        run = run_stationary_bootstrap if task['entry'] == 'stationary_bootstrap' else run_overfitting
+        report = run(definition_path, data_path, output, **params)
+    elif task['entry'] in {'factor_research', 'alpha_discovery'}:
         if device != 'cpu':
             raise ValueError('This registered research engine is CPU-only')
         inputs = {name: input_path(input_root, value) for name, value in task['inputs'].items()}
@@ -188,13 +171,6 @@ def execute_task(task, device, output, input_root, commit):
         elif task['entry'] == 'alpha_discovery':
             from factorlab.research.alpha_discovery import execute
             report = execute(params, inputs, output / 'study', commit=commit)
-        elif task['entry'] == 'strategy_replay':
-            from factorlab.experiments.strategy_workloads import run_strategy_replay
-            report = run_strategy_replay(inputs['definition'], inputs['data'], output,
-                                        output_level=params['output_level'])
-        else:
-            from factorlab.experiments.strategy_workloads import run_tier2_mc
-            report = run_tier2_mc(inputs['definition'], inputs['data'], output, **params)
     elif task['entry'] == 'multi_mechanism':
         definition_path = input_path(input_root, task['inputs']['definition'])
         data_path = input_path(input_root, task['inputs']['data'])
@@ -284,8 +260,7 @@ def worker(spec_path):
     spec = json.loads(Path(spec_path).read_text(encoding='utf-8'))
     output = Path(spec['output'])
     installed_commit(spec['commit'])
-    extras = (('maintenance-ridge',) if spec['task']['entry'] == 'v179_v182_ridge' else
-              () if spec['task']['entry'] == 'model_benchmark' else None)
+    extras = () if spec['task']['entry'] == 'model_benchmark' else None
     if spec['task']['entry'] == 'strategy_package_replay':
         extras = ('research-portfolio', 'cross-market', 'strategy-numeric')
     if spec['task']['entry'] == 'credit_risk':

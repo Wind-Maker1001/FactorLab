@@ -41,6 +41,9 @@ revalidates and then constructs the returned instance. These temporary objects
 have no learned state. Manual assembly of `ValidatedModelSpec` cannot bypass
 validation. No model wrapper or replacement implementation is introduced.
 
+The following identities belong to the compatibility default catalog, not an
+allowlist for explicitly supplied catalogs.
+
 |Canonical ID|Only accepted alias|Version|Returned class|
 |---|---|---|---|
 |factor_score|FactorScore|legacy-v1|FactorScoreModel|
@@ -60,6 +63,18 @@ descriptor, and refuses further registration after `freeze()`. The resulting
 `ModelCatalogSnapshot` and descriptor defaults contain defensive read-only
 copies. Legacy descriptors coexist with explicitly versioned training and neural
 descriptors; new options do not silently expand the legacy parameter identity.
+
+External model callers pass the same frozen catalog explicitly to
+`validate_spec`, `create_model`, `WalkForwardRunner`, `run_model_lifecycle`, and
+`load_checkpoint`. Omission retains `DEFAULT_CATALOG`; an explicit catalog that
+lacks an identity is an error, not a request to search the default catalog.
+`ModelRegistration.parameter_validator` validates an expanded specification,
+`requirement_resolver` supplies its `FeatureRequirement`, and
+`parameter_resolver` extracts constructor identity for restoration checks.
+Without overrides, constructor attributes named by the defaults identify the
+model, and finite supervised inputs use the declared capability representation.
+Custom builders own parameter semantics; standard parameter-name rules remain
+attached to standard registrations.
 
 ```python
 from factorlab.models.factory import (
@@ -132,9 +147,9 @@ supervised models. FactorScore requires `None`, with `seed_status` equal to
 `threads` is a positive Python `int`, excluding `bool`. FactorScore and Ridge
 accept only 1 and receive no fictitious `n_jobs`; trees receive the exact value.
 
-Unknown parameter names, duplicate keys exposed by a mapping, unsupported
-containers, numeric strings, booleans in numeric fields, NaN, infinity, and
-out-of-range values fail explicitly. Boolean flags require actual `bool`.
+Standard registrations reject unknown parameter names, duplicate keys exposed by
+a mapping, unsupported containers, numeric strings, booleans in numeric fields,
+NaN, infinity, and out-of-range values. Their boolean flags require actual `bool`.
 `random_seed`, `n_jobs`, and `feature_names` are not parameter keys: the spec's
 seed, threads, and feature references are their single source. A JSON parser
 must reject duplicate keys before constructing a Python dict; a dict has already

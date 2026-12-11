@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from factorlab.research.external_validation.replay import MarketPanel
+from factorlab.research.market_panel import MarketPanel
 from factorlab.research.permutation import (
     empirical_report, permute_market, resample_returns, return_risk_report,
 )

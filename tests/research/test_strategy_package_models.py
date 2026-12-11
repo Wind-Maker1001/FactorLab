@@ -9,7 +9,7 @@ import pytest
 from factorlab.models.receipts import PredictionProvenance, PredictionReceipt, REUSE
 from factorlab.models.rolling import RollingDefinition
 from factorlab.research.strategy_package_models import (
-    MODEL_FIELDS, ReceiptInput, assemble_model_references, freeze_and_register,
+    MODEL_FIELDS, ReceiptInput, assemble_model_references,
 )
 
 
@@ -114,42 +114,6 @@ def test_bundle_binding_uses_existing_verified_loader(tmp_path, monkeypatch):
     assert calls == [tmp_path]
     with pytest.raises(ValueError, match='bundle identity'):
         assemble(tmp_path, descriptor=replace(descriptor, bundle_id='different'))
-
-
-def test_freeze_registers_existing_waiting_state_and_freezes_all_identities(tmp_path):
-    from tests.research.test_prospective_contract import contract
-    from factorlab.experiments.maintenance import MaintenanceStore
-    from factorlab.forward.prospective import load_contract, qualify_evidence
-    frozen = contract()
-    frozen['strategy_id'] = 'a' * 64
-    path = tmp_path / 'frozen.json'
-    configuration = dict(id='generic-observation', version='1',
-        start='2026-12-06T00:00:00Z', publication_root=str(tmp_path / 'published'),
-        periods=[dict(period='cycle', due_at='2026-12-06T00:00:00Z',
-                      knowledge_cutoff='2026-12-06T00:00:00Z')],
-        node_resources=dict(cpu=1, memory_mb=32), retry=dict(attempts=1, backoff_seconds=1),
-        observed_predictions=dict(ridge={}),
-        observation=dict(ridge=dict(protocol_path=str(path))))
-    replay = dict(package_id=frozen['strategy_id'], account={'initial_cash': 10000},
-                  evaluation={'benchmark': 'benchmark'}, data={'data_version': 'v1'})
-    store = MaintenanceStore(tmp_path / 'maintenance.sqlite')
-    kwargs = dict(contract_path=path, observation_contract=frozen, replay_definition=replay,
-        maintenance_configuration=configuration, store=store, root=tmp_path / 'jobs',
-        now='2026-12-06T01:00:00Z')
-    result = freeze_and_register(**kwargs)
-    state = store.snapshot()
-    assert len(state['occurrences']) == 1
-    assert len(state['nodes']) == 2
-    assert all(node['state'] == 'WAITING' for node in state['nodes'])
-    assert state['jobs'] == []
-    assert result['coordinator'].registry.handlers['prospective_mature', '1']
-    saved = load_contract(path)
-    assert saved['strategy_package_research']['replay_definition'] == replay
-    assert not qualify_evidence(saved, {'kind': 'FROZEN_HISTORICAL_REPLAY'})['independent']
-    freeze_and_register(**kwargs)
-    assert len(store.snapshot()['occurrences']) == 1
-    with pytest.raises(ValueError, match='cannot be overwritten'):
-        freeze_and_register(**(kwargs | {'replay_definition': replay | {'account': {'initial_cash': 99}}}))
 
 
 def test_actual_receipt_through_generic_run_replay(tmp_path):

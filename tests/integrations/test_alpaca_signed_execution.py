@@ -8,7 +8,7 @@ import pytest
 
 from factorlab.integrations.alpaca.strategy_execution import AlpacaDecisionExecution
 from factorlab.strategies.protocol import DecisionV2, decision_payload
-from factorlab.strategies.v69_runtime import V69AlpacaStrategy
+from alpaca_execution_fixture import execution_spec
 from factorlab.trading.contracts import (AccountSnapshot, AssetBalance, Market, OrderEvent,
     OrderSnapshot, OrderStatus as S, Position, Side)
 from factorlab.trading.portfolio_execution import (ExecutionQuote, InstrumentRules, OrderAbsent,
@@ -95,9 +95,9 @@ def setup_engine(tmp_path, *, margin=True, policy_changes=None):
 
 
 def decision(executor, targets, event='one', kind='target_weights'):
-    spec = replace(V69AlpacaStrategy('paper').describe(), strategy_id='signed-test',
+    spec = replace(execution_spec(), strategy_id='signed-test',
         symbols=['SPY', 'IWM'], decision_kind=kind,
-        execution=dict(V69AlpacaStrategy('paper').describe().execution,
+        execution=dict(execution_spec().execution,
                        shorting=True, fractional_quantities=False))
     binding = dict(market=spec.market, account_id='paper', strategy_id=spec.strategy_id,
                    instance_id='alpha', allocation_id='alpha-usd')
@@ -137,7 +137,7 @@ def test_qualified_mixed_decision_uses_official_asset_rules_and_recovers(tmp_pat
     broker.read_account_details = lambda: SimpleNamespace(account_id='paper', status='ACTIVE',
         shorting_enabled=True, multiplier=D(2), trading_blocked=False,
         account_blocked=False, trade_suspended_by_user=False)
-    original = V69AlpacaStrategy('paper').describe()
+    original = execution_spec()
     spec = replace(original, strategy_id='mixed-test', symbols=['SPY', 'IWM'],
         decision_kind='quantity_deltas', capital=dict(original.capital, requested=D(1000)),
         execution=dict(original.execution, shorting=True, fractional_quantities=True))

@@ -29,11 +29,6 @@ execution-dual = [
     "websockets>=15,<17", "exchange-calendars>=4.11,<5",
 ]
 strategy-numeric = ["numpy>=1.26.4,<2.4", "pandas>=2.2.3,<3"]
-maintenance-ridge = [
-    "numpy>=1.26.4,<2.4", "pandas>=2.2.3,<3", "scipy>=1.13.1,<1.17",
-    "scikit-learn>=1.5.2,<1.8", "pyarrow>=17,<23", "exchange-calendars>=4.11,<5",
-    "psutil>=5.9,<8", "packaging>=24,<27", "threadpoolctl>=3.5,<4",
-]
 research = [
     "numpy>=1.26.4,<2.4", "pandas>=2.2.3,<3", "scipy>=1.13.1,<1.17",
     "scikit-learn>=1.5.2,<1.8", "pyarrow>=17,<23", "matplotlib>=3.8.4,<3.11",
@@ -89,11 +84,6 @@ factorlab-demo = "factorlab.integrations.binance_futures_trading.demo_cli:main"
 factorlab-research = "factorlab.experiments.research_batch:main"
 factorlab-research-mcp = "factorlab.experiments.research_mcp:main"
 factorlab-maintenance = "factorlab.experiments.maintenance_cli:main"
-
-[project.entry-points."factorlab.maintenance"]
-ridge = "factorlab.experiments.maintenance_ridge:provider"
-models = "factorlab.experiments.maintenance_models:provider"
-prospective = "factorlab.experiments.maintenance_prospective:provider"
 
 [tool.setuptools.packages.find]
 where = ["src"]

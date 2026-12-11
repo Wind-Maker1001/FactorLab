@@ -175,8 +175,6 @@ _NUMERIC_TRIGGER_PREFIXES = (
     'numpy',
     'pandas',
     'pyarrow',
-    'factorlab.strategies.v69',
-    'factorlab.strategies.v179_v182_runtime',
     'factorlab.research.',
     'factorlab.factors.',
     'factorlab.strategies.dual_ma',
