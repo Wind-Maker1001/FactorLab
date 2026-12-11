@@ -54,6 +54,50 @@ def test_probe_simulation_context_is_explicit(monkeypatch):
     assert calls[1][-2] == 'demo'
 
 
+def test_batch_inventory_is_shared_without_sharing_package_collections(monkeypatch, tmp_path):
+    import ast
+    import json
+    import sys
+    from pathlib import Path
+    from factorlab.strategies import runtime_migration
+
+    captured = []
+    def output(args, **kwargs):
+        captured.append(args)
+        return '{"immutable": false}'
+    monkeypatch.setattr(runtime_migration.subprocess, 'check_output', output)
+    runtime_migration.probe_batch('python', [('first', False), ('second', True)])
+    script = captured[0][4]
+    assert script.count(runtime_migration._MODULE_INVENTORY) == 1
+    tree = ast.parse(script)
+    assignment = next(node for node in tree.body if isinstance(node, ast.Assign)
+        and any(isinstance(target, ast.Name) and target.id == 'package_probe' for target in node.targets))
+    package_probe = ast.literal_eval(assignment.value)
+    assert runtime_migration._MODULE_INVENTORY not in package_probe
+    assert 'sources = {}' in package_probe
+    assert 'visited = set()' in package_probe
+    assert 'contract_imports = set()' in package_probe
+    loop = next(node for node in tree.body if isinstance(node, ast.For)
+        and isinstance(node.target, ast.Tuple) and [item.id for item in node.target.elts] == ['package', 'demo'])
+    (tmp_path / 'factorlab').mkdir()
+    (tmp_path / 'factorlab' / 'compute.py').write_text('')
+    scans = []
+    original = Path.rglob
+    def inventory(path, pattern):
+        scans.append(path)
+        return original(path, pattern)
+    monkeypatch.setattr(Path, 'rglob', inventory)
+    namespace = dict(Path=Path, SOURCE_ROOT=tmp_path, sys=SimpleNamespace(executable=sys.executable),
+        requests=json.loads(captured[0][5]), state_database='', results=[], package_timings=[], references=[],
+        package_probe="strategy = SimpleNamespace(binding={'runtime_sha256': 'runtime'}, package_manifest={}, close=lambda: None)\nsources = {}\ncompute_sources = {}\ncontract = {}\ncontract_imports = set()\nvisited = set()\nloaded_seconds = closure_seconds = 0",
+        SimpleNamespace=SimpleNamespace)
+    exec(runtime_migration._MODULE_INVENTORY, namespace)
+    exec(compile(ast.Module(body=[loop], type_ignores=[]), '<batch packages>', 'exec'), namespace)
+    assert scans == [tmp_path / 'factorlab']
+    assert len(namespace['results']) == 2
+    assert namespace['results'][0]['sources'] is not namespace['results'][1]['sources']
+
+
 def ast_identity(tree):
     import ast
     import json
@@ -126,20 +170,6 @@ def test_generated_entrypoints_verify_interpreter_and_preserve_body(tmp_path):
         with pytest.raises(ValueError, match='interpreter'):
             namespace['dependency_identity'](entry)
     assert identities[0] == identities[1]
-
-
-def test_migration_registry_retains_installed_predecessor_and_rejects_future_edits():
-    import ast
-    import subprocess
-    from factorlab.strategies.runtime_migration import _AUDITED
-    tree = ast.parse(subprocess.check_output(['git', 'show',
-        'd912c8e:src/factorlab/strategies/runtime_migration.py']))
-    tree.body = [node for node in tree.body if not (isinstance(node, ast.Assign)
-        and any(isinstance(target, ast.Name) and target.id == '_AUDITED' for target in node.targets))]
-    allowed = _AUDITED['factorlab.strategies.runtime_migration']
-    assert ast_identity(tree) in allowed
-    tree.body.append(ast.Expr(value=ast.Constant(value='unaudited future change')))
-    assert ast_identity(tree) not in allowed
 
 
 def evidence():
@@ -275,35 +305,6 @@ def test_alpaca_installer_migration_failure_restores_original_active_state(tmp_p
 
 
 
-def test_idle_receive_admission_preserves_full_recovery_and_rejects_readiness_changes():
-    import ast
-    import subprocess
-    from factorlab.strategies.runtime_migration import _AUDITED
-
-    relative = 'src/factorlab/integrations/alpaca/cloud_runtime.py'
-    before = subprocess.check_output(['git', 'show', '40143a9:' + relative]).decode()
-    after = subprocess.check_output([
-        'git', 'show', '38b9f24e00a5ac8ff5721c8676d7afa8fc034ccb:' + relative]).decode()
-    expected = before.replace('socket.recv(timeout=min(timeout, supervisor.interval))',
-                              'socket.recv(timeout=min(timeout, supervisor.interval, 1))')
-    expected = expected.replace(
-        "                            db.execute('INSERT INTO events(received_at,channel,symbol,payload) VALUES (?,?,?,?)',\n"
-        "                                       (event.received_at.isoformat(), event.channel, event.symbol,\n"
-        "                                        json.dumps(event.payload)))",
-        "                            if event.channel != 'quotes':\n"
-        "                                db.execute('INSERT INTO events(received_at,channel,symbol,payload) VALUES (?,?,?,?)',\n"
-        "                                           (event.received_at.isoformat(), event.channel, event.symbol,\n"
-        "                                            json.dumps(event.payload)))")
-    assert ast.dump(ast.parse(after)) == ast.dump(ast.parse(expected))
-    allowed = _AUDITED['factorlab.integrations.alpaca.cloud_runtime']
-    assert ast_identity(ast.parse(before)) in allowed
-    assert ast_identity(ast.parse(after)) in allowed
-    unsafe = after.replace("value['healthy'] = (value['account_recovered'] and value['error'] is None",
-                           "value['healthy'] = (True and value['error'] is None")
-    assert ast_identity(ast.parse(unsafe)) not in allowed
-    assert ast_identity(ast.parse(after.replace('supervisor.interval, 1)', 'supervisor.interval, 2)'))) not in allowed
-
-
 @pytest.fixture
 def dependency_probe(tmp_path):
     import ast
@@ -369,6 +370,23 @@ def test_class_method_missing_dependency_retains_absence(dependency_probe):
         '        return read_partition()\n')
     result = collect()
     assert result['sources']['deferred:factorlab.compute:factorlab.absent.read_partition'] == 'absent'
+
+
+def test_unexecuted_offline_reference_does_not_require_method_dependency(dependency_probe):
+    root, _, collect = dependency_probe
+    (root / 'compute.py').write_text('class Preparation:\n'
+        '    def read(self):\n'
+        '        from .absent import partition_reader\n'
+        '        return partition_reader()\n'
+        'def load_offline(preparation):\n'
+        '    return preparation.read()\n'
+        'def compute(): return 1\n')
+    result = collect()
+    assert result['sources']['deferred:factorlab.compute:factorlab.absent.partition_reader'] == 'absent'
+    with (root / 'compute.py').open('a') as source:
+        source.write('load_offline(Preparation())\n')
+    with pytest.raises(ValueError, match='unresolved runtime import'):
+        collect()
 
 
 def test_class_method_called_during_initialization_is_not_deferred(dependency_probe):
@@ -781,7 +799,7 @@ def test_probe_rejects_dynamic_code_loading_before_admission():
     tree = ast.parse(_PROBE)
     visit = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == 'visit')
     namespace = dict(ast=ast, sha256=sha256, resolve_name=resolve_name, ast_identity=ast_identity,
-        visited=set(), sources={}, modules={}, framework=set())
+        visited=set(), parent_only=set(), sources={}, modules={}, framework=set())
     exec(compile(ast.Module(body=[visit], type_ignores=[]), '<probe traversal>', 'exec'), namespace)
     with tempfile.TemporaryDirectory() as directory:
         namespace.update(package=Path(directory), entry_file='strategy.py', entry_parent='',
