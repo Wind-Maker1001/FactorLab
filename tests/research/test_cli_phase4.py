@@ -377,6 +377,31 @@ def test_freeze_and_signal_lifecycle_is_explicit_and_append_only(tmp_path, monke
     assert versions == ["v000001", "v000002"]
 
 
+def test_freeze_rechecks_activation_after_actual_fit(tmp_path, monkeypatch):
+    config = _config(tmp_path)
+    _activate(config)
+    monkeypatch.setattr(service_application_market_inputs, '_load_benchmark_with_warmup', lambda _: _benchmark())
+    monkeypatch.setattr(service_application_forward_workflow, '_load_formal_forward_dataset',
+                        lambda *args, **kwargs: (_dataset(), 'b' * 64, 'c' * 64))
+    clocks = iter((datetime(2026, 9, 23, 23, 59, tzinfo=SHANGHAI),
+                   datetime(2026, 9, 24, 0, 0, tzinfo=SHANGHAI)))
+    monkeypatch.setattr(service_application_forward_workflow, '_forward_now', lambda: next(clocks))
+    fits = []
+    original = service_forward.fit_final_model
+
+    def fit(*args, **kwargs):
+        fits.append(kwargs['seed'])
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(service_forward, 'fit_final_model', fit)
+    run = _Run('cross-activation')
+    with pytest.raises(FactorLabError, match='strictly before its activation'):
+        service_application_forward_workflow.command_freeze_forward_model(config, run)
+    assert fits == [config.seed]
+    assert run.outputs == {}
+    assert not config.paths.forward_models_dir.exists()
+
+
 def test_freeze_rejects_unverified_baostock_pit_before_publication(tmp_path, monkeypatch):
     config = _config(tmp_path)
     object.__setattr__(config, "universe", replace(config.universe, provider="baostock"))
