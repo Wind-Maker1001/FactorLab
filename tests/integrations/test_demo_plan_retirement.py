@@ -264,6 +264,109 @@ def test_expired_new_target_closes_outbox_and_accepts_next_signal(tmp_path, prep
             capital.close()
 
 
+@pytest.mark.parametrize('recovery', ['retry', 'restart', 'external', 'retirement'])
+@pytest.mark.parametrize('deadline_kind', ['closed_bar', 'task'])
+def test_expiry_cleanup_recovery_preserves_retirement_identity(tmp_path, recovery, deadline_kind):
+    from tests.trading.test_futures_signed_portfolio import engine
+    from factorlab.trading.portfolio_execution import ExecutionQuote, InstrumentRules
+    from factorlab.trading import Market, OrderStatus
+    exchange, capital, executor = engine(tmp_path)
+    protocol = PaperStore(tmp_path / 'expiry-owner.sqlite3')
+    session = SimpleNamespace(controller=SimpleNamespace(store=protocol, broker=SimpleNamespace(
+        state=SimpleNamespace(orders={}))), adapter=SimpleNamespace(account_id='demo'),
+        symbol_context=lambda symbol: SimpleNamespace(rules=SimpleNamespace(
+            filters={'LOT_SIZE': {'stepSize': '1'}})),
+        _fresh_book=lambda **kwargs: dict(askPrice=exchange.mark, bidPrice=exchange.mark,
+            time_utc=exchange.now), _now=lambda: exchange.now, limit_price=lambda *args: D(10))
+    binding = dict(market=Market.BINANCE_USDM.value, account_id='demo', strategy_id='alpha',
+        instance_id='alpha', allocation_id='alpha-usdt')
+    spec = SimpleNamespace(account_id='demo', market=Market.BINANCE_USDM.value, strategy_id='alpha',
+        symbols=['A', 'B'], capital=dict(currency='USDT', requested=D(100)),
+        data=dict(data_types=['closed_bar']), schedule=dict(kind='interval', interval_seconds=60),
+        execution=dict(shorting=True, order_types=['LIMIT'], time_in_force=['GTC']))
+    receipt = dict(binding=binding, package_id='package', input_identity='input', event_id='old',
+        event=dict(data_type='closed_bar', task=None, valid_until=exchange.now + timedelta(seconds=1)),
+        decision=dict(kind='target_weights', targets={'A': D('-.5')}, orders=[], cancellations=[]))
+    if deadline_kind == 'task':
+        receipt['event'] = dict(task=dict(valid_until=exchange.now + timedelta(seconds=1)))
+    deletes = []
+    cancel = exchange.cancel_order
+    def cancel_once_timeout(key):
+        deletes.append(key)
+        if len(deletes) == 1:
+            raise TimeoutError('cancel acknowledgement unavailable')
+        return cancel(key)
+    exchange.cancel_order = cancel_once_timeout
+    try:
+        execution = DemoInstanceExecutionAdapter(session, executor=executor)
+        execution.qualify(spec, binding, {})
+        execution.execute(receipt)
+        decision_id = protocol.db.execute('SELECT id FROM demo_instance_outbox').fetchone()[0]
+        plan_id = execution.prepare_plan(decision_id, now=exchange.now)
+        exchange.mode = 'partial'
+        execution.advance(decision_id, equity=D(1000),
+            quotes={symbol: ExecutionQuote(symbol, exchange.mark, exchange.mark, exchange.now,
+                exchange.now, 'old', 'offline') for symbol in ('A', 'B')},
+            rules={symbol: InstrumentRules(D(1), D(1), time_in_force='GTC') for symbol in ('A', 'B')},
+            now=exchange.now)
+        child_id = exchange.posts[0].client_order_id
+        assert len(exchange.posts) == 1
+        if recovery == 'retirement':
+            query = exchange.query_order
+            def inspect_freeze(key):
+                persisted = capital.plan(plan_id)
+                assert persisted['retirement_mode'] == 'UNSUBMITTED_ONLY'
+                assert persisted['stop_reason'] == 'EXPIRED_REBALANCE'
+                return query(key)
+            exchange.query_order = inspect_freeze
+            for _ in range(2):
+                result = DemoInstanceOwner.retire_plan(executor, protocol, plan_id,
+                    decision_id=decision_id, reason='EXPIRED_REBALANCE')
+                assert result.phase == 'WAITING'
+            exchange.query_order = query
+            with pytest.raises(ValueError, match='explicit retirement requires unsubmitted-only cleanup'):
+                executor.expire(plan_id)
+        exchange.now += timedelta(seconds=2)
+        owner = DemoInstanceOwner(session, execution)
+        owner.advance(equity=D(1000), quotes={}, rules={}, now=exchange.now)
+        assert protocol.db.execute('SELECT completed FROM demo_instance_outbox').fetchone() == (0,)
+        assert capital.plan(plan_id)['phase'] == 'WAITING'
+        assert capital.plan(plan_id)['stop_reason'] == 'EXPIRED_REBALANCE'
+        assert len(deletes) == (0 if recovery == 'retirement' else 1)
+        assert execution.advance(decision_id, equity=D(1000), quotes={}, rules={}, now=exchange.now) is None
+        if recovery in {'restart', 'retirement'}:
+            capital.close()
+            protocol.close()
+            capital = PortfolioStore(tmp_path / 'futures.sqlite')
+            protocol = PaperStore(tmp_path / 'expiry-owner.sqlite3')
+            executor = PortfolioExecutor(exchange, capital, quote_currency='USDT', clock=lambda: exchange.now)
+            session = SimpleNamespace(controller=SimpleNamespace(store=protocol, broker=session.controller.broker),
+                adapter=session.adapter, symbol_context=session.symbol_context, _fresh_book=session._fresh_book,
+                _now=session._now, limit_price=session.limit_price)
+            execution = DemoInstanceExecutionAdapter(session, executor=executor)
+            owner = DemoInstanceOwner(session, execution)
+        if recovery == 'external':
+            exchange.confirm(child_id, exchange.events[child_id].cumulative_filled_quantity, OrderStatus.CANCELED)
+            owner.reconcile()
+        for _ in range(2):
+            owner.advance(equity=D(1000), quotes={}, rules={}, now=exchange.now)
+        assert len(exchange.posts) == 1
+        if recovery == 'retirement':
+            assert not deletes
+            assert capital.plan(plan_id)['retirement_mode'] == 'UNSUBMITTED_ONLY'
+            assert protocol.db.execute('SELECT completed FROM demo_instance_outbox').fetchone() == (0,)
+        else:
+            assert len(deletes) == (1 if recovery == 'external' else 2)
+            assert capital.plan(plan_id)['phase'] == 'COMPLETE'
+            assert protocol.db.execute('SELECT completed FROM demo_instance_outbox').fetchone() == (2,)
+            execution.execute(dict(receipt, event_id='new', event=dict(data_type='closed_bar',
+                valid_until=exchange.now + timedelta(minutes=1))))
+            assert protocol.db.execute('SELECT count(*) FROM demo_instance_outbox WHERE completed=0').fetchone() == (1,)
+    finally:
+        capital.close()
+        protocol.close()
+
+
 def test_run_leaves_other_plan_and_outbox_unchanged(retirement_state):
     from factorlab.integrations.binance_futures_trading.demo_plan_retirement import run
     from factorlab.trading.portfolio_execution import plan_identity
@@ -293,6 +396,7 @@ def test_run_partial_unknown_keeps_outbox_pending(retirement_state):
     state = retirement_state
     class PartialReads(Reads):
         def request(self, method, path, parameters):
+            assert state.capital.plan(state.args.plan_id)['retirement_mode'] == 'UNSUBMITTED_ONLY'
             if parameters['origClientOrderId'] == 'original-9':
                 raise TimeoutError('unknown original order')
             return super().request(method, path, parameters)
@@ -358,3 +462,15 @@ def test_dispatch_gate_preserves_frozen_and_legacy_targets(tmp_path):
             (key, 'account', 'one', 'bar', dumps(dict(id=key, stop_reason='obsolete',
               request={}, phase='COMPLETE'))))
         assert execution.dispatch_blocked('decision', accepted, now=NOW)
+        assert not execution.dispatch_blocked('decision', accepted, now=NOW, expiry_cleanup=True)
+        plan = capital.plan(key)
+        plan['retirement_mode'] = 'UNSUBMITTED_ONLY'
+        with capital.transaction():
+            capital.save_plan(plan)
+        assert execution.dispatch_blocked('decision', accepted, now=NOW, expiry_cleanup=True)
+        receipt['decision']['kind'] = 'target_weights'
+        del receipt['event']['valid_until']
+        plan.pop('retirement_mode')
+        with capital.transaction():
+            capital.save_plan(plan)
+        assert execution.dispatch_blocked('decision', accepted, now=NOW, expiry_cleanup=True)

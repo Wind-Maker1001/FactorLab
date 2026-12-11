@@ -2402,6 +2402,7 @@ class PortfolioExecutor:
             plan = self.store.plan(identity)
             if plan is None:
                 raise KeyError(identity)
+            plan['retirement_mode'] = 'UNSUBMITTED_ONLY'
             plan.setdefault('stop_reason', reason)
             plan['phase'] = 'WAITING'
             plan['reasons']['plan'] = plan['stop_reason']
@@ -2444,6 +2445,8 @@ class PortfolioExecutor:
             plan = self.store.plan(identity)
             if plan is None:
                 raise KeyError(identity)
+            if plan.get('retirement_mode') == 'UNSUBMITTED_ONLY':
+                raise ValueError('explicit retirement requires unsubmitted-only cleanup')
             plan.setdefault('stop_reason', reason)
             plan['reasons']['plan'] = plan['stop_reason']
             self.store.save_plan(plan)

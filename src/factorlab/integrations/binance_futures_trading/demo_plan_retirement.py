@@ -97,7 +97,8 @@ def validate_target(capital, controller, protocol, *, binding, plan_id, account_
         raise SafetyBlocked('retirement decision has ambiguous plan ownership')
     if row[1] == 2:
         from factorlab.trading.portfolio_execution import locally_retired
-        if not plan.get('stop_reason') or not all(locally_retired(capital, plan, child) for child in children):
+        if (plan.get('retirement_mode') != 'UNSUBMITTED_ONLY' or not plan.get('stop_reason')
+                or not all(locally_retired(capital, plan, child) for child in children)):
             raise SafetyBlocked('completed decision lacks safe retirement evidence')
     return plan, accepted, children, row[1]
 

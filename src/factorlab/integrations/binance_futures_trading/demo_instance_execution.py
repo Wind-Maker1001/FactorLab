@@ -156,16 +156,18 @@ class DemoInstanceExecutionAdapter:
                                           (dumps(accepted), decision_id))
             return None
 
-    def dispatch_blocked(self, decision_id, accepted, *, now):
-        """Preserve frozen plans and unqualified legacy closed-bar target receipts."""
-        from factorlab.time_utils import utc_instant
+    def dispatch_blocked(self, decision_id, accepted, *, now, expiry_cleanup=False):
+        """Keep submission freezes distinct from resumable natural expiry cleanup."""
         from factorlab.trading.portfolio_execution import plan_identity
         receipt = accepted['receipt']
         binding = receipt['binding']
         plan = self.executor.store.plan(plan_identity(binding['account_id'], binding['instance_id'],
                                                       receipt['event_id'], decision_id))
-        if plan is not None and plan.get('stop_reason'):
-            return True
+        if plan is not None:
+            if plan.get('retirement_mode') == 'UNSUBMITTED_ONLY':
+                return True
+            if plan.get('stop_reason') and not expiry_cleanup:
+                return True
         event = receipt['event']
         if (receipt['decision']['kind'] in {'target_weight', 'target_weights'}
                 and event.get('data_type') == 'closed_bar' and 'quantity_deltas' in accepted
@@ -182,8 +184,15 @@ class DemoInstanceExecutionAdapter:
         if row[1] or self.dispatch_blocked(decision_id, accepted, now=now):
             return None
         from factorlab.time_utils import utc_instant
-        deadline = accepted['receipt'].get('event', {}).get('valid_until')
-        if deadline is not None and utc_instant(deadline) <= utc_instant(now):
+        event = accepted['receipt'].get('event', {})
+        task = event.get('task')
+        deadlines = [event.get('valid_until')]
+        if task is not None:
+            deadlines.append(task['valid_until'])
+        # TODO: Carry decision deadlines into per-order admission to cover turns
+        # whose preparation or exchange reads cross the expiry boundary.
+        if any(deadline is not None and utc_instant(deadline) <= utc_instant(now)
+               for deadline in deadlines):
             return None
         from factorlab.trading.contracts import TERMINAL
         binding = accepted['receipt']['binding']

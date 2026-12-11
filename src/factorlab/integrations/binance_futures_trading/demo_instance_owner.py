@@ -294,7 +294,7 @@ class DemoInstanceOwner:
             if decision_ids is not None and decision_id not in decision_ids:
                 continue
             accepted = decode(json.loads(raw))
-            if self.execution.dispatch_blocked(decision_id, accepted, now=now):
+            if self.execution.dispatch_blocked(decision_id, accepted, now=now, expiry_cleanup=True):
                 continue
             event = accepted.get('receipt', {}).get('event', {})
             deadline = event.get('valid_until')
