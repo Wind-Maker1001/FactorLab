@@ -12,12 +12,11 @@ from factorlab.experiments.research_contracts import (
 )
 
 RESEARCH_ENTRIES = ('factor_research',
-                    'stationary_bootstrap', 'overfitting', 'regime_optimization',
+                    'stationary_bootstrap', 'overfitting',
                     'parameter_robustness', 'model_benchmark', 'model_lifecycle', 'cross_strategy', 'model_drift', 'market_economics', 'financial_econometrics', 'credit_risk', 'fixed_income', 'strategy_package_replay')
-ENTRIES = ('gbm', 'bootstrap', 'benchmark', 'multi_mechanism') + RESEARCH_ENTRIES
+ENTRIES = ('gbm', 'bootstrap', 'multi_mechanism') + RESEARCH_ENTRIES
 CPU_ENTRIES = ('multi_mechanism',) + RESEARCH_ENTRIES
 DEVICES = ('cpu', 'local_gpu', 'colab', 'auto')
-BENCHMARKS = ('mc_colab_02_reliability', 'mc_colab_02_scale')
 PARAMETERS = {
     'strategy_package_replay': set(),
     'financial_econometrics': set(),
@@ -28,13 +27,11 @@ PARAMETERS = {
     'model_drift': set(),
     'model_benchmark': {'framework', 'model', 'seed'},
     'model_lifecycle': {'stage'},
-    'regime_optimization': {'workers', 'output_level'},
     'parameter_robustness': set(),
     'stationary_bootstrap': {'paths', 'steps', 'batch_size', 'seed', 'mean_block_length', 'output_level'},
     'overfitting': {'partitions', 'batch_size', 'benchmark_sharpe', 'confidence', 'output_level'},
     'gbm': {'paths', 'steps', 'assets', 'batch_size', 'seed'},
     'bootstrap': {'paths', 'steps', 'assets', 'batch_size', 'seed'},
-    'benchmark': {'benchmark', 'first_seed_only', 'statistics', 'workers'},
     'multi_mechanism': {'stage', 'workers', 'output_level'},
     'factor_research': {'stage', 'output_level'},
 }
@@ -191,12 +188,6 @@ def validate_manifest(manifest, root=None):
         if task['entry'] == 'model_benchmark':
             from factorlab.experiments.model_benchmark_workloads import validate_parameters
             at(base + '/parameters', validate_parameters, params)
-        if task['entry'] == 'benchmark':
-            if params.get('benchmark') not in BENCHMARKS:
-                raise ManifestError('Unregistered benchmark configuration', path=base + '/parameters/benchmark', context={'allowed': list(BENCHMARKS)})
-            for key in ('first_seed_only', 'statistics'):
-                if key in params and type(params[key]) is not bool:
-                    raise ManifestError(key + ' must be boolean', path=base + '/parameters/' + pointer(key))
         if task['entry'] == 'multi_mechanism' and params.get('stage') not in MULTI_STAGES:
             raise ManifestError('Unregistered multi_mechanism stage; use registered MC entries for accelerator risk', path=base + '/parameters/stage', context={'allowed': list(MULTI_STAGES)})
         if task['entry'] == 'multi_mechanism' and 'output_level' in params and params['stage'] != 'cross_sectional_replay':

@@ -6,12 +6,10 @@ SUMMARY_BYTES = 262144
 COMPARISON_CAPABILITIES = {
     'gbm': 'UNSUPPORTED',
     'bootstrap': 'UNSUPPORTED',
-    'benchmark': 'UNSUPPORTED',
     'multi_mechanism': 'UNSUPPORTED',
     'factor_research': 'UNSUPPORTED',
     'stationary_bootstrap': 'UNSUPPORTED',
     'overfitting': 'UNSUPPORTED',
-    'regime_optimization': 'UNSUPPORTED',
     'parameter_robustness': 'UNSUPPORTED',
     'model_benchmark': 'UNSUPPORTED',
     'model_lifecycle': 'UNSUPPORTED',
@@ -87,8 +85,6 @@ def at(path, function, *args, **kwargs):
 
 
 def output_levels(entry):
-    if entry == 'regime_optimization':
-        return ('summary', 'audit')
     if entry in {'factor_research',
                  'stationary_bootstrap', 'overfitting'}:
         return ('summary',)
@@ -99,9 +95,7 @@ def parameter_contract(entry, name):
     """Describe only restrictions enforced by the manifest or workload validator."""
     if name in POSITIVE_INTEGERS:
         contract = dict(type='integer', exclusive_minimum=0)
-        if name == 'workers' and entry == 'regime_optimization':
-            contract['maximum'] = 2
-        elif name == 'workers' and entry not in {'benchmark', 'multi_mechanism'}:
+        if name == 'workers' and entry != 'multi_mechanism':
             contract['maximum'] = 16
         elif name == 'workers' and entry == 'multi_mechanism':
             contract.update(maximum=16, condition={'stage': 'cross_sectional_replay'})
@@ -191,9 +185,6 @@ def input_contract(entry, params):
         return dict(required=['definition', 'data'], allowed=[], additional_pattern=r'[a-z][a-z0-9_]*')
     if entry == 'market_economics':
         return dict(required=['definition'], allowed=[], additional_pattern=r'[a-z][a-z0-9_]*')
-    if entry == 'regime_optimization':
-        return dict(required=['definition', 'data'], allowed=['definition', 'data'],
-                    additional_pattern=r'data_.*')
     if entry == 'factor_research':
         return dict(required=['data'] if params.get('stage') == 'qualify' else ['definition', 'data'],
                     allowed=['definition', 'config', 'data'], additional_pattern='data_.*')

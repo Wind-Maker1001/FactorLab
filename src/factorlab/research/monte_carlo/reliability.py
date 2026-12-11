@@ -167,3 +167,16 @@ def repeat_summary(rows):
                 seed_sd=float(np.std(v, ddof=1)) if len(v)>1 else None)
                      for key, v in metrics.items()}))
     return output
+
+
+def point_statistics(result):
+    losses = 1-result.terminal_values
+    metrics = {}
+    for c in (.95, .99):
+        metrics[f'var_{c}'], metrics[f'cvar_{c}'] = _loss_tail(losses, c)
+    metrics.update(loss_probability=result.loss_probability,
+        drawdown_breach_probability=result.drawdown_breach_probability)
+    metrics.update({f'drawdown_{q}': float(np.quantile(result.maximum_drawdowns, q))
+        for q in (.5, .95, .99)})
+    return metrics
+
