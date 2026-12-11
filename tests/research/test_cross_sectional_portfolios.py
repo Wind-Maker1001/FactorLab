@@ -315,15 +315,13 @@ def test_sparse_long_only_migration_keeps_exact_frozen_arithmetic(method):
     pd.testing.assert_frame_equal(actual, expected, check_exact=True)
 
 
-def test_signed_target_consumer_keeps_sparse_signal_rows():
-    from factorlab.research.alpha_discovery import signed_targets
-
+def test_signed_targets_liquidate_missing_signal_before_scheduled_rebalance():
     scores, vol, beta = sample()
     scores.iloc[2] = np.nan
-    settings = dict(method='notional_neutral', k=1, gross=.8,
-                    rebalance_days=3, minimum_distinct_scores=2)
-    actual = signed_targets(scores, vol, beta, settings)
-    expected = pd.DataFrame([[.4, 0., 0., -.4], [0., 0., 0., 0.],
-                             [.4, 0., 0., -.4]],
-                            index=scores.index[[0, 2, 3]], columns=scores.columns)
+    actual = construct_targets(scores.rank(axis=1, pct=True), vol, beta,
+                               method='notional_neutral', k=1, gross=.8,
+                               rebalance_days=3)
+    expected = pd.DataFrame([[.4, 0., 0., -.4], [.4, 0., 0., -.4],
+                             [0., 0., 0., 0.], [.4, 0., 0., -.4]],
+                            index=scores.index, columns=scores.columns)
     pd.testing.assert_frame_equal(actual, expected, check_exact=True)

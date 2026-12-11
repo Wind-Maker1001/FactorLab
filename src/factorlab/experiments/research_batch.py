@@ -161,16 +161,13 @@ def execute_task(task, device, output, input_root, commit):
         from factorlab.experiments.statistical_workloads import run_stationary_bootstrap, run_overfitting
         run = run_stationary_bootstrap if task['entry'] == 'stationary_bootstrap' else run_overfitting
         report = run(definition_path, data_path, output, **params)
-    elif task['entry'] in {'factor_research', 'alpha_discovery'}:
+    elif task['entry'] in {'factor_research'}:
         if device != 'cpu':
             raise ValueError('This registered research engine is CPU-only')
         inputs = {name: input_path(input_root, value) for name, value in task['inputs'].items()}
         if task['entry'] == 'factor_research':
             from factorlab.experiments.factor_workloads import run_factor_research
             report = run_factor_research(params, inputs, output)
-        elif task['entry'] == 'alpha_discovery':
-            from factorlab.research.alpha_discovery import execute
-            report = execute(params, inputs, output / 'study', commit=commit)
     elif task['entry'] == 'multi_mechanism':
         definition_path = input_path(input_root, task['inputs']['definition'])
         data_path = input_path(input_root, task['inputs']['data'])

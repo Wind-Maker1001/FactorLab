@@ -15,7 +15,6 @@ PURPOSES = {
     'benchmark': 'Registered Monte Carlo reliability or scale benchmark',
     'multi_mechanism': 'Registered multi-mechanism historical and account replay',
     'factor_research': 'Qualified universe and frozen factor research',
-    'alpha_discovery': 'Frozen Alpha screening, testing and account evaluation',
     'stationary_bootstrap': 'Historical stationary-bootstrap uncertainty estimation',
     'overfitting': 'Declared-search overfitting diagnostics',
     'regime_optimization': 'Regime-conditional account allocation optimization',
@@ -66,7 +65,7 @@ ENTRY_METADATA = {
                          'Credit prediction is not trading or lending authorization'],
         result_types=['credit_risk_study'], required_outputs=['definition.json', 'study.json']),
     'financial_econometrics': dict(
-        financial_purpose='Time-series, Fama鈥揗acBeth, panel and announcement-event econometric research',
+        financial_purpose='Time-series, Fama閳ユ彈acBeth, panel and announcement-event econometric research',
         inputs={'definition': {'formats': ['.json'], 'schema_version': 1},
                 'data': {'formats': ['.csv', '.parquet']}},
         additional_inputs='Event studies require events and calendar tables; optional candidate audit table',
@@ -115,7 +114,7 @@ def input_formats(entry, parameters, names):
             formats['data'] = {'formats': ['.csv', '.parquet'], 'payload': 'Date-indexed candidate return table'}
         elif entry == 'model_lifecycle':
             formats['data'] = {'formats': ['.parquet']}
-        elif entry in {'factor_research', 'alpha_discovery'}:
+        elif entry in {'factor_research'}:
             formats['data'].update(filename='qualification_manifest.json',
                                    additional_artifacts=['Explicit symbol bars_1h.parquet and funding.parquet',
                                                          'Explicit current_rules.json when present'])
@@ -156,8 +155,7 @@ def describe(entry):
         raise ValueError('Unregistered research entry: ' + entry)
     defaults = execution_defaults(entry)
     metadata = ENTRY_METADATA.get(entry, {})
-    example_parameters = ({'stage': 'freeze', 'source_names': ['factorlab/research/alpha_discovery.py']} if entry == 'alpha_discovery' else
-                          {'stage': 'history'} if entry == 'multi_mechanism' else
+    example_parameters = ({'stage': 'history'} if entry == 'multi_mechanism' else
                           {'stage': 'train'} if entry == 'model_lifecycle' else
                           {'benchmark': tasks.BENCHMARKS[0]} if entry == 'benchmark' else {})
     contract = input_contract(entry, defaults | example_parameters)
@@ -167,7 +165,7 @@ def describe(entry):
         required_outputs = sorted(output_files(defaults | example_parameters))
     formats = input_formats(entry, defaults | example_parameters, contract['required'])
     inputs = {name: name + formats[name]['formats'][0] for name in contract['required']}
-    if entry in {'factor_research', 'alpha_discovery'}:
+    if entry in {'factor_research'}:
         inputs['data'] = 'qualification_manifest.json'
     if entry == 'model_benchmark':
         inputs['data'] = 'manifest.json'
@@ -201,7 +199,7 @@ def describe(entry):
                                            evaluation_benchmark='cash', historical_observations=False,
                                            valuation_calendar='UTC_DAILY_CONTIGUOUS'),
                              inputs=input_formats(entry, {}, ['definition', 'events'])))
-    if entry in {'factor_research', 'alpha_discovery', 'model_lifecycle'}:
+    if entry in {'factor_research', 'model_lifecycle'}:
         for stage in parameter_definitions['stage']['enum']:
             stage_contract = input_contract(entry, {'stage': stage})
             variants.append(dict(when={'stage': stage}, contract=stage_contract,

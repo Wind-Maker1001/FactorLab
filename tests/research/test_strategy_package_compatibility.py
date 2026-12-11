@@ -133,49 +133,6 @@ def test_daily_dualma_package_preserves_crossovers_hold_and_next_open_accounting
 
 
 
-def test_funding_package_decision_state_parity_and_financial_refusal(tmp_path):
-    from factorlab.strategies.funding_carry_runtime import FundingCarryStrategy
-    config = json.loads((ROOT / 'configs/research/p14_04_alpha_discovery.json').read_text())
-    strategy = FundingCarryStrategy('research', config)
-    release, manifest = _package(tmp_path, strategy,
-        'from .runtime import FundingCarryStrategy\nStrategy = FundingCarryStrategy\n',
-        dict(account_id='research', research_config=config),
-        bundled_runtime=ROOT / 'src/factorlab/strategies/funding_carry_runtime.py')
-    now = pd.Timestamp('2025-01-02T00:00Z')
-    symbol = strategy.describe().symbols[0]
-    event = dict(event_time=now, data_type='closed_bar', symbols={symbol: dict(history={
-        'closed_bar': [dict(effective_at=now, observed_at=now, payload=dict(
-            opened_at=now-pd.Timedelta(hours=1), close='100', quote_volume='10000000'))],
-        'funding_forecast': [dict(effective_at=now, observed_at=now, payload=dict(funding_rate='999'))],
-        'funding_settlement': [dict(effective_at=now, observed_at=now, payload=dict(
-            event_id='settled', funding_rate='.001', mark_price='100'))]})})
-    event.update(protocol=V2, binding=dict(market='BINANCE_USDM', account_id='research',
-        strategy_id=strategy.describe().strategy_id, instance_id='fixture', allocation_id='cash'),
-        event_id='funding-warmup', account={}, allocation={}, context={})
-    context = event['symbols'][symbol]
-    # Forecasts are not a declared input: exclusion is tested against direct runtime only.
-    forecast = context['history'].pop('funding_forecast')
-    direct_with_forecast = deepcopy(event)
-    direct_with_forecast['symbols'][symbol]['history']['funding_forecast'] = forecast
-    context.update(watermark=now.isoformat(), observations={})
-    for history in context['history'].values():
-        for observation in history:
-            observation['source'] = 'synthetic-official'
-    with closing(LoadedStrategy.from_strategy_package(release, trusted=True)) as loaded:
-        assert loaded.spec == strategy.describe()
-        first = loaded.decide(event, {})
-        assert dumps(asdict(first)) == dumps(asdict(strategy.decide(event, {})))
-        assert first.targets == strategy.decide(direct_with_forecast, {}).targets
-        assert len(first.targets) == 30 and set(first.targets.values()) == {D(0)}
-        assert len(first.state['funding'][symbol]) == 1
-        restored = _roundtrip(first.state)
-        replay = loaded.decide(event, restored)
-        assert replay.targets == {} and replay.state == restored
-        assert dumps(asdict(replay)) == dumps(asdict(strategy.decide(event, restored)))
-    definition, _ = _inputs(tmp_path, manifest['package_id'], strategy.describe().symbols, pd.bdate_range('2026-10-05', periods=3))
-    definition['market'] = 'binance_usdm'
-    with pytest.raises(ValueError, match='Binance funding/grid replay is not implemented'):
-        validate_definition(definition)
 
 
 @pytest.mark.parametrize('kind', ['funding', 'volatility'])

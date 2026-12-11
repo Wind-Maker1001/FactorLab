@@ -27,13 +27,10 @@ def test_registered_entries_validate_and_reject_gpu(tmp_path, entry):
     for name in ('definition.json', 'qualification_manifest.json', 'config.json'):
         (tmp_path/name).write_text('{}')
     inputs = (dict(definition='definition.json', data='qualification_manifest.json')
-        if entry == 'factor_research' else dict(config='config.json', data='qualification_manifest.json')
-        if entry == 'alpha_discovery' else dict(definition='definition.json', data='definition.json'))
-    parameters = dict(stage='freeze', source_names=['factorlab/research/alpha_discovery.py']) if entry == 'alpha_discovery' else {}
+        if entry == 'factor_research' else dict(definition='definition.json', data='definition.json'))
+    parameters = {}
     if entry == 'model_lifecycle':
-        from tests.research.test_maintenance_models import fixture_configuration
-        fixture_configuration(tmp_path)
-        inputs = dict(definition='ridge-train.json', data='data.parquet')
+        inputs = dict(definition='definition.json', data='definition.json')
         parameters = dict(stage='train')
     if entry == 'strategy_package_replay':
         inputs = {name: name + '.json' for name in
@@ -71,7 +68,6 @@ def test_explicit_panel_completeness_and_terminal_funding_only(tmp_path):
 
 def test_registered_parameter_defaults():
     assert workloads.execution_parameters(dict(entry='factor_research', parameters={})) == dict(stage='factors')
-    assert workloads.execution_parameters(dict(entry='alpha_discovery', parameters=dict(stage='screen'))) == dict(stage='screen')
 
 
 
@@ -97,40 +93,10 @@ def test_execute_task_real_tiny_factor_qualification(tmp_path):
     assert report['fresh_oos'] is False
 
 
-def test_execute_task_alpha_freeze_under_existing_output(tmp_path):
-    (tmp_path/'qualification_manifest.json').write_text('{"symbols": {}}')
-    (tmp_path/'config.json').write_text('{"data": {"symbols": []}}')
-    task = submission('alpha_discovery', dict(config='config.json', data='qualification_manifest.json'),
-        dict(stage='freeze', source_names=['factorlab/research/alpha_discovery.py']))['tasks'][0]
-    output = tmp_path/'result'
-    output.mkdir()
-    tasks.validate_manifest(submission('alpha_discovery', task['inputs'], task['parameters']), tmp_path)
-    batch.execute_task(task, 'cpu', output, tmp_path, 'a'*40)
-    report = json.loads((output/'report.json').read_text(), parse_constant=lambda value: pytest.fail(value))
-    assert report['stage'] == 'freeze'
-    assert (output/'study/contract.json').is_file()
 
 
-@pytest.mark.parametrize('names', [None, [], [''], ['factorlab/research/alpha_discovery.py'] * 2,
-    ['../alpha.py'], ['/factorlab/research/alpha_discovery.py'],
-    ['factorlab/research/missing_source.py'], ['factorlab/research/alpha_discovery.json'],
-    'factorlab/research/alpha_discovery.py', [42]])
-def test_alpha_freeze_rejects_invalid_source_names(names):
-    parameters = dict(stage='freeze')
-    if names is not None:
-        parameters['source_names'] = names
-    with pytest.raises(tasks.ManifestError) as caught:
-        tasks.validate_manifest(submission('alpha_discovery',
-            dict(config='config.json', data='qualification_manifest.json'), parameters))
-    assert caught.value.path.startswith('/tasks/0/parameters/source_names')
 
 
-def test_alpha_freeze_keeps_unknown_parameter_rejection():
-    parameters = dict(stage='freeze', source_names=['factorlab/research/alpha_discovery.py'], unexpected=True)
-    with pytest.raises(tasks.ManifestError) as caught:
-        tasks.validate_manifest(submission('alpha_discovery',
-            dict(config='config.json', data='qualification_manifest.json'), parameters))
-    assert caught.value.code == 'UNKNOWN_PARAMETER'
 
 
 @pytest.mark.parametrize('remote', [False, True])

@@ -52,7 +52,7 @@ current interface specification.
 | Entry | Financial implementation | Portable inputs |
 |---|---|---|
 | `factor_research` | Existing cross-sectional factor study; qualify/freeze/universe/factors stages | Definition plus collector manifest and explicitly named panel files |
-| `alpha_discovery` | Frozen Alpha freeze/screen/test/account/export stages | Config or frozen study artifacts, plus explicitly bound main/terminal data |
+| `research_alpha_discovery` (installed Research provider) | Frozen Alpha freeze/screen/test/account/export stages | Install FactorLab-Research; use its Funding Carry project config and explicitly bound main/terminal data |
 | `strategy_replay` | Native V69/V179/V182 providers and independent backtester | Definition and numeric MarketPanel NPZ |
 | `strategy_package_replay` | Trusted V2 package decisions connected to existing daily equity accounts | Pinned package ID, explicit market tables and bounded reference observations; [contract](https://github.com/Wind-Maker1001/FactorLab/blob/5c14609d6023033626ac9a1eb2abdcbf75aea579/docs/validation/p22-01/CONTRACT.md) |
 | `tier2_mc` | Existing historical calibration and persistent Tier2StudyPool | Definition and numeric MarketPanel NPZ |
@@ -149,7 +149,7 @@ bind the new implementation. The original selection remains
 
 ## Funding-carry prospective observation
 
-[P15-R01](https://github.com/Wind-Maker1001/FactorLab/blob/32ec677f6ae02249ab8a3a2ae6121451b9a33d6b/docs/research/p15-r01-funding-carry.md) uses the versioned public-data collector and original shared-account engine. Its isolated daily `run_funding_carry.py tick` binds immutable input vintages, reconstructs a fixed-inception non-liquidating account and its dynamic benchmarks, and evaluates complete UTC days. Candidate consideration requires at least 120 genuinely new days; historical reuse and warmup do not contribute to that count.
+[P15-R01](https://github.com/Wind-Maker1001/FactorLab/blob/32ec677f6ae02249ab8a3a2ae6121451b9a33d6b/docs/research/p15-r01-funding-carry.md) uses the versioned public-data collector and original shared-account engine. Its isolated daily controller, `tools/research/run_funding_carry.py tick` in FactorLab-Research, binds immutable input vintages, reconstructs a fixed-inception non-liquidating account and its dynamic benchmarks, and evaluates complete UTC days. Candidate consideration requires at least 120 genuinely new days; historical reuse and warmup do not contribute to that count.
 
 ## Research output retention
 
@@ -306,7 +306,7 @@ Alpaca research continues to use `MarketDataService.history/query/prepare_histor
 
 ## Frozen research to a V2 strategy package
 
-`tools/strategies/research_package.py` exports an explicitly supported research
+In FactorLab-Research, `tools/strategies/research_package.py` exports an explicitly supported research
 strategy through the existing content-addressed StrategyPackage. The first
 adapter is the P14-04 `negative_funding_sum_168` control; other research runners
 are not implicitly executable strategies.
