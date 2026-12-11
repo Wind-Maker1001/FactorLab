@@ -214,28 +214,6 @@ def execute_task(task, device, output, input_root, commit):
         np.savez_compressed(output/'samples.npz', terminal_values=result.terminal_values,
                             maximum_drawdowns=result.maximum_drawdowns)
         report = dict(entry=task['entry'], metrics=point_statistics(result), engine=result.metadata)
-    elif task['entry'] == 'grid_scan':
-        if device != 'cpu':
-            raise ValueError('Frozen-path parameter scans are CPU-only')
-        from factorlab.experiments.grid_batch import run_scan
-        report = run_scan(input_path(input_root, task['inputs']['definition']),
-            input_path(input_root, task['inputs']['data']), output,
-            batch_size=params['batch_size'], output_level=params.get('output_level'))
-    elif task['entry'] == 'static_grid':
-        from factorlab.experiments.grid_batch import batches, configuration
-        from factorlab.research.grid_simulation import BatchGridResult, COLUMNS, simulate
-        definition, config = configuration(input_path(input_root, task['inputs']['definition']))
-        size, batch_size = params['paths'], params['batch_size']
-        terminal = np.lib.format.open_memmap(output/'terminal.npy', mode='w+', dtype=np.float64,
-                                             shape=(size, len(COLUMNS)))
-        parts = []
-        for begin, prices in batches(definition, size, batch_size, params['seed']):
-            result = simulate(prices, config, backend='cuda' if device == 'gpu' else 'cpu', batch_size=batch_size)
-            terminal[begin:begin+len(prices)] = result.terminal
-            terminal.flush()
-            parts.append(result.metadata)
-        report = dict(entry='static_grid', paths=size, definition=definition,
-                      risk=BatchGridResult(terminal, None, {}).risk(config.capital), batches=parts)
     else:
         from factorlab.experiments.monte_carlo_benchmark import run_study
         config = json.loads(files('factorlab').joinpath(

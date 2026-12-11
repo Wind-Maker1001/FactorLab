@@ -38,7 +38,7 @@ def observe(b):
 def test_adaptive_strategy_replays_original_bridge_commands_without_post(tmp_path, kind):
     from dataclasses import asdict
     from datetime import timedelta
-    from factorlab.experiments.grid_funding_adaptive import FundingPolicy, VolatilityPolicy
+    from factorlab.strategies.grid_adaptive import FundingPolicy, VolatilityPolicy
     from factorlab.integrations.binance_futures_trading.demo_runtime import restore_grid
     protocol, paper = tmp_path / 'protocol.db', tmp_path / 'controller.db'
     fake = None

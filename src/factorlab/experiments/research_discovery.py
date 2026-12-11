@@ -11,8 +11,6 @@ from .research_workloads import execution_defaults
 PURPOSES = {
     'gbm': 'Geometric-Brownian Monte Carlo risk simulation',
     'bootstrap': 'Historical-return bootstrap risk simulation',
-    'static_grid': 'Static grid risk simulation',
-    'grid_scan': 'Frozen grid-parameter account replay',
     'benchmark': 'Registered Monte Carlo reliability or scale benchmark',
     'multi_mechanism': 'Registered multi-mechanism historical and account replay',
     'factor_research': 'Qualified universe and frozen factor research',
@@ -105,9 +103,7 @@ def input_formats(entry, parameters, names):
     """Actual adapter payload formats, distinct from the upload allowlist."""
     formats = {name: {'formats': ['.json']} for name in names}
     if 'data' in formats:
-        if entry == 'grid_scan':
-            formats['data'] = {'formats': ['.npy'], 'payload': 'float64 path-by-observation matrix'}
-        elif entry in {'multi_mechanism', 'stationary_bootstrap'}:
+        if entry in {'multi_mechanism', 'stationary_bootstrap'}:
             formats['data'] = {'formats': ['.npz'], 'payload': 'Named numeric arrays; object arrays prohibited'}
         elif entry in {'financial_econometrics', 'credit_risk'}:
             formats['data'] = {'formats': ['.csv', '.parquet']}

@@ -181,7 +181,6 @@ def test_capabilities_call_cold_does_not_import_numeric_environment():
 
 
 @pytest.mark.parametrize('entry,suffixes', [
-    ('grid_scan', ['.npy']),
     ('stationary_bootstrap', ['.npz']),
     ('overfitting', ['.csv', '.parquet']), ('model_lifecycle', ['.parquet']),
     ('parameter_robustness', ['.json']), ('cross_strategy', ['.json']),

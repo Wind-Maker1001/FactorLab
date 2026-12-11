@@ -14,8 +14,8 @@ from factorlab.experiments.research_contracts import (
 RESEARCH_ENTRIES = ('factor_research',
                     'stationary_bootstrap', 'overfitting', 'regime_optimization',
                     'parameter_robustness', 'model_benchmark', 'model_lifecycle', 'cross_strategy', 'model_drift', 'market_economics', 'financial_econometrics', 'credit_risk', 'fixed_income', 'strategy_package_replay')
-ENTRIES = ('gbm', 'bootstrap', 'static_grid', 'grid_scan', 'benchmark', 'multi_mechanism') + RESEARCH_ENTRIES
-CPU_ENTRIES = ('multi_mechanism', 'grid_scan') + RESEARCH_ENTRIES
+ENTRIES = ('gbm', 'bootstrap', 'benchmark', 'multi_mechanism') + RESEARCH_ENTRIES
+CPU_ENTRIES = ('multi_mechanism',) + RESEARCH_ENTRIES
 DEVICES = ('cpu', 'local_gpu', 'colab', 'auto')
 BENCHMARKS = ('mc_colab_02_reliability', 'mc_colab_02_scale')
 PARAMETERS = {
@@ -34,22 +34,10 @@ PARAMETERS = {
     'overfitting': {'partitions', 'batch_size', 'benchmark_sharpe', 'confidence', 'output_level'},
     'gbm': {'paths', 'steps', 'assets', 'batch_size', 'seed'},
     'bootstrap': {'paths', 'steps', 'assets', 'batch_size', 'seed'},
-    'static_grid': {'paths', 'batch_size', 'seed'},
-    'grid_scan': {'batch_size', 'output_level'},
     'benchmark': {'benchmark', 'first_seed_only', 'statistics', 'workers'},
     'multi_mechanism': {'stage', 'workers', 'output_level'},
     'factor_research': {'stage', 'output_level'},
 }
-
-
-def output_policy(level):
-    if not isinstance(level, str) or level not in ('summary', 'standard', 'full'):
-        raise ValueError('output_level must be summary, standard or full')
-    if level != 'summary':
-        raise ValueError('existing grid scan supports summary only; standard/full are unavailable')
-    return dict(schema_version=1, level=level, complete_audit=False,
-                retained_evidence='exact_per_path_metric_vectors_and_paired_statistics',
-                omitted_evidence=['observation_traces', 'fills', 'events'])
 
 
 def relative_path(value):
