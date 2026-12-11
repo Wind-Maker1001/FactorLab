@@ -105,6 +105,13 @@ def test_open_rechecks_deployment_at_dispatch_but_allows_owned_cleanup(tmp_path)
         (object(), lambda method, params, plan: calls.append(method)))
     binding = dict(account_id=adapter.account_id, instance_id='one', allocation_id='funded')
     controller.store.record_metadata('demo:instance:one', dict(binding=binding))
+    from factorlab.trading.storage import dumps
+    for client_id in ('original', 'switch-exit'):
+        key = 'dispatch-' + client_id
+        capital.db.execute('INSERT INTO portfolio_plans VALUES(?,?,?,?,?)',
+            (key, adapter.account_id, 'one', 'session', dumps(dict(id=key,
+                request=dict(account=adapter.account_id, strategy='one')))))
+        capital.db.execute('INSERT INTO portfolio_orders VALUES(?,?,?,?)', (client_id, key, '{}', 0))
     callback = None
     view = SimpleNamespace(binding=lambda: binding, pending=lambda: None,
         activation_callback=lambda: callback, snapshot=lambda: dict(active='package'))
@@ -115,12 +122,12 @@ def test_open_rechecks_deployment_at_dispatch_but_allows_owned_cleanup(tmp_path)
             intent('original'), ('one', 'funded', 'NVDAUSDT'))
         callback = dict(package_id='package')
         with pytest.raises(SafetyBlocked, match='not active'):
-            guard('POST', {}, authorization)
+            guard('POST', dict(newClientOrderId='original'), authorization)
         assert calls == []
         guard('DELETE', {}, authorization)
         assert calls == ['DELETE']
         callback = None
-        guard('POST', {}, authorization)
+        guard('POST', dict(newClientOrderId='original'), authorization)
         assert calls == ['DELETE', 'POST']
         from dataclasses import replace
         from factorlab.trading import Side
@@ -129,11 +136,11 @@ def test_open_rechecks_deployment_at_dispatch_but_allows_owned_cleanup(tmp_path)
             reduction, ('one', 'funded', 'NVDAUSDT'))
         view.pending = lambda: dict(id=1)
         with pytest.raises(SafetyBlocked, match='not active'):
-            reduction_guard('POST', {}, authorization)
+            reduction_guard('POST', dict(newClientOrderId='switch-exit'), authorization)
         controller.store.record_metadata('demo:deployment-reduction:switch-exit',
             dict(binding=binding, switch_id=1))
         with pytest.raises(SafetyBlocked, match='not active'):
-            reduction_guard('POST', {}, authorization)
+            reduction_guard('POST', dict(newClientOrderId='switch-exit'), authorization)
         from factorlab.trading.portfolio_execution import plan_identity
         from factorlab.trading.storage import dumps
         decision_id = 'switch-decision'
@@ -142,20 +149,23 @@ def test_open_rechecks_deployment_at_dispatch_but_allows_owned_cleanup(tmp_path)
         plan_id = plan_identity(adapter.account_id, 'one', receipt['event_id'], decision_id)
         controller.store.db.execute('INSERT INTO demo_instance_outbox VALUES(?,?,?)',
             (decision_id, dumps(dict(receipt=receipt)), 0))
-        capital.db.execute('INSERT INTO portfolio_orders VALUES(?,?,?,?)',
-            (reduction.client_order_id, plan_id, '{}', 0))
+        capital.db.execute('INSERT INTO portfolio_plans VALUES(?,?,?,?,?)',
+            (plan_id, adapter.account_id, 'one', 'session', dumps(dict(id=plan_id,
+                request=dict(account=adapter.account_id, strategy='one')))))
+        capital.db.execute('UPDATE portfolio_orders SET plan=? WHERE id=?',
+            (plan_id, reduction.client_order_id))
         controller.store.record_metadata('demo:deployment-reduction-plan:' + plan_id,
             dict(binding=binding, switch_id=1, decision_id=decision_id))
         from unittest.mock import patch
         with patch.object(owner.execution.owners, 'inventory', return_value=reduction.quantity):
-            reduction_guard('POST', {}, authorization)
+            reduction_guard('POST', dict(newClientOrderId='switch-exit'), authorization)
         assert calls == ['DELETE', 'POST', 'POST']
         with patch.object(owner.execution.owners, 'inventory', return_value=reduction.quantity / 2):
             with pytest.raises(SafetyBlocked, match='not active'):
-                reduction_guard('POST', {}, authorization)
+                reduction_guard('POST', dict(newClientOrderId='switch-exit'), authorization)
         view.pending = lambda: dict(id=2)
         with pytest.raises(SafetyBlocked, match='not active'):
-            reduction_guard('POST', {}, authorization)
+            reduction_guard('POST', dict(newClientOrderId='switch-exit'), authorization)
     finally:
         capital.close()
         controller.store.close()

@@ -35,6 +35,8 @@ class DemoInstanceOwner:
                 configured = decode(json.loads(execution.store.event_payload(
                     'demo:instance:' + ownership[0])))
                 owner.require_dispatch(configured['binding'], method=method, intent=intent)
+                if method == 'POST' and params.get('newClientOrderId') != intent.client_order_id:
+                    raise SafetyBlocked('instance dispatch original identity mismatch')
                 guard(method, params, plan)
             return authorization, admitted_guard
         executor.adapter.capability = admitted_capability
@@ -78,6 +80,19 @@ class DemoInstanceOwner:
 
     def require_dispatch(self, binding, *, method, intent):
         """Recheck the instance switch boundary immediately before account dispatch."""
+        if method == 'POST':
+            store = self.execution.executor.store
+            row = store.db.execute('SELECT plan FROM portfolio_orders WHERE id=?',
+                                   (intent.client_order_id,)).fetchone()
+            saved = store.plan(row[0])
+            request = saved['request']
+            if (request['account'], request['strategy']) != (binding['account_id'], binding['instance_id']):
+                raise SafetyBlocked('instance dispatch plan ownership mismatch')
+            if saved.get('stop_reason') or saved.get('retirement_mode'):
+                raise SafetyBlocked('instance plan submissions are frozen')
+            deadline = request.get('submission_deadline')
+            if deadline is not None and utc_instant(self.session._now()) >= utc_instant(deadline):
+                raise SafetyBlocked('OUTSIDE_DECISION_WINDOW')
         attached = self.instances.get(binding['instance_id'])
         if attached is None:
             return

@@ -4,6 +4,7 @@ from dataclasses import replace
 from factorlab.trading.control import RiskRejected
 from factorlab.trading.portfolio_execution import SubmissionNotAttempted
 from .demo_allocations import DemoAllocations
+from .network import DemoWriteRefused
 from .protocol import OrderAdmissionRejected, OutcomeUnknown, SafetyBlocked
 
 
@@ -97,6 +98,8 @@ class DemoPortfolioAdapter:
         try:
             self.session.submit_instance_intent(intent, instance_id=owner[0],
                 allocation_id=owner[1], authorization=authorization, guard=guard, **options)
+        except DemoWriteRefused as error:
+            raise SubmissionNotAttempted(intent.client_order_id) from error
         except (OrderAdmissionRejected, RiskRejected) as error:
             if isinstance(error, RiskRejected):
                 if error.decision.reason not in {'QUANTITY_FILTER', 'PRICE_FILTER', 'MIN_NOTIONAL',

@@ -86,6 +86,9 @@ class DemoInstanceCapability:
                             intent, owner, reservation_price=dispatch_price)
                     else:
                         reservation = self.exit_reservation(intent, owner)
+            owner_dispatch = getattr(session, 'instance_owner', None)
+            if owner_dispatch is not None:
+                owner_dispatch.require_dispatch(binding, method=method, intent=intent)
             runtime.reserve_instance(binding, method, params, admitted_plan, intent=intent,
                 facts=session.adapter.facts, exit_reservation=reservation, exit_consumption=consumption,
                 reservation_price=dispatch_price,
