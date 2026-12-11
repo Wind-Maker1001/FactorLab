@@ -95,10 +95,17 @@ def validate_legacy_ridge(artifact):
 
 
 def validate_frozen_model(artifact):
-    """Validate an opaque producer's append-only record envelope, not its algorithm."""
+    """Validate an opaque producer's append-only record envelope.
+
+    Runtime parameters belong in immutable compatibility or frozen records.
+    Provenance is descriptive evidence only and must not affect predictions.
+    """
     if (not isinstance(artifact, dict) or artifact.get('kind') != FROZEN_MODEL_KIND
             or type(artifact.get('schema_version')) is not int or artifact['schema_version'] != 1):
         raise ValueError('unsupported frozen model schema/kind')
+    if set(artifact) - {'kind', 'schema_version', 'compatibility', 'records',
+                        'covered_start', 'covered_end', 'artifact_sha256', 'provenance'}:
+        raise ValueError('unsupported frozen model envelope fields')
     if not isinstance(artifact.get('compatibility'), dict) or not artifact['compatibility']:
         raise ValueError('frozen model requires immutable compatibility metadata')
     if not isinstance(artifact.get('records'), dict):
@@ -140,13 +147,17 @@ def verify_legacy_refresh(old, new, *, direction='upgrade'):
                 raise ValueError(f'historical month {month} changed {key}')
 
 
+def _json_identity(value):
+    return json.dumps(value, sort_keys=True, separators=(',', ':'), allow_nan=False)
+
+
 def verify_frozen_refresh(old, new, *, direction='upgrade'):
     """Keep compatibility and existing records immutable across artifact-only refresh."""
     if direction not in {'upgrade', 'rollback'}:
         raise ValueError(f'unsupported compatibility direction: {direction!r}')
     validate_frozen_model(old)
     validate_frozen_model(new)
-    if old['compatibility'] != new['compatibility']:
+    if _json_identity(old['compatibility']) != _json_identity(new['compatibility']):
         raise ValueError('incompatible frozen model compatibility metadata')
     if old['covered_start'] != new['covered_start']:
         raise ValueError('frozen model refresh changed covered_start')
@@ -156,5 +167,5 @@ def verify_frozen_refresh(old, new, *, direction='upgrade'):
         if set(old['records']) - set(new['records']):
             raise ValueError('model refresh dropped frozen records')
     for key in old['records'].keys() & new['records'].keys():
-        if old['records'][key] != new['records'][key]:
+        if _json_identity(old['records'][key]) != _json_identity(new['records'][key]):
             raise ValueError('model refresh changed frozen record: ' + key)

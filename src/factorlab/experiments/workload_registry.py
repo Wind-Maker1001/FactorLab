@@ -36,12 +36,16 @@ class Workload:
 
 def installed_workloads():
     """Load named definitions; reject ambiguous installed providers."""
+    from factorlab.experiments.research_tasks import ENTRIES
+
     workloads = {}
     for entry in metadata.entry_points(group='factorlab.workloads'):
         supplied = entry.load()()
         for name, workload in supplied.items():
             if not isinstance(name, str) or not name or not isinstance(workload, Workload):
                 raise ValueError('Invalid installed workload definition')
+            if name in ENTRIES:
+                raise ValueError('Installed workload shadows a public entry: ' + name)
             if name in workloads:
                 raise ValueError('Duplicate installed workload: ' + name)
             if workload.devices != ('cpu',):

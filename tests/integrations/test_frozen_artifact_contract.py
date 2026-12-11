@@ -79,6 +79,29 @@ def test_refresh_rejects_runtime_changes(change):
         verify_frozen_refresh(previous, following)
 
 
+def test_envelope_rejects_undeclared_model_parameters():
+    value = artifact()
+    value['intercept'] = 10
+    value['artifact_sha256'] = artifact_digest(value)
+    with pytest.raises(ValueError, match='envelope fields'):
+        validate_frozen_model(value)
+
+
+@pytest.mark.parametrize('section', ['compatibility', 'records'])
+@pytest.mark.parametrize('replacement', [1, 1.0])
+def test_refresh_preserves_json_types(section, replacement):
+    previous = artifact()
+    target = previous[section] if section == 'compatibility' else previous[section]['2026-01']
+    target['enabled'] = True
+    previous['artifact_sha256'] = artifact_digest(previous)
+    following = deepcopy(previous)
+    target = following[section] if section == 'compatibility' else following[section]['2026-01']
+    target['enabled'] = replacement
+    following['artifact_sha256'] = artifact_digest(following)
+    with pytest.raises(ValueError, match='compatibility|frozen record'):
+        verify_frozen_refresh(previous, following)
+
+
 def test_digest_and_zero_execution():
     value = artifact()
     value['records']['2026-01']['coefficient'] = 9

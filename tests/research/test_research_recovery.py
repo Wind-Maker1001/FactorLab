@@ -1,6 +1,7 @@
 """Immutable task-level recovery evidence."""
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -179,6 +180,60 @@ def test_attempt_numbers_skip_declared_task_ids(submission):
     start(submission, identity)
     resumed = task_attempt(output, task, identity, resume=True)
     assert resumed.attempt_id == 'simulation-attempt-3'
+
+
+@pytest.fixture
+def external_provider(submission, monkeypatch):
+    from factorlab.experiments import workload_registry
+
+    provider = dict(name='synthetic-provider', version='1.0', record='old-build',
+                    direct_url=None, requirement='synthetic-runtime==1.0', actual='1.0',
+                    entry_value='synthetic_provider:workloads')
+    workload = workload_registry.Workload(
+        parameters=frozenset(), defaults={}, validate_parameters=lambda _: None,
+        input_contract=lambda _: {}, validate_inputs=lambda _: None,
+        admit=lambda *_: {}, execute=lambda *_: {}, requirements=())
+
+    def entry_points(**_):
+        from dataclasses import replace
+        definition = replace(workload, requirements=(provider['requirement'],))
+        distribution = SimpleNamespace(
+            metadata={'Name': provider['name']}, version=provider['version'],
+            read_text=lambda name: provider['record'] if name == 'RECORD' else provider['direct_url'])
+        return [SimpleNamespace(name='synthetic', value=provider['entry_value'],
+                                dist=distribution,
+                                load=lambda: lambda: {'synthetic_scale': definition})]
+
+    monkeypatch.setattr(workload_registry.metadata, 'entry_points', entry_points)
+    monkeypatch.setattr(workload_registry.metadata, 'version', lambda _: provider['actual'])
+    submission[0]['entry'] = 'synthetic_scale'
+    return provider
+
+
+@pytest.mark.parametrize(('field', 'changed'), [
+    ('name', 'replacement-provider'), ('version', '2.0'), ('record', 'new-build'),
+    ('direct_url', '{"url": "file:///changed-build"}'),
+    ('entry_value', 'replacement_provider:workloads'),
+    ('requirement', 'replacement-runtime==1.0'),
+])
+def test_success_is_not_reused_after_external_provider_changes(submission, external_provider,
+                                                              field, changed):
+    identity = identity_for(submission)
+    attempt, record = start(submission, identity)
+    complete(attempt, record)
+    assert task_attempt(submission[3], submission[0], identity_for(submission), resume=True).reused
+    external_provider[field] = changed
+    with pytest.raises(ValueError, match='identity differs'):
+        task_attempt(submission[3], submission[0], identity_for(submission), resume=True)
+    assert record.tracker.get_run('simulation')['payload']['run']['status'] == 'SUCCEEDED'
+
+
+def test_success_recovery_validates_external_worker_pins(submission, external_provider):
+    attempt, record = start(submission, identity_for(submission))
+    complete(attempt, record)
+    external_provider['actual'] = '2.0'
+    with pytest.raises(ValueError, match='Unsatisfied workload worker requirement'):
+        task_attempt(submission[3], submission[0], identity_for(submission), resume=True)
 
 
 def test_installed_identity_captures_build_and_package_sources():

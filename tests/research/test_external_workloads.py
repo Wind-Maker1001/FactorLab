@@ -69,6 +69,13 @@ def test_external_invalid_parameters_and_bindings(installed, tmp_path):
         validate_manifest(value)
 
 
+def test_public_workload_cannot_be_shadowed(installed, monkeypatch):
+    entry = SimpleNamespace(load=lambda: lambda: {'benchmark': installed})
+    monkeypatch.setattr(workload_registry.metadata, 'entry_points', lambda **_: [entry])
+    with pytest.raises(ValueError, match='shadows a public entry'):
+        workload_registry.installed_workloads()
+
+
 def test_ambiguous_provider_rejected(installed, monkeypatch):
     entry = SimpleNamespace(load=lambda: lambda: {'synthetic_scale': installed})
     monkeypatch.setattr(workload_registry.metadata, 'entry_points', lambda **_: [entry, entry])

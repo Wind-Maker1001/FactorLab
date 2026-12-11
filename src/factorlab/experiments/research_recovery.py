@@ -1,6 +1,7 @@
 """Task recovery from immutable lifecycle receipts; no separate recovery store."""
 from contextlib import contextmanager
 from dataclasses import dataclass
+from importlib import metadata
 from importlib.resources import files
 from pathlib import Path
 import re
@@ -17,7 +18,37 @@ def installed_identity(provenance):
     return dict(build=provenance, sources=source_receipts(Path(str(files('factorlab')))))
 
 
+def workload_identity(name):
+    """Bind external provider builds and validated worker pins before recovery."""
+    from packaging.requirements import Requirement
+    from factorlab.experiments.research_tasks import ENTRIES
+    from factorlab.experiments.workload_registry import installed_workloads
+
+    if name in ENTRIES:
+        return None
+    workload = installed_workloads()[name]
+    requirements = {}
+    for text in workload.requirements:
+        requirement = Requirement(text)
+        actual = metadata.version(requirement.name)
+        if actual not in requirement.specifier:
+            raise ValueError('Unsatisfied workload worker requirement: ' + text)
+        requirements[text] = actual
+    for entry in metadata.entry_points(group='factorlab.workloads'):
+        if name in entry.load()():
+            distribution = entry.dist
+            return dict(entry_point=dict(name=entry.name, value=entry.value),
+                        distribution=dict(name=distribution.metadata['Name'],
+                                          version=distribution.version,
+                                          record=distribution.read_text('RECORD'),
+                                          direct_url=distribution.read_text('direct_url.json')),
+                        requirements=requirements)
+
+
 def task_identity(task, manifest, manifest_path, installed_code, identities):
+    provider = workload_identity(task['entry'])
+    if provider is not None:
+        installed_code = dict(factorlab=installed_code, workload=provider)
     inputs = {}
     for name, value in task['inputs'].items():
         path = input_path(Path(manifest_path).parent, value)
