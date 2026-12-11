@@ -103,7 +103,7 @@ class Handler(BaseHTTPRequestHandler):
             elif url.path == "/api/table":
                 key = one(query, "id")
                 offset, limit = page(query)
-                selected = filters(query, ("strategy", "year", "symbol", "industry", "omitted_symbol"))
+                selected = {name: one(query, name) for name in list(query)}
                 result = catalog.table(key, selected, offset, limit)
             elif url.path == "/api/experiments":
                 offset, limit = page(query)

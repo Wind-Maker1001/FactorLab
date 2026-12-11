@@ -1,0 +1,37 @@
+{
+  "console_schema": 1,
+  "projects": [
+    {
+      "id": "synthetic-results",
+      "title": "合成示例 · 结果",
+      "description": "SYNTHETIC：演示对象计数，不是证券、金融收益或真实研究结果。",
+      "category": "results",
+      "root": ".",
+      "files": ["summary.json", "observations.csv", "README.md"],
+      "status": {"file": "summary.json", "field": ["result", "state"], "mapping": {"DEMO_READY": "PARTIAL"}},
+      "evidence": [{"file": "summary.json", "fields": {"qualification": ["qualification"], "result": ["result"]}}]
+    },
+    {
+      "id": "synthetic-quality",
+      "title": "合成示例 · 数据质量",
+      "description": "SYNTHETIC：仅展示演示行计数；不认证任何真实数据。",
+      "category": "quality",
+      "root": ".",
+      "files": ["quality.json"],
+      "status": {"file": "quality.json"},
+      "evidence": [{"file": "quality.json", "key": "quality", "sha256": "source_sha256"}]
+    },
+    {
+      "id": "synthetic-evidence",
+      "title": "合成示例 · 缺失证据",
+      "description": "SYNTHETIC：故意未提供证据文件，状态保持 UNKNOWN，不补造数据或图表。",
+      "category": "evidence",
+      "root": ".",
+      "files": ["unavailable.json"],
+      "status": {"file": "unavailable.json"},
+      "evidence": [{"file": "unavailable.json", "fields": {"observation": ["observation"]}}]
+    }
+  ],
+  "trackers": [],
+  "milestones": []
+}

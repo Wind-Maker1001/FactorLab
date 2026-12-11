@@ -19,37 +19,34 @@ ROOT = Path(__file__).resolve().parents[2]
 
 @pytest.fixture
 def catalog(tmp_path):
-    projects = []
     payloads = {
-        "p6-r01": {
-            "real-summary.json": {"status": "RESEARCH_COMPLETED"},
-            "REPORT.md": "Synthetic console report",
-            "overall.csv": "strategy,mean_return,accounts\nbollinger,0.125,2\ncta,-0.25,2\n",
-            "annual.csv": "strategy,year,mean_return\ncta,2018,-0.25\n",
-            "account-metrics.csv": "symbol,year,strategy,cumulative_return\nSYNTH.A,2018,rsi,0.5\nSYNTH.B,2018,cta,-0.25\n",
-            "leave_one_security_out.csv": "strategy,omitted_symbol\ncta,SYNTH.A\ncta,SYNTH.B\n",
-        },
-        "p6-d01": {
-            "manifest.json": {"status": "PARTIAL", "historical_pit": False, "formal_admission": False},
-            "quality.json": {"ready_rows": 12, "rejected_rows": 3, "securities": [
-                {"symbol": "SYNTH.A", "intervals": [{"start": "2051-01-02", "end": "2051-01-03"}]}]},
-        },
-        "p6-e01": {
-            "receipt.json": {"status": "BLOCKED", "total_return": None,
-                "total_return_status": "TOTAL_RETURN_UNAVAILABLE", "strategies": {
-                    "bollinger": {"bounded_gross_entitlement": "0.00000", "total_return_net": None},
-                    "dual_ma": {"events": [{"eligible_shares": 0, "actual_received": None}]} }},
-            "EVENT_EVIDENCE.csv": "symbol,actual_received\nSYNTH.A,\nSYNTH.B,0\n",
-        },
+        "summary.json": {"state": {"value": "LOCAL_READY"}, "metrics": {"count": 2, "zero": 0, "unknown": None},
+                         "private": "not selected"},
+        "quality.json": {"status": "PARTIAL", "accepted": 12, "API_TOKEN": "hidden"},
+        "REPORT.md": "Synthetic console report",
+        "overall.csv": """group,value,count
+sample-a,0.125,2
+sample-b,-0.25,2
+""",
+        "annual.csv": """group,year,value
+sample-b,2051,-0.25
+""",
     }
-    for identifier, files in payloads.items():
-        root = tmp_path / identifier
-        root.mkdir()
-        for name, value in files.items():
-            (root / name).write_text(json.dumps(value) if isinstance(value, dict) else value, encoding="utf-8")
-        projects.append(dict(id=identifier, title="Synthetic console", root=identifier, files=list(files)))
+    for name, value in payloads.items():
+        (tmp_path / name).write_text(json.dumps(value) if isinstance(value, dict) else value, encoding="utf-8")
+    projects = [{"id": "sample-results", "title": "Synthetic results", "root": ".", "category": "results",
+                 "files": ["summary.json", "REPORT.md", "overall.csv", "annual.csv", "missing.png"],
+                 "status": {"file": "summary.json", "field": ["state", "value"],
+                            "mapping": {"LOCAL_READY": "RESEARCH_COMPLETED"}},
+                 "evidence": [{"file": "summary.json", "fields": {"metrics": ["metrics"],
+                               "absent": ["not", "recorded"]}}]},
+                {"id": "sample-quality", "title": "Synthetic quality", "root": ".", "category": "quality",
+                 "files": ["quality.json", "missing.json"], "status": {"file": "missing.json"},
+                 "evidence": [{"file": "quality.json", "key": "quality", "sha256": "source_sha256"},
+                              {"file": "missing.json", "fields": {"certified": ["certified"]},
+                               "sha256": "missing_sha256"}]}]
     config = tmp_path / "console.json"
-    config.write_text(json.dumps(dict(projects=projects, trackers=[])), encoding="utf-8")
+    config.write_text(json.dumps({"projects": projects, "trackers": []}), encoding="utf-8")
     return Catalog(config)
 
 
@@ -104,56 +101,53 @@ def request(server, path, method="GET", headers=None):
     return result
 
 
-def test_public_views_and_numeric_values(catalog):
-    overview = catalog.overview()
-    states = {p["id"]: p["status"] for p in overview["projects"]}
-    assert states == {"p6-r01": "RESEARCH_COMPLETED", "p6-d01": "PARTIAL", "p6-e01": "BLOCKED"}
-    overall = catalog.table("p6-r01:overall.csv", {})
-    assert overall["total"] == 2
-    bollinger = next(row for row in overall["rows"] if row["strategy"] == "bollinger")
-    assert float(bollinger["mean_return"]) == pytest.approx(0.125)
-    assert bollinger["accounts"] == "2"
-    annual = catalog.table("p6-r01:annual.csv", {"strategy": "cta", "year": "2018"})
-    assert annual["total"] == 1
-    assert float(annual["rows"][0]["mean_return"]) == pytest.approx(-0.25)
-    accounts = catalog.table("p6-r01:account-metrics.csv", {"symbol": "SYNTH.A", "year": "2018", "strategy": "rsi"})
-    assert accounts["total"] == 1
-    assert float(accounts["rows"][0]["cumulative_return"]) == pytest.approx(0.5)
-    page = catalog.table("p6-r01:account-metrics.csv", {}, 1, 1)
-    assert page["total"] == 2 and len(page["rows"]) == 1
-    assert len(catalog.table("p6-r01:leave_one_security_out.csv", {"strategy": "cta"})["rows"]) == 2
+def test_declarative_views_and_numeric_values(catalog):
+    overview = catalog.overview()["projects"]
+    assert overview[0]["status"] == "RESEARCH_COMPLETED"
+    assert overview[0]["raw_status"] == "LOCAL_READY"
+    assert overview[0]["category"] == "results"
+    assert overview[0]["missing"] == ["missing.png"]
+    assert overview[1]["status"] == "UNKNOWN"
+    data = catalog.evidence("sample-results")
+    assert data == {"metrics": {"count": 2, "zero": 0, "unknown": None},
+                    "absent": None, "status": "LOCAL_READY"}
+    rows = catalog.table("sample-results:overall.csv", {"group": "sample-a"})
+    assert rows["total"] == 1
+    assert float(rows["rows"][0]["value"]) == pytest.approx(0.125)
+    assert rows["options"]["group"] == ["sample-a", "sample-b"]
+    assert catalog.table("sample-results:overall.csv", {}, 1, 1)["rows"][0]["value"] == "-0.25"
 
 
-def test_quality_sha_and_no_admission(catalog):
-    d = catalog.evidence("p6-d01")
-    assert d["quality"]["ready_rows"] == 12
-    assert d["quality"]["rejected_rows"] == 3
-    assert len(d["quality"]["securities"]) == 1
-    assert sum(len(s["intervals"]) for s in d["quality"]["securities"]) == 1
-    assert d["manifest_sha256"] == hashlib.sha256(catalog.content("p6-d01:manifest.json")).hexdigest()
-    assert d["historical_pit"] is False and d["formal_admission"] is False
+def test_missing_source_preserves_independent_quality_and_original_hash(catalog):
+    data = catalog.evidence("sample-quality")
+    assert data["status"] == "UNKNOWN"
+    assert data["quality"] == {"status": "PARTIAL", "accepted": 12, "API_TOKEN": "[REDACTED]"}
+    assert data["certified"] is None and data["missing_sha256"] is None
+    assert data["source_sha256"] == hashlib.sha256(catalog.content("sample-quality:quality.json")).hexdigest()
+    assert json.loads(catalog.content("sample-quality:quality.json"))["API_TOKEN"] == "hidden"
 
 
-@pytest.mark.parametrize('has_manifest', [False, True])
-def test_quality_public_projection_preserves_source_hash(tmp_path, has_manifest):
-    quality = {'ready_rows': 12, 'nested': {'API_TOKEN': 'synthetic-secret', 'zero': 0,
-               'path': 'C:\\private\\input.csv'}, 'source': '/private/input.csv'}
-    (tmp_path / 'quality.json').write_text(json.dumps(quality), encoding='utf-8')
-    manifest = b'{"status":"PARTIAL","formal_admission":false}'
-    if has_manifest:
-        (tmp_path / 'manifest.json').write_bytes(manifest)
-    config = tmp_path / 'console.json'
-    config.write_text(json.dumps({'projects': [{'id': 'p6-d01', 'title': 'Synthetic quality', 'root': '.',
-        'files': ['quality.json', 'manifest.json']}], 'trackers': []}), encoding='utf-8')
-    view = Catalog(config).evidence('p6-d01')
-    assert view['quality'] == {'ready_rows': 12, 'nested': {'API_TOKEN': '[REDACTED]',
-                              'zero': 0, 'path': '[LOCAL_PATH]'}, 'source': '[LOCAL_PATH]'}
-    assert json.loads((tmp_path / 'quality.json').read_text(encoding='utf-8')) == quality
-    if has_manifest:
-        assert view['manifest_sha256'] == hashlib.sha256(manifest).hexdigest()
-        assert view['formal_admission'] is False
-    else:
-        assert view['status'] == 'UNKNOWN'
+@pytest.mark.parametrize("source", ["../private.json", "unlisted.json", "REPORT.md"])
+def test_projection_cannot_expand_file_allowlist(tmp_path, source):
+    config = tmp_path / "console.json"
+    config.write_text(json.dumps({"projects": [{"id": "test", "title": "Test", "root": ".",
+        "files": ["REPORT.md"], "evidence": [{"file": source}]}]}))
+    with pytest.raises(ValueError, match="allowlisted JSON"):
+        Catalog(config)
+
+
+@pytest.mark.parametrize("settings", [
+    {"status": {"file": "summary.json", "mapping": {"ready": "UNRECOGNIZED"}}},
+    {"status": {"file": "summary.json", "field": "status"}},
+    {"evidence": [{"file": "summary.json", "fields": {"value": "path.to.value"}}]},
+    {"category": "custom"},
+])
+def test_invalid_projection_configuration_fails_at_startup(tmp_path, settings):
+    config = tmp_path / "console.json"
+    config.write_text(json.dumps({"projects": [{"id": "test", "title": "Test", "root": ".",
+        "files": ["summary.json"], **settings}]}))
+    with pytest.raises(ValueError):
+        Catalog(config)
 
 
 def test_public_redacts_secret_arguments_but_retains_reproduction_values():
@@ -162,18 +156,6 @@ def test_public_redacts_secret_arguments_but_retains_reproduction_values():
         'python', '--seed', '42', '--token', '[REDACTED]', '--password=[REDACTED]', 'API_KEY=[REDACTED]']
     assert public({'command': command, 'environment': {'OMP_NUM_THREADS': '2'}},
                   redact_paths=False)['environment'] == {'OMP_NUM_THREADS': '2'}
-
-
-def test_null_is_not_zero(catalog):
-    d = catalog.evidence("p6-e01")
-    assert d["total_return"] is None and d["total_return_status"] == "TOTAL_RETURN_UNAVAILABLE"
-    rows = d["strategies"]
-    assert len(rows) == 2
-    assert rows["bollinger"]["bounded_gross_entitlement"] == "0.00000"
-    assert rows["bollinger"]["total_return_net"] is None
-    assert rows["dual_ma"]["events"][0]["eligible_shares"] == 0
-    assert rows["dual_ma"]["events"][0]["actual_received"] is None
-    assert len(catalog.table("p6-e01:EVENT_EVIDENCE.csv", {})["rows"]) == 2
 
 
 def test_readonly_tracker_reuses_queries_compare_and_reproduction(synthetic):
@@ -206,17 +188,17 @@ def test_status_is_explicit(raw, expected):
 
 
 def test_reports_allowlist_and_missing(catalog, tmp_path):
-    content, mime = catalog.report("p6-r01:REPORT.md")
+    content, mime = catalog.report("sample-results:REPORT.md")
     assert "text/plain" in mime and "Synthetic console report" in content.decode()
     with pytest.raises(KeyError):
         catalog.content("../../.env")
     with pytest.raises(ValueError):
-        catalog.report("p6-r01:real-summary.json")
-    settings = {"projects": [{"id": "empty", "title": "Empty", "root": ".", "files": ["REPORT.md"]}]}
+        catalog.report("sample-results:summary.json")
+    settings = {"projects": [{"id": "empty", "title": "Empty", "root": ".", "files": ["absent-report.md"]}]}
     config = tmp_path / "config.json"
     config.write_text(json.dumps(settings))
     project = Catalog(config).overview()["projects"][0]
-    assert project["status"] == "UNKNOWN" and project["missing"] == ["REPORT.md"]
+    assert project["status"] == "UNKNOWN" and project["missing"] == ["absent-report.md"]
 
 
 def test_symlink_escape_and_replacement(tmp_path):
@@ -260,19 +242,19 @@ def test_http_readonly_security_and_assets(catalog):
         assert code == 200 and 'lang="zh-CN"' in body.decode()
         assert "default-src 'none'" in headers["Content-Security-Policy"]
         assert headers["X-Content-Type-Options"] == "nosniff"
-        for name in ("/app.js", "/style.css", "/api/overview", "/api/evidence?project=p6-r01", "/report?id=p6-r01%3AREPORT.md"):
+        for name in ("/app.js", "/style.css", "/api/overview", "/api/evidence?project=sample-results", "/report?id=sample-results%3AREPORT.md"):
             assert request(server, name)[0] == 200
         for method in ("POST", "PUT", "PATCH", "DELETE", "OPTIONS", "TRACE", "CONNECT"):
             assert request(server, "/api/overview", method)[0] == 405
         for path in ("/../.env", "/%2e%2e/.git/config", "/report?id=../../.env", "/report?id=C%3A%5CWindows%5Cwin.ini"):
             code, _, body = request(server, path)
             assert code == 404 and str(ROOT).encode() not in body
-        for query in ("limit=101", "offset=-1", "limit=2&limit=3", "path=/private", "strategy=cta&secret=1"):
-            assert request(server, "/api/table?id=p6-r01%3Aoverall.csv&" + query)[0] == 400
+        for query in ("limit=101", "offset=-1", "limit=2&limit=3", "path=/private", "group=sample-b&secret=1"):
+            assert request(server, "/api/table?id=sample-results%3Aoverall.csv&" + query)[0] == 400
         assert request(server, "/api/overview", headers={"Host": "evil.example"})[0] == 403
         assert request(server, "/api/overview", headers={"Origin": "https://evil.example"})[0] == 403
         assert request(server, "/api/overview", headers={"Sec-Fetch-Site": "cross-site"})[0] == 403
-        data = json.loads(request(server, "/api/table?id=p6-r01%3Aannual.csv&strategy=cta&year=2018")[2])
+        data = json.loads(request(server, "/api/table?id=sample-results%3Aannual.csv&group=sample-b&year=2051")[2])
         assert len(data["rows"]) == 1
 
 
@@ -289,3 +271,18 @@ def test_http_experiment_detail_compare(synthetic):
 def test_public_redacts_paths_and_nested_credentials():
     assert public({"nested": {"password": "hidden"}, "path": "C:\\private\\file", "zero": 0, "null": None}) == {
         "nested": {"password": "[REDACTED]"}, "path": "[LOCAL_PATH]", "zero": 0, "null": None}
+
+
+def test_bundled_default_is_independent_synthetic_data():
+    from importlib.resources import files
+    bundled = Catalog(files("factorlab.console").joinpath("example", "console.json"))
+    overview = bundled.overview()
+    assert len(overview["projects"]) == 3
+    assert all("SYNTHETIC" in project["description"] for project in overview["projects"])
+    assert bundled.evidence("synthetic-results")["qualification"] == "SYNTHETIC"
+    assert bundled.evidence("synthetic-evidence") == {"observation": None, "status": "UNKNOWN"}
+    rows = bundled.table("synthetic-results:observations.csv", {})["rows"]
+    assert rows[0]["unmeasured_value"] is None
+    assert rows[1]["unmeasured_value"] == "0"
+    configured = Catalog(ROOT / "configs/console/public-research.json")
+    assert configured.overview() == overview
