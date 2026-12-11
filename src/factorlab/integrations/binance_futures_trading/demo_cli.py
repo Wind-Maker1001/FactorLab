@@ -13,7 +13,7 @@ from factorlab.errors import DataQualityError
 from factorlab.trading import Side
 from factorlab.trading.contracts import OrderStatus, TERMINAL
 from factorlab.trading.control import RiskRejected
-from factorlab.trading.storage import PaperStore
+from .demo_storage import DemoPaperStore as PaperStore
 
 from .demo_credentials import DemoCredentialStore, DemoCredentialStoreError
 from .demo_runtime import (

@@ -186,9 +186,20 @@ class DeploymentStore:
 
     @contextmanager
     def atomic(self):
-        with self.db:
-            self.db.execute('BEGIN IMMEDIATE')
-            yield
+        if self.db.in_transaction:
+            self.db.execute('SAVEPOINT deployment_atomic')
+            try:
+                yield
+            except BaseException:
+                self.db.execute('ROLLBACK TO deployment_atomic')
+                self.db.execute('RELEASE deployment_atomic')
+                raise
+            else:
+                self.db.execute('RELEASE deployment_atomic')
+        else:
+            with self.db:
+                self.db.execute('BEGIN IMMEDIATE')
+                yield
 
     def close(self):
         self.db.close()

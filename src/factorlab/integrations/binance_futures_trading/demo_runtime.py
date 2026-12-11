@@ -901,8 +901,9 @@ def open_grid_session(root, store, grid_factory=None, *, read_only=False, new_de
                       runtime=None, ensure_on_open=True):
     """Open one campaign-bound Grid bridge over the shared Demo journals."""
     from factorlab.trading.contracts import TERMINAL
-    from factorlab.trading.storage import PaperStore, dumps, decode
+    from factorlab.trading.storage import dumps, decode
 
+    from .demo_storage import DemoPaperStore as PaperStore
     from .demo_grid_bridge import DemoGridBridge
     from .demo_session import DemoSession
 
