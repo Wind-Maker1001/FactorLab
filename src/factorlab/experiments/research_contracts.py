@@ -34,9 +34,15 @@ COMPARISON_CAPABILITIES = {
 
 
 def comparison_capability(entry):
-    if not isinstance(entry, str) or entry not in COMPARISON_CAPABILITIES:
+    if not isinstance(entry, str):
         raise ValueError('Unregistered research entry')
-    return COMPARISON_CAPABILITIES[entry]
+    if entry in COMPARISON_CAPABILITIES:
+        return COMPARISON_CAPABILITIES[entry]
+    from factorlab.experiments.workload_registry import installed_workloads
+    workload = installed_workloads().get(entry)
+    if workload is None:
+        raise ValueError('Unregistered research entry')
+    return workload.comparison_capability
 
 
 def positive(value, name, integer=False):

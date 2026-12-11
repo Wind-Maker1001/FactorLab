@@ -151,6 +151,18 @@ def input_formats(entry, parameters, names):
 
 def describe(entry):
     """Project every actual registered entry, including entries added by other work."""
+    from .workload_registry import installed_workloads
+    workload = installed_workloads().get(entry)
+    if workload is not None:
+        return dict(workload.description, interface_version=1, entry=entry,
+                    parameters={name: dict(default=workload.defaults.get(name),
+                                           has_default=name in workload.defaults)
+                                for name in sorted(workload.parameters)},
+                    devices=[*workload.devices, 'auto'],
+                    input_contract=workload.input_contract(dict(workload.defaults)),
+                    worker_requirements=list(workload.requirements),
+                    public_extras=list(workload.public_extras),
+                    comparison_capability=workload.comparison_capability)
     if entry not in tasks.ENTRIES:
         raise ValueError('Unregistered research entry: ' + entry)
     defaults = execution_defaults(entry)
@@ -236,7 +248,9 @@ def describe(entry):
 
 
 def capabilities():
-    return dict(interface_version=1, entries=[describe(entry) for entry in tasks.ENTRIES])
+    from .workload_registry import installed_workloads
+    return dict(interface_version=1,
+                entries=[describe(entry) for entry in (*tasks.ENTRIES, *installed_workloads())])
 
 
 def validate_report(path):

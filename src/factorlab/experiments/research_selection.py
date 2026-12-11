@@ -90,7 +90,8 @@ def _positive(value, name, *, integer=False):
 
 def _memory(task):
     p = task["parameters"]
-    if task['entry'] in RESEARCH_ENTRIES:
+    from factorlab.experiments.workload_registry import installed_workloads
+    if task['entry'] in RESEARCH_ENTRIES or task['entry'] in installed_workloads():
         return p['estimated_host_bytes'], 0, dict(
             estimated_in_memory_bytes=p['estimated_host_bytes'],
             memory_basis='declared panel dimensions, score/label workspace and bounded CPU workers')
@@ -150,7 +151,8 @@ def _memory(task):
 
 def _report_evidence(task, resources):
     p = task["parameters"]
-    if task['entry'] in CPU_ENTRIES or (task['entry'] == 'benchmark' and 'cells' in p):
+    from factorlab.experiments.workload_registry import installed_workloads
+    if task['entry'] in installed_workloads() or task['entry'] in CPU_ENTRIES or (task['entry'] == 'benchmark' and 'cells' in p):
         return None
     model = task["entry"] if task["entry"] != "benchmark" else p.get("model")
     matched = (model in ("gbm", "bootstrap") and p["assets"] == 1
@@ -195,8 +197,17 @@ def select_task(task: dict, resources: dict | None, cloud: dict | None = None) -
     choice = task["device"]
     if choice not in ("cpu", "local_gpu", "colab", "auto"):
         raise ValueError("device must be cpu, local_gpu, colab or auto")
-    if task["entry"] not in ENTRIES:
+    from factorlab.experiments.workload_registry import installed_workloads
+    workload = installed_workloads().get(task['entry'])
+    if task["entry"] not in ENTRIES and workload is None:
         raise ValueError("unsupported task entry")
+    if workload is not None:
+        if choice != 'auto' and choice not in workload.devices:
+            raise ValueError('Placement unavailable for installed workload')
+        if workload.devices == ('cpu',):
+            task = dict(task, device='cpu')
+            choice = 'cpu'
+            cloud = None
     if task['entry'] in CPU_ENTRIES and choice in {'local_gpu', 'colab'}:
         raise ValueError('PaperBroker history and frozen-path parameter scans are CPU-only; use registered MC tasks for accelerators')
     if task['entry'] in CPU_ENTRIES:

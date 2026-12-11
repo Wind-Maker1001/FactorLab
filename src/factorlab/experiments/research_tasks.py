@@ -148,6 +148,10 @@ def validate_manifest(manifest, root=None):
         raise ManifestError('CU budget must be finite and nonnegative', path='/budget_cu')
     if not isinstance(manifest['tasks'], list) or not manifest['tasks']:
         raise ManifestError('At least one task is required', path='/tasks')
+    from factorlab.experiments.workload_registry import installed_workloads
+    workloads = installed_workloads()
+    if set(workloads) & set(ENTRIES):
+        raise ValueError('Installed workload shadows a public entry')
     ids = set()
     for index, task in enumerate(manifest['tasks']):
         base = '/tasks/' + str(index)
@@ -164,12 +168,16 @@ def validate_manifest(manifest, root=None):
         if not isinstance(name, str) or not re.fullmatch('[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}', name) or name.casefold() in ids:
             raise ManifestError('Unique filesystem-safe task IDs are required', path=base + '/id')
         ids.add(name.casefold())
-        if task['entry'] not in ENTRIES:
+        workload = workloads.get(task['entry'])
+        if task['entry'] not in ENTRIES and workload is None:
             raise ManifestError('Unregistered research entry or placement', path=base + '/entry',
                                 context={'allowed': list(ENTRIES)})
         if task['device'] not in DEVICES:
             raise ManifestError('Unregistered research entry or placement', path=base + '/device',
                                 context={'allowed': list(DEVICES)})
+        if workload is not None and task['device'] not in (*workload.devices, 'auto'):
+            raise ManifestError('Placement unavailable for installed workload', path=base + '/device',
+                                context={'allowed': list(workload.devices) + ['auto']})
         if task['entry'] in CPU_ENTRIES and task['device'] not in {'cpu', 'auto'}:
             raise ManifestError('Registered historical/account research and scans are CPU-only',
                                 path=base + '/device', context={'allowed': ['cpu', 'auto']})
@@ -182,12 +190,16 @@ def validate_manifest(manifest, root=None):
         params = task['parameters']
         if not isinstance(params, dict):
             raise ManifestError('Unregistered research parameters', path=base + '/parameters', code='INVALID_TYPE')
-        extra = set(params) - PARAMETERS[task['entry']]
+        allowed_parameters = workload.parameters if workload is not None else PARAMETERS[task['entry']]
+        extra = set(params) - allowed_parameters
         if extra:
             raise ManifestError('Unregistered research parameters',
                                 path=base + '/parameters/' + pointer(sorted(extra)[0]), code='UNKNOWN_PARAMETER',
-                                context={'unexpected': sorted(extra), 'allowed': sorted(PARAMETERS[task['entry']])})
-        at(base + '/parameters', validate_common_parameters, task['entry'], params)
+                                context={'unexpected': sorted(extra), 'allowed': sorted(allowed_parameters)})
+        if workload is not None:
+            at(base + '/parameters', workload.validate_parameters, dict(workload.defaults) | params)
+        else:
+            at(base + '/parameters', validate_common_parameters, task['entry'], params)
         if task['entry'] == 'factor_research' and params.get('stage', 'factors') not in FACTOR_STAGES:
             raise ManifestError('Unregistered factor research stage', path=base + '/parameters/stage',
                                 context={'allowed': list(FACTOR_STAGES)})
@@ -265,7 +277,9 @@ def validate_manifest(manifest, root=None):
                                         path=base + '/inputs/prediction_definition', code='INPUT_BINDING',
                                         context=dict(missing=['prediction_definition'], unexpected=[], contract=contract))
         else:
-            if task['entry'] == 'v179_v182_ridge':
+            if workload is not None:
+                contract = workload.input_contract(dict(workload.defaults) | params)
+            elif task['entry'] == 'v179_v182_ridge':
                 from factorlab.experiments.ridge_workloads import RIDGE_INPUTS
                 contract = dict(required=sorted(RIDGE_INPUTS), allowed=sorted(RIDGE_INPUTS))
             else:
@@ -291,6 +305,9 @@ def validate_manifest(manifest, root=None):
                 raise ManifestError('Ridge requires original symbol parquet inputs', path=path)
             if root is not None:
                 at(path, input_path, root, value)
+        if workload is not None and root is not None:
+            at(base + '/inputs', workload.validate_inputs,
+               {name: input_path(root, value) for name, value in inputs.items()})
         if task['entry'] == 'strategy_package_replay' and root is not None:
             from factorlab.experiments.strategy_package_workloads import validate_inputs
             at(base + '/inputs', validate_inputs, {name: input_path(root, value) for name, value in inputs.items()})

@@ -62,11 +62,19 @@ def execution_defaults(entry):
 
 def execution_parameters(task):
     """Apply the same registered defaults at admission and execution."""
-    return execution_defaults(task['entry']) | task['parameters']
+    from factorlab.experiments.workload_registry import installed_workloads
+    workload = installed_workloads().get(task['entry'])
+    defaults = workload.defaults if workload is not None else execution_defaults(task['entry'])
+    return dict(defaults) | task['parameters']
 
 
 def admission_task(task, input_root):
     params = execution_parameters(task)
+    from factorlab.experiments.workload_registry import installed_workloads
+    workload = installed_workloads().get(task['entry'])
+    if workload is not None:
+        inputs = {name: input_path(input_root, value) for name, value in task['inputs'].items()}
+        return dict(task, parameters=workload.admit(params, inputs))
     if task['entry'] == 'strategy_package_replay':
         from factorlab.experiments.strategy_package_workloads import admission_bytes
         estimated = admission_bytes({name: input_path(input_root, value)

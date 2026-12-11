@@ -12,7 +12,7 @@
 ## 公共架构与科研基础设施
 
 - [研究流水线](research-pipeline.md)：Python 组合接口与公共数据→因子→模型→回测路径。
-- [离线研究工作流](RESEARCH_WORKFLOW.md)：当前 CLI、Runner、Batch/Dispatch、任务输入与策略包交接。
+- [离线研究工作流](RESEARCH_WORKFLOW.md)：当前 CLI、Runner、Batch/Dispatch、任务输入与策略包交接；[已安装 workload 合同](research/installed-workloads.md)。
 - [实验追踪](experiment-tracker.md)、[Catalog 与发现](research/research-catalog.md)、[周期维护](research/maintenance.md)：运行身份、恢复、查询及维护协议。
 - [因子注册](architecture/factor_registry_v2.md)、[模型工厂](architecture/model_factory_v2.md)、[规模化因子计算](architecture/scalable_factor_computation.md)、[计算后端](architecture/compute_backend_v1.md)及[模型 GPU 合同](architecture/gpu_model_acceleration.md)。
 - [组合优化](portfolio_optimizer.md)、[统计与回测使用](user/GUIDE.md)：组合风险、推断和执行近似；具体 API 以对应公开实现为准。
