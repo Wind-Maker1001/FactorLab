@@ -16,6 +16,8 @@ factorlab-demo retire-plan \
   --client-order-id "$ORIGINAL_ID_1" --client-order-id "$ORIGINAL_ID_2"
 ```
 
+组合账本支持执行布局 `$FACTORLAB_DEMO_STATE_ROOT/portfolio.sqlite3` 和历史账户布局 `$FACTORLAB_DEMO_STATE_ROOT/<journal_id>/portfolio.sqlite3`；controller 与 protocol 始终从该账户 journal 子目录读取。仅有一个组合账本位置存在时才继续完整账户、计划及所有权核验；两个位置同时存在即拒绝，不根据文件顺序或目标计划所在位置选择。必要账本缺失或身份不匹配也拒绝，不创建空数据库。preview 与 apply 在同一操作锁内解析一次并使用同一个组合账本路径；不得通过移动、复制或链接生产账本绕过歧义。
+
 为每个原子单重复 `--client-order-id`，集合必须完整且精确相等。默认预检以只读 SQLite 连接读取既有账本，在构造 runtime/session 前分流；GET 原订单身份并结合账户绑定和本地协议记录判断未发送，不创建恢复任务或修改账本。检查 `ready`、每个 `orders` 状态及 `requests`；只有确认未发送或已有合法本地未发送退役事件才算可完成。单独交易所 ORDER_NOT_FOUND 不足以证明未发送。
 
 使用完全相同参数附加 `--apply` 才持久化冻结。冻结先于逐单 GET；仅确证未发送的 NEW、零成交子单走既有本地结算。协议记录存在、OPEN、已提交、部分成交、成交和证据不完整保留原经济账及预留，返回 `DEMO_PLAN_RETIREMENT_WAITING`。整个入口的 POST/DELETE 均为零。只在全部子单具备合法本地未发送退役证明后，计划 COMPLETE、关联 outbox `completed=2` 才返回 `DEMO_PLAN_RETIRED`。

@@ -18,7 +18,7 @@ from factorlab.trading.storage import decode
 from .demo_market_feed import INTERVALS, SOURCE
 from .demo_instance_capability import DemoInstanceCapability
 from .demo_instance_owner import DemoInstanceOwner
-from .demo_runtime import durable_control_state
+from .demo_runtime import durable_control_state, portfolio_path
 from .protocol import SafetyBlocked
 
 
@@ -30,7 +30,7 @@ class DemoInstanceHost:
         self.controllers, self.adapters = {}, {}
         self.instance_status = {}
         self._completed_bar_field_scans = {}
-        path = Path(directory) / 'portfolio.sqlite3'
+        path = portfolio_path(directory)
         from .demo_legacy_migration import account_history_source, start_account_history
         if not path.is_file() and account_history_source(session) is None:
             raise SafetyBlocked('existing account portfolio capital journal required')
