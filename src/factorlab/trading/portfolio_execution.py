@@ -46,6 +46,29 @@ class DirectOrderCapitalRejected(ValueError):
     """A direct plan could not reserve the capital needed before dispatch."""
 
 
+def locally_retired(db, plan, order):
+    """Read whether an original child has durable zero-fill local retirement evidence.
+
+    Accepts an existing SQLite connection, including a read-only connection;
+    does not initialize stores, open transactions, or write state.
+    """
+    snapshot = order['record'].snapshot
+    if (snapshot.status != OrderStatus.CANCELED or snapshot.cumulative_filled_quantity
+            or order['uncertain']):
+        return False
+    client_id = snapshot.intent.client_order_id
+    row = db.execute(
+        'SELECT payload FROM portfolio_confirmations WHERE account=? AND event=?',
+        (plan['request']['account'], 'retire-unsubmitted:' + client_id)).fetchone()
+    if row is None:
+        return False
+    event = decode(json.loads(row[0]))
+    return (event.client_order_id == client_id and event.status == OrderStatus.CANCELED
+            and event.cumulative_filled_quantity == ZERO
+            and event.source == 'local-unsubmitted-cancellation'
+            and event.exchange_order_id is None)
+
+
 class PortfolioAdapter(Protocol):
     """query_order must distinguish authoritative absence from uncertain transport."""
 
@@ -859,7 +882,8 @@ class PortfolioExecutor:
                        initial_capital=initial_capital, quantity_deltas=deltas,
                        signal_inputs=signal_inputs)
         if submission_deadline is not None:
-            utc(submission_deadline)
+            from factorlab.time_utils import utc_instant
+            utc_instant(submission_deadline)
             request['submission_deadline'] = submission_deadline
         if pricing == 'autonomous_limit' and not extended_hours and submission_deadline is None:
             raise ValueError('autonomous DAY orders require the original session close')
@@ -921,7 +945,17 @@ class PortfolioExecutor:
         with context:
             previous = self.store.plan(identity)
             if previous:
-                if previous['request'] != decode(json.loads(dumps(request))):
+                original = previous['request']
+                proposed = decode(json.loads(dumps(request)))
+                if (_prepared_events is None and submission_deadline is not None
+                        and 'submission_deadline' not in original):
+                    proposed_without_deadline = dict(proposed)
+                    proposed_without_deadline.pop('submission_deadline')
+                    if original != proposed_without_deadline:
+                        raise ValueError('rebalance identity already has different targets or ownership')
+                    original['submission_deadline'] = submission_deadline
+                    self.store.save_plan(previous)
+                elif original != proposed:
                     raise ValueError('rebalance identity already has different targets or ownership')
                 return identity
             self._capital_admission(account_id, strategy_id)
@@ -1343,7 +1377,7 @@ class PortfolioExecutor:
         with self.store.transaction():
             plan = self.store.plan(identity)
             order = self.store.portfolio_order(client_order_id, plan_id=identity)
-            if (order['attempted'] or order['uncertain']
+            if (plan.get('stop_reason') or order['attempted'] or order['uncertain']
                     or order['record'].snapshot.status != OrderStatus.NEW):
                 return False
             order['attempted'] = True
@@ -1376,7 +1410,9 @@ class PortfolioExecutor:
         event_writer.resume()
         plan = self.store.plan(identity)
         order = self.store.portfolio_order(client_order_id, plan_id=identity)
-        if order['record'].snapshot.status in {OrderStatus.FILLED, OrderStatus.REJECTED} and not order['uncertain']:
+        if (locally_retired(self.store.db, plan, order)
+                or order['record'].snapshot.status in {OrderStatus.FILLED, OrderStatus.REJECTED}
+                and not order['uncertain']):
             return
         original = dumps([plan, order])
         query_order = self.adapter.query_order if query_order is None else query_order
@@ -1454,8 +1490,9 @@ class PortfolioExecutor:
         order['record'], order['uncertain'], order['attempted'] = updated, False, True
         return prepared()
 
-    @staticmethod
-    def _lookup_order(plan, order, query_order):
+    def _lookup_order(self, plan, order, query_order):
+        if locally_retired(self.store.db, plan, order):
+            return None
         try:
             return query_order(order['record'].snapshot.intent.client_order_id)
         except (SubmissionNotAttempted, OrderRetryEligible):
@@ -1505,8 +1542,9 @@ class PortfolioExecutor:
         if query_order is None and batch is not None:
             client_ids = [order['record'].snapshot.intent.client_order_id
                           for identity, _ in identities for order in self.store.orders(identity)
-                          if order['record'].snapshot.status not in {OrderStatus.FILLED, OrderStatus.REJECTED}
-                          or order['uncertain']]
+                          if not locally_retired(self.store.db, self.store.plan(identity), order)
+                          and (order['record'].snapshot.status not in {OrderStatus.FILLED, OrderStatus.REJECTED}
+                               or order['uncertain'])]
             if client_ids:
                 query_order = batch(client_ids)
         for identity, _ in identities:
@@ -1539,8 +1577,9 @@ class PortfolioExecutor:
                     'SELECT o.plan,o.payload FROM portfolio_orders o JOIN portfolio_plans p ON p.id=o.plan '
                     'WHERE p.account=? ORDER BY p.rowid,o.id', (account_id,)):
                 order = decode(json.loads(payload))
-                if (order['record'].snapshot.status not in {OrderStatus.FILLED, OrderStatus.REJECTED}
-                        or order['uncertain']):
+                if (not locally_retired(self.store.db, self.store.plan(identity), order)
+                        and (order['record'].snapshot.status not in {OrderStatus.FILLED, OrderStatus.REJECTED}
+                             or order['uncertain'])):
                     pending.append((identity, order['record'].snapshot.intent.client_order_id))
             batch = getattr(self.adapter, 'query_orders', None)
             if observe is None and batch is not None and pending:
@@ -1673,8 +1712,10 @@ class PortfolioExecutor:
             if now >= expires_at:
                 return 'OUTSIDE_DECISION_WINDOW'
         deadline = request.get('submission_deadline')
-        if deadline is not None and now >= deadline:
-            return 'OUTSIDE_DECISION_WINDOW'
+        if deadline is not None:
+            from factorlab.time_utils import utc_instant
+            if utc_instant(now) >= utc_instant(deadline):
+                return 'OUTSIDE_DECISION_WINDOW'
         if request.get('pricing') == 'autonomous_limit':
             if not request.get('extended_hours', False) and deadline is None:
                 return 'MISSING_SUBMISSION_DEADLINE'
@@ -2292,7 +2333,8 @@ class PortfolioExecutor:
                         continue
                     try:
                         config = self.store.portfolio_risk.config(request['account'])
-                        if late_admission is not None and (config or emergency):
+                        if late_admission is not None and (
+                                config or emergency or request.get('submission_deadline') is not None):
                             def admit(fresh_account):
                                 try:
                                     if fresh_account.account_id != request['account'] or not fresh_account.reconciled:
@@ -2350,6 +2392,63 @@ class PortfolioExecutor:
         plan['reasons'][intent.instrument_id] = str(error)
         self.store.save_plan(plan)
 
+    def _unsubmitted_cancellation(self, client_order_id):
+        return OrderEvent(client_order_id, None, OrderStatus.CANCELED, ZERO, None,
+            self.clock(), 'local-unsubmitted-cancellation',
+            'local-unsubmitted-cancellation:' + client_order_id)
+
+    def _locally_retired(self, plan, order):
+        return locally_retired(self.store.db, plan, order)
+
+    def retire_unsubmitted(self, identity, *, reason):
+        """Freeze one plan and settle only proven never-submitted original IDs.
+
+        The caller retains account ownership across this operation. Only
+        SubmissionNotAttempted permits local cancellation; all other GET outcomes
+        retain the child and its reservations. Existing local cancellations resume
+        without another lookup. Returns RebalanceResult with the original IDs,
+        persisted stop reason, and COMPLETE only when every child is locally
+        retired; otherwise WAITING. No account recovery or remote mutation occurs.
+        """
+        if not isinstance(reason, str) or not reason.strip():
+            raise ValueError('nonempty retirement reason required')
+        with self.store.transaction():
+            plan = self.store.plan(identity)
+            if plan is None:
+                raise KeyError(identity)
+            plan['retirement_mode'] = 'UNSUBMITTED_ONLY'
+            plan.setdefault('stop_reason', reason)
+            plan['phase'] = 'WAITING'
+            plan['reasons']['plan'] = plan['stop_reason']
+            self.store.save_plan(plan)
+        for child in self.store.orders(identity):
+            client_id = child['record'].snapshot.intent.client_order_id
+            with self.store.transaction():
+                plan = self.store.plan(identity)
+                order = self.store.portfolio_order(client_id, plan_id=identity)
+                if self._locally_retired(plan, order):
+                    continue
+                snapshot = order['record'].snapshot
+                if snapshot.status != OrderStatus.NEW or snapshot.cumulative_filled_quantity:
+                    continue
+                try:
+                    self.adapter.query_order(client_id)
+                except SubmissionNotAttempted:
+                    event = replace(self._unsubmitted_cancellation(client_id),
+                                    event_id='retire-unsubmitted:' + client_id)
+                    self._accept(plan, order, event)
+                except (OrderAbsent, TimeoutError, ConnectionError):
+                    pass
+        with self.store.transaction():
+            plan = self.store.plan(identity)
+            orders = self.store.orders(identity)
+            plan['phase'] = ('COMPLETE' if all(self._locally_retired(plan, order)
+                                             for order in orders) else 'WAITING')
+            plan['reasons']['plan'] = plan['stop_reason']
+            self.store.save_plan(plan)
+            return RebalanceResult(identity, plan['phase'], dict(plan['reasons']),
+                dict(plan['targets']), tuple(o['record'].snapshot.intent.client_order_id for o in orders))
+
     def expire(self, identity, *, reason='EXPIRED_REBALANCE'):
         """Freeze submissions durably, cancel original children and retain unknown reserves.
 
@@ -2360,6 +2459,8 @@ class PortfolioExecutor:
             plan = self.store.plan(identity)
             if plan is None:
                 raise KeyError(identity)
+            if plan.get('retirement_mode') == 'UNSUBMITTED_ONLY':
+                raise ValueError('explicit retirement requires unsubmitted-only cleanup')
             plan.setdefault('stop_reason', reason)
             plan['reasons']['plan'] = plan['stop_reason']
             self.store.save_plan(plan)
@@ -2402,9 +2503,7 @@ class PortfolioExecutor:
             try:
                 event = self.adapter.query_order(client_order_id)
             except (SubmissionNotAttempted, OrderRetryEligible):
-                event = OrderEvent(client_order_id, None, OrderStatus.CANCELED, ZERO, None,
-                    self.clock(), 'local-unsubmitted-cancellation',
-                    'local-unsubmitted-cancellation:' + client_order_id)
+                event = self._unsubmitted_cancellation(client_order_id)
             except (OrderAbsent, TimeoutError, ConnectionError):
                 order['uncertain'] = True
                 self.store.save_order(order)

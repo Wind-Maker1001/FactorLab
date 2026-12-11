@@ -35,6 +35,8 @@ class DemoInstanceOwner:
                 configured = decode(json.loads(execution.store.event_payload(
                     'demo:instance:' + ownership[0])))
                 owner.require_dispatch(configured['binding'], method=method, intent=intent)
+                if method == 'POST' and params.get('newClientOrderId') != intent.client_order_id:
+                    raise SafetyBlocked('instance dispatch original identity mismatch')
                 guard(method, params, plan)
             return authorization, admitted_guard
         executor.adapter.capability = admitted_capability
@@ -78,6 +80,19 @@ class DemoInstanceOwner:
 
     def require_dispatch(self, binding, *, method, intent):
         """Recheck the instance switch boundary immediately before account dispatch."""
+        if method == 'POST':
+            store = self.execution.executor.store
+            row = store.db.execute('SELECT plan FROM portfolio_orders WHERE id=?',
+                                   (intent.client_order_id,)).fetchone()
+            saved = store.plan(row[0])
+            request = saved['request']
+            if (request['account'], request['strategy']) != (binding['account_id'], binding['instance_id']):
+                raise SafetyBlocked('instance dispatch plan ownership mismatch')
+            if saved.get('stop_reason') or saved.get('retirement_mode'):
+                raise SafetyBlocked('instance plan submissions are frozen')
+            deadline = request.get('submission_deadline')
+            if deadline is not None and utc_instant(self.session._now()) >= utc_instant(deadline):
+                raise SafetyBlocked('OUTSIDE_DECISION_WINDOW')
         attached = self.instances.get(binding['instance_id'])
         if attached is None:
             return
@@ -238,6 +253,20 @@ class DemoInstanceOwner:
         return self.advance(equity=funds['walletBalance'] + funds['unrealizedProfit'],
                             quotes=quotes, rules=rules, now=self.session._now(), decision_ids=eligible)
 
+    @staticmethod
+    def retire_plan(executor, controller_store, plan_id, *, decision_id, reason):
+        """Freeze and settle only proven-unsent children, then project outbox rejection."""
+        plan = executor.store.plan(plan_id)
+        if plan['request']['rebalance_id'] != decision_id:
+            raise SafetyBlocked('retirement decision does not own the plan')
+        result = executor.retire_unsubmitted(plan_id, reason=reason)
+        if result.phase == 'COMPLETE':
+            with controller_store.transaction():
+                controller_store.db.execute(
+                    'UPDATE demo_instance_outbox SET completed=2 WHERE id=? AND completed IN (0,2)',
+                    (decision_id,))
+        return result
+
     def _expire_task(self, decision_id, accepted):
         from factorlab.trading.contracts import TERMINAL
         from factorlab.trading.portfolio_execution import SubmissionNotAttempted
@@ -280,7 +309,14 @@ class DemoInstanceOwner:
             if decision_ids is not None and decision_id not in decision_ids:
                 continue
             accepted = decode(json.loads(raw))
-            task = accepted.get('receipt', {}).get('event', {}).get('task')
+            if self.execution.dispatch_blocked(decision_id, accepted, now=now, expiry_cleanup=True):
+                continue
+            event = accepted.get('receipt', {}).get('event', {})
+            deadline = event.get('valid_until')
+            if deadline is not None and utc_instant(deadline) <= utc_instant(now):
+                self._expire_task(decision_id, accepted)
+                continue
+            task = event.get('task')
             if task is not None:
                 if utc_instant(task['valid_until']) <= utc_instant(now):
                     self._expire_task(decision_id, accepted)

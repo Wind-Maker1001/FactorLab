@@ -11,7 +11,7 @@ from factorlab.trading.contracts import (
 )
 from factorlab.trading.portfolio_execution import (
     ExecutionQuote, InstrumentRules, OrderAbsent, PortfolioExecutor, PortfolioStore,
-    SubmissionNotAttempted,
+    SubmissionNotAttempted, OrderRetryEligible,
 )
 
 NOW = datetime(2026, 11, 24, 15, tzinfo=timezone.utc)
@@ -99,6 +99,199 @@ class LocalEventWriter:
         assert not self.store.db.in_transaction
         with self.store.transaction():
             reduce_portfolio_event(self.store.db, event)
+
+
+def retirement_plan(executor, ids=('retire-a', 'retire-b'), session='retirement'):
+    return executor.create(account_id='paper', strategy_id='test', strategy_version='1',
+        trading_session=session, weights={}, owned_symbols=['AAPL'], now=NOW,
+        concurrent_direct_orders=True,
+        direct_orders=[(OrderIntent(Market.BINANCE_EQUITY, 'AAPL', Side.BUY,
+            OrderType.LIMIT, D(1), D(10), client_id), D(10)) for client_id in ids])
+
+
+def test_deadline_uses_late_admission_without_portfolio_risk_config(setup):
+    broker, store, executor = setup
+    at = NOW
+    deadline = NOW + timedelta(seconds=1)
+    executor.clock = lambda: at
+    identity = create(executor, submission_deadline=deadline.isoformat())
+    admitted = []
+    def submit(intent, admit):
+        nonlocal at
+        admitted.append(intent.client_order_id)
+        at = deadline
+        admit(broker.read_account())
+        pytest.fail('expired admission cannot POST')
+    broker.submit_risk_checked = submit
+    run(executor, identity)
+    assert admitted
+    assert not broker.posts
+    assert 'OUTSIDE_DECISION_WINDOW' in store.plan(identity)['reasons']['AAPL']
+
+
+def test_existing_plan_can_only_gain_its_original_submission_deadline(setup):
+    _, store, executor = setup
+    request = dict(account_id='paper', strategy_id='test', strategy_version='1',
+        trading_session='deadline', weights={'AAPL': D('.1')}, owned_symbols=['AAPL'], now=NOW)
+    plan_id = executor.create(**request)
+    deadline = NOW + timedelta(minutes=1)
+    assert executor.create(**request, submission_deadline=deadline) == plan_id
+    assert store.plan(plan_id)['request']['submission_deadline'] == deadline
+    for changed in (dict(request, weights={'AAPL': D('.2')}), request):
+        with pytest.raises(ValueError, match='different targets or ownership'):
+            executor.create(**changed, submission_deadline=deadline + timedelta(minutes=1))
+    with pytest.raises(ValueError, match='different targets or ownership'):
+        executor.create(**request)
+
+
+def test_retire_unsubmitted_freezes_before_get_and_resumes_after_crash(setup):
+    broker, store, executor = setup
+    identity = retirement_plan(executor)
+    other = retirement_plan(executor, ('other',), 'other')
+    from factorlab.trading.storage import dumps
+    untouched = dumps([store.plan(other), store.orders(other)])
+    order = store.portfolio_order('retire-b', plan_id=identity)
+    order['attempted'] = True
+    with store.transaction():
+        store.save_order(order)
+    calls = []
+
+    def query(client_id):
+        assert store.plan(identity)['stop_reason'] == 'OPERATOR_RETIREMENT'
+        calls.append(client_id)
+        if client_id == 'retire-b' and len(calls) == 2:
+            raise SystemExit('interrupted retirement')
+        raise SubmissionNotAttempted(client_id)
+
+    broker.query_order = query
+    broker.read_account = lambda: pytest.fail('retirement must not recover account')
+    broker.cancel_order = lambda _: pytest.fail('retirement must not cancel remotely')
+    with pytest.raises(SystemExit, match='interrupted retirement'):
+        executor.retire_unsubmitted(identity, reason='OPERATOR_RETIREMENT')
+    assert store.plan(identity)['phase'] == 'WAITING'
+    assert not executor.admit_order_attempt(identity, 'retire-b',
+                                            event_writer=LocalEventWriter(store))
+    result = executor.retire_unsubmitted(identity, reason='RETRY_REASON')
+    assert result.phase == 'COMPLETE'
+    assert result.rebalance_id == identity
+    assert result.order_ids == ('retire-a', 'retire-b')
+    assert result.reasons['plan'] == 'OPERATOR_RETIREMENT'
+    assert calls == ['retire-a', 'retire-b', 'retire-b']
+    assert executor.retire_unsubmitted(identity, reason='RETRY_REASON') == result
+    assert len(calls) == 3
+    assert dumps([store.plan(other), store.orders(other)]) == untouched
+    assert broker.posts == []
+    assert store.db.execute('SELECT COUNT(*) FROM portfolio_confirmations').fetchone()[0] == 2
+
+
+@pytest.mark.parametrize('outcome', ['absent', 'retry', 'timeout', 'connection',
+                                     'unknown', 'open', 'partial', 'filled'])
+def test_retire_unsubmitted_preserves_unproven_children_and_reservations(setup, outcome):
+    from factorlab.trading.storage import dumps
+    broker, store, executor = setup
+    identity = retirement_plan(executor, ('unproven',))
+    order = store.portfolio_order('unproven', plan_id=identity)
+    order['attempted'] = True
+    with store.transaction():
+        store.save_order(order)
+    original = dumps(store.orders(identity))
+    cash = store.cash_flow('paper', 'test', reserve=True)
+
+    def query(client_id):
+        errors = {'absent': OrderAbsent, 'retry': OrderRetryEligible,
+                  'timeout': TimeoutError, 'connection': ConnectionError}
+        if outcome in errors:
+            raise errors[outcome](client_id)
+        status = {'unknown': S.UNKNOWN, 'open': S.SUBMITTED,
+                  'partial': S.PARTIALLY_FILLED, 'filled': S.FILLED}[outcome]
+        return OrderEvent(client_id, 'venue-original', status,
+                          D(1) if outcome in {'partial', 'filled'} else D(0),
+                          D(10) if outcome in {'partial', 'filled'} else None,
+                          NOW, 'venue', 'observation')
+
+    broker.query_order = query
+    broker.cancel_order = lambda _: pytest.fail('no remote cancel')
+    broker.read_account = lambda: pytest.fail('no account recovery')
+    result = executor.retire_unsubmitted(identity, reason='RETIRE')
+    assert result.phase == 'WAITING'
+    assert dumps(store.orders(identity)) == original
+    assert store.cash_flow('paper', 'test', reserve=True) == cash
+    assert broker.posts == []
+    assert not executor.admit_order_attempt(identity, 'unproven',
+                                             event_writer=LocalEventWriter(store))
+
+
+@pytest.mark.parametrize('status,quantity', [(S.SUBMITTED, D(0)), (S.UNKNOWN, D(0)),
+                                               (S.FILLED, D(1)), (S.CANCELED, D(0))])
+def test_retire_unsubmitted_does_not_reclassify_existing_venue_states(setup, status, quantity):
+    from factorlab.trading.storage import dumps
+    broker, store, executor = setup
+    identity = retirement_plan(executor, ('observed',))
+    order = store.portfolio_order('observed', plan_id=identity)
+    order['record'] = replace(order['record'], snapshot=replace(order['record'].snapshot,
+        status=status, cumulative_filled_quantity=quantity))
+    with store.transaction():
+        store.save_order(order)
+    original = dumps(store.orders(identity))
+    broker.query_order = lambda _: pytest.fail('known venue state is not unsubmitted')
+    assert executor.retire_unsubmitted(identity, reason='RETIRE').phase == 'WAITING'
+    assert dumps(store.orders(identity)) == original
+
+
+def test_retire_unsubmitted_does_not_trust_generic_retry_cancellation(setup):
+    from factorlab.trading.portfolio_execution import locally_retired
+    broker, store, executor = setup
+    identity = retirement_plan(executor, ('retry-canceled',))
+
+    def retry(_):
+        raise OrderRetryEligible('definite rejection allows retry, not never POSTed')
+
+    broker.query_order = retry
+    executor.cancel(identity, 'retry-canceled')
+    order = store.portfolio_order('retry-canceled', plan_id=identity)
+    assert order['record'].snapshot.status == S.CANCELED
+    assert not locally_retired(store.db, store.plan(identity), order)
+    assert executor.retire_unsubmitted(identity, reason='RETIRE').phase == 'WAITING'
+
+
+@pytest.mark.parametrize('writer_backed', [False, True])
+@pytest.mark.parametrize('selected', [False, True])
+def test_retired_children_do_not_recover_uncertainty_or_reservations(setup, writer_backed, selected):
+    from factorlab.trading.storage import dumps
+    broker, store, executor = setup
+    identity = retirement_plan(executor, ('retired',))
+
+    def never_submitted(_):
+        raise SubmissionNotAttempted('durable no-POST evidence')
+
+    broker.query_order = never_submitted
+    assert executor.retire_unsubmitted(identity, reason='RETIRE').phase == 'COMPLETE'
+    original = dumps(store.orders(identity))
+    cash = store.cash_flow('paper', 'test', reserve=True)
+
+    def timeout(_):
+        pytest.fail('retired original ID must not be queried again')
+
+    broker.query_order = timeout
+    broker.query_orders = lambda _: pytest.fail('retired IDs must not enter batch GET')
+    if selected:
+        broker.recovery_candidates = lambda account_id, refresh: ([(identity, 'retired')], 'checkpoint')
+        broker.commit_recovery = lambda checkpoint: None
+    executor.reconcile('paper', event_writer=LocalEventWriter(store) if writer_backed else None)
+    assert dumps(store.orders(identity)) == original
+    assert store.cash_flow('paper', 'test', reserve=True) == cash
+    assert executor.retire_unsubmitted(identity, reason='RETRY').phase == 'COMPLETE'
+    assert not executor.admit_order_attempt(identity, 'retired', event_writer=LocalEventWriter(store))
+
+
+def test_retire_unsubmitted_rejects_empty_reason_and_unknown_plan(setup):
+    _, store, executor = setup
+    identity = retirement_plan(executor)
+    with pytest.raises(ValueError, match='nonempty retirement reason'):
+        executor.retire_unsubmitted(identity, reason=' ')
+    assert not store.plan(identity).get('stop_reason')
+    with pytest.raises(KeyError):
+        executor.retire_unsubmitted('missing-plan', reason='RETIRE')
 
 
 def test_owned_creation_observes_without_sqlite_writer_lock(setup, tmp_path):

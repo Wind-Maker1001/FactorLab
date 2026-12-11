@@ -243,6 +243,7 @@ def test_host_waits_for_matching_portfolio_bars_and_preserves_history(tmp_path):
             host.deliver.assert_not_called()
             assert host.closed_bar(replace(bar, symbol='ETHUSDT')) == {'portfolio': 'accepted'}
             event = host.deliver.call_args.args[1]
+            assert event['valid_until'] == bar.closed_at + timedelta(seconds=bar.interval_seconds)
             assert set(event['symbols']) == {'BTCUSDT', 'ETHUSDT'}
             assert all(context['observations']['closed_bar']['effective_at'] == NOW
                        for context in event['symbols'].values())

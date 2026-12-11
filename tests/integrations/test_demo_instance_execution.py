@@ -43,7 +43,7 @@ def test_cancel_accepted_unsubmitted_child_retires_original_public_order(tmp_pat
             base = dict(binding=binding, package_id='package', input_identity='input')
             for key, intents, cancellations in [('original', [child], []),
                     ('cancel', [], [dict(symbol='NVDAUSDT', client_order_id=child.client_order_id)])]:
-                receipt = dict(base, event_id=key, decision=dict(kind='orders'))
+                receipt = dict(base, event_id=key, event={}, decision=dict(kind='orders'))
                 accepted = dict(receipt=receipt, allocation=dict(budget_usdt=D(7)),
                     intents=intents, cancellations=cancellations)
                 controller.store.db.execute('INSERT INTO demo_instance_outbox VALUES(?,?,0)', (key, dumps(accepted)))
@@ -96,7 +96,7 @@ def test_price_band_rejection_completes_decision_and_releases_capital(tmp_path):
             child = intent('outside-band', limit='100', quantity='.05')
             execution.owners.claim(child, instance_id='one', allocation_id='seven')
             accepted = dict(receipt=dict(binding=binding, package_id='package', input_identity='input',
-                event_id='signal', decision=dict(kind='orders')), allocation=dict(budget_usdt=D(7)),
+                event_id='signal', event={}, decision=dict(kind='orders')), allocation=dict(budget_usdt=D(7)),
                 intents=[child], cancellations=[])
             controller.store.db.execute('INSERT INTO demo_instance_outbox VALUES(?,?,0)',
                 ('decision', dumps(accepted)))
@@ -158,11 +158,15 @@ def test_advance_refreshes_official_quote_before_submission(monkeypatch):
         seen.append((plan_id, kwargs['quotes']['NVDAUSDT'], kwargs['refresh_quotes']()['NVDAUSDT']))
         return SimpleNamespace(phase='WAITING')
 
-    execution = DemoInstanceExecutionAdapter(session, executor=SimpleNamespace(store=None, run_once=run_once))
+    from factorlab.trading.portfolio_execution import PortfolioStore
+    capital = PortfolioStore(':memory:')
+    execution = DemoInstanceExecutionAdapter(session, executor=SimpleNamespace(store=capital, run_once=run_once))
     monkeypatch.setattr(execution, '_prepare_or_reject', lambda *args, **kwargs: 'shared-plan')
     try:
         controller.store.db.execute('INSERT INTO demo_instance_outbox VALUES(?,?,0)',
-            ('decision', dumps(dict(receipt=dict(binding={}, event_id='frozen-event'), cancellations=[]))))
+            ('decision', dumps(dict(receipt=dict(binding=dict(account_id=adapter.account_id,
+                instance_id='one'), event_id='frozen-event', event={},
+                decision=dict(kind='orders')), cancellations=[]))))
         execution.advance('decision', equity=D(10), quotes={'NVDAUSDT': quote}, rules={}, now=NOW)
         plan_id, original, refreshed = seen[0]
         assert plan_id == 'shared-plan'
@@ -174,6 +178,7 @@ def test_advance_refreshes_official_quote_before_submission(monkeypatch):
         assert refreshed.session == original.session == 'frozen-event'
         assert refreshed.source == quote.source
     finally:
+        capital.close()
         controller.store.close()
         adapter.store.close()
 

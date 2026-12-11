@@ -21,6 +21,7 @@ def test_expired_unsent_task_is_rejected_without_submission(tmp_path):
     executor = SimpleNamespace(store=capital, adapter=SimpleNamespace(query_order=absent,
         cancel_order=lambda *args: pytest.fail('unsent order cannot require cancellation')))
     execution = SimpleNamespace(session=session, store=store, executor=executor,
+        dispatch_blocked=lambda *args, **kwargs: False,
         advance=lambda *args, **kwargs: pytest.fail('expired task cannot submit'))
     owner = DemoInstanceOwner(session, execution)
     accepted = dict(receipt=dict(event=dict(task=dict(valid_until=(NOW-timedelta(seconds=1)).isoformat()))),
@@ -104,6 +105,13 @@ def test_open_rechecks_deployment_at_dispatch_but_allows_owned_cleanup(tmp_path)
         (object(), lambda method, params, plan: calls.append(method)))
     binding = dict(account_id=adapter.account_id, instance_id='one', allocation_id='funded')
     controller.store.record_metadata('demo:instance:one', dict(binding=binding))
+    from factorlab.trading.storage import dumps
+    for client_id in ('original', 'switch-exit'):
+        key = 'dispatch-' + client_id
+        capital.db.execute('INSERT INTO portfolio_plans VALUES(?,?,?,?,?)',
+            (key, adapter.account_id, 'one', 'session', dumps(dict(id=key,
+                request=dict(account=adapter.account_id, strategy='one')))))
+        capital.db.execute('INSERT INTO portfolio_orders VALUES(?,?,?,?)', (client_id, key, '{}', 0))
     callback = None
     view = SimpleNamespace(binding=lambda: binding, pending=lambda: None,
         activation_callback=lambda: callback, snapshot=lambda: dict(active='package'))
@@ -114,12 +122,12 @@ def test_open_rechecks_deployment_at_dispatch_but_allows_owned_cleanup(tmp_path)
             intent('original'), ('one', 'funded', 'NVDAUSDT'))
         callback = dict(package_id='package')
         with pytest.raises(SafetyBlocked, match='not active'):
-            guard('POST', {}, authorization)
+            guard('POST', dict(newClientOrderId='original'), authorization)
         assert calls == []
         guard('DELETE', {}, authorization)
         assert calls == ['DELETE']
         callback = None
-        guard('POST', {}, authorization)
+        guard('POST', dict(newClientOrderId='original'), authorization)
         assert calls == ['DELETE', 'POST']
         from dataclasses import replace
         from factorlab.trading import Side
@@ -128,11 +136,11 @@ def test_open_rechecks_deployment_at_dispatch_but_allows_owned_cleanup(tmp_path)
             reduction, ('one', 'funded', 'NVDAUSDT'))
         view.pending = lambda: dict(id=1)
         with pytest.raises(SafetyBlocked, match='not active'):
-            reduction_guard('POST', {}, authorization)
+            reduction_guard('POST', dict(newClientOrderId='switch-exit'), authorization)
         controller.store.record_metadata('demo:deployment-reduction:switch-exit',
             dict(binding=binding, switch_id=1))
         with pytest.raises(SafetyBlocked, match='not active'):
-            reduction_guard('POST', {}, authorization)
+            reduction_guard('POST', dict(newClientOrderId='switch-exit'), authorization)
         from factorlab.trading.portfolio_execution import plan_identity
         from factorlab.trading.storage import dumps
         decision_id = 'switch-decision'
@@ -141,20 +149,23 @@ def test_open_rechecks_deployment_at_dispatch_but_allows_owned_cleanup(tmp_path)
         plan_id = plan_identity(adapter.account_id, 'one', receipt['event_id'], decision_id)
         controller.store.db.execute('INSERT INTO demo_instance_outbox VALUES(?,?,?)',
             (decision_id, dumps(dict(receipt=receipt)), 0))
-        capital.db.execute('INSERT INTO portfolio_orders VALUES(?,?,?,?)',
-            (reduction.client_order_id, plan_id, '{}', 0))
+        capital.db.execute('INSERT INTO portfolio_plans VALUES(?,?,?,?,?)',
+            (plan_id, adapter.account_id, 'one', 'session', dumps(dict(id=plan_id,
+                request=dict(account=adapter.account_id, strategy='one')))))
+        capital.db.execute('UPDATE portfolio_orders SET plan=? WHERE id=?',
+            (plan_id, reduction.client_order_id))
         controller.store.record_metadata('demo:deployment-reduction-plan:' + plan_id,
             dict(binding=binding, switch_id=1, decision_id=decision_id))
         from unittest.mock import patch
         with patch.object(owner.execution.owners, 'inventory', return_value=reduction.quantity):
-            reduction_guard('POST', {}, authorization)
+            reduction_guard('POST', dict(newClientOrderId='switch-exit'), authorization)
         assert calls == ['DELETE', 'POST', 'POST']
         with patch.object(owner.execution.owners, 'inventory', return_value=reduction.quantity / 2):
             with pytest.raises(SafetyBlocked, match='not active'):
-                reduction_guard('POST', {}, authorization)
+                reduction_guard('POST', dict(newClientOrderId='switch-exit'), authorization)
         view.pending = lambda: dict(id=2)
         with pytest.raises(SafetyBlocked, match='not active'):
-            reduction_guard('POST', {}, authorization)
+            reduction_guard('POST', dict(newClientOrderId='switch-exit'), authorization)
     finally:
         capital.close()
         controller.store.close()
@@ -170,6 +181,7 @@ def test_unavailable_symbol_does_not_block_other_instance(tmp_path):
     calls = []
     session = SimpleNamespace(adapter=SimpleNamespace(account_id='account'))
     execution = SimpleNamespace(session=session, store=store,
+        dispatch_blocked=lambda *args, **kwargs: False,
         advance=lambda decision_id, **kwargs: calls.append(decision_id) or 'WAITING')
     owner = DemoInstanceOwner(session, execution)
     try:
@@ -223,6 +235,7 @@ def test_poll_blocks_pending_execution_until_instance_activation_recovers(tmp_pa
     executor = PortfolioExecutor(None, capital)
     executor.enforce_portfolio_risk = risk_accounts.append
     execution = SimpleNamespace(session=session, store=store, executor=executor,
+        dispatch_blocked=lambda *args, **kwargs: False,
         advance=lambda decision_id, **kwargs: calls.append(decision_id) or 'WAITING')
     owner = DemoInstanceOwner(session, execution)
     callback = {'package_id': 'package'}

@@ -113,12 +113,20 @@ class DemoInstanceExecutionAdapter:
             if funded is None or funded['allocation_id'] != binding['allocation_id']:
                 raise SafetyBlocked('instance requires its existing shared capital allocation')
             configured = decode(json.loads(self.store.event_payload('demo:instance:' + binding['instance_id'])))
+            from factorlab.time_utils import utc_instant
+            event = receipt['event']
+            deadlines = [event['valid_until']] if event.get('valid_until') is not None else []
+            task = event.get('task')
+            if task is not None:
+                deadlines.append(task['valid_until'])
+            deadline = min(deadlines, key=utc_instant) if deadlines else None
             if 'quantity_deltas' in accepted:
                 return self.executor.create(
                     account_id=binding['account_id'], strategy_id=binding['instance_id'],
                     strategy_version=receipt['package_id'], trading_session=receipt['event_id'],
                     weights={}, owned_symbols=configured['symbols'], now=accepted['accepted_at'],
                     rebalance_id=decision_id, quantity_deltas=accepted['quantity_deltas'],
+                    submission_deadline=deadline,
                     signal_inputs=dict(input_identity=receipt['input_identity'],
                                        decision_equity=accepted['decision_equity']))
             return self.executor.create(
@@ -129,7 +137,7 @@ class DemoInstanceExecutionAdapter:
                 direct_orders=[(intent, accepted.get('reservation_prices', {}).get(
                     intent.client_order_id, intent.limit_price)) for intent in accepted['intents']],
                 concurrent_direct_orders=receipt['decision']['kind'] == 'orders',
-                record_risk_rejection=True)
+                submission_deadline=deadline, record_risk_rejection=True)
 
     def _prepare_or_reject(self, decision_id, *, now):
         try:
@@ -156,10 +164,42 @@ class DemoInstanceExecutionAdapter:
                                           (dumps(accepted), decision_id))
             return None
 
+    def dispatch_blocked(self, decision_id, accepted, *, now, expiry_cleanup=False):
+        """Keep submission freezes distinct from resumable natural expiry cleanup."""
+        from factorlab.trading.portfolio_execution import plan_identity
+        receipt = accepted['receipt']
+        binding = receipt['binding']
+        plan = self.executor.store.plan(plan_identity(binding['account_id'], binding['instance_id'],
+                                                      receipt['event_id'], decision_id))
+        if plan is not None:
+            if plan.get('retirement_mode') == 'UNSUBMITTED_ONLY':
+                return True
+            if plan.get('stop_reason') and not expiry_cleanup:
+                return True
+        event = receipt['event']
+        if (receipt['decision']['kind'] in {'target_weight', 'target_weights'}
+                and event.get('data_type') == 'closed_bar' and 'quantity_deltas' in accepted
+                and event.get('task') is None):
+            deadline = event.get('valid_until')
+            return deadline is None
+        return False
+
     def advance(self, decision_id, *, equity, quotes, rules, now):
         """Advance one accepted decision on the account owner's execution turn."""
-        accepted = decode(json.loads(self.store.db.execute(
-            'SELECT payload FROM demo_instance_outbox WHERE id=?', (decision_id,)).fetchone()[0]))
+        row = self.store.db.execute(
+            'SELECT payload,completed FROM demo_instance_outbox WHERE id=?', (decision_id,)).fetchone()
+        accepted = decode(json.loads(row[0]))
+        if row[1] or self.dispatch_blocked(decision_id, accepted, now=now):
+            return None
+        from factorlab.time_utils import utc_instant
+        event = accepted['receipt'].get('event', {})
+        task = event.get('task')
+        deadlines = [event.get('valid_until')]
+        if task is not None:
+            deadlines.append(task['valid_until'])
+        if any(deadline is not None and utc_instant(deadline) <= utc_instant(now)
+               for deadline in deadlines):
+            return None
         from factorlab.trading.contracts import TERMINAL
         binding = accepted['receipt']['binding']
         for cancellation in accepted['cancellations']:
