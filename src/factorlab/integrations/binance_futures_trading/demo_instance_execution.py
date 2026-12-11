@@ -113,12 +113,20 @@ class DemoInstanceExecutionAdapter:
             if funded is None or funded['allocation_id'] != binding['allocation_id']:
                 raise SafetyBlocked('instance requires its existing shared capital allocation')
             configured = decode(json.loads(self.store.event_payload('demo:instance:' + binding['instance_id'])))
+            from factorlab.time_utils import utc_instant
+            event = receipt['event']
+            deadlines = [event['valid_until']] if event.get('valid_until') is not None else []
+            task = event.get('task')
+            if task is not None:
+                deadlines.append(task['valid_until'])
+            deadline = min(deadlines, key=utc_instant) if deadlines else None
             if 'quantity_deltas' in accepted:
                 return self.executor.create(
                     account_id=binding['account_id'], strategy_id=binding['instance_id'],
                     strategy_version=receipt['package_id'], trading_session=receipt['event_id'],
                     weights={}, owned_symbols=configured['symbols'], now=accepted['accepted_at'],
                     rebalance_id=decision_id, quantity_deltas=accepted['quantity_deltas'],
+                    submission_deadline=deadline,
                     signal_inputs=dict(input_identity=receipt['input_identity'],
                                        decision_equity=accepted['decision_equity']))
             return self.executor.create(
@@ -129,7 +137,7 @@ class DemoInstanceExecutionAdapter:
                 direct_orders=[(intent, accepted.get('reservation_prices', {}).get(
                     intent.client_order_id, intent.limit_price)) for intent in accepted['intents']],
                 concurrent_direct_orders=receipt['decision']['kind'] == 'orders',
-                record_risk_rejection=True)
+                submission_deadline=deadline, record_risk_rejection=True)
 
     def _prepare_or_reject(self, decision_id, *, now):
         try:
@@ -189,8 +197,6 @@ class DemoInstanceExecutionAdapter:
         deadlines = [event.get('valid_until')]
         if task is not None:
             deadlines.append(task['valid_until'])
-        # TODO: Carry decision deadlines into per-order admission to cover turns
-        # whose preparation or exchange reads cross the expiry boundary.
         if any(deadline is not None and utc_instant(deadline) <= utc_instant(now)
                for deadline in deadlines):
             return None

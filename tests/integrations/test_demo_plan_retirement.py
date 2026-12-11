@@ -367,6 +367,88 @@ def test_expiry_cleanup_recovery_preserves_retirement_identity(tmp_path, recover
         protocol.close()
 
 
+@pytest.mark.parametrize('deadline_kind', ['closed_bar', 'task', 'both'])
+@pytest.mark.parametrize('crossing', ['query', 'first_post', 'late_admission', 'legacy'])
+def test_deadline_checked_at_each_submission(tmp_path, deadline_kind, crossing):
+    from tests.trading.test_futures_signed_portfolio import engine
+    from factorlab.trading.portfolio_execution import ExecutionQuote, InstrumentRules
+    from factorlab.trading import Market
+    exchange, capital, executor = engine(tmp_path)
+    with closing(PaperStore(tmp_path / 'deadline-owner.sqlite3')) as protocol:
+        session = SimpleNamespace(controller=SimpleNamespace(store=protocol, broker=SimpleNamespace(
+            state=SimpleNamespace(orders={}))), adapter=SimpleNamespace(account_id='demo'),
+            symbol_context=lambda symbol: SimpleNamespace(rules=SimpleNamespace(
+                filters={'LOT_SIZE': {'stepSize': '1'}})),
+            _fresh_book=lambda **kwargs: dict(askPrice=exchange.mark, bidPrice=exchange.mark,
+                time_utc=exchange.now), _now=lambda: exchange.now, limit_price=lambda *args: D(10))
+        execution = DemoInstanceExecutionAdapter(session, executor=executor)
+        owner = DemoInstanceOwner(session, execution)
+        binding = dict(market=Market.BINANCE_USDM.value, account_id='demo', strategy_id='alpha',
+            instance_id='alpha', allocation_id='alpha-usdt')
+        spec = SimpleNamespace(account_id='demo', market=Market.BINANCE_USDM.value, strategy_id='alpha',
+            symbols=['A', 'B'], capital=dict(currency='USDT', requested=D(100)),
+            data=dict(data_types=['closed_bar']), schedule=dict(kind='interval', interval_seconds=60),
+            execution=dict(shorting=True, order_types=['LIMIT'], time_in_force=['GTC']))
+        deadline = exchange.now + timedelta(seconds=1)
+        event = (dict(data_type='closed_bar', task=None, valid_until=deadline)
+            if deadline_kind == 'closed_bar' else dict(task=dict(valid_until=deadline.isoformat())))
+        if deadline_kind == 'both':
+            event['valid_until'] = deadline + timedelta(minutes=1)
+        receipt = dict(binding=binding, package_id='package', input_identity='input', event_id='old',
+            event=event, decision=dict(kind='target_weights', targets={'A': D('-.2'), 'B': D('-.2')},
+                orders=[], cancellations=[]))
+        try:
+            execution.qualify(spec, binding, {})
+            execution.execute(receipt)
+            decision_id = protocol.db.execute('SELECT id FROM demo_instance_outbox').fetchone()[0]
+            plan_id = execution.prepare_plan(decision_id, now=exchange.now)
+            if crossing == 'legacy':
+                with capital.transaction():
+                    plan = capital.plan(plan_id)
+                    plan['request'].pop('submission_deadline')
+                    capital.save_plan(plan)
+            original_query, submit = exchange.query_order, exchange.submit_order
+            def query(key):
+                try:
+                    return original_query(key)
+                except OrderAbsent as error:
+                    raise SubmissionNotAttempted(key) from error
+            exchange.query_order = query
+            def query_across_deadline(key):
+                exchange.now = deadline
+                return query(key)
+            def post_across_deadline(intent):
+                assert exchange.now < deadline
+                result = submit(intent)
+                exchange.now = deadline
+                return result
+            def admit_across_deadline(intent, admit):
+                exchange.now = deadline
+                admit(exchange.read_account())
+                pytest.fail('expired late admission reached submission')
+            if crossing == 'query':
+                exchange.query_order = query_across_deadline
+            elif crossing in {'first_post', 'legacy'}:
+                exchange.submit_order = post_across_deadline
+            else:
+                exchange.submit_risk_checked = admit_across_deadline
+            at = exchange.now
+            execution.advance(decision_id, equity=D(1000),
+                quotes={symbol: ExecutionQuote(symbol, exchange.mark, exchange.mark, at, at, 'old', 'offline')
+                    for symbol in ('A', 'B')},
+                rules={symbol: InstrumentRules(D(1), D(1), time_in_force='GTC') for symbol in ('A', 'B')}, now=at)
+            assert len(exchange.posts) == (1 if crossing in {'first_post', 'legacy'} else 0)
+            from factorlab.time_utils import utc_instant
+            assert utc_instant(capital.plan(plan_id)['request']['submission_deadline']) == utc_instant(deadline)
+            owner.advance(equity=D(1000), quotes={}, rules={}, now=exchange.now)
+            assert protocol.db.execute('SELECT completed FROM demo_instance_outbox').fetchone() == (2,)
+            assert len(exchange.posts) == (1 if crossing in {'first_post', 'legacy'} else 0)
+            execution.execute(dict(receipt, event_id='fresh', event=dict(valid_until=deadline + timedelta(minutes=1))))
+            assert protocol.db.execute('SELECT count(*) FROM demo_instance_outbox WHERE completed=0').fetchone() == (1,)
+        finally:
+            capital.close()
+
+
 def test_run_leaves_other_plan_and_outbox_unchanged(retirement_state):
     from factorlab.integrations.binance_futures_trading.demo_plan_retirement import run
     from factorlab.trading.portfolio_execution import plan_identity

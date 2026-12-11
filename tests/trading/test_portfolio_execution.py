@@ -109,6 +109,41 @@ def retirement_plan(executor, ids=('retire-a', 'retire-b'), session='retirement'
             OrderType.LIMIT, D(1), D(10), client_id), D(10)) for client_id in ids])
 
 
+def test_deadline_uses_late_admission_without_portfolio_risk_config(setup):
+    broker, store, executor = setup
+    at = NOW
+    deadline = NOW + timedelta(seconds=1)
+    executor.clock = lambda: at
+    identity = create(executor, submission_deadline=deadline.isoformat())
+    admitted = []
+    def submit(intent, admit):
+        nonlocal at
+        admitted.append(intent.client_order_id)
+        at = deadline
+        admit(broker.read_account())
+        pytest.fail('expired admission cannot POST')
+    broker.submit_risk_checked = submit
+    run(executor, identity)
+    assert admitted
+    assert not broker.posts
+    assert 'OUTSIDE_DECISION_WINDOW' in store.plan(identity)['reasons']['AAPL']
+
+
+def test_existing_plan_can_only_gain_its_original_submission_deadline(setup):
+    _, store, executor = setup
+    request = dict(account_id='paper', strategy_id='test', strategy_version='1',
+        trading_session='deadline', weights={'AAPL': D('.1')}, owned_symbols=['AAPL'], now=NOW)
+    plan_id = executor.create(**request)
+    deadline = NOW + timedelta(minutes=1)
+    assert executor.create(**request, submission_deadline=deadline) == plan_id
+    assert store.plan(plan_id)['request']['submission_deadline'] == deadline
+    for changed in (dict(request, weights={'AAPL': D('.2')}), request):
+        with pytest.raises(ValueError, match='different targets or ownership'):
+            executor.create(**changed, submission_deadline=deadline + timedelta(minutes=1))
+    with pytest.raises(ValueError, match='different targets or ownership'):
+        executor.create(**request)
+
+
 def test_retire_unsubmitted_freezes_before_get_and_resumes_after_crash(setup):
     broker, store, executor = setup
     identity = retirement_plan(executor)

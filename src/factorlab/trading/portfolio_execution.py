@@ -882,7 +882,8 @@ class PortfolioExecutor:
                        initial_capital=initial_capital, quantity_deltas=deltas,
                        signal_inputs=signal_inputs)
         if submission_deadline is not None:
-            utc(submission_deadline)
+            from factorlab.time_utils import utc_instant
+            utc_instant(submission_deadline)
             request['submission_deadline'] = submission_deadline
         if pricing == 'autonomous_limit' and not extended_hours and submission_deadline is None:
             raise ValueError('autonomous DAY orders require the original session close')
@@ -944,7 +945,17 @@ class PortfolioExecutor:
         with context:
             previous = self.store.plan(identity)
             if previous:
-                if previous['request'] != decode(json.loads(dumps(request))):
+                original = previous['request']
+                proposed = decode(json.loads(dumps(request)))
+                if (_prepared_events is None and submission_deadline is not None
+                        and 'submission_deadline' not in original):
+                    proposed_without_deadline = dict(proposed)
+                    proposed_without_deadline.pop('submission_deadline')
+                    if original != proposed_without_deadline:
+                        raise ValueError('rebalance identity already has different targets or ownership')
+                    original['submission_deadline'] = submission_deadline
+                    self.store.save_plan(previous)
+                elif original != proposed:
                     raise ValueError('rebalance identity already has different targets or ownership')
                 return identity
             self._capital_admission(account_id, strategy_id)
@@ -1701,8 +1712,10 @@ class PortfolioExecutor:
             if now >= expires_at:
                 return 'OUTSIDE_DECISION_WINDOW'
         deadline = request.get('submission_deadline')
-        if deadline is not None and now >= deadline:
-            return 'OUTSIDE_DECISION_WINDOW'
+        if deadline is not None:
+            from factorlab.time_utils import utc_instant
+            if utc_instant(now) >= utc_instant(deadline):
+                return 'OUTSIDE_DECISION_WINDOW'
         if request.get('pricing') == 'autonomous_limit':
             if not request.get('extended_hours', False) and deadline is None:
                 return 'MISSING_SUBMISSION_DEADLINE'
@@ -2320,7 +2333,8 @@ class PortfolioExecutor:
                         continue
                     try:
                         config = self.store.portfolio_risk.config(request['account'])
-                        if late_admission is not None and (config or emergency):
+                        if late_admission is not None and (
+                                config or emergency or request.get('submission_deadline') is not None):
                             def admit(fresh_account):
                                 try:
                                     if fresh_account.account_id != request['account'] or not fresh_account.reconciled:
