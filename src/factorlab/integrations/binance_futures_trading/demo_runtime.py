@@ -44,6 +44,11 @@ def journal_id(account_id):
     return uuid5(NAMESPACE_URL, 'factorlab-binance-demo:' + account_id).hex
 
 
+def portfolio_path(directory):
+    """Locate the shared portfolio in an execution or capital-maintenance directory."""
+    return Path(directory) / 'portfolio.sqlite3'
+
+
 def state_root():
     configured = os.environ.get('FACTORLAB_DEMO_STATE_ROOT')
     if configured:

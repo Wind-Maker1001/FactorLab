@@ -130,8 +130,8 @@ def test_nine_unattempted_and_one_attempted_retire_without_account_recovery(tmp_
         adapter.store.close()
 
 
-@pytest.fixture
-def retirement_state(tmp_path):
+@pytest.fixture(params=['root', 'journal'])
+def retirement_state(tmp_path, request):
     from factorlab.integrations.binance_futures_trading.demo_portfolio_adapter import DemoPortfolioAdapter
     from factorlab.integrations.binance_futures_trading.demo_runtime import journal_id
     from factorlab.integrations.binance_futures_trading.protocol import Credentials, Environment, credential_account_id
@@ -143,7 +143,8 @@ def retirement_state(tmp_path):
     adapter, gateway, controller, fake = setup(directory / 'protocol.sqlite3', directory / 'controller.sqlite3')
     session = SimpleNamespace(adapter=adapter, gateway=gateway, controller=controller,
         _protocol_ids=lambda: set(), _require_absent=lambda *args, **kwargs: None)
-    capital = PortfolioStore(directory / 'portfolio.sqlite3')
+    capital_path = (tmp_path if request.param == 'root' else directory) / 'portfolio.sqlite3'
+    capital = PortfolioStore(capital_path)
     executor = PortfolioExecutor(DemoPortfolioAdapter(session, capability=lambda *args:
         pytest.fail('write authorization')), capital, quote_currency='USDT', clock=lambda: NOW)
     executor.capital_policy.configure(account_id=account_id, currency='USDT', budget=D(100), fee_rate=D(0))
@@ -174,10 +175,117 @@ def retirement_state(tmp_path):
         instance_id='one', allocation_id='funded', client_order_id=[child.client_order_id for child in children],
         reason='obsolete', apply=False)
     yield SimpleNamespace(root=tmp_path, directory=directory, store=store, args=args,
-        capital=capital, controller=controller.store, protocol=adapter.db)
+        capital=capital, capital_path=capital_path, controller=controller.store, protocol=adapter.db)
     capital.close()
     controller.store.close()
     adapter.store.close()
+
+
+@pytest.mark.parametrize('apply', [False, True])
+@pytest.mark.parametrize('second_ledger', ['duplicate', 'other-account', 'empty'])
+def test_run_refuses_two_portfolio_locations(retirement_state, apply, second_ledger):
+    from factorlab.integrations.binance_futures_trading.demo_plan_retirement import run
+    from factorlab.integrations.binance_futures_trading.protocol import SafetyBlocked
+    state = retirement_state
+    other_path = (state.directory if state.capital_path.parent == state.root else state.root) / 'portfolio.sqlite3'
+    with closing(sqlite3.connect(other_path)) as other:
+        if second_ledger != 'empty':
+            state.capital.db.backup(other)
+            if second_ledger == 'other-account':
+                other.execute('UPDATE portfolio_plans SET account=?', ('another-account',))
+                other.commit()
+    state.args.apply = apply
+    before = tuple(state.capital.db.iterdump()), tuple(state.controller.db.iterdump())
+    with pytest.raises(SafetyBlocked, match='ambiguous retirement portfolio'):
+        run(state.args, state.store, {}, root=state.root, client_factory=lambda *args: pytest.fail('no GET'))
+    assert before == (tuple(state.capital.db.iterdump()), tuple(state.controller.db.iterdump()))
+
+
+@pytest.mark.parametrize('apply', [False, True])
+@pytest.mark.parametrize('missing', ['portfolio', 'controller', 'protocol'])
+def test_run_missing_ledger_does_not_create_database(retirement_state, apply, missing):
+    from factorlab.integrations.binance_futures_trading.demo_plan_retirement import run
+    from factorlab.integrations.binance_futures_trading.protocol import SafetyBlocked
+    state = retirement_state
+    state.capital.close()
+    state.controller.close()
+    state.protocol.close()
+    path = state.capital_path if missing == 'portfolio' else state.directory / (missing + '.sqlite3')
+    path.unlink()
+    before = set(state.root.rglob('*.sqlite3'))
+    state.args.apply = apply
+    with pytest.raises((SafetyBlocked, sqlite3.OperationalError)):
+        run(state.args, state.store, {}, root=state.root, client_factory=lambda *args: pytest.fail('no GET'))
+    assert not path.exists()
+    assert set(state.root.rglob('*.sqlite3')) == before
+
+
+@pytest.mark.parametrize('apply', [False, True])
+@pytest.mark.parametrize('mismatch', ['binding', 'protocol', 'portfolio'])
+def test_run_rejects_persisted_account_mismatch(retirement_state, apply, mismatch):
+    from factorlab.integrations.binance_futures_trading.demo_plan_retirement import run
+    from factorlab.integrations.binance_futures_trading.protocol import SafetyBlocked
+    state = retirement_state
+    if mismatch == 'binding':
+        state.store.read_config()['account_id'] = 'other-account'
+    elif mismatch == 'protocol':
+        state.protocol.execute('UPDATE futures_meta SET account=?', ('other-account',))
+        state.protocol.commit()
+    else:
+        plan = state.capital.plan(state.args.plan_id)
+        plan['request']['account'] = 'other-account'
+        with state.capital.transaction():
+            state.capital.save_plan(plan)
+    state.args.apply = apply
+    before = tuple(state.capital.db.iterdump()), tuple(state.controller.db.iterdump())
+    with pytest.raises(SafetyBlocked, match='mismatch'):
+        run(state.args, state.store, {}, root=state.root, client_factory=lambda *args: pytest.fail('no GET'))
+    assert before == (tuple(state.capital.db.iterdump()), tuple(state.controller.db.iterdump()))
+
+
+def test_cli_preview_apply_original_ids_and_get_only(retirement_state, monkeypatch, capsys):
+    from factorlab.integrations.binance_futures_trading.fake import FakeTransport
+    from factorlab.integrations.binance_futures_trading.protocol import ReadOnlyNetworkTransport
+    from factorlab.trading import OrderStatus
+    state = retirement_state
+    transport = FakeTransport()
+
+    def read_only(_, request, timeout):
+        assert request.method == 'GET'
+        assert request.path in {'/fapi/v1/time', '/fapi/v1/order'}
+        return transport(request, timeout)
+
+    monkeypatch.setenv('FACTORLAB_DEMO_STATE_ROOT', str(state.root))
+    monkeypatch.setattr(demo_cli, 'DemoCredentialStore', lambda: state.store)
+    monkeypatch.setattr(ReadOnlyNetworkTransport, '__call__', read_only)
+    monkeypatch.setattr('factorlab.integrations.binance_futures_trading.protocol.build_opener',
+        lambda *args: pytest.fail('no network'))
+    monkeypatch.setattr(demo_cli, 'DemoRuntime', lambda *args: pytest.fail('no runtime'))
+    argv = ['retire-plan']
+    for field in ('plan_id', 'account_id', 'instance_id', 'allocation_id', 'decision_id', 'reason'):
+        argv.extend(['--' + field.replace('_', '-'), getattr(state.args, field)])
+    for key in state.args.client_order_id:
+        argv.extend(['--client-order-id', key])
+    before = tuple(state.capital.db.iterdump()), tuple(state.controller.db.iterdump()), tuple(state.protocol.iterdump())
+    assert demo_cli.main(argv) == 0
+    preview = json.loads(capsys.readouterr().out)
+    assert preview['status'] == 'DEMO_PLAN_RETIREMENT_PREVIEW' and preview['ready']
+    assert set(preview['orders']) == set(state.args.client_order_id)
+    assert preview['requests'] == dict(GET=11, POST=0, DELETE=0)
+    assert before == (tuple(state.capital.db.iterdump()), tuple(state.controller.db.iterdump()), tuple(state.protocol.iterdump()))
+    for expected_gets in (11, 0):
+        assert demo_cli.main([*argv, '--apply']) == 0
+        result = json.loads(capsys.readouterr().out)
+        assert result['status'] == 'DEMO_PLAN_RETIRED'
+        assert result['requests'] == dict(GET=expected_gets, POST=0, DELETE=0)
+        assert set(result['orders']) == set(state.args.client_order_id)
+        assert result['phase'] == 'COMPLETE' and result['outbox_completed'] == 2
+    assert all(child['record'].snapshot.status is OrderStatus.CANCELED
+               for child in state.capital.orders(state.args.plan_id))
+    assert len(state.capital.confirmations(state.args.plan_id)) == 10
+    queried = [parameters['origClientOrderId'][0] for _, path, parameters in transport.calls
+               if path == '/fapi/v1/order']
+    assert sorted(queried) == sorted(state.args.client_order_id * 2)
 
 
 def test_run_readonly_preview_and_apply_nine_plus_one(retirement_state):

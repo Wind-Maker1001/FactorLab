@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 from factorlab.trading.portfolio_execution import OrderAbsent, SubmissionNotAttempted, plan_identity
 from factorlab.trading.storage import decode
-from .demo_runtime import journal_id, operator_lock, private_binding
+from .demo_runtime import journal_id, operator_lock, portfolio_path, private_binding
 from .demo_session import DemoSession
 from .protocol import (
     Environment, FuturesClient, ReadOnlyNetworkTransport, SafetyBlocked, credential_account_id,
@@ -18,6 +18,17 @@ from .protocol import (
 def read_existing(path):
     """Open an existing ledger without schema initialization or recovery writes."""
     return sqlite3.connect(Path(path).resolve().as_uri() + '?mode=ro', uri=True)
+
+
+def retirement_portfolio_path(root, account_id):
+    """Require one unambiguous execution-root or legacy account portfolio."""
+    candidates = [portfolio_path(root), portfolio_path(root / journal_id(account_id))]
+    present = [path for path in candidates if path.exists()]
+    if len(present) > 1:
+        raise SafetyBlocked('ambiguous retirement portfolio ledgers at state root and account journal')
+    if not present:
+        raise SafetyBlocked('existing retirement portfolio ledger required')
+    return present[0]
 
 
 def retirement_root():
@@ -163,8 +174,9 @@ def run(args, store, requests, *, root=None, client_factory=None):
                 Environment.DEMO, credential.key) != args.account_id:
             raise SafetyBlocked('retirement requires the bound Demo credential')
         directory = root / journal_id(args.account_id)
+        capital_path = retirement_portfolio_path(root, args.account_id)
         with ExitStack() as stack:
-            capital = stack.enter_context(closing(read_existing(directory / 'portfolio.sqlite3')))
+            capital = stack.enter_context(closing(read_existing(capital_path)))
             controller = stack.enter_context(closing(read_existing(directory / 'controller.sqlite3')))
             protocol = stack.enter_context(closing(read_existing(directory / 'protocol.sqlite3')))
             plan, accepted, children, completed = validate_target(capital, controller, protocol,
@@ -189,7 +201,7 @@ def run(args, store, requests, *, root=None, client_factory=None):
                 from factorlab.trading.portfolio_execution import PortfolioExecutor, PortfolioStore
                 from factorlab.trading.storage import PaperStore
                 from .demo_instance_owner import DemoInstanceOwner
-                portfolio = stack.enter_context(closing(PortfolioStore(directory / 'portfolio.sqlite3')))
+                portfolio = stack.enter_context(closing(PortfolioStore(capital_path)))
                 outbox = stack.enter_context(closing(PaperStore(directory / 'controller.sqlite3')))
                 executor = PortfolioExecutor(broker, portfolio, quote_currency='USDT')
                 outcome = DemoInstanceOwner.retire_plan(executor, outbox, args.plan_id,

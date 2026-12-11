@@ -18,7 +18,7 @@ from factorlab.trading.storage import PaperStore
 from .demo_credentials import DemoCredentialStore, DemoCredentialStoreError
 from .demo_runtime import (
     DEMO_LIMITS, MAX_QUANTITY, SMOKE_CAMPAIGN, DemoRuntime, bind_account, journal_id, now, operator_lock, private_binding,
-    saved_grid_deployment, state_root,
+    portfolio_path, saved_grid_deployment, state_root,
 )
 from .demo_session import DEMO, SYMBOL, DemoSession, demo_account_configuration, observe_demo_account
 from .preflight import demo_credential_dialog
@@ -208,7 +208,7 @@ def run_command(args, root, store, runtime, requests, smoke_id):
             directory = root
             def no_writes(*_):
                 raise SafetyBlocked('capital initialization permits official reads only')
-            with closing(PortfolioStore(directory / 'portfolio.sqlite3')) as capital:
+            with closing(PortfolioStore(portfolio_path(directory))) as capital:
                 executor = PortfolioExecutor(DemoPortfolioAdapter(session, capability=no_writes), capital,
                     quote_currency='USDT', clock=session._now)
                 receipt = initialize(session, executor, **configuration)
@@ -229,7 +229,7 @@ def run_command(args, root, store, runtime, requests, smoke_id):
             directory = root / journal_id(session.adapter.account_id)
             def no_writes(*_):
                 raise SafetyBlocked('capital migration permits official reads only')
-            with closing(PortfolioStore(directory / 'portfolio.sqlite3')) as capital:
+            with closing(PortfolioStore(portfolio_path(directory))) as capital:
                 executor = PortfolioExecutor(DemoPortfolioAdapter(session, capability=no_writes), capital,
                     quote_currency='USDT', clock=session._now)
                 start_account_history(session, executor)
