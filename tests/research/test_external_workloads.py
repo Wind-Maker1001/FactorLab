@@ -58,8 +58,15 @@ def test_external_validation_admission_and_execution(installed, tmp_path):
 def test_resource_binding_shared_by_admission_and_execution(installed, monkeypatch, tmp_path):
     from dataclasses import replace
     from factorlab.experiments.research_workloads import execution_parameters
-    bound = replace(installed, bind_resources=lambda parameters, task: dict(
-        parameters, memory_limit=task['memory_budget_mb'], deadline=task['timeout_seconds']))
+    executed = []
+
+    def execute(parameters, inputs, output, commit):
+        executed.append(dict(parameters))
+        return installed.execute(parameters, inputs, output, commit)
+
+    bound = replace(installed, execute=execute,
+        bind_resources=lambda parameters, task: dict(
+            parameters, memory_limit=task['memory_budget_mb'], deadline=task['timeout_seconds']))
     entry = SimpleNamespace(load=lambda: lambda: {'synthetic_scale': bound})
     monkeypatch.setattr(workload_registry.metadata, 'entry_points', lambda **_: [entry])
     (tmp_path / 'input.json').write_text('{"value": 7}')
@@ -67,6 +74,9 @@ def test_resource_binding_shared_by_admission_and_execution(installed, monkeypat
     parameters = execution_parameters(task)
     assert parameters == dict(count=2, memory_limit=64, deadline=30)
     assert admission_task(task, tmp_path)['parameters'] == dict(parameters, estimated_host_bytes=32 * 1024**2)
+    execute_task(task, 'cpu', tmp_path, tmp_path, 'a' * 40)
+    assert executed == [parameters]
+    assert json.loads((tmp_path / 'report.json').read_text())['value'] == 14
 
 
 def test_external_invalid_parameters_and_bindings(installed, tmp_path):
