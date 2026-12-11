@@ -138,6 +138,8 @@ def _memory(task):
 def _report_evidence(task, resources):
     p = task["parameters"]
     from factorlab.experiments.workload_registry import installed_workloads
+    if task['entry'] in installed_workloads() or task['entry'] in CPU_ENTRIES:
+        return None
     model = task["entry"]
     matched = (model in ("gbm", "bootstrap") and p["assets"] == 1
                and p["steps"] == 252 and not p.get("save_full_paths", False)
