@@ -287,8 +287,11 @@ number and are at most 64 characters. Seeds are uint32 values.
 |---|---|---|---|
 | `gbm` | `paths`, `steps`, `assets`, `batch_size`, `seed` | Empty mapping | `report.json`, `samples.npz` |
 | `bootstrap` | `paths`, `steps`, `assets`, `batch_size`, `seed` | Optional `returns` | `report.json`, `samples.npz` |
-| `static_grid` | `paths`, `batch_size`, `seed` | Required `definition` | `report.json`, `terminal.npy` |
 | `benchmark` | `benchmark`, `first_seed_only`, `statistics`, `workers` | Empty mapping | `report.json`, files under `study/` |
+
+Grid project recipes are provided separately by FactorLab-Research as CPU-only
+`research_static_grid` and `research_grid_scan` workloads; they are not built-in
+Colab entries. See its `projects/grid/README.md` for installation and inputs.
 
 Registered benchmark names are `mc_colab_02_reliability` and
 `mc_colab_02_scale`. They use packaged study configurations, not arbitrary

@@ -5,7 +5,7 @@ from decimal import Decimal as D, ROUND_HALF_EVEN
 import numpy as np
 import pytest
 
-from factorlab.experiments.grid_funding_adaptive import FundingPolicy
+from factorlab.strategies.grid_adaptive import FundingPolicy
 from factorlab.research.grid_simulation import COLUMNS, UnsupportedGridSimulation, simulate
 from factorlab.research.grid_simulation.inputs import BatchMarketInputs
 from tests.research.test_grid_batch_dynamic import assert_parity, backend, dynamic_config, market_inputs

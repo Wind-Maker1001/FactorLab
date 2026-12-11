@@ -5,8 +5,8 @@ import json
 
 import pytest
 
-from factorlab.experiments.grid_f11_f08_offline import default_demo_rules, _demo_grid_config
-from factorlab.experiments.grid_funding_adaptive import FundingSensitiveGrid, FundingPolicy, VolatilityAdaptiveGrid, VolatilityPolicy
+from grid_fixture import rules as default_demo_rules, config as _demo_grid_config
+from factorlab.strategies.grid_adaptive import FundingSensitiveGrid, FundingPolicy, VolatilityAdaptiveGrid, VolatilityPolicy
 from factorlab.strategies.adaptive_grid_v2 import AdaptiveGridV2
 from factorlab.strategies.protocol import V2, decision_payload
 from factorlab.trading import Market, OrderStatus
@@ -207,7 +207,7 @@ def test_isolated_native_grid_uses_original_demo_orders_and_real_confirmations(t
                 symbols=['NVDAUSDT'], allocation=dict(budget_usdt=D(7)), shorting=False))
             def accept(decision, key):
                 execution.execute(dict(binding=binding, package_id='package', event_id=key,
-                    input_identity=key, decision=decision_payload(decision)))
+                    input_identity=key, event=roundtrip(event), decision=decision_payload(decision)))
                 event['context']['execution']['native_to_client'] = native_orders(execution.store, binding, 'package')
                 advance(key)
             def advance(key):

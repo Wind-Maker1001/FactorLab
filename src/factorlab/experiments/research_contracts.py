@@ -6,8 +6,6 @@ SUMMARY_BYTES = 262144
 COMPARISON_CAPABILITIES = {
     'gbm': 'UNSUPPORTED',
     'bootstrap': 'UNSUPPORTED',
-    'static_grid': 'UNSUPPORTED',
-    'grid_scan': 'UNSUPPORTED',
     'benchmark': 'UNSUPPORTED',
     'multi_mechanism': 'UNSUPPORTED',
     'factor_research': 'UNSUPPORTED',
@@ -91,7 +89,7 @@ def at(path, function, *args, **kwargs):
 def output_levels(entry):
     if entry == 'regime_optimization':
         return ('summary', 'audit')
-    if entry in {'grid_scan', 'factor_research',
+    if entry in {'factor_research',
                  'stationary_bootstrap', 'overfitting'}:
         return ('summary',)
     return ('summary', 'standard', 'full')
@@ -201,7 +199,7 @@ def input_contract(entry, params):
                     allowed=['definition', 'config', 'data'], additional_pattern='data_.*')
     names = (['definition', 'data'] if entry in {
         'cross_strategy', 'model_drift', 'parameter_robustness', 'multi_mechanism',
-        'grid_scan', 'stationary_bootstrap', 'overfitting'} else ['definition'] if entry == 'static_grid'
+        'stationary_bootstrap', 'overfitting'}
         else ['returns'] if entry == 'bootstrap' else [])
     return dict(required=[] if entry == 'bootstrap' else names, allowed=names)
 

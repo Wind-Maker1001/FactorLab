@@ -43,9 +43,6 @@ def execution_defaults(entry):
             if entry == 'model_benchmark' else
             {'paths': 100000, 'steps': 252, 'assets': 1, 'batch_size': 1024, 'seed': 1729}
             if entry in {'gbm', 'bootstrap'} else
-            {'paths': 100000, 'batch_size': 4096, 'seed': 1729}
-            if entry == 'static_grid' else
-            {'batch_size': 256} if entry == 'grid_scan' else
             {'stage': 'factors'} if entry == 'factor_research' else
             {'paths': 100000, 'steps': 252, 'batch_size': 1024, 'seed': 1729,
              'mean_block_length': 20.0, 'output_level': 'summary'}
@@ -164,17 +161,6 @@ def admission_task(task, input_root):
         panel = definition.get('original', definition)
         normalized = dict(params, history_rows=panel['data_shape']['rows'],
                           assets=panel['data_shape']['assets'])
-    elif task['entry'] == 'grid_scan':
-        from factorlab.experiments.grid_batch import scan_inputs
-        _, configs, prices = scan_inputs(input_path(input_root, task['inputs']['definition']),
-                                        input_path(input_root, task['inputs']['data']))
-        normalized = dict(params)
-        normalized.update(paths=len(prices), steps=prices.shape[1] - 1,
-                          assets=1, configurations=len(configs))
-    elif task['entry'] == 'static_grid':
-        definition = json.loads(input_path(input_root, task['inputs']['definition']).read_text(encoding='utf-8'))
-        normalized = dict(params)
-        normalized.update(steps=definition['experiment']['steps'], assets=1)
     elif task['entry'] == 'benchmark':
         config = benchmark_config(params['benchmark'])
         normalized = dict(cells=config['cells'], statistics=params.get('statistics', True),

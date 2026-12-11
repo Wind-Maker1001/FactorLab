@@ -95,14 +95,6 @@ def _memory(task):
         return p['estimated_host_bytes'], 0, dict(
             estimated_in_memory_bytes=p['estimated_host_bytes'],
             memory_basis='declared panel dimensions, score/label workspace and bounded CPU workers')
-    if task['entry'] == 'grid_scan':
-        paths, steps = p['paths'], p['steps']
-        batch = min(paths, p['batch_size'])
-        results = paths * 12 * 8 * (3 * p['configurations'] + 1)
-        workspace = batch * (steps + 1) * 8 * 128
-        host = 256 * _MIB + results * 3 + workspace
-        return host, 0, dict(batch_size=batch, result_bytes=results,
-            workspace_bytes=workspace, memory_basis='sequential candidates; full traces, matched controls and exact summaries')
     if task['entry'] == 'multi_mechanism':
         rows = p.get('history_rows', 26304)
         assets = p.get('assets', 4)
@@ -136,10 +128,6 @@ def _memory(task):
     workspace = batch * (8 * ((8 * assets + 16) * steps + 128) + 4096)
     vectors = paths * 8 * 8
     full_paths = paths * (steps + 1) * assets * 8 if p.get("save_full_paths", False) else 0
-    if task["entry"] == "static_grid" or (task["entry"] == "benchmark" and p.get("model") == "static_grid"):
-        # The registered grid adapter streams generated quotes and memmaps terminals.
-        full_paths = max(full_paths, batch * (steps + 1) * assets * 8)
-        vectors = paths * 8 * 20  # Sixteen terminal fields plus exact risk-summary workspace.
     workers = _positive(p.get('workers', 1), 'workers', integer=True)
     host = workers * (128 * _MIB + model + workspace + vectors + full_paths)
     gpu = 256 * _MIB + model + workspace

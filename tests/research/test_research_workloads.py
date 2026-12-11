@@ -33,13 +33,6 @@ def test_default_and_overridden_mc_dimensions(tmp_path):
     assert 'seed' not in value['parameters']
 
 
-def test_grid_uses_input_horizon_and_streamed_batch(tmp_path):
-    (tmp_path/'grid.json').write_text(json.dumps({'experiment': {'steps': 168}}))
-    value = task('static_grid')
-    value['inputs'] = {'definition': 'grid.json'}
-    value['parameters'] = {'paths': 1000, 'batch_size': 128}
-    assert admission_task(value, tmp_path)['parameters'] == dict(
-        paths=1000, steps=168, assets=1, batch_size=128, seed=1729)
 
 
 def test_bootstrap_admission_reads_archive_shape_without_materializing_history(tmp_path):

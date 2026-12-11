@@ -5,7 +5,7 @@ from decimal import Decimal as D, ROUND_FLOOR
 import json
 from pathlib import Path
 
-from factorlab.experiments.grid_funding_adaptive import (
+from factorlab.strategies.grid_adaptive import (
     FundingSensitiveGrid, FundingPolicy, VolatilityAdaptiveGrid, VolatilityPolicy,
 )
 from factorlab.strategies.grid import GridConfig
