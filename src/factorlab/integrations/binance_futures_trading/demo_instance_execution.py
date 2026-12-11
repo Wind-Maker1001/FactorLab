@@ -156,10 +156,35 @@ class DemoInstanceExecutionAdapter:
                                           (dumps(accepted), decision_id))
             return None
 
+    def dispatch_blocked(self, decision_id, accepted, *, now):
+        """Preserve frozen plans and unqualified legacy closed-bar target receipts."""
+        from factorlab.time_utils import utc_instant
+        from factorlab.trading.portfolio_execution import plan_identity
+        receipt = accepted['receipt']
+        binding = receipt['binding']
+        plan = self.executor.store.plan(plan_identity(binding['account_id'], binding['instance_id'],
+                                                      receipt['event_id'], decision_id))
+        if plan is not None and plan.get('stop_reason'):
+            return True
+        event = receipt['event']
+        if (receipt['decision']['kind'] in {'target_weight', 'target_weights'}
+                and event.get('data_type') == 'closed_bar' and 'quantity_deltas' in accepted
+                and event.get('task') is None):
+            deadline = event.get('valid_until')
+            return deadline is None
+        return False
+
     def advance(self, decision_id, *, equity, quotes, rules, now):
         """Advance one accepted decision on the account owner's execution turn."""
-        accepted = decode(json.loads(self.store.db.execute(
-            'SELECT payload FROM demo_instance_outbox WHERE id=?', (decision_id,)).fetchone()[0]))
+        row = self.store.db.execute(
+            'SELECT payload,completed FROM demo_instance_outbox WHERE id=?', (decision_id,)).fetchone()
+        accepted = decode(json.loads(row[0]))
+        if row[1] or self.dispatch_blocked(decision_id, accepted, now=now):
+            return None
+        from factorlab.time_utils import utc_instant
+        deadline = accepted['receipt'].get('event', {}).get('valid_until')
+        if deadline is not None and utc_instant(deadline) <= utc_instant(now):
+            return None
         from factorlab.trading.contracts import TERMINAL
         binding = accepted['receipt']['binding']
         for cancellation in accepted['cancellations']:

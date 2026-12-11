@@ -356,6 +356,12 @@ def parse_args(argv):
     commands = parser.add_subparsers(dest='command', required=True)
     for name in ('setup', 'credentials-update', 'credentials-delete', 'status', 'recover'):
         commands.add_parser(name)
+    retirement = commands.add_parser('retire-plan', help='preview or apply GET-only retirement of one exact Demo plan')
+    for field in ('plan-id', 'account-id', 'instance-id', 'allocation-id', 'decision-id', 'reason'):
+        retirement.add_argument('--' + field, required=True)
+    retirement.add_argument('--client-order-id', action='append', required=True,
+        help='repeat for every original child; the complete set must match exactly')
+    retirement.add_argument('--apply', action='store_true', help='persist freeze and settle only confirmed-unsent children')
     fresh = commands.add_parser('capital-fresh-initialize', help='initialize independently authorized NEW20 without legacy adoption')
     fresh.add_argument('--source', required=True, help='storage-encoded independent allocation configuration')
     migration = commands.add_parser('capital-history-import', help='adopt complete original 7/20 history with official reads only')
@@ -398,6 +404,17 @@ def main(argv=None):
     if args.command == 'grid-supervisor':
         from .demo_grid_supervisor import run_cli
         return run_cli(args)
+    if args.command == 'retire-plan':
+        from .demo_plan_retirement import run
+        requests = dict(GET=0, POST=0, DELETE=0)
+        try:
+            result = run(args, DemoCredentialStore(), requests)
+        except (DemoCredentialStoreError, *OPERATING_ERRORS, OSError, ValueError, KeyError,
+                TypeError, sqlite3.Error) as error:
+            result = dict(status='DEMO_BLOCKED', reason=str(error))
+        result.update(requests=requests, safety='NO LIVE MONEY')
+        print(json.dumps(result, indent=2, default=str))
+        return int(result['status'] in {'DEMO_BLOCKED', 'DEMO_PLAN_RETIREMENT_WAITING'})
     smoke_id = 'smoke-' + args.approval_id.hex if args.command == 'smoke-test' and args.approval_id else SMOKE_CAMPAIGN
     requests = dict(GET=0, POST=0, DELETE=0)
     result = dict(status='DEMO_BLOCKED')

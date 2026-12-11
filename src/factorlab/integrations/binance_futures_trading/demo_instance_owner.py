@@ -238,6 +238,20 @@ class DemoInstanceOwner:
         return self.advance(equity=funds['walletBalance'] + funds['unrealizedProfit'],
                             quotes=quotes, rules=rules, now=self.session._now(), decision_ids=eligible)
 
+    @staticmethod
+    def retire_plan(executor, controller_store, plan_id, *, decision_id, reason):
+        """Freeze and settle only proven-unsent children, then project outbox rejection."""
+        plan = executor.store.plan(plan_id)
+        if plan['request']['rebalance_id'] != decision_id:
+            raise SafetyBlocked('retirement decision does not own the plan')
+        result = executor.retire_unsubmitted(plan_id, reason=reason)
+        if result.phase == 'COMPLETE':
+            with controller_store.transaction():
+                controller_store.db.execute(
+                    'UPDATE demo_instance_outbox SET completed=2 WHERE id=? AND completed IN (0,2)',
+                    (decision_id,))
+        return result
+
     def _expire_task(self, decision_id, accepted):
         from factorlab.trading.contracts import TERMINAL
         from factorlab.trading.portfolio_execution import SubmissionNotAttempted
@@ -280,7 +294,14 @@ class DemoInstanceOwner:
             if decision_ids is not None and decision_id not in decision_ids:
                 continue
             accepted = decode(json.loads(raw))
-            task = accepted.get('receipt', {}).get('event', {}).get('task')
+            if self.execution.dispatch_blocked(decision_id, accepted, now=now):
+                continue
+            event = accepted.get('receipt', {}).get('event', {})
+            deadline = event.get('valid_until')
+            if deadline is not None and utc_instant(deadline) <= utc_instant(now):
+                self._expire_task(decision_id, accepted)
+                continue
+            task = event.get('task')
             if task is not None:
                 if utc_instant(task['valid_until']) <= utc_instant(now):
                     self._expire_task(decision_id, accepted)

@@ -4,6 +4,24 @@
 
 ---
 
+## 单计划未发送退役
+
+`factorlab-demo retire-plan` 只处理一个已存在的 Demo 计划，不恢复服务或账户，不下单、不撤单。先停止占用同一状态根的执行进程，保留持久 STOP/HALTED/PAUSED；apply 获取现有 `session.lock`，并发 owner 会被拒绝。通过现有 `FACTORLAB_DEMO_STATE_ROOT` 指向准确的、仍具完整协议日志的原状态根，并使用与该账户绑定的现有凭据及完整身份，不使用短指纹：
+
+```sh
+factorlab-demo retire-plan \
+  --plan-id "$PLAN_ID" --decision-id "$DECISION_ID" \
+  --account-id "$ACCOUNT_ID" --instance-id "$INSTANCE_ID" \
+  --allocation-id "$ALLOCATION_ID" --reason 'operator retirement' \
+  --client-order-id "$ORIGINAL_ID_1" --client-order-id "$ORIGINAL_ID_2"
+```
+
+为每个原子单重复 `--client-order-id`，集合必须完整且精确相等。默认预检以只读 SQLite 连接读取既有账本，在构造 runtime/session 前分流；GET 原订单身份并结合账户绑定和本地协议记录判断未发送，不创建恢复任务或修改账本。检查 `ready`、每个 `orders` 状态及 `requests`；只有确认未发送或已有合法本地未发送退役事件才算可完成。单独交易所 ORDER_NOT_FOUND 不足以证明未发送。
+
+使用完全相同参数附加 `--apply` 才持久化冻结。冻结先于逐单 GET；仅确证未发送的 NEW、零成交子单走既有本地结算。协议记录存在、OPEN、已提交、部分成交、成交和证据不完整保留原经济账及预留，返回 `DEMO_PLAN_RETIREMENT_WAITING`。整个入口的 POST/DELETE 均为零。只在全部子单具备合法本地未发送退役证明后，计划 COMPLETE、关联 outbox `completed=2` 才返回 `DEMO_PLAN_RETIRED`。
+
+冻结后中断或计划完成与 outbox 投影之间中断，重用同一参数及 `--apply` 重试；持久冻结阻止正常执行重播，本地终态不重复释放，跨库投影可幂等补齐。退役不是恢复服务授权。旧 closed-bar target receipt 缺 task/有效期且属于 quantity-deltas 形态时保持阻断；新目标信号期限来自既有 `closed_at + interval_seconds` 调度边界，旧 receipt 不回填。其他合法无 task 决策不因此被全局禁止。
+
 ## 1. 一致性备份策略：为何采用极短维护窗口
 
 Demo Execute 运行时会跨 4 个核心 SQLite 数据库（以及若干辅助数据库）写入关联账本状态：

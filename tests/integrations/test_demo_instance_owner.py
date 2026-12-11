@@ -21,6 +21,7 @@ def test_expired_unsent_task_is_rejected_without_submission(tmp_path):
     executor = SimpleNamespace(store=capital, adapter=SimpleNamespace(query_order=absent,
         cancel_order=lambda *args: pytest.fail('unsent order cannot require cancellation')))
     execution = SimpleNamespace(session=session, store=store, executor=executor,
+        dispatch_blocked=lambda *args, **kwargs: False,
         advance=lambda *args, **kwargs: pytest.fail('expired task cannot submit'))
     owner = DemoInstanceOwner(session, execution)
     accepted = dict(receipt=dict(event=dict(task=dict(valid_until=(NOW-timedelta(seconds=1)).isoformat()))),
@@ -170,6 +171,7 @@ def test_unavailable_symbol_does_not_block_other_instance(tmp_path):
     calls = []
     session = SimpleNamespace(adapter=SimpleNamespace(account_id='account'))
     execution = SimpleNamespace(session=session, store=store,
+        dispatch_blocked=lambda *args, **kwargs: False,
         advance=lambda decision_id, **kwargs: calls.append(decision_id) or 'WAITING')
     owner = DemoInstanceOwner(session, execution)
     try:
@@ -223,6 +225,7 @@ def test_poll_blocks_pending_execution_until_instance_activation_recovers(tmp_pa
     executor = PortfolioExecutor(None, capital)
     executor.enforce_portfolio_risk = risk_accounts.append
     execution = SimpleNamespace(session=session, store=store, executor=executor,
+        dispatch_blocked=lambda *args, **kwargs: False,
         advance=lambda decision_id, **kwargs: calls.append(decision_id) or 'WAITING')
     owner = DemoInstanceOwner(session, execution)
     callback = {'package_id': 'package'}

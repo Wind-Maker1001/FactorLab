@@ -1,3 +1,4 @@
+from datetime import timedelta
 from decimal import Decimal as D
 from types import SimpleNamespace
 import json
@@ -37,7 +38,8 @@ def test_v2_signed_acceptance_freezes_delta_and_replays_plan(tmp_path, kind, tar
         schedule=dict(kind='interval', interval_seconds=60),
         execution=dict(shorting=True, order_types=['LIMIT'], time_in_force=['GTC']))
     receipt = dict(binding=binding, package_id='package', input_identity='input', event_id='first',
-        event={}, decision=dict(kind=kind, targets=targets, orders=[], cancellations=[]))
+        event=dict(data_type='closed_bar', valid_until=exchange.now + timedelta(seconds=60)),
+        decision=dict(kind=kind, targets=targets, orders=[], cancellations=[]))
     try:
         execution.qualify(spec, binding, {})
         if expected == 0:
@@ -63,6 +65,7 @@ def test_v2_signed_acceptance_freezes_delta_and_replays_plan(tmp_path, kind, tar
         for _ in range(2):
             execution.advance(decision_id, equity=D(1000), quotes=quotes, rules=rules, now=exchange.now)
         assert capital.holdings('demo', 'alpha')['A'] == expected
+        assert exchange.posts
         from factorlab.integrations.binance_futures_trading.demo_portfolio_adapter import DemoPortfolioAdapter
         from factorlab.trading.portfolio_execution import SubmissionNotAttempted
         session._protocol_ids = lambda: set()

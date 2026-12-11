@@ -234,6 +234,8 @@ class DemoInstanceHost:
                 event_id=event_id,
                 event_time=event_time, data_type='closed_bar', symbols=symbols,
                 account=self.session.status(), allocation=self._allocation(binding, spec))
+            if spec.decision_kind in {'target_weight', 'target_weights'}:
+                event['valid_until'] = bar.closed_at + timedelta(seconds=bar.interval_seconds)
             if references:
                 event['references'] = reference_inputs
             if spec.decision_kind == 'orders':
