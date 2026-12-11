@@ -36,16 +36,10 @@ class ModelSelectionHandler:
                 raise ValueError('Conflicting candidate receipt metadata')
             unique[key] = candidate
         frozen = dict(spec, candidates=list(unique.values()))
-        work = Work(inputs={'definition_id': identity(frozen)}, parameters={}, payload=frozen)
-        self.execute(work, None, None)
-        return work
+        return Work(inputs={'definition_id': identity(frozen)}, parameters={},
+                    payload=dict(frozen, selection=self._select(frozen)))
 
-    def execute(self, work, directory, operation):
-        if directory is not None:
-            recovered = self.recover(work, directory, operation)
-            if recovered is not None:
-                return recovered
-        spec = work.payload
+    def _select(self, spec):
         decisions = pd.DataFrame(spec['decisions'])
         universe = pd.DataFrame(spec['universe'])
         rolling = RollingDefinition(**spec['rolling'])
@@ -85,14 +79,23 @@ class ModelSelectionHandler:
             selected.append(ids[0])
         if not selected or len(set(selected)) != 1:
             raise NotReady('missing_prediction: target dates require different model receipts')
-        chosen = refs[selected[0]]
+        return dict(chosen=refs[selected[0]], expiry=expiry, candidates=audits)
+
+    def execute(self, work, directory, operation):
+        recovered = self.recover(work, directory, operation)
+        if recovered is not None:
+            return recovered
+        selection = work.payload.get('selection')
+        if selection is None:
+            # Pending jobs persisted before prepared selections still carry the definition.
+            selection = self._select(work.payload)
+        chosen = selection['chosen']
+        PredictionReceipt.load(chosen['receipt_path'], expected_id=chosen['receipt_id'])
         result = dict(chosen, operation=operation)
-        if directory is None:
-            return result
         directory = Path(directory)
         directory.mkdir(parents=True, exist_ok=True)
         payload = dict(operation=operation, definition_id=work.inputs['definition_id'],
-                       result=result, expiry=expiry, candidates=audits)
+                       result=result, expiry=selection['expiry'], candidates=selection['candidates'])
         with (directory / 'selection.json').open('x', encoding='utf-8') as stream:
             json.dump(payload, stream, sort_keys=True, allow_nan=False)
         return result

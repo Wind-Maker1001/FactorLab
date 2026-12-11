@@ -49,8 +49,6 @@ def _require_pre_activation_freeze(config: config_api.ResearchConfig) -> None:
     if activation is None:
         raise errors_api.FactorLabError("forward.activation_date is required")
     now = _forward_now()
-    if not isinstance(now, datetime) or now.tzinfo is None or now.utcoffset() is None:
-        raise errors_api.FactorLabError("internal forward clock must be timezone-aware")
     if now.astimezone(ZoneInfo("Asia/Shanghai")).date() >= activation:
         raise errors_api.FactorLabError(
             "Forward model must be frozen strictly before its activation date"
@@ -198,19 +196,10 @@ def command_activate_forward(
 
 
 def _load_formal_forward_dataset(config, research_calendar, run, *, full_calendar):
-    membership = market_inputs._load_verified_membership(config, research_calendar)
-    inputs = market_inputs._load_bar_inputs(config, membership)
-    status, listings, _ = universe_status_api.load_verified_security_data(
-        config.paths.universe_dir, calendar=full_calendar, membership=membership,
-        universe_sha256=universe_csi500_api.dataframe_sha256(membership),
-        expected_provider=config.universe.status_provider,
+    return dataset_workflow._load_verified_dataset(
+        config, research_calendar, run,
+        full_calendar=full_calendar, require_execution=True,
     )
-    admission = market_inputs._admit_bar_inputs(config, inputs, membership, full_calendar,
-        status=status, listings=listings, require_execution=True)
-    dataset = dataset_workflow._load_verified_dataset(config, research_calendar, run,
-        full_calendar=full_calendar, bar_inputs=inputs, require_execution=True)
-    run.payload["market_admission"] = admission
-    return dataset
 
 
 def command_freeze_forward_model(
