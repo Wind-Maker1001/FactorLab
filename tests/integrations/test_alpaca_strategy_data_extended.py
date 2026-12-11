@@ -3,7 +3,7 @@ from types import SimpleNamespace as NS
 import pandas as pd
 import pytest
 
-from factorlab.integrations.alpaca.cloud_execution import PreparationIncomplete
+from factorlab.integrations.alpaca.corporate_actions import PreparationIncomplete
 from factorlab.integrations.alpaca.strategy_data import StrategyData, _bar_window, _observation
 from test_exh_calendar import calendar, ny, policy
 

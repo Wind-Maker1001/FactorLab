@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 
 from factorlab.metrics.robustness import holm_adjust
-from factorlab.research.external_validation.replay import MarketPanel
+from factorlab.research.market_panel import MarketPanel
 from factorlab.research.monte_carlo.reliability import (
     quantile_interval, summarize_paths, wilson_interval,
 )

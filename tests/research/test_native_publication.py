@@ -15,7 +15,6 @@ from factorlab.compute.native_publication import publish_native
 ADAPTERS = [
     ('factorlab.compute.covariance_native', 'library', 'covariance'),
     ('factorlab.research.grid_simulation.native', '_library', 'grid'),
-    ('factorlab.research.external_validation.tier2_native', 'library', 'tier2'),
 ]
 
 

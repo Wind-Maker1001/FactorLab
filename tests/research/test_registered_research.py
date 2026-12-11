@@ -30,12 +30,6 @@ def test_registered_entries_validate_and_reject_gpu(tmp_path, entry):
         if entry == 'factor_research' else dict(config='config.json', data='qualification_manifest.json')
         if entry == 'alpha_discovery' else dict(definition='definition.json', data='definition.json'))
     parameters = dict(stage='freeze', source_names=['factorlab/research/alpha_discovery.py']) if entry == 'alpha_discovery' else {}
-    if entry == 'v179_v182_ridge':
-        from factorlab.experiments.ridge_workloads import RIDGE_INPUTS
-        inputs = {name: f'input-{index}.parquet' for index, name in enumerate(sorted(RIDGE_INPUTS))}
-        for path in inputs.values():
-            (tmp_path/path).touch()
-        parameters = dict(target_month='2026-12', generated_at='2026-12-01T21:01:00+00:00')
     if entry == 'model_lifecycle':
         from tests.research.test_maintenance_models import fixture_configuration
         fixture_configuration(tmp_path)
@@ -78,10 +72,7 @@ def test_explicit_panel_completeness_and_terminal_funding_only(tmp_path):
 def test_registered_parameter_defaults():
     assert workloads.execution_parameters(dict(entry='factor_research', parameters={})) == dict(stage='factors')
     assert workloads.execution_parameters(dict(entry='alpha_discovery', parameters=dict(stage='screen'))) == dict(stage='screen')
-    assert workloads.execution_parameters(dict(entry='strategy_replay', parameters={})) == dict(output_level='full')
-    params = workloads.execution_parameters(dict(entry='tier2_mc', parameters=dict(paths=3)))
-    assert params == dict(paths=3, steps=252, seed=1729, workers=1, model='sync_mbb',
-        block_size=20, output_level='summary')
+
 
 
 def test_execute_task_real_tiny_factor_qualification(tmp_path):

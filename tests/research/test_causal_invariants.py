@@ -201,28 +201,6 @@ def test_walk_forward_future_training_selection():
     assert baseline.factor_selection.iloc[0].selection_hash == actual.factor_selection.iloc[0].selection_hash
 
 
-@pytest.mark.parametrize('account_backend', ['python', 'native'])
-def test_python_zig_strategy_history(account_backend):
-    if account_backend == 'native':
-        pytest.importorskip('ziglang')
-    from factorlab.research.external_validation.monte_carlo import _simulate_paired_path_strategies
-    rng = np.random.default_rng(1902)
-    close = 100 * np.exp(rng.normal(.0005, .01, (360, 8)).cumsum(axis=0))
-    sp = close[:, 0].copy()
-    changed = close.copy()
-    changed[321:] *= 10
-    traces = []
-    for values in (close, changed):
-        trace = {}
-        _simulate_paired_path_strategies(values, values * .999, np.full_like(values, 1e7), sp,
-                                         warmup_days=252, omit_sndk=False,
-                                         account_backend=account_backend, trace=trace)
-        traces.append(trace)
-    assert traces[0]
-    for version in traces[0]:
-        # Account traces begin at warmup, not at observation zero.
-        assert_history_equal(traces[0][version], traces[1][version], 320,
-                             times=np.arange(252, 360))
 
 
 @pytest.mark.parametrize('shape', ['series', 'frame', 'array'])

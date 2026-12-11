@@ -38,7 +38,7 @@ def _keys(values):
     return keys
 
 
-def validate_inputs(inputs, stage):
+def validate_inputs(inputs, stage, *, catalog=DEFAULT_CATALOG):
     if stage == 'fuse':
         definition = json.loads(Path(inputs['definition']).read_text(encoding='utf-8'))
         from factorlab.models.ensemble import EnsembleDefinition, EnsembleMember
@@ -69,8 +69,8 @@ def validate_inputs(inputs, stage):
             raise ValueError('Model input identity mismatch: ' + name)
     raw = dict(definition['model_spec'])
     raw['features'] = tuple(FeatureRef(**ref) for ref in raw['features'])
-    validated = validate_spec(ModelSpec(**raw))
-    registration = DEFAULT_CATALOG.resolve(validated.spec.model_id, validated.spec.implementation_version)
+    validated = validate_spec(ModelSpec(**raw), catalog)
+    registration = catalog.resolve(validated.spec.model_id, validated.spec.implementation_version)
     supported = registration.capabilities.supported_losses
     loss = definition.get('loss', supported[0])
     metric = definition.get('validation_metric', loss)
@@ -89,12 +89,12 @@ def validate_inputs(inputs, stage):
     return definition, validated
 
 
-def run_model_lifecycle(inputs, output, *, stage):
+def run_model_lifecycle(inputs, output, *, stage, catalog=DEFAULT_CATALOG):
     import os
     import sys
     import time
     started = time.process_time()
-    report = _run_model_lifecycle(inputs, output, stage=stage)
+    report = _run_model_lifecycle(inputs, output, stage=stage, catalog=catalog)
     if sys.platform == 'win32':
         import psutil
         peak = psutil.Process(os.getpid()).memory_info().peak_wset
@@ -109,8 +109,8 @@ def run_model_lifecycle(inputs, output, *, stage):
     return report
 
 
-def _run_model_lifecycle(inputs, output, *, stage):
-    definition, validated = validate_inputs(inputs, stage)
+def _run_model_lifecycle(inputs, output, *, stage, catalog=DEFAULT_CATALOG):
+    definition, validated = validate_inputs(inputs, stage, catalog=catalog)
     if stage == 'fuse':
         from factorlab.models.ensemble import fuse_predictions
         from factorlab.models.receipts import PredictionReceipt
@@ -127,8 +127,8 @@ def _run_model_lifecycle(inputs, output, *, stage):
         return dict(stage=stage, prediction='prediction.json', receipt_id=result.receipt.receipt_id,
                     contributions='contributions.parquet', coverage='coverage.parquet')
     spec = validated.spec
-    model = create_model(validated)
-    requirement = DEFAULT_CATALOG.resolve(spec.model_id, spec.implementation_version).requirements(spec)
+    model = create_model(validated, catalog)
+    requirement = catalog.resolve(spec.model_id, spec.implementation_version).requirements(spec)
     requirement = replace(requirement, availability_column=definition.get('availability_column'))
     frame = pd.read_parquet(inputs['data'])
     frame['date'] = pd.to_datetime(frame['date'])
@@ -152,13 +152,13 @@ def _run_model_lifecycle(inputs, output, *, stage):
                 train.get_level_values('date').max() >= valid.get_level_values('date').min()):
             raise ValueError('Train must strictly precede disjoint Validation')
         X = sample(train, 'train', definition.get('train_decision_times'))
-        fixed = spec.model_id == 'factor_score'
+        fixed = not requirement.target_required
         y = None if fixed else indexed.loc[train, definition['label_column']]
         validation = None
         valid_exits = None
         if valid is not None:
             if fixed:
-                raise ValueError('FactorScore has no validation model selection')
+                raise ValueError('Target-free model has no validation model selection')
             validation = (sample(valid, 'validation', definition.get('validation_decision_times')),
                           indexed.loc[valid, definition['label_column']])
             valid_exits = indexed.loc[valid, definition['label_exit_column']]
@@ -186,7 +186,7 @@ def _run_model_lifecycle(inputs, output, *, stage):
 
     model = load_checkpoint(inputs['checkpoint'], definition['model_spec'],
                             expected_sha256=definition['checkpoint_sha256'],
-                            trusted_checkpoint=definition['trusted_checkpoint'])
+                            trusted_checkpoint=definition['trusted_checkpoint'], catalog=catalog)
     targets = _keys(definition['target_keys'])
     scores = model.predict(sample(targets, 'inference', definition['decision_times']))
     if not scores.index.equals(targets):
@@ -202,15 +202,16 @@ def _run_model_lifecycle(inputs, output, *, stage):
     return dict(stage=stage, prediction='prediction.json', receipt_id=receipt.receipt_id)
 
 
-def load_checkpoint(path, model_spec, *, expected_sha256, trusted_checkpoint):
+def load_checkpoint(path, model_spec, *, expected_sha256, trusted_checkpoint,
+                    catalog=DEFAULT_CATALOG):
     raw = dict(model_spec)
     raw["features"] = tuple(FeatureRef(**ref) for ref in raw["features"])
-    validated = validate_spec(ModelSpec(**raw))
+    validated = validate_spec(ModelSpec(**raw), catalog)
     spec = validated.spec
     if spec.parameters.get('device', 'cpu') != 'cpu':
         raise ValueError('Model lifecycle currently admits CPU model backends only')
-    model = create_model(validated)
-    registration = DEFAULT_CATALOG.resolve(spec.model_id, spec.implementation_version)
+    model = create_model(validated, catalog)
+    registration = catalog.resolve(spec.model_id, spec.implementation_version)
     expected_parameters = registration.effective_parameters(model)
     if trusted_checkpoint is not True or Path(path).suffix != '.npz':
         raise ValueError('Explicit trusted numeric checkpoint transport required')

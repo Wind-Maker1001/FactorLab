@@ -7,7 +7,7 @@ import pytest
 
 from factorlab.integrations.alpaca.strategy_execution import AlpacaDecisionExecution
 from factorlab.strategies.protocol import DecisionV2, decision_payload
-from factorlab.strategies.v69_runtime import V69AlpacaStrategy
+from alpaca_execution_fixture import execution_spec
 from factorlab.trading.contracts import OrderIntent, OrderType, Market, Side
 from factorlab.trading.portfolio_execution import ExecutionQuote, InstrumentRules, PortfolioExecutor, PortfolioStore
 from test_alpaca_signed_execution import NOW, setup_engine
@@ -24,7 +24,7 @@ def engine(tmp_path, ceiling):
 
 
 def direct(executor, side=Side.SELL, quantity=10, event='one'):
-    original = V69AlpacaStrategy('paper').describe()
+    original = execution_spec()
     spec = replace(original, strategy_id='signed-test', symbols=['SPY'], decision_kind='orders',
         execution=dict(original.execution, shorting=True, fractional_quantities=False))
     binding = dict(market=spec.market, account_id='paper', strategy_id=spec.strategy_id,

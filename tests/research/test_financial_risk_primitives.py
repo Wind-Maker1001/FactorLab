@@ -10,7 +10,6 @@ from factorlab.metrics.risk import (
     compound_nav, downside_rms, nav_drawdowns, sample_beta, sortino_ratio,
 )
 from factorlab.metrics.risk import performance
-from factorlab.research.external_validation.replay import compute_risk_metrics
 from factorlab.research.supplement_metrics import execution_metrics, return_metrics
 from factorlab.research.automatic import write_json as _write
 
@@ -119,15 +118,6 @@ def samples():
             *[rng.normal(.0003, .02, n) for n in (29, 30, 31, 365, 2049)]]
 
 
-@pytest.mark.parametrize('r', samples())
-@pytest.mark.parametrize('benchmark_kind', ['variable', 'constant', 'missing'])
-def test_historical_exact_reference(r, benchmark_kind):
-    m = np.linspace(-.02, .03, len(r)) if benchmark_kind == 'variable' else np.zeros(len(r))
-    if benchmark_kind == 'missing':
-        m[0] = np.nan
-    with np.errstate(all='ignore'):
-        assert_exact(compute_risk_metrics(r, m), historical_reference(r, m))
-        assert_exact(compute_risk_metrics(pd.Series(r), pd.Series(m)), historical_reference(r, m))
 
 
 @pytest.mark.parametrize('r', samples())
@@ -153,7 +143,6 @@ def test_supplement_exact_reference(r):
 
 
 def test_empty_and_origin_contracts():
-    assert_exact(compute_risk_metrics([], []), historical_reference([], []))
     np.testing.assert_array_equal(compound_nav(np.array([])), [1.])
     r = np.array([-.2, .25])
     np.testing.assert_array_equal(nav_drawdowns(compound_nav(r)), [0., -.19999999999999996, 0.])

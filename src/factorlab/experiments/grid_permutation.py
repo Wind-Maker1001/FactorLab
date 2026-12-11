@@ -7,7 +7,7 @@ import pandas as pd
 
 from factorlab.experiments.grid_empirical import load_hourly
 from factorlab.research.paper import D, run_experiment
-from factorlab.research.external_validation.replay import MarketPanel
+from factorlab.research.market_panel import MarketPanel
 from factorlab.research.permutation import permute_market
 from factorlab.strategies.grid import GridConfig
 from factorlab.strategies.grid_execution import GridRules

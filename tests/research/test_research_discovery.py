@@ -124,11 +124,12 @@ def manifest(entry='gbm'):
                 tasks=[deepcopy(describe(entry)['minimal_configuration']['task'])])
 
 
-def test_every_registered_entry_has_structurally_valid_example():
+def test_every_builtin_entry_has_structurally_valid_example():
     report = capabilities()
-    assert [item['entry'] for item in report['entries']] == list(tasks.ENTRIES)
-    for item in report['entries']:
-        tasks.validate_manifest(manifest(item['entry']))
+    entries = [item['entry'] for item in report['entries']]
+    assert [entry for entry in entries if entry in tasks.ENTRIES] == list(tasks.ENTRIES)
+    for entry in tasks.ENTRIES:
+        tasks.validate_manifest(manifest(entry))
     assert describe('model_drift')['inputs']['data']['formats'] == ['.json']
 
 
@@ -180,8 +181,8 @@ def test_capabilities_call_cold_does_not_import_numeric_environment():
 
 
 @pytest.mark.parametrize('entry,suffixes', [
-    ('grid_scan', ['.npy']), ('strategy_replay', ['.npz']), ('tier2_mc', ['.npz']),
-    ('stationary_bootstrap', ['.npz']), ('permutation_replay', ['.npz']),
+    ('grid_scan', ['.npy']),
+    ('stationary_bootstrap', ['.npz']),
     ('overfitting', ['.csv', '.parquet']), ('model_lifecycle', ['.parquet']),
     ('parameter_robustness', ['.json']), ('cross_strategy', ['.json']),
 ])
@@ -195,7 +196,7 @@ def test_actual_data_formats_and_example_suffixes(entry, suffixes):
 def test_new_registered_entry_is_not_hidden(monkeypatch):
     monkeypatch.setattr(tasks, 'ENTRIES', tasks.ENTRIES + ('future',))
     monkeypatch.setitem(tasks.PARAMETERS, 'future', set())
-    assert capabilities()['entries'][-1]['entry'] == 'future'
+    assert 'future' in [item['entry'] for item in capabilities()['entries']]
     assert describe('future')['metadata_status'] == 'NOT_DECLARED'
 
 

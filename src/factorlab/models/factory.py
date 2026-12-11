@@ -178,7 +178,14 @@ class FeatureRequirement:
 
 @dataclass(frozen=True)
 class ModelRegistration:
-    """A descriptor supplied by trusted Python code, never an import string."""
+    """A descriptor supplied by trusted Python code, never an import string.
+
+    ``parameter_validator`` receives the expanded specification before construction.
+    ``requirement_resolver`` declares sampling and target requirements;
+    ``parameter_resolver`` reports constructor identity for checkpoint verification.
+    Without overrides, parameters are constructor attributes and inputs are finite
+    supervised data in the capability's declared representation.
+    """
 
     model_id: str
     implementation_version: str
@@ -186,6 +193,9 @@ class ModelRegistration:
     build: Callable[[ModelSpec], ResearchModel]
     capabilities: ModelCapabilities = ModelCapabilities()
     legacy_constructor: type[ResearchModel] | None = None
+    parameter_validator: Callable[[ModelSpec], None] | None = None
+    requirement_resolver: Callable[[ModelSpec], FeatureRequirement] | None = None
+    parameter_resolver: Callable[[ResearchModel], Mapping[str, object]] | None = None
 
     def __post_init__(self) -> None:
         _text(self.model_id, "model_id")
@@ -200,6 +210,15 @@ class ModelRegistration:
             raise InvalidModelSpec("legacy_constructor must be a ResearchModel class")
 
     def requirements(self, spec: ModelSpec) -> FeatureRequirement:
+        if self.requirement_resolver is not None:
+            return self.requirement_resolver(spec)
+        return FeatureRequirement(
+            tuple(ref.column for ref in spec.features), "reject", "reject", True,
+            representation=self.capabilities.input_representation,
+            sequence_length=spec.parameters.get("sequence_length", 1),
+            supports_partial_fit=self.capabilities.supports_partial_fit)
+
+    def _standard_requirements(self, spec: ModelSpec) -> FeatureRequirement:
         fixed = self.model_id == "factor_score"
         if self.model_id in {"mlp", "gru"}:
             sequence = self.model_id == "gru"
@@ -216,6 +235,11 @@ class ModelRegistration:
 
     def effective_parameters(self, model: ResearchModel) -> Mapping[str, object]:
         """Constructor fields only; the estimator's unchanged fit owns native options."""
+        if self.parameter_resolver is not None:
+            return self.parameter_resolver(model)
+        return _snapshot({key: getattr(model, key) for key in self.parameter_defaults})
+
+    def _standard_parameters(self, model: ResearchModel) -> Mapping[str, object]:
         if self.capabilities.prediction_kind == "binary_probability":
             if not model.matches_registration(self.model_id):
                 raise InvalidModelSpec('Binary estimator differs from named registration')
@@ -320,6 +344,25 @@ def build_gru(spec: ModelSpec) -> ResearchModel:
                             random_seed=spec.seed, n_jobs=spec.threads, **spec.parameters)
 
 
+def _validate_standard_parameters(spec: ModelSpec) -> None:
+    for key, value in spec.parameters.items():
+        if key == "weights":
+            continue
+        if key in ("preprocessing", "solver", "device", "penalty"):
+            _text(value, key)
+        elif key == "hidden_layers":
+            if not value or any(type(width) is not int or width < 1 for width in value):
+                raise InvalidModelSpec("hidden_layers requires positive widths")
+        elif key in ("deterministic", "force_col_wise"):
+            if value is not None and type(value) is not bool:
+                raise InvalidModelSpec(key + " must be boolean or None")
+        elif key in ("normalize_by_absolute_weight", "fit_intercept"):
+            if type(value) is not bool:
+                raise InvalidModelSpec(key + " must be boolean")
+        elif not _numeric(value):
+            raise InvalidModelSpec(key + " must be a finite number, not bool")
+
+
 def _legacy_catalog() -> ModelCatalogSnapshot:
     registry = ModelRegistry()
     definitions = (
@@ -367,7 +410,11 @@ def _legacy_catalog() -> ModelCatalogSnapshot:
         registry.register(ModelRegistration(identity, "binary-v1", defaults, build_binary,
             ModelCapabilities(supports_sample_weight=True, supported_losses=("binary_log_loss",),
                               prediction_kind="binary_probability")))
-    return registry.freeze()
+    return ModelCatalogSnapshot({key: replace(registration,
+        parameter_validator=_validate_standard_parameters,
+        requirement_resolver=registration._standard_requirements,
+        parameter_resolver=registration._standard_parameters)
+        for key, registration in registry.freeze().registrations.items()})
 
 
 _LEGACY_CLASSES = MappingProxyType({
@@ -414,22 +461,6 @@ def validate_spec(spec: ModelSpec, catalog: ModelCatalogSnapshot = DEFAULT_CATAL
         raise InvalidModelSpec("unknown parameters: " + ", ".join(sorted(unknown)))
     parameters = dict(descriptor.parameter_defaults)
     parameters.update(spec.parameters)
-    for key, value in parameters.items():
-        if key == "weights":
-            continue
-        if key in ("preprocessing", "solver", "device", "penalty"):
-            _text(value, key)
-        elif key == "hidden_layers":
-            if not value or any(type(width) is not int or width < 1 for width in value):
-                raise InvalidModelSpec("hidden_layers requires positive widths")
-        elif key in ("deterministic", "force_col_wise"):
-            if value is not None and type(value) is not bool:
-                raise InvalidModelSpec(key + " must be boolean or None")
-        elif key in ("normalize_by_absolute_weight", "fit_intercept"):
-            if type(value) is not bool:
-                raise InvalidModelSpec(key + " must be boolean")
-        elif not _numeric(value):
-            raise InvalidModelSpec(key + " must be a finite number, not bool")
     if fixed:
         weights = parameters.get("weights")
         columns = tuple(ref.column for ref in spec.features)
@@ -440,6 +471,8 @@ def validate_spec(spec: ModelSpec, catalog: ModelCatalogSnapshot = DEFAULT_CATAL
         parameters["weights"] = {name: weights[name] for name in columns}
     expanded = replace(spec, model_id=model_id, parameters=parameters)
     try:
+        if descriptor.parameter_validator is not None:
+            descriptor.parameter_validator(expanded)
         descriptor.build(expanded)
     except (ModelInputError, TypeError, ValueError, OverflowError) as exc:
         raise InvalidModelSpec(str(exc)) from exc

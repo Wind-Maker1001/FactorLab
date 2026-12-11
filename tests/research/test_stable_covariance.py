@@ -135,30 +135,6 @@ def test_beta_legal_returns_spike_missing_and_zero_variance(scale):
     assert beta(returns, pd.Series(.001, index=market.index), 21).isna().all().all()
 
 
-def test_ridge_complete_feature_path_legal_near_constant_spike():
-    import pandas as pd
-    from factorlab.strategies.qlib_blend_ridge import _compute_base_series, compute_v100_ridge_features
-    index = pd.bdate_range('2020-01-01', periods=280)
-    market_returns = .001 + 1e-10 * np.sin(np.arange(280.))
-    market_returns[90] = .2
-    market = pd.Series(100 * np.cumprod(1 + market_returns), index=index)
-    close = pd.DataFrame({'A': market, 'B': 80 * np.cumprod(1 - .5 * market_returns)}, index=index)
-    _, aligned, breadth, residual, score, risk = _compute_base_series(close, market)
-    daily, mm = close.pct_change(fill_method=None), market.pct_change(fill_method=None)
-    coefficients = pd.DataFrame(index=index, columns=close.columns, dtype=float)
-    for end in range(63, len(index) + 1):
-        y = mm.iloc[end-63:end].to_numpy()
-        if np.isfinite(y).all():
-            for symbol in close:
-                x = daily[symbol].iloc[end-63:end].to_numpy()
-                coefficients.loc[index[end-1], symbol] = decimal_covariance(x, y) / decimal_covariance(y, y)
-    expected_residual = daily - coefficients.clip(-1, 4).mul(mm, axis=0)
-    expected_score = expected_residual.rolling(42).sum().div(risk * np.sqrt(42))
-    actual = compute_v100_ridge_features(close, residual, score, risk, breadth, aligned)
-    expected = compute_v100_ridge_features(close, expected_residual, expected_score, risk, breadth, market)
-    pd.testing.assert_frame_equal(actual, expected, rtol=1e-11, atol=1e-14)
-
-
 def test_no_compiler_is_correct_and_warns(monkeypatch):
     from factorlab.compute import covariance_native
     def absent(_):

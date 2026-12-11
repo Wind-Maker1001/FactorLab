@@ -4,7 +4,7 @@ from decimal import Decimal
 import pandas as pd
 import pytest
 
-from factorlab.integrations.alpaca.cloud_execution import PreparationIncomplete
+from factorlab.integrations.alpaca.corporate_actions import PreparationIncomplete
 from factorlab.integrations.alpaca.market_data.inputs import Instrument, normalize_bars
 from factorlab.integrations.alpaca.scheduling import schedule_window
 from factorlab.integrations.alpaca.strategy_data import StrategyData

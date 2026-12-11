@@ -81,63 +81,6 @@ def _daily(frame, capital, equity, returns=None):
     return result
 
 
-class IndependentReplayAdapter:
-    """Rebuild the frozen signal provider on each transformed market panel."""
-
-    _mapping = {'fees': ('fee_rate', .001, 'fraction'),
-                'slippage': ('slippage_bps', 0., 'bps'),
-                'delay': ('execution_delay_days', 0, 'bars'),
-                'capacity': ('volume_cap_ratio', .001, 'fraction'),
-                'fill': ('fill_ratio', 1., 'fraction')}
-
-    def __init__(self, market, version, *, package_dir, start, end,
-                 window_name='stress', execution=None, provider_options=None,
-                 provider_factory=None):
-        self.market, self.version = market, version
-        self.package_dir = Path(package_dir)
-        self.start, self.end, self.window_name = start, end, window_name
-        self.execution = dict(execution or {})
-        self.provider_options = dict(provider_options or {})
-        self.provider_factory = provider_factory
-
-    def validate_capabilities(self, scenario):
-        reasons = list(_reasons(scenario, self._mapping, parameters=self.provider_factory is not None))
-        supported = getattr(self.provider_factory, 'supported_parameters', frozenset())
-        reasons.extend(f'{c.kind}: frozen signal factory exposes no such parameter'
-                       for c in scenario.components if c.kind in _PARAMETERS and c.kind not in supported)
-        return tuple(reasons)
-
-    def replay(self, scenario=Scenario(), *, path_id=0):
-        from factorlab.research.external_validation.replay import (
-            FactorLabIndependentBacktester, build_signal_provider)
-        _require(self, scenario)
-        frames = {s: pd.DataFrame({'open': self.market.opening[s], 'high': self.market.high[s],
-                    'low': self.market.low[s], 'close': self.market.close[s],
-                    'volume': self.market.volume[s]}) for s in self.market.tickers}
-        frames = _market(frames, scenario, path_id)
-        market = replace(self.market, **{field: pd.DataFrame({s: f[column] for s, f in frames.items()})
-                         for field, column in [('opening', 'open'), ('high', 'high'), ('low', 'low'),
-                                               ('close', 'close'), ('volume', 'volume')]})
-        parameters = tuple(c for c in scenario.components if c.kind in _PARAMETERS)
-        provider = (self.provider_factory(market, parameters) if self.provider_factory else
-                    build_signal_provider(self.version, market, package_dir=self.package_dir,
-                                          **self.provider_options))
-        execution = _controls(scenario, self.execution, self._mapping)
-        native = FactorLabIndependentBacktester(**execution).run(provider, market,
-            window_name=self.window_name, start=self.start, end=self.end, output_level='full')
-        fills = native.fills.copy()
-        fills['notional'] = fills['turnover']
-        fills.index = pd.DatetimeIndex(pd.to_datetime(fills['date'])).normalize()
-        capital = execution.get('initial_capital', 300000.)
-        summary = native.summary
-        diagnostics = dict(fill_rate=summary['fills']/summary['orders'] if summary['orders'] else float('nan'),
-            fill_rate_definition='orders with a fill / submitted orders',
-            account_status=summary['status'], funding=summary['funding'],
-            slippage=summary['slippage_usd'], accounting_audit=native.accounting_audit)
-        return ReplayResult(native, _daily(native.daily, capital, 'nav', 'net_daily'), fills,
-                            capital, diagnostics)
-
-
 class GridReplayAdapter:
     """Fresh GridExecution/Paper account using the native experiment runner."""
 

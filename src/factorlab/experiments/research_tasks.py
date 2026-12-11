@@ -7,12 +7,12 @@ import re
 from factorlab.experiments.research_contracts import (
     ALPHA_STAGES, FACTOR_STAGES, INPUT_FORMATS, MULTI_STAGES,
     COMPARISON_CAPABILITIES, comparison_capability, positive,
-    PERMUTATION_VARIANTS, ManifestError, at, input_contract, pointer, validate_common_parameters,
+    ManifestError, at, input_contract, pointer, validate_common_parameters,
 )
 
-RESEARCH_ENTRIES = ('factor_research', 'alpha_discovery', 'strategy_replay', 'tier2_mc', 'v179_v182_ridge',
-                    'stationary_bootstrap', 'overfitting', 'permutation_replay', 'regime_optimization',
-                    'parameter_robustness', 'strategy_stress', 'model_benchmark', 'model_lifecycle', 'cross_strategy', 'model_drift', 'market_economics', 'financial_econometrics', 'credit_risk', 'fixed_income', 'strategy_package_replay')
+RESEARCH_ENTRIES = ('factor_research', 'alpha_discovery',
+                    'stationary_bootstrap', 'overfitting', 'regime_optimization',
+                    'parameter_robustness', 'model_benchmark', 'model_lifecycle', 'cross_strategy', 'model_drift', 'market_economics', 'financial_econometrics', 'credit_risk', 'fixed_income', 'strategy_package_replay')
 ENTRIES = ('gbm', 'bootstrap', 'static_grid', 'grid_scan', 'benchmark', 'multi_mechanism') + RESEARCH_ENTRIES
 CPU_ENTRIES = ('multi_mechanism', 'grid_scan') + RESEARCH_ENTRIES
 DEVICES = ('cpu', 'local_gpu', 'colab', 'auto')
@@ -29,11 +29,8 @@ PARAMETERS = {
     'model_lifecycle': {'stage'},
     'regime_optimization': {'workers', 'output_level'},
     'parameter_robustness': set(),
-    'strategy_stress': set(),
     'stationary_bootstrap': {'paths', 'steps', 'batch_size', 'seed', 'mean_block_length', 'output_level'},
     'overfitting': {'partitions', 'batch_size', 'benchmark_sharpe', 'confidence', 'output_level'},
-    'permutation_replay': {'paths', 'seed', 'workers', 'null_variants', 'output_level'},
-    'v179_v182_ridge': {'target_month', 'target_month_only', 'generated_at', 'end', 'omit_sndk', 'build_packages', 'account_id', 'capital', 'migration', 'source_identity', 'input_identity', 'data_revisions'},
     'gbm': {'paths', 'steps', 'assets', 'batch_size', 'seed'},
     'bootstrap': {'paths', 'steps', 'assets', 'batch_size', 'seed'},
     'static_grid': {'paths', 'batch_size', 'seed'},
@@ -42,8 +39,6 @@ PARAMETERS = {
     'multi_mechanism': {'stage', 'workers', 'output_level'},
     'factor_research': {'stage', 'output_level'},
     'alpha_discovery': {'stage', 'candidate', 'case', 'window', 'output_level', 'source_names'},
-    'strategy_replay': {'output_level'},
-    'tier2_mc': {'paths', 'steps', 'seed', 'workers', 'model', 'block_size', 'output_level'},
 }
 
 
@@ -224,21 +219,9 @@ def validate_manifest(manifest, root=None):
                         raise ManifestError('Source paths must identify factorlab Python sources', path=item_path)
                     if not files('factorlab').joinpath(*source.parts[1:]).is_file():
                         raise ManifestError('Declared package source does not exist', path=item_path)
-        if task['entry'] in {'strategy_replay', 'tier2_mc'}:
-            from factorlab.experiments.research_contracts import validate_strategy_parameters
-            at(base + '/parameters', validate_strategy_parameters, task['entry'], params)
         if task['entry'] in {'stationary_bootstrap', 'overfitting'}:
             from factorlab.experiments.research_contracts import validate_statistical_parameters
             at(base + '/parameters', validate_statistical_parameters, task['entry'], params)
-        if task['entry'] == 'permutation_replay' and 'null_variants' in params:
-            variants = params['null_variants']
-            if (not isinstance(variants, list) or not variants
-                    or any(not isinstance(v, str) or not v for v in variants)
-                    or len(set(variants)) != len(variants) or set(variants) - set(PERMUTATION_VARIANTS)):
-                raise ManifestError('null_variants must be a nonempty unique list of registered hypotheses', path=base + '/parameters/null_variants', context={'allowed': list(PERMUTATION_VARIANTS)})
-        if task['entry'] == 'v179_v182_ridge':
-            from factorlab.experiments.ridge_workloads import validate_ridge_parameters
-            at(base + '/parameters', validate_ridge_parameters, params)
         if task['entry'] == 'model_benchmark':
             from factorlab.experiments.model_benchmark_workloads import validate_parameters
             at(base + '/parameters', validate_parameters, params)
@@ -279,9 +262,6 @@ def validate_manifest(manifest, root=None):
         else:
             if workload is not None:
                 contract = workload.input_contract(dict(workload.defaults) | params)
-            elif task['entry'] == 'v179_v182_ridge':
-                from factorlab.experiments.ridge_workloads import RIDGE_INPUTS
-                contract = dict(required=sorted(RIDGE_INPUTS), allowed=sorted(RIDGE_INPUTS))
             else:
                 contract = input_contract(task['entry'], params)
             missing = set(contract['required']) - inputs.keys()
@@ -301,8 +281,6 @@ def validate_manifest(manifest, root=None):
         for key, value in inputs.items():
             path = base + '/inputs/' + pointer(key)
             at(path, relative_path, value)
-            if task['entry'] == 'v179_v182_ridge' and Path(value).suffix.lower() != '.parquet':
-                raise ManifestError('Ridge requires original symbol parquet inputs', path=path)
             if root is not None:
                 at(path, input_path, root, value)
         if workload is not None and root is not None:

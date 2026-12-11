@@ -12,15 +12,10 @@ COMPARISON_CAPABILITIES = {
     'multi_mechanism': 'UNSUPPORTED',
     'factor_research': 'UNSUPPORTED',
     'alpha_discovery': 'UNSUPPORTED',
-    'strategy_replay': 'UNSUPPORTED',
-    'tier2_mc': 'UNSUPPORTED',
-    'v179_v182_ridge': 'UNSUPPORTED',
     'stationary_bootstrap': 'UNSUPPORTED',
     'overfitting': 'UNSUPPORTED',
-    'permutation_replay': 'UNSUPPORTED',
     'regime_optimization': 'UNSUPPORTED',
     'parameter_robustness': 'UNSUPPORTED',
-    'strategy_stress': 'UNSUPPORTED',
     'model_benchmark': 'UNSUPPORTED',
     'model_lifecycle': 'UNSUPPORTED',
     'cross_strategy': 'COMPLETED_METHODS_WITH_SAMPLE_AND_EVALUATION_IDENTITY',
@@ -98,7 +93,7 @@ def at(path, function, *args, **kwargs):
 def output_levels(entry):
     if entry == 'regime_optimization':
         return ('summary', 'audit')
-    if entry in {'grid_scan', 'factor_research', 'alpha_discovery', 'tier2_mc',
+    if entry in {'grid_scan', 'factor_research', 'alpha_discovery',
                  'stationary_bootstrap', 'overfitting'}:
         return ('summary',)
     return ('summary', 'standard', 'full')
@@ -136,8 +131,6 @@ def parameter_contract(entry, name):
         return dict(type='number', exclusive_minimum=0, exclusive_maximum=1, finite=True)
     if name == 'benchmark_sharpe':
         return dict(type='number', finite=True)
-    if name == 'model' and entry == 'tier2_mc':
-        return dict(type='string', enum=list(TIER2_MODELS))
     if name == 'source_names' and entry == 'alpha_discovery':
         return dict(type='array', minimum_items=1, unique_items=True,
                     required_when={'stage': 'freeze'},
@@ -207,8 +200,6 @@ def input_contract(entry, params):
         return dict(required=['definition', 'data'], allowed=[], additional_pattern=r'[a-z][a-z0-9_]*')
     if entry == 'market_economics':
         return dict(required=['definition'], allowed=[], additional_pattern=r'[a-z][a-z0-9_]*')
-    if entry == 'strategy_stress':
-        return dict(required=['definition'], allowed=[], additional_pattern=r'[a-zA-Z][a-zA-Z0-9_]*')
     if entry == 'regime_optimization':
         return dict(required=['definition', 'data'], allowed=['definition', 'data'],
                     additional_pattern=r'data_.*')
@@ -219,30 +210,9 @@ def input_contract(entry, params):
                     additional_pattern='(?:' + '|'.join(trees) + ')_.*')
     names = (['definition', 'data'] if entry in {
         'cross_strategy', 'model_drift', 'parameter_robustness', 'multi_mechanism',
-        'grid_scan', 'strategy_replay', 'tier2_mc', 'stationary_bootstrap', 'overfitting',
-        'permutation_replay'} else ['definition'] if entry == 'static_grid'
+        'grid_scan', 'stationary_bootstrap', 'overfitting'} else ['definition'] if entry == 'static_grid'
         else ['returns'] if entry == 'bootstrap' else [])
     return dict(required=[] if entry == 'bootstrap' else names, allowed=names)
-
-
-def validate_strategy_parameters(entry, parameters):
-    """Validate the registered adapter controls before loading history or fitting."""
-    allowed = ({'output_level'} if entry == 'strategy_replay' else
-               {'paths', 'steps', 'seed', 'workers', 'model', 'block_size', 'output_level'})
-    if entry not in {'strategy_replay', 'tier2_mc'} or set(parameters) - allowed:
-        raise ValueError('Unregistered strategy workload parameters')
-    level = parameters.get('output_level', 'full' if entry == 'strategy_replay' else 'summary')
-    if level not in ('summary', 'standard', 'full') or (entry == 'tier2_mc' and level != 'summary'):
-        raise ValueError('Tier-2 supports compact summary only; replay supports summary, standard, full')
-    for key in ('paths', 'steps', 'workers', 'block_size'):
-        if key in parameters and (type(parameters[key]) is not int or parameters[key] < 1):
-            raise ValueError(key + ' must be a positive integer')
-    if 'seed' in parameters and (type(parameters['seed']) is not int or not 0 <= parameters['seed'] < 2**32):
-        raise ValueError('seed must be uint32')
-    if parameters.get('model', 'sync_mbb') not in TIER2_MODELS:
-        raise ValueError('Unregistered Tier-2 model')
-
-
 
 
 def validate_statistical_parameters(entry, params):

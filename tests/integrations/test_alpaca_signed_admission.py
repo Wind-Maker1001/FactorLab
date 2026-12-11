@@ -12,7 +12,7 @@ import pytest
 
 from factorlab.integrations.alpaca.strategy_assets import StrategyAssets, StrategyAssetIneligible
 from factorlab.integrations.alpaca.strategy_execution import AlpacaDecisionExecution
-from factorlab.strategies.v69_runtime import V69AlpacaStrategy
+from alpaca_execution_fixture import execution_spec
 from test_alpaca_signed_execution import NOW, setup_engine
 from examples.alpaca_long_short.strategy import LongShortPortfolio
 from factorlab.integrations.alpaca.market_data.inputs import InstrumentQuote, normalize_bars
@@ -215,7 +215,7 @@ def admission(broker, store, executor, *, shorting=True, fractional=False, detai
              status='active', tradable=True, fractionable=True, marginable=True,
              shortable=True, easy_to_borrow=True, maintenance_margin_requirement='30'),
         **(asset or {}))
-    original = V69AlpacaStrategy('paper').describe()
+    original = execution_spec()
     spec = replace(original, strategy_id='alpha', execution=dict(original.execution,
         shorting=shorting, fractional_quantities=fractional))
     binding = dict(market=spec.market, account_id='paper', strategy_id=spec.strategy_id,

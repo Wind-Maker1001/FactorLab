@@ -7,7 +7,7 @@ import pytest
 
 from factorlab.integrations.alpaca.strategy_execution import AlpacaDecisionExecution
 from factorlab.strategies.protocol import DecisionV2, decision_payload
-from factorlab.strategies.v69_runtime import V69AlpacaStrategy
+from alpaca_execution_fixture import execution_spec
 from factorlab.trading.portfolio_execution import PortfolioExecutor, PortfolioStore
 from factorlab.trading.contracts import Market, OrderIntent, OrderType, Side
 from test_alpaca_instance_runtime import Account
@@ -16,9 +16,9 @@ from test_alpaca_instance_runtime import Account
 @pytest.mark.parametrize('pricing', ['execution_quote', 'autonomous_limit'])
 def test_direct_intent_identity_and_cross_instance_cancellation(tmp_path, pricing):
     now = datetime(2026, 11, 24, 15, tzinfo=timezone.utc)
-    spec = replace(V69AlpacaStrategy('paper').describe(), strategy_id='example',
+    spec = replace(execution_spec(), strategy_id='example',
                    symbols=['SPY', 'IWM'], decision_kind='orders',
-                   execution=dict(V69AlpacaStrategy('paper').describe().execution, pricing=pricing))
+                   execution=dict(execution_spec().execution, pricing=pricing))
     binding = dict(market=spec.market, account_id='paper', strategy_id='example',
                    instance_id='alpha', allocation_id='alpha-usd')
     store = PortfolioStore(tmp_path / 'portfolio.sqlite3')
@@ -61,9 +61,9 @@ def test_direct_intent_identity_and_cross_instance_cancellation(tmp_path, pricin
 def test_market_order_uses_durable_execution_quote_without_signal_quote(tmp_path):
     from factorlab.trading.portfolio_execution import ExecutionQuote
     now = datetime(2026, 11, 24, 15, tzinfo=timezone.utc)
-    spec = replace(V69AlpacaStrategy('paper').describe(), strategy_id='example',
+    spec = replace(execution_spec(), strategy_id='example',
         symbols=['SPY'], decision_kind='orders',
-        execution=dict(V69AlpacaStrategy('paper').describe().execution, order_types=['MARKET']))
+        execution=dict(execution_spec().execution, order_types=['MARKET']))
     binding = dict(market=spec.market, account_id='paper', strategy_id='example',
         instance_id='alpha', allocation_id='alpha-usd')
     path = tmp_path / 'portfolio.sqlite3'
@@ -103,7 +103,7 @@ def test_market_order_uses_durable_execution_quote_without_signal_quote(tmp_path
 @pytest.mark.parametrize('kind', ['target_quantities', 'quantity_deltas', 'target_weights'])
 def test_frozen_receipt_replay_retains_intents_and_omitted_symbols(tmp_path, kind):
     now = datetime(2026, 11, 24, 15, tzinfo=timezone.utc)
-    spec = replace(V69AlpacaStrategy('paper').describe(), strategy_id='example',
+    spec = replace(execution_spec(), strategy_id='example',
                    symbols=['SPY', 'IWM'], decision_kind=kind)
     binding = dict(market=spec.market, account_id='paper', strategy_id='example',
                    instance_id='alpha', allocation_id='allocation-alpha')

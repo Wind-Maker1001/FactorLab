@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 
 from factorlab.experiments import grid_permutation as gp
-from factorlab.research.external_validation.replay import MarketPanel
+from factorlab.research.market_panel import MarketPanel
 
 
 @pytest.fixture

@@ -46,18 +46,12 @@ def execution_defaults(entry):
             if entry == 'static_grid' else
             {'batch_size': 256} if entry == 'grid_scan' else
             {'stage': 'factors'} if entry == 'factor_research' else
-            {'output_level': 'full'} if entry == 'strategy_replay' else
-            {'paths': 256, 'steps': 252, 'seed': 1729, 'workers': 1,
-             'model': 'sync_mbb', 'block_size': 20, 'output_level': 'summary'}
-            if entry == 'tier2_mc' else
             {'paths': 100000, 'steps': 252, 'batch_size': 1024, 'seed': 1729,
              'mean_block_length': 20.0, 'output_level': 'summary'}
             if entry == 'stationary_bootstrap' else
             {'partitions': 8, 'batch_size': 128, 'benchmark_sharpe': 0.0,
              'confidence': .95, 'output_level': 'summary'}
-            if entry == 'overfitting' else
-            {'paths': 100, 'seed': 1729, 'workers': 1, 'output_level': 'summary'}
-            if entry == 'permutation_replay' else {})
+            if entry == 'overfitting' else {})
 
 
 def execution_parameters(task):
@@ -115,9 +109,9 @@ def admission_task(task, input_root):
         estimated = admission_bytes({name: input_path(input_root, value)
                                      for name, value in task['inputs'].items()})
         normalized = dict(params, estimated_host_bytes=estimated)
-    elif task['entry'] in {'factor_research', 'alpha_discovery', 'strategy_replay', 'tier2_mc', 'v179_v182_ridge',
-                         'stationary_bootstrap', 'overfitting', 'permutation_replay', 'regime_optimization',
-                         'parameter_robustness', 'strategy_stress', 'model_lifecycle'}:
+    elif task['entry'] in {'factor_research', 'alpha_discovery',
+                         'stationary_bootstrap', 'overfitting', 'regime_optimization',
+                         'parameter_robustness', 'model_lifecycle'}:
         from zipfile import ZipFile
         total = 0
         for value in task['inputs'].values():
@@ -144,18 +138,10 @@ def admission_task(task, input_root):
             from factorlab.experiments.robustness_workloads import validate_inputs
             validate_inputs({name: input_path(input_root, value)
                              for name, value in task['inputs'].items()})
-        elif task['entry'] == 'strategy_stress':
-            from factorlab.experiments.stress_workloads import validate_inputs
-            _, study = validate_inputs({name: input_path(input_root, value)
-                                        for name, value in task['inputs'].items()})
-            if study.memory_mb > task['memory_budget_mb']:
-                raise ValueError('Stress study memory exceeds task memory budget')
         workers = study.workers if study is not None else params.get('workers', 1)
         # Retain panel, transformed scores/labels and bounded per-worker state.
         workspace = total * (16 if task['entry'] in {'factor_research', 'alpha_discovery'} else 8)
-        if task['entry'] == 'tier2_mc':
-            workspace += workers * (params['steps'] + 252) * 8 * 128 * 32
-        elif task['entry'] == 'stationary_bootstrap':
+        if task['entry'] == 'stationary_bootstrap':
             import numpy as np
             with ZipFile(input_path(input_root, task['inputs']['data'])) as archive:
                 with archive.open('returns.npy') as stream:
@@ -170,14 +156,6 @@ def admission_task(task, input_root):
             workspace += params['paths'] * 8 * 8
         elif task['entry'] == 'overfitting':
             workspace += total * params['batch_size'] * 4
-        elif task['entry'] == 'permutation_replay':
-            workspace *= workers + 1
-            workspace += params['paths'] * 65536
-        elif task['entry'] == 'strategy_stress':
-            spec = json.loads(input_path(input_root, task['inputs']['definition']).read_text(encoding='utf-8'))
-            runs = len(spec['strategies']) * len(study.scenarios) * len(study.path_ids)
-            # The runner retains daily accounts for paired inference after each replay.
-            workspace *= workers + runs
         estimated = workspace + (workers + 1) * 256 * 1024**2
         if study is not None:
             estimated = max(estimated, study.memory_mb * 1024**2)

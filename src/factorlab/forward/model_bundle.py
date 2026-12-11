@@ -33,6 +33,9 @@ import pandas as pd
 from pandas.api.types import is_bool_dtype, is_numeric_dtype
 
 from factorlab.models.base import ResearchModel
+from factorlab.models.factory import (
+    DEFAULT_CATALOG, FeatureRef, ModelCatalogSnapshot, ModelSpec, validate_spec,
+)
 from factorlab.forward.integrity import (
     ForwardIntegrityError,
     assert_no_link_components,
@@ -43,6 +46,7 @@ MODEL_FILENAME = "model.pkl"
 METADATA_FILENAME = "metadata.json"
 BUNDLE_FORMAT_VERSION = 2
 NEURAL_BUNDLE_FORMAT_VERSION = 3
+CATALOG_BUNDLE_FORMAT_VERSION = 4
 NEURAL_MODEL_FILENAME = "model.zip"
 _NEURAL_NAMES = frozenset(("mlp", "gru"))
 
@@ -117,6 +121,8 @@ class FinalModelFit:
     training_rows: int
     neural_training: Mapping[str, Any] = field(default_factory=dict)
     training_provenance: Mapping[str, Any] = field(default_factory=dict)
+    model_spec: Mapping[str, Any] = field(default_factory=dict)
+    feature_requirement: Mapping[str, Any] = field(default_factory=dict)
     _authority: object = field(default=None, init=False, repr=False, compare=False)
     _identity_sha256: str = field(
         default="", init=False, repr=False, compare=False
@@ -544,10 +550,72 @@ def _pickle_model_for_identity(model: ResearchModel) -> bytes:
         raise ModelBundleError("could not serialise fitted model identity") from exc
 
 
+def _json_data(value):
+    if isinstance(value, Mapping):
+        return {key: _json_data(item) for key, item in value.items()}
+    if isinstance(value, (tuple, list)):
+        return [_json_data(item) for item in value]
+    return value
+
+
+def _spec_data(spec):
+    return {"model_id": spec.model_id,
+            "implementation_version": spec.implementation_version,
+            "parameters": _json_data(spec.parameters),
+            "features": [asdict(ref) for ref in spec.features],
+            "seed": spec.seed, "threads": spec.threads, "profile_id": spec.profile_id}
+
+
+def _catalog_model(model_spec, catalog):
+    if isinstance(model_spec, Mapping):
+        values = dict(model_spec)
+        values["features"] = tuple(FeatureRef(**ref) for ref in values["features"])
+        model_spec = ModelSpec(**values)
+    spec = validate_spec(model_spec, catalog).spec
+    descriptor = catalog.resolve(spec.model_id, spec.implementation_version)
+    return spec, descriptor, descriptor.build(spec)
+
+
+def _check_catalog_model(model, spec, descriptor, expected, names, seed, parameters):
+    if type(model) is not type(expected) or not model.is_fitted:
+        raise ModelBundleError("model must be the registered fitted research model")
+    if tuple(ref.column for ref in spec.features) != tuple(names) or _fitted_feature_names(model) != tuple(names):
+        raise ModelBundleError("model specification feature identity mismatch")
+    if spec.seed is not None and spec.seed != seed:
+        raise ModelBundleError("model specification seed mismatch")
+    actual = _json_data(descriptor.effective_parameters(model))
+    if _canonical_json_bytes(actual) != _canonical_json_bytes(parameters):
+        raise ModelBundleError("model parameters do not match registered specification")
+
+
+def _catalog_payload(model, metadata_hash):
+    with tempfile.TemporaryDirectory() as directory:
+        artifact = Path(directory) / "model.bin"
+        model.save(artifact)
+        payload = artifact.read_bytes()
+    output = io.BytesIO()
+    with zipfile.ZipFile(output, "w") as archive:
+        archive.writestr("metadata.sha256", metadata_hash)
+        archive.writestr("model.bin", payload)
+    return output.getvalue()
+
+
+def _restore_catalog_payload(payload, expected_class, metadata_hash):
+    with zipfile.ZipFile(io.BytesIO(payload)) as archive:
+        if archive.namelist() != ["metadata.sha256", "model.bin"]:
+            raise BundleIntegrityError("invalid registered model artifact layout")
+        if archive.read("metadata.sha256").decode("ascii") != metadata_hash:
+            raise BundleIntegrityError("registered model artifact is not bound to metadata")
+        with tempfile.TemporaryDirectory() as directory:
+            artifact = Path(directory) / "model.bin"
+            artifact.write_bytes(archive.read("model.bin"))
+            return expected_class.load(artifact)
+
+
 def _final_fit_identity_sha256(fitted: FinalModelFit) -> str:
     """Bind every audit field to the exact in-memory fitted estimator state."""
 
-    if fitted.model_name in _NEURAL_NAMES:
+    if not fitted.model_spec and fitted.model_name in _NEURAL_NAMES:
         return _sha256(_canonical_json_bytes({
             "model": _neural_identity(fitted.model),
             "audit": {name: getattr(fitted, name) for name in (
@@ -567,6 +635,8 @@ def _final_fit_identity_sha256(fitted: FinalModelFit) -> str:
         "seed": fitted.seed,
         "training_rows": fitted.training_rows,
     }
+    if fitted.model_spec:
+        core.update(model_spec=fitted.model_spec, feature_requirement=fitted.feature_requirement)
     return _sha256(_canonical_json_bytes(core))
 
 
@@ -592,6 +662,8 @@ def freeze_trained_model(
     validation_window: Optional[Sequence[object]] = None,
     validation_max_label_exit_date: object = None,
     requirement: object = None,
+    model_spec: Optional[ModelSpec] = None,
+    catalog: ModelCatalogSnapshot = DEFAULT_CATALOG,
 ) -> FinalModelFit:
     """Authorise an already trained model without fitting or altering its receipt.
 
@@ -603,7 +675,7 @@ def freeze_trained_model(
     from factorlab.models.base import TrainingResult
 
     name = _name(model_name, "model_name")
-    if type(model) is not _model_class(name) or not model.is_fitted:
+    if model_spec is None and (type(model) is not _model_class(name) or not model.is_fitted):
         raise ModelBundleError("model must be the named fitted research model")
     names = _feature_names(feature_names)
     if names != _fitted_feature_names(model):
@@ -612,11 +684,30 @@ def freeze_trained_model(
     if target_name in names:
         raise ModelBundleError("feature_names must not contain target")
     canonical_seed = _seed(seed)
-    _, resolved = _construct_model(name, params, names, canonical_seed)
-    if _canonical_json_bytes(resolved) != _canonical_json_bytes(_resolved_model_parameters(name, model)):
-        raise ModelBundleError("parameters do not match trained model")
-    if name != "factor_score" and int(model.seed if name in _NEURAL_NAMES else model.random_seed) != canonical_seed:
-        raise ModelBundleError("seed does not match trained model")
+    spec_data = {}
+    requirement_data = {}
+    if model_spec is not None:
+        spec, descriptor, expected = _catalog_model(model_spec, catalog)
+        if not _VERSION_PATTERN.fullmatch(name):
+            raise ModelBundleError("model_name must be a safe directory name")
+        if name != spec.model_id or _json_data(params) != _json_data(model_spec.parameters):
+            raise ModelBundleError("parameters and model_name must match model_spec")
+        resolved = _json_data(descriptor.effective_parameters(expected))
+        _check_catalog_model(model, spec, descriptor, expected, names, canonical_seed, resolved)
+        resolved_requirement = descriptor.requirements(spec)
+        if tuple(resolved_requirement.ordered_columns) != names:
+            raise ModelBundleError("registered requirement feature order mismatch")
+        if requirement is not None and _json_data(asdict(requirement)) != _json_data(asdict(resolved_requirement)):
+            raise ModelBundleError("requirement differs from registered specification")
+        requirement = resolved_requirement
+        spec_data = _spec_data(spec)
+        requirement_data = _json_data(asdict(requirement))
+    else:
+        _, resolved = _construct_model(name, params, names, canonical_seed)
+        if _canonical_json_bytes(resolved) != _canonical_json_bytes(_resolved_model_parameters(name, model)):
+            raise ModelBundleError("parameters do not match trained model")
+        if name != "factor_score" and int(model.seed if name in _NEURAL_NAMES else model.random_seed) != canonical_seed:
+            raise ModelBundleError("seed does not match trained model")
     cutoff, cutoff_text = _asof(training_asof, "training_asof")
     boundary, boundary_text = _asof(
         training_asof if mature_label_boundary is None else mature_label_boundary,
@@ -682,10 +773,10 @@ def freeze_trained_model(
             raise ModelBundleError(key + " differs from original training context")
     if context.get("selection_used") and (valid_window is None or valid_exit is None):
         raise ModelBundleError("checkpoint selection requires validation window and label maturity")
-    layout = "sequence" if name == "gru" else "tabular"
+    layout = requirement.representation if model_spec is not None else ("sequence" if name == "gru" else "tabular")
     if context.get("input_layout", layout) != layout:
         raise ModelBundleError("input layout differs from original training context")
-    if name == "gru" and (requirement is None or tuple(requirement.ordered_columns) != names
+    if model_spec is None and name == "gru" and (requirement is None or tuple(requirement.ordered_columns) != names
                           or requirement.representation != "sequence"
                           or requirement.sequence_length != model.sequence_length):
         raise ModelBundleError("GRU requirement does not match input geometry")
@@ -695,7 +786,7 @@ def freeze_trained_model(
         "recovered_context_fields": recovered, "training_rows": int(training_rows),
     }
     audit = {}
-    if name in _NEURAL_NAMES:
+    if model_spec is None and name in _NEURAL_NAMES:
         audit = _neural_audit(model)
         audit.update({
             "training_result": asdict(result),
@@ -711,7 +802,8 @@ def freeze_trained_model(
         feature_names=names, target=target_name, training_asof=cutoff_text,
         max_label_exit_date=max(maximum_text, valid_exit or maximum_text),
         seed=canonical_seed, training_rows=int(training_rows),
-        neural_training=audit, training_provenance=provenance))
+        neural_training=audit, training_provenance=provenance,
+        model_spec=spec_data, feature_requirement=requirement_data))
 
 
 def fit_final_model(
@@ -909,7 +1001,7 @@ def _fitted_feature_names(model: ResearchModel) -> Tuple[str, ...]:
         ) from exc
 
 
-def _validate_fit_identity(fitted: FinalModelFit) -> None:
+def _validate_fit_identity(fitted: FinalModelFit, catalog: ModelCatalogSnapshot = DEFAULT_CATALOG) -> None:
     if not isinstance(fitted, FinalModelFit):
         raise ModelBundleError("fitted must be the result of fit_final_model")
     if fitted._authority is not _FINAL_FIT_AUTHORITY or not fitted._identity_sha256:
@@ -918,6 +1010,13 @@ def _validate_fit_identity(fitted: FinalModelFit) -> None:
         raise ModelBundleError(
             "fitted model or its training audit fields changed after fitting"
         )
+    if fitted.model_spec:
+        spec, descriptor, expected = _catalog_model(fitted.model_spec, catalog)
+        _check_catalog_model(fitted.model, spec, descriptor, expected,
+                             fitted.feature_names, fitted.seed, fitted.parameters)
+        if _json_data(asdict(descriptor.requirements(spec))) != fitted.feature_requirement:
+            raise ModelBundleError("registered feature requirement has changed")
+        return
     expected_class = _model_class(fitted.model_name)
     if type(fitted.model) is not expected_class:
         raise ModelBundleError("fitted model type does not match model_name")
@@ -963,10 +1062,11 @@ def save_model_bundle(
     universe_version: str,
     research_contract_sha256: str,
     git_commit: str,
+    catalog: ModelCatalogSnapshot = DEFAULT_CATALOG,
 ) -> FrozenModelBundle:
     """Atomically publish one new, never-overwritten model version directory."""
 
-    _validate_fit_identity(fitted)
+    _validate_fit_identity(fitted, catalog)
     canonical_version = _model_version(model_version, version)
     dataset_hash = _hash_value(
         "source_dataset_sha256", source_dataset_sha256, (64,)
@@ -979,10 +1079,10 @@ def save_model_bundle(
     commit_hash = _hash_value("git_commit", git_commit, (40, 64))
 
     core: Dict[str, Any] = {
-        "bundle_format_version": NEURAL_BUNDLE_FORMAT_VERSION if fitted.model_name in _NEURAL_NAMES else BUNDLE_FORMAT_VERSION,
+        "bundle_format_version": CATALOG_BUNDLE_FORMAT_VERSION if fitted.model_spec else (NEURAL_BUNDLE_FORMAT_VERSION if fitted.model_name in _NEURAL_NAMES else BUNDLE_FORMAT_VERSION),
         "model_name": fitted.model_name,
         "model_version": canonical_version,
-        "model_type": (_neural_type(fitted.model_name) if fitted.model_name in _NEURAL_NAMES else _MODEL_TYPES[fitted.model_name]),
+        "model_type": (fitted.model_spec["model_id"] + "/" + fitted.model_spec["implementation_version"] if fitted.model_spec else (_neural_type(fitted.model_name) if fitted.model_name in _NEURAL_NAMES else _MODEL_TYPES[fitted.model_name])),
         "feature_names": list(fitted.feature_names),
         "target": fitted.target,
         "training_asof": fitted.training_asof,
@@ -1001,7 +1101,10 @@ def save_model_bundle(
     }
     if fitted.training_provenance:
         core["training_provenance"] = fitted.training_provenance
-    neural = fitted.model_name in _NEURAL_NAMES
+    registered = bool(fitted.model_spec)
+    if registered:
+        core.update(model_spec=fitted.model_spec, feature_requirement=fitted.feature_requirement)
+    neural = not registered and fitted.model_name in _NEURAL_NAMES
     if neural:
         core["neural_training"] = fitted.neural_training
     metadata_hash = _sha256(_canonical_json_bytes(core))
@@ -1011,7 +1114,13 @@ def save_model_bundle(
     # This also ensures a failed/existing publication attempt cannot alter the
     # caller's fitted object.
     try:
-        if neural:
+        if registered:
+            model_payload = _catalog_payload(fitted.model, metadata_hash)
+            persisted_model = _restore_catalog_payload(model_payload, type(fitted.model), metadata_hash)
+            spec, descriptor, expected = _catalog_model(fitted.model_spec, catalog)
+            _check_catalog_model(persisted_model, spec, descriptor, expected,
+                                 fitted.feature_names, fitted.seed, fitted.parameters)
+        elif neural:
             model_payload = _neural_payload(fitted.model, metadata_hash)
             persisted_model = fitted.model
         else:
@@ -1081,7 +1190,7 @@ def save_model_bundle(
                 % destination
             )
         staging.mkdir(exist_ok=False)
-        _write_file(staging / (NEURAL_MODEL_FILENAME if neural else MODEL_FILENAME), model_payload)
+        _write_file(staging / (NEURAL_MODEL_FILENAME if neural or registered else MODEL_FILENAME), model_payload)
         _write_file(staging / METADATA_FILENAME, metadata_payload)
         os.rename(str(staging), str(destination))
     except Exception:
@@ -1125,6 +1234,8 @@ def _read_metadata(path: Path) -> Dict[str, Any]:
     fields = set(metadata)
     expected = _ALL_METADATA_FIELDS | (
         {"neural_training"} if metadata.get("bundle_format_version") == NEURAL_BUNDLE_FORMAT_VERSION else set())
+    if metadata.get("bundle_format_version") == CATALOG_BUNDLE_FORMAT_VERSION:
+        expected = expected | {"model_spec", "feature_requirement", "training_provenance"}
     if "training_provenance" in fields:
         expected = expected | {"training_provenance"}
     missing = sorted(expected.difference(fields))
@@ -1141,19 +1252,34 @@ def _read_metadata(path: Path) -> Dict[str, Any]:
     return metadata
 
 
-def _validate_metadata(metadata: Mapping[str, Any], path: Path) -> Dict[str, Any]:
+def _validate_metadata(metadata: Mapping[str, Any], path: Path, catalog: ModelCatalogSnapshot = DEFAULT_CATALOG) -> Dict[str, Any]:
+    registered = metadata["bundle_format_version"] == CATALOG_BUNDLE_FORMAT_VERSION
     neural = metadata["bundle_format_version"] == NEURAL_BUNDLE_FORMAT_VERSION
-    if metadata["bundle_format_version"] not in (BUNDLE_FORMAT_VERSION, NEURAL_BUNDLE_FORMAT_VERSION):
+    if metadata["bundle_format_version"] not in (BUNDLE_FORMAT_VERSION, NEURAL_BUNDLE_FORMAT_VERSION, CATALOG_BUNDLE_FORMAT_VERSION):
         raise BundleIntegrityError("unsupported bundle_format_version")
     model_name = metadata["model_name"]
-    if not isinstance(model_name, str) or model_name not in (_NEURAL_NAMES if neural else _MODEL_NAMES):
+    if not isinstance(model_name, str) or (not registered and model_name not in (_NEURAL_NAMES if neural else _MODEL_NAMES)):
         raise BundleIntegrityError("metadata model_name is invalid")
     version = metadata["model_version"]
     if not isinstance(version, str) or not _VERSION_PATTERN.fullmatch(version):
         raise BundleIntegrityError("metadata model_version is invalid")
     if path.name != version:
         raise BundleIntegrityError("version directory name does not match metadata")
-    if metadata["model_type"] != (_neural_type(model_name) if neural else _MODEL_TYPES[model_name]):
+    if registered:
+        try:
+            spec, descriptor, expected = _catalog_model(metadata["model_spec"], catalog)
+            identity_matches = (spec.model_id == model_name
+                and metadata["model_type"] == spec.model_id + "/" + spec.implementation_version
+                and _spec_data(spec) == metadata["model_spec"]
+                and _json_data(asdict(descriptor.requirements(spec))) == metadata["feature_requirement"]
+                and tuple(ref.column for ref in spec.features) == tuple(metadata["feature_names"])
+                and (spec.seed is None or spec.seed == metadata["seed"])
+                and _json_data(descriptor.effective_parameters(expected)) == metadata["parameters"])
+            if not identity_matches:
+                raise ModelBundleError("registered specification does not match metadata")
+        except (ValueError, TypeError, KeyError) as exc:
+            raise BundleIntegrityError("invalid registered model specification") from exc
+    if not registered and metadata["model_type"] != (_neural_type(model_name) if neural else _MODEL_TYPES[model_name]):
         raise BundleIntegrityError("metadata model_name and model_type do not match")
     try:
         names = _feature_names(metadata["feature_names"])
@@ -1225,6 +1351,8 @@ def _validate_metadata(metadata: Mapping[str, Any], path: Path) -> Dict[str, Any
         core["training_provenance"] = canonical["training_provenance"]
     if neural:
         core["neural_training"] = canonical["neural_training"]
+    if registered:
+        core.update(model_spec=canonical["model_spec"], feature_requirement=canonical["feature_requirement"])
     actual_metadata_hash = _sha256(_canonical_json_bytes(core))
     if actual_metadata_hash != metadata_hash:
         raise BundleIntegrityError("metadata_sha256 does not match metadata content")
@@ -1239,6 +1367,7 @@ def load_model_bundle(
     expected_model_name: Optional[str] = None,
     expected_feature_names: Optional[Sequence[str]] = None,
     expected_source_sha256: Optional[str] = None,
+    catalog: ModelCatalogSnapshot = DEFAULT_CATALOG,
 ) -> FrozenModelBundle:
     """Load and verify a trusted local forward-model bundle.
 
@@ -1260,7 +1389,8 @@ def load_model_bundle(
     names = {entry.name for entry in entries}
     raw_metadata = _read_metadata(path / METADATA_FILENAME)
     neural = raw_metadata["bundle_format_version"] == NEURAL_BUNDLE_FORMAT_VERSION
-    filename = NEURAL_MODEL_FILENAME if neural else MODEL_FILENAME
+    registered = raw_metadata["bundle_format_version"] == CATALOG_BUNDLE_FORMAT_VERSION
+    filename = NEURAL_MODEL_FILENAME if neural or registered else MODEL_FILENAME
     expected_files = {filename, METADATA_FILENAME}
     if names != expected_files:
         missing = sorted(expected_files.difference(names))
@@ -1281,6 +1411,7 @@ def load_model_bundle(
     metadata = _validate_metadata(
         raw_metadata,
         path,
+        catalog,
     )
     if expected_model_name is not None:
         requested_name = _name(expected_model_name, "expected_model_name")
@@ -1308,6 +1439,15 @@ def load_model_bundle(
     if _sha256(model_payload) != metadata["model_sha256"]:
         raise BundleIntegrityError("model_sha256 does not match model.pkl")
 
+    if registered:
+        try:
+            spec, descriptor, expected = _catalog_model(metadata["model_spec"], catalog)
+            model = _restore_catalog_payload(model_payload, type(expected), metadata["metadata_sha256"])
+            _check_catalog_model(model, spec, descriptor, expected, metadata["feature_names"],
+                                 metadata["seed"], metadata["parameters"])
+        except (ValueError, TypeError, OSError, KeyError, zipfile.BadZipFile) as exc:
+            raise BundleIntegrityError("invalid registered model artifact") from exc
+        return FrozenModelBundle(model=model, metadata=metadata, path=path)
     if neural:
         return _load_neural_bundle(path, metadata)
 
