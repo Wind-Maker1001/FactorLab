@@ -105,6 +105,140 @@ def run(executor, identity, prices=None, rules=None, **kwargs):
         rules=rules or {s: InstrumentRules(D('.001'), D(1)) for s in SYMBOLS}, now=NOW, **kwargs)
 
 
+def retired_order_fixture(executor, store, *, proof_change=None, order_change=None):
+    from factorlab.trading.storage import dumps
+
+    intent = OrderIntent(Market.BINANCE_EQUITY, 'AAPL', Side.BUY, OrderType.LIMIT,
+                         D(1), D(10), 'retired-original')
+    identity = executor.create(account_id='paper', strategy_id='test', strategy_version='1',
+        trading_session='retirement', weights={}, owned_symbols=['AAPL'], now=NOW,
+        direct_orders=[(intent, D(10))])
+    order = store.portfolio_order(intent.client_order_id, plan_id=identity)
+    order['attempted'], order['uncertain'] = True, False
+    order['record'] = replace(order['record'], confirmed_status=S.CANCELED,
+                              snapshot=replace(order['record'].snapshot, status=S.CANCELED))
+    if order_change == 'uncertain':
+        order['uncertain'] = True
+    elif order_change == 'filled':
+        order['record'] = replace(order['record'], snapshot=replace(
+            order['record'].snapshot, cumulative_filled_quantity=D('.5')))
+    elif order_change == 'status':
+        order['record'] = replace(order['record'], confirmed_status=S.SUBMITTED,
+                                  snapshot=replace(order['record'].snapshot, status=S.SUBMITTED))
+    event_id = 'retire-unsubmitted:' + intent.client_order_id
+    event = OrderEvent(intent.client_order_id, None, S.CANCELED, D(0), None,
+                       NOW, 'local-unsubmitted-cancellation', event_id)
+    changes = dict(client=dict(client_order_id='another-original'),
+                   source=dict(source='ordinary cancellation'), status=dict(status=S.REJECTED),
+                   filled=dict(cumulative_filled_quantity=D('.5')),
+                   exchange=dict(exchange_order_id='venue-original'))
+    if proof_change in changes:
+        event = replace(event, **changes[proof_change])
+    with store.transaction():
+        store.save_order(order)
+        plan = store.plan(identity)
+        plan['phase'] = 'COMPLETE'
+        store.save_plan(plan)
+        if proof_change != 'missing':
+            store.db.execute('INSERT INTO portfolio_confirmations(account,event,payload) VALUES (?,?,?)',
+                             ('other-account' if proof_change == 'account' else 'paper',
+                              event_id + '-other' if proof_change == 'key' else event_id, dumps(event)))
+    return identity
+
+
+def recovery_writer(store):
+    from factorlab.trading.portfolio_order_events import reduce_order_observation
+
+    class Writer:
+        def resume(self):
+            pass
+
+        def submit(self, event, *, committed_at):
+            with store.transaction():
+                reduce_order_observation(store.db, event)
+
+    return Writer()
+
+
+@pytest.mark.parametrize('writer_backed', [False, True])
+@pytest.mark.parametrize('batched', [False, True])
+def test_durable_retirement_skips_all_original_id_recovery(setup, writer_backed, batched):
+    from factorlab.trading.storage import dumps
+
+    broker, store, executor = setup
+    identity = retired_order_fixture(executor, store)
+    before = dumps([store.plan(identity), store.orders(identity), store.holdings('paper', 'test')])
+    confirmations = store.db.execute('SELECT * FROM portfolio_confirmations').fetchall()
+    cash = store.cash_flow('paper', 'test', reserve=True)
+
+    def forbidden(_):
+        pytest.fail('durably retired original must not reach individual or batched lookup')
+
+    broker.query_order = forbidden
+    if batched:
+        broker.query_orders = forbidden
+    executor.reconcile('paper', event_writer=recovery_writer(store) if writer_backed else None)
+    assert dumps([store.plan(identity), store.orders(identity), store.holdings('paper', 'test')]) == before
+    assert store.db.execute('SELECT * FROM portfolio_confirmations').fetchall() == confirmations
+    assert store.cash_flow('paper', 'test', reserve=True) == cash == D(0)
+    assert broker.posts == []
+
+
+@pytest.mark.parametrize('writer_backed', [False, True])
+@pytest.mark.parametrize('proof_change,order_change', [
+    ('missing', None), ('account', None), ('key', None), ('client', None),
+    ('source', None), ('status', None), ('filled', None), ('exchange', None),
+    (None, 'uncertain'), (None, 'filled'), (None, 'status'),
+])
+def test_invalid_retirement_proof_does_not_bypass_recovery(setup, writer_backed, proof_change, order_change):
+    broker, store, executor = setup
+    identity = retired_order_fixture(executor, store, proof_change=proof_change, order_change=order_change)
+    queried = []
+
+    def timeout(client_id):
+        queried.append(client_id)
+        raise TimeoutError('bounded original-ID recovery failure')
+
+    broker.query_order = timeout
+    executor.reconcile('paper', event_writer=recovery_writer(store) if writer_backed else None)
+    assert queried == ['retired-original']
+    assert store.portfolio_order('retired-original', plan_id=identity)['uncertain']
+    assert broker.posts == []
+
+
+@pytest.mark.parametrize('writer_backed', [False, True])
+def test_retirement_does_not_clear_another_uncertain_order(setup, writer_backed):
+    broker, store, executor = setup
+    retired_order_fixture(executor, store)
+    other = OrderIntent(Market.BINANCE_EQUITY, 'QQQ', Side.BUY, OrderType.LIMIT,
+                        D(1), D(10), 'ordinary-original')
+    identity = executor.create(account_id='paper', strategy_id='test', strategy_version='1',
+        trading_session='ordinary', weights={}, owned_symbols=['QQQ'], now=NOW,
+        direct_orders=[(other, D(10))])
+    order = store.portfolio_order(other.client_order_id, plan_id=identity)
+    order['attempted'], order['uncertain'] = True, True
+    with store.transaction():
+        store.save_order(order)
+    queried, batches = [], []
+
+    def timeout(client_id):
+        queried.append(client_id)
+        raise TimeoutError('ordinary order remains uncertain')
+
+    def batch(client_ids):
+        batches.append(client_ids)
+        return timeout
+
+    broker.query_order, broker.query_orders = timeout, batch
+    executor.reconcile('paper', event_writer=recovery_writer(store) if writer_backed else None)
+    assert queried == ['ordinary-original']
+    assert batches == ([] if writer_backed else [['ordinary-original']])
+    assert store.portfolio_order(other.client_order_id)['uncertain']
+    assert not store.portfolio_order('retired-original')['uncertain']
+    assert store.cash_flow('paper', 'test', reserve=True) == D(-10)
+    assert broker.posts == []
+
+
 @pytest.mark.parametrize('writer_backed', [False, True])
 @pytest.mark.parametrize('attempted,status', [(False, S.NEW), (True, S.SUBMITTED), (True, S.CANCELED)])
 @pytest.mark.parametrize('outcome', ['not_attempted', 'absent', 'timeout', 'connection', 'filled'])

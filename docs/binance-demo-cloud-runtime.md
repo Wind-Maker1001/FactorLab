@@ -7,6 +7,32 @@ This deployment covers two mutually exclusive systemd units over the same privat
 
 The two units declare bidirectional `Conflicts=` and share `/var/lib/factorlab-demo/session.lock` (`flock`) so GET-only and Execute cannot simultaneously hold ownership of the same account. Docker and Kubernetes are not supported deployment paths.
 
+## Resume one frozen historical input
+
+With the Execute worker and other maintenance writers stopped, use the state owner's
+normal credential injection and surviving state root:
+
+```sh
+factorlab-demo resume-frozen-warmup --instance "$instance" --package "$package" \
+  --event "$event" --input-identity "$input_identity"
+```
+
+The required identities refer to an existing historical supplemental input in the
+current warmup batch. This finite command opens the ordinary account session and
+instance owner, including account/rules GETs and package/allocation qualification.
+It does not collect market data, generate inputs, renew Campaigns or execute orders.
+It commits the original input through the normal decision receipt/ack path and
+checkpoints only that supplemental chunk's producer position; the batch time cursor
+is not declared complete. Repeating the command after interruption reuses its durable
+receipt. A different next chunk, changed input identity, another outstanding decision,
+STOP/PAUSED or pending instance switch blocks delivery. Close this input before
+requesting a formal deployment switch; its quiesce/reconcile and admission remain
+separate operations. Existing runtime identity/admission checks remain mandatory:
+installing a patched runtime does not admit it for a previously bound package.
+TODO: qualify historical-input maintenance transitions through a supported runtime
+contract before using a changed runtime where the old admission requires all frozen
+inputs drained first.
+
 ## Storage and installation
 
 Use Python 3.13 or 3.14 on a Linux host running systemd. Install the reviewed release into `/opt/factorlab/venv` using `python -m venv` and `venv/bin/python -m pip install /path/to/release`. Keep application code owned by root and not writable by the service user.

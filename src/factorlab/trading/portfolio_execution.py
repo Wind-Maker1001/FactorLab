@@ -41,6 +41,29 @@ class DirectOrderCapitalRejected(ValueError):
     """A direct plan could not reserve the capital needed before dispatch."""
 
 
+def locally_retired(db, plan, order):
+    """Read whether an original child has durable zero-fill local retirement evidence.
+
+    Accepts an existing SQLite connection, including a read-only connection;
+    does not initialize stores, open transactions, or write state.
+    """
+    snapshot = order['record'].snapshot
+    if (snapshot.status != OrderStatus.CANCELED or snapshot.cumulative_filled_quantity
+            or order['uncertain']):
+        return False
+    client_id = snapshot.intent.client_order_id
+    row = db.execute(
+        'SELECT payload FROM portfolio_confirmations WHERE account=? AND event=?',
+        (plan['request']['account'], 'retire-unsubmitted:' + client_id)).fetchone()
+    if row is None:
+        return False
+    event = decode(json.loads(row[0]))
+    return (event.client_order_id == client_id and event.status == OrderStatus.CANCELED
+            and event.cumulative_filled_quantity == ZERO
+            and event.source == 'local-unsubmitted-cancellation'
+            and event.exchange_order_id is None)
+
+
 class PortfolioAdapter(Protocol):
     """query_order must distinguish authoritative absence from uncertain transport."""
 
@@ -1296,7 +1319,9 @@ class PortfolioExecutor:
         event_writer.resume()
         plan = self.store.plan(identity)
         order = self.store.portfolio_order(client_order_id, plan_id=identity)
-        if order['record'].snapshot.status in {OrderStatus.FILLED, OrderStatus.REJECTED} and not order['uncertain']:
+        if (locally_retired(self.store.db, plan, order)
+                or order['record'].snapshot.status in {OrderStatus.FILLED, OrderStatus.REJECTED}
+                and not order['uncertain']):
             return
         original = dumps([plan, order])
         query_order = self.adapter.query_order if query_order is None else query_order
@@ -1372,8 +1397,9 @@ class PortfolioExecutor:
         order['record'], order['uncertain'], order['attempted'] = updated, False, True
         return prepared()
 
-    @staticmethod
-    def _lookup_order(plan, order, query_order):
+    def _lookup_order(self, plan, order, query_order):
+        if locally_retired(self.store.db, plan, order):
+            return None
         try:
             return query_order(order['record'].snapshot.intent.client_order_id)
         except SubmissionNotAttempted:
@@ -1407,8 +1433,9 @@ class PortfolioExecutor:
         if query_order is None and batch is not None:
             client_ids = [order['record'].snapshot.intent.client_order_id
                           for identity, _ in identities for order in self.store.orders(identity)
-                          if order['record'].snapshot.status not in {OrderStatus.FILLED, OrderStatus.REJECTED}
-                          or order['uncertain']]
+                          if not locally_retired(self.store.db, self.store.plan(identity), order)
+                          and (order['record'].snapshot.status not in {OrderStatus.FILLED, OrderStatus.REJECTED}
+                               or order['uncertain'])]
             if client_ids:
                 query_order = batch(client_ids)
         for identity, _ in identities:
@@ -1430,7 +1457,8 @@ class PortfolioExecutor:
                 'SELECT id FROM portfolio_plans WHERE account=? ORDER BY rowid', (account_id,)).fetchall()
             for identity, in identities:
                 client_ids = [order['record'].snapshot.intent.client_order_id
-                              for order in self.store.orders(identity)]
+                              for order in self.store.orders(identity)
+                              if not locally_retired(self.store.db, self.store.plan(identity), order)]
                 for client_id in client_ids:
                     self.reconcile_order(identity, client_id, event_writer=event_writer,
                                          query_order=query_order)

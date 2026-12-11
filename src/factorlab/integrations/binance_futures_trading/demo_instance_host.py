@@ -23,7 +23,8 @@ from .protocol import SafetyBlocked
 
 
 class DemoInstanceHost:
-    def __init__(self, session, runtime, registry, releases, directory, stack, control):
+    def __init__(self, session, runtime, registry, releases, directory, stack, control, *, existing_instance=None):
+        self.existing_instance = existing_instance
         self.session, self.runtime, self.registry = session, runtime, registry
         self.releases, self.stack, self.control = Path(releases), stack, control
         self.boot_id = uuid4().hex
@@ -338,6 +339,8 @@ class DemoInstanceHost:
             self.session.shared_account = True
         for row in self.registered(self.registry, self.session.adapter.account_id):
             instance_id = row['instance_id']
+            if self.existing_instance is not None and instance_id != self.existing_instance:
+                continue
             if instance_id in self.controllers or store.capital_balance(account, instance_id)[3]:
                 continue
             view = self.stack.enter_context(closing(self.registry.for_instance(instance_id)))
@@ -351,6 +354,8 @@ class DemoInstanceHost:
                 try:
                     adapter.prepare(active)
                 except StrategyPackageError as error:
+                    if self.existing_instance is not None:
+                        raise
                     self.instance_status[instance_id] = dict(state='PACKAGE_UNAVAILABLE',
                                                              reason=type(error).__name__)
                     if (view.snapshot()['previous'] is not None

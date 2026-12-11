@@ -157,6 +157,26 @@ def smoke_lifecycle(session, expect, campaign):
 
 def run_command(args, root, store, runtime, requests, smoke_id):
     command = args.command
+    if command == 'resume-frozen-warmup':
+        from contextlib import ExitStack
+        from factorlab.strategies.deployment import DeploymentStore
+        from .demo_instance_host import DemoInstanceHost
+        from .demo_strategy_supervisor import StrategyControl
+        control_path = root / 'grid-supervisor.sqlite3'
+        registry_path = root / 'strategy-deployment.sqlite3'
+        if not control_path.is_file() or not registry_path.is_file():
+            raise SafetyBlocked('existing supervisor and deployment registry required')
+        with ExitStack() as stack:
+            session, _ = stack.enter_context(open_session(root, store, runtime, requests,
+                require_bound_configuration=True))
+            control = stack.enter_context(closing(StrategyControl(control_path)))
+            registry = stack.enter_context(closing(DeploymentStore(registry_path)))
+            host = DemoInstanceHost(session, runtime, registry, root / 'strategy-releases',
+                root, stack, control, existing_instance=args.instance)
+            receipt = host.warmup.resume_existing(args.instance, args.package, args.event, args.input_identity)
+            if not receipt:
+                raise SafetyBlocked('historical input delivery is blocked')
+            return dict(status='DEMO_FROZEN_WARMUP_COMMITTED', receipt=receipt)
     if command == 'setup' or command == 'credentials-update':
         return configure(store, requests, replace=command == 'credentials-update')
     if command == 'credentials-delete':
@@ -335,6 +355,9 @@ def parse_args(argv):
     commands = parser.add_subparsers(dest='command', required=True)
     for name in ('setup', 'credentials-update', 'credentials-delete', 'status', 'recover'):
         commands.add_parser(name)
+    frozen = commands.add_parser('resume-frozen-warmup', help='commit exactly one existing historical supplemental input')
+    for name in ('instance', 'package', 'event', 'input-identity'):
+        frozen.add_argument('--' + name, required=True)
     fresh = commands.add_parser('capital-fresh-initialize', help='initialize independently authorized NEW20 without legacy adoption')
     fresh.add_argument('--source', required=True, help='storage-encoded independent allocation configuration')
     migration = commands.add_parser('capital-history-import', help='adopt complete original 7/20 history with official reads only')

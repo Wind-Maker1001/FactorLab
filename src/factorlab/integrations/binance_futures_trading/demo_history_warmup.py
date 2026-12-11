@@ -40,7 +40,49 @@ class DemoHistoryWarmup:
                 'FROM demo_history_warmup_batches WHERE instance_id=? AND package_id=?',
                 (replacement, instance_id, previous))
 
-    def _supplemental(self, instance_id, runtime, event, cursor, batch_end, deadline):
+    def resume_existing(self, instance_id, package_id, event_id, input_identity):
+        """Commit one existing supplemental input and its producer cursor, without acquisition."""
+        from datetime import datetime
+        from factorlab.strategies.identity import content_identity
+        from .protocol import SafetyBlocked
+
+        runtime, _ = self.host.owner.instances[instance_id]
+        if runtime.package_id != package_id:
+            raise SafetyBlocked('requested warmup package is not active')
+        if any(receipt['event_id'] != event_id or not receipt['event'].get('historical')
+                for receipt in runtime.store.outstanding(package_id)):
+            raise SafetyBlocked('other outstanding decisions require separate recovery')
+        key = instance_id, package_id
+        frozen = self.store.db.execute('SELECT payload FROM demo_instance_inputs '
+            'WHERE instance_id=? AND package_id=? AND event_id=?', (*key, event_id)).fetchone()
+        batch = self.store.db.execute('SELECT payload,stream_index,after_rowid '
+            'FROM demo_history_warmup_batches WHERE instance_id=? AND package_id=?', key).fetchone()
+        progress = self.store.db.execute('SELECT cursor_at,end_at FROM demo_history_warmup '
+            'WHERE instance_id=? AND package_id=?', key).fetchone()
+        if frozen is None or batch is None or progress is None:
+            raise SafetyBlocked('existing frozen input and warmup batch required')
+        chunk, event = decode(json.loads(frozen[0])), decode(json.loads(batch[0]))
+        if (not chunk.get('historical') or chunk['event_id'] != event_id
+                or content_identity(chunk) != input_identity
+                or not event_id.startswith(event['event_id'] + ':supplemental:')):
+            raise SafetyBlocked('existing supplemental input identity mismatch')
+        streams = [(symbol, kind) for symbol in runtime.strategy.spec.symbols
+            for kind in sorted(set(runtime.strategy.spec.data['data_types']) - {'closed_bar'})]
+        if batch[1] >= len(streams):
+            raise SafetyBlocked('supplemental stream is already complete')
+        symbol, kind = streams[batch[1]]
+        acknowledged = event['event_id'] + ':supplemental:' + identity((symbol, kind, batch[2]))
+        if acknowledged == event_id:
+            if runtime.store.decision(package_id, event_id, input_identity) is None:
+                raise SafetyBlocked('warmup cursor has no corresponding decision')
+            return self.host.deliver(instance_id, chunk)
+        cursor, end = map(datetime.fromisoformat, progress)
+        batch_end = min(end, cursor + timedelta(seconds=runtime.strategy.spec.schedule['interval_seconds'])
+            * runtime.strategy.spec.data.get('warmup_batch_bars', 24))
+        return self._supplemental(instance_id, runtime, event, cursor, batch_end,
+            float('inf'), existing=(event_id, input_identity))
+
+    def _supplemental(self, instance_id, runtime, event, cursor, batch_end, deadline, *, existing=None):
         spec = runtime.strategy.spec
         kinds = sorted(set(spec.data['data_types']) - {'closed_bar'})
         if not kinds:
@@ -77,18 +119,30 @@ class DemoHistoryWarmup:
                 chunk_id = event['event_id'] + ':supplemental:' + identity((symbol, kind, after))
                 frozen = self.store.db.execute('SELECT payload FROM demo_instance_inputs '
                     'WHERE instance_id=? AND package_id=? AND event_id=?', (*key, chunk_id)).fetchone()
+                if existing is not None:
+                    from factorlab.strategies.identity import content_identity
+                    from .protocol import SafetyBlocked
+                    if (chunk_id != existing[0] or frozen is None
+                            or content_identity(decode(json.loads(frozen[0]))) != existing[1]):
+                        raise SafetyBlocked('next supplemental input differs from requested frozen input')
                 chunk = decode(json.loads(frozen[0])) if frozen is not None else dict(event,
                     event_id=chunk_id, data_type=kind,
                     symbols={symbol: dict(watermark=chunk_id, history={kind: entries},
                                           observations={kind: entries[-1]})})
-                if self.host.deliver(instance_id, chunk) is None:
+                receipt = self.host.deliver(instance_id, chunk)
+                if receipt is None:
                     return False
                 with self.store.transaction():
                     self.store.db.execute('UPDATE demo_history_warmup_batches SET after_rowid=? '
                         'WHERE instance_id=? AND package_id=?', (after, *key))
                 self.host.instance_status[instance_id] = dict(state='WARMING_UP',
                     history_through=cursor.isoformat())
+                if existing is not None:
+                    return receipt
                 continue
+            if existing is not None:
+                from .protocol import SafetyBlocked
+                raise SafetyBlocked('requested input is not next in the persisted supplemental stream')
             stream_index += 1
             after = 0
             with self.store.transaction():
