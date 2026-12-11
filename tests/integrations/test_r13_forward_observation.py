@@ -86,7 +86,6 @@ def test_r13_quote_gap_and_rejected_book_stop_instead_of_retry(tmp_path):
 def test_preview_terminates_late_proposal_in_calibrated_window(network_grid, monkeypatch,
                                                               host_offset_seconds, termination):
     from contextlib import contextmanager
-    from factorlab.experiments.grid_forward_observation import normalize, read_events
     from factorlab.integrations.binance.client import Response
     from factorlab.integrations.binance_futures_trading import forward_observation as observation
     from factorlab.integrations.binance_futures_trading import network, protocol
@@ -175,10 +174,10 @@ def test_preview_terminates_late_proposal_in_calibrated_window(network_grid, mon
     summary = json.loads((output / 'summary.json').read_text(encoding='utf-8'))
     assert {'clock_sample', 'signed_request_timing', 'account_reconciled', 'account_read_set'} <= {
         row['kind'] for row in rows}
-    normalized = normalize(rows)['source']['payload']
-    received_bar, = normalized['bars']
+    received_bar, = [row for row in rows if row['kind'] == 'bar_receipt' and observation.instant(row['closed_at']) == closed_at]
+    begun, = [row for row in rows if row['kind'] == 'begin']
     assert closed_at <= observation.instant(received_bar['received_at']) <= observation.instant(received_bar['known_at'])
-    assert observation.instant(received_bar['known_at']) <= observation.instant(received_bar['decision_at']) == captured_at
+    assert observation.instant(received_bar['known_at']) <= observation.instant(begun['at']) == captured_at
     experiment, = [row for row in rows if row['kind'] == 'experiment']
     assert experiment['started_at'] == NOW.isoformat()
     assert experiment['deadline'] == deadline.isoformat()
@@ -220,7 +219,6 @@ def test_deadline_effective_end_is_separate_from_late_receipt(tmp_path, monkeypa
     output = tmp_path / 'deadline'
     main(['--output', str(output), '--version', 'fixture', '--experiment-id', 'deadline-test',
           '--seconds', '600', '--window-seconds', '600', '--max-requests', '600'])
-    from factorlab.experiments.grid_forward_observation import read_events
     rows = read_events(output / 'events.csv')
     terminal = next(e for e in rows if e['kind'] == 'end')
     assert terminal['reason'] == 'DEADLINE'
@@ -244,3 +242,9 @@ def test_r13_restart_refused_before_network_and_retains_gap(tmp_path):
         rows = [json.loads(r['event']) for r in csv.DictReader(stream)]
     assert any(e['kind'] == 'resume' for e in rows)
     assert not any(e['kind'] == 'request' for e in rows)
+
+
+def read_events(path):
+    import csv
+    with path.open(encoding='utf-8', newline='') as stream:
+        return [json.loads(row['event']) for row in csv.DictReader(stream)]

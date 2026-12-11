@@ -57,7 +57,7 @@ current interface specification.
 | `strategy_package_replay` | Trusted V2 package decisions connected to existing daily equity accounts | Pinned package ID, explicit market tables and bounded reference observations; [contract](https://github.com/Wind-Maker1001/FactorLab/blob/5c14609d6023033626ac9a1eb2abdcbf75aea579/docs/validation/p22-01/CONTRACT.md) |
 | `tier2_mc` | Existing historical calibration and persistent Tier2StudyPool | Definition and numeric MarketPanel NPZ |
 | `multi_mechanism` / `cross_sectional_replay` | Fixed-target shared-account replay | Existing frozen definition and NPZ |
-| `grid_scan` | Existing frozen-path paired parameter scan | Existing scan definition and NPY |
+| `research_grid_scan` / `research_static_grid` (installed Research provider) | Grid project scans and generated-path recipes | Install FactorLab-Research with its `grid` extra; supply its Grid project definition and explicit NPY inputs where required |
 | `financial_econometrics` | OLS/rolling, Fama–MacBeth, panel and announcement event studies | Pinned definition plus explicit parquet/CSV tables; event/calendar tables for events |
 | `credit_risk` | Evidence-gated cohort audit and PD; independently declared survival, ratings, financial and portfolio analyses | Versioned definition plus parquet/CSV data; audit accepts optional events/financials, PD accepts optional events |
 
@@ -164,7 +164,7 @@ that flag or an explicit output level, not both.
 | Cross-sectional validation ranking and parameter screening | Summary | Terminal account, exact risk statistics, costs, counts, exposure, turnover, attribution and failure state |
 | NAV analysis and ordinary execution research | Standard | Daily NAV and order/fill history, plus key account risk events where applicable |
 | Financial replay acceptance, target-weight reports and execution audit | Full | Existing complete decision, execution and account evidence |
-| Registered frozen-path `grid_scan` | Existing compact per-path metrics | Exact metric vectors and paired statistics; not an execution audit |
+| Installed Research `research_grid_scan` | Existing compact per-path metrics | Exact metric vectors and paired statistics; not an execution audit |
 
 Summary removes reporting histories, not financial calculations. Execution still
 uses current cash/positions, policy account views, pending orders and confirmed
@@ -186,7 +186,7 @@ In a `factorlab-research` manifest, the registered shared-account consumer uses
 Standard/full additionally persist their captured tables under numbered `captures`
 paths; the per-path report binds each capture to its registered replay identity.
 Other multi-mechanism stages retain their existing full contracts. Registered
-`grid_scan` accepts explicit summary only; it rejects standard/full because its
+`research_grid_scan` from FactorLab-Research accepts explicit summary only; it rejects standard/full because its
 existing compact vectors cannot provide those histories.
 
 For account summaries, turnover is executed notional divided by initial capital;
@@ -206,12 +206,12 @@ From the checkout, with the existing research dependencies installed:
 python -I examples/research_workflow.py --output '<NEW_PRIVATE_ABSOLUTE_DIRECTORY>'
 ```
 
-The example declares its synthetic fees and six strategy parameter sets locally; it needs no historical research configuration or FactorLab-Research installation. It generates synthetic observations for two securities, prepares the existing D01 input contract, executes a custom daily strategy twice and a six-strategy independent-account study, compares compatible runs, verifies identities, and replays both engines. `example-receipt.json` lists the outcomes. Each execution has its own `REPORT.md`, typed evaluation JSON, signals, NAV, trades, rejections, and artifact SHA256 receipts. Generated weekdays are not a certified exchange calendar; every run remains `SYNTHETIC`.
+The example declares its synthetic fees locally; it needs no historical research configuration or FactorLab-Research installation. It generates synthetic observations, prepares the existing D01 input contract, executes a custom daily strategy twice, compares compatible runs, verifies identities, and replays the custom strategy. `example-receipt.json` lists the outcomes. Each execution has its own `REPORT.md`, typed evaluation JSON, signals, NAV, trades, rejections, and artifact SHA256 receipts. Generated weekdays are not a certified exchange calendar; every run remains `SYNTHETIC`.
 
 ## Three separate kinds of input
 
 1. **Data preparation configuration** belongs to the existing data-preparation tools. D01 pins its upstream manifest, snapshot, preparation config and quality report. The workflow consumes that contract, not a new data format.
-2. **Portable research specification** binds `schema_version`, task, logical data ID and manifest SHA256, provenance category, parameters, windows, fees, fixed execution constraints, and research/admission boundary. The runnable example writes `custom.json` and `multi.json`, bound to its freshly prepared synthetic D01 manifest.
+2. **Portable research specification** binds `schema_version`, task, logical data ID and manifest SHA256, provenance category, parameters, windows, fees, fixed execution constraints, and research/admission boundary. The runnable example writes `custom.json`, bound to its freshly prepared synthetic D01 manifest.
 3. **Runtime binding** supplies this machine's absolute local paths. It is saved as an artifact, but is not the portable data identity. Output/store paths are CLI arguments. Relocating identical inputs does not change their research identity.
 
 A custom runtime JSON has exactly:
@@ -224,11 +224,11 @@ A custom runtime JSON has exactly:
 }
 ```
 
-For `p6_r01`, omit `strategy_file`. Unknown or duplicate fields, unsupported task types, unsupported execution/admission settings and invalid types are rejected. Strategy constructor parameters are checked by the existing trusted-local strategy loader. Custom Python executes with the caller's privileges; only use trusted source.
+Unknown or duplicate fields, unsupported task types, unsupported execution/admission settings and invalid types are rejected. Strategy constructor parameters are checked by the existing trusted-local strategy loader. Custom Python executes with the caller's privileges; only use trusted source.
 
 Custom daily research preserves the original engine's `adj_close` requirement and constant adjustment-ratio restriction. It validates the D01 manifest chain first and then reads the genuine adjusted field from the hash-verified upstream snapshot. It never aliases raw prices to adjusted prices. An upstream snapshot that violates this existing engine restriction produces a precise failed receipt, not a replacement calculation. The synthetic example is the runnable reference for this route.
 
-The `p6_r01` task uses D01/DataHub and the existing `account_batch` → six-strategy comparator. Declare each account's symbol, industry, year, research range, warmup and observed query endpoints explicitly. Query endpoints must retain every observed session in that range; gaps remain rejected. Accounts reset independently and summaries are descriptive, not a shared-capital portfolio. The provided two-account example is not the historical 54-account batch. The original frozen historical runner and its equality check remain separate and unchanged.
+The fixed six-strategy P6 account workflow is owned by [FactorLab-Research's strategy recipes](https://github.com/Wind-Maker1001/FactorLab-Research/tree/main/projects/strategy_recipes). Its installed entry is `python -I -m factorlab_research.strategies.p6_cli`; it is not a public daily-workflow task. Historical runs retain their original source and receipt identities.
 
 ## Commands
 

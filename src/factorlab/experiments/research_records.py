@@ -145,13 +145,6 @@ def start_task(task, manifest, manifest_path, output, identities, *, remote=Fals
         definition['walk_forward'] = dict(source='EXPLICIT_PINNED_RESEARCH_DEFINITION',
                                           stage=task['parameters']['stage'])
         definition['walk_forward']['prediction_qualification'] = spec.get('provenance', {}).get('qualification')
-    elif task['entry'] == 'regime_optimization':
-        spec = json.loads(definition['parameters']['definition_sources']['definition'])
-        definition['windows'] = {name: [spec['folds'][0][name][0], spec['folds'][-1][name][1]]
-                                 for name in ('train', 'validation', 'test')}
-        definition['walk_forward'] = dict(folds=spec['folds'])
-        definition['costs'] = spec['execution']
-        qualification = 'SYNTHETIC' if spec['qualification'] == 'CONDITIONAL_SYNTHETIC' else 'REAL_CANDIDATE'
     elif task['entry'] in {'parameter_robustness', 'strategy_stress'}:
         spec = json.loads(definition['parameters']['definition_sources']['definition'])
         if task['entry'] == 'parameter_robustness':
@@ -181,6 +174,10 @@ def start_task(task, manifest, manifest_path, output, identities, *, remote=Fals
             definition['costs'] = costs
             source_qualification = spec['qualification']
         qualification = 'SYNTHETIC' if 'SYNTHETIC' in source_qualification else 'REAL_CANDIDATE'
+    from factorlab.experiments.workload_registry import installed_workloads
+    workload = installed_workloads().get(task['entry'])
+    if workload is not None and workload.project_record is not None:
+        definition, qualification = workload.project_record(definition, qualification)
     command = [sys.executable, '-I', '-m', 'factorlab.experiments.research_batch',
                'remote' if remote else 'local', '--manifest', str(manifest_path), '--output', str(output.parent / (output.name + '-replay'))]
     if remote:

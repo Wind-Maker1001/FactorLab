@@ -92,7 +92,7 @@ def run_experiment(output, *, bars, config, rules, capital, fee_rate, slippage,
                    market=Market.BINANCE_EQUITY, instrument_id=SYMBOL, data_identity=None,
                    interval='1d', buy_hold=False, reference_budget=None,
                    account_id='research-grid', max_exit_quantity=None,
-                   scenario=None, synthetic_capacity=None, inventory_risk=None,
+                   scenario=None, synthetic_capacity=None,
                    research_wal=False, grid_factory=None, provenance=None,
                    research_execution=None, in_memory_store=False, return_artifacts=False,
                    funding=None):
@@ -107,13 +107,13 @@ def run_experiment(output, *, bars, config, rules, capital, fee_rate, slippage,
     rate and mark_price settle carried holdings at their exact UTC instants before
     the next hourly close observation/fills, including funding first at exact ties.
     """
-    if grid_factory is not None and (inventory_risk is not None or no_trade or buy_hold):
+    if grid_factory is not None and (no_trade or buy_hold):
         raise ValueError('research Grid factory requires a dedicated strategy arm')
     if scenario not in {None, 'CLOSE_ONLY_SCENARIO'}:
         raise ValueError('unknown execution scenario')
     if research_execution is not None and (
             interval != '1h' or scenario is not None or no_trade or buy_hold
-            or inventory_risk is not None or grid_factory is not None):
+            or grid_factory is not None):
         raise ValueError('research execution clock requires a real hourly Grid arm')
     close_only = scenario == 'CLOSE_ONLY_SCENARIO'
     if close_only:
@@ -201,13 +201,8 @@ def run_experiment(output, *, bars, config, rules, capital, fee_rate, slippage,
     try:
         controller = TradingController(broker, store, clock=lambda: now[0], initialize_state=initialize,
             limits=RiskLimits(capital, capital, capital, 1000))
-        grid_type, risk_options = grid_factory or GridExecution, {}
-        if inventory_risk is not None:
-            from factorlab.experiments.grid_inventory_risk import InventoryRiskGrid
-            if interval != '1h' or inventory:
-                raise ValueError('inventory risk research requires hourly bars and zero endowment')
-            grid_type, risk_options = InventoryRiskGrid, dict(inventory_risk=inventory_risk)
-        grid = grid_type(config, rules, **risk_options, deployment_id='research', account_id=account_id,
+        grid_type = grid_factory or GridExecution
+        grid = grid_type(config, rules, deployment_id='research', account_id=account_id,
             market=market, instrument_id=instrument_id, initial_equity=capital,
             fee_rate=fee_rate, fees=fee_estimate, max_exit_quantity=max_exit_quantity)
         rows, trades, risk = [], [], []
@@ -479,8 +474,6 @@ def run_experiment(output, *, bars, config, rules, capital, fee_rate, slippage,
             daily.to_csv(output / 'daily.csv', index=False)
             ledger.to_csv(output / 'trades.csv', index=False)
             _write(output / 'evaluation.json', result.to_dict())
-            if inventory_risk is not None:
-                _write(output / 'inventory-risk.json', dict(rule=inventory_risk, events=grid.risk_events))
             _write(output / 'result.json', final)
             _write(output / 'manifest.json', dict(schema_version=SCHEMA_VERSION,
                 dataset_id=dataset_id, data_identity=data_identity,
@@ -493,7 +486,6 @@ def run_experiment(output, *, bars, config, rules, capital, fee_rate, slippage,
                 synthetic_capacity=synthetic_capacity,
                 account_id=account_id, reference_budget=reference_budget,
                 max_exit_quantity=max_exit_quantity,
-                **({'inventory_risk': inventory_risk} if inventory_risk is not None else {}),
                 **({'research_grid': grid.deployment()} if grid_factory is not None else {}),
                 **({'research_execution': research_execution.model()} if research_execution is not None else {}),
                 market=market.value, instrument_id=instrument_id,

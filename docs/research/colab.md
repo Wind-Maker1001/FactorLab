@@ -287,12 +287,14 @@ number and are at most 64 characters. Seeds are uint32 values.
 |---|---|---|---|
 | `gbm` | `paths`, `steps`, `assets`, `batch_size`, `seed` | Empty mapping | `report.json`, `samples.npz` |
 | `bootstrap` | `paths`, `steps`, `assets`, `batch_size`, `seed` | Optional `returns` | `report.json`, `samples.npz` |
-| `static_grid` | `paths`, `batch_size`, `seed` | Required `definition` | `report.json`, `terminal.npy` |
-| `benchmark` | `benchmark`, `first_seed_only`, `statistics`, `workers` | Empty mapping | `report.json`, files under `study/` |
 
-Registered benchmark names are `mc_colab_02_reliability` and
-`mc_colab_02_scale`. They use packaged study configurations, not arbitrary
-scripts or import paths. GBM and bootstrap execution defaults are 100000 paths,
+Grid project recipes are provided separately by FactorLab-Research as CPU-only
+`research_static_grid` and `research_grid_scan` workloads; they are not built-in
+Colab entries. See its `projects/grid/README.md` for installation and inputs.
+
+Project-specific benchmark recipes and their CPU Batch provider are distributed
+by [FactorLab-Research](https://github.com/Wind-Maker1001/FactorLab-Research/tree/main/projects/monte_carlo).
+The public wheel does not supply those recipes. GBM and bootstrap execution defaults are 100000 paths,
 252 steps, one asset, batch 1024 and seed 1729. A bootstrap `returns` input is a
 NumPy archive containing `returns` and `timestamps`; it is loaded without pickle.
 Without that input, bootstrap uses the registered synthetic input generator.
@@ -364,16 +366,6 @@ subprocesses. With GPU discovery enabled, `nvidia-smi` supplies actual GPU names
 free/total memory and utilization; discovery does not import CuPy. Host memory
 uses native Windows/Linux facilities, with optional psutil for other hosts.
 These are resource snapshots, not guarantees of future availability.
-
-Registered benchmark cells run sequentially. Admission estimates each cell
-separately and takes the peak seed wave, bounded by the selected seed count
-and CPU workers; GPU studies require one requested worker. Selection and
-execution share the per-cell memory planner. Automatic GPU batches use the
-effective task/cell pool cap and 80% of observed free device memory; the CUDA
-context reserve is separate from the pool cap. GPU host admission uses the
-pool-cap-only batch consistently in selection and execution, even when device
-free memory shrinks the actual batch. Disk-backed admission is used
-only when the configured host budget forces it and statistics are disabled.
 
 `select_task(task, resources, cloud=None)` returns placement, numerical device,
 reason, evidence and conservative host/GPU byte estimates. Unsupported time and
@@ -544,7 +536,14 @@ not full-lifecycle evidence for cloud placement.
 
 MC-COLAB-02 is a float64, long-only, fixed-weight, per-step rebalanced, zero-cost workload, not a trading execution benchmark. Formal path seeds are 104729, 130363, 155921, 181081, 205019; synthetic input seed 1729 is separate. CPU MT19937 and GPU XORWOW runs are unpaired experiments. Warm timing repeats are not independent seeds. Local evidence used i7-14700KF / RTX2070 8GB; actual cloud CU observations are needed for cloud cost claims. The historical unreceipted Xeon/L4 10M-path observation (186.592s/4.098s, CVaR .370436/.370437) is provenance, not formal equivalence evidence.
 
-Use `tools/research/run_mc_colab_benchmark.py run --config src/factorlab/resources/mc_colab_02_reliability.json --device cpu --first-seed-only --points-only --output <new-results>` for the bounded pilot; use `--device gpu` separately. Registered profiles `mc_colab_02_reliability.json` and `mc_colab_02_scale.json` distinguish reliability and scaling. Remove `--first-seed-only` for five independent seeds; remove `--points-only` for path-level uncertainty. Historical pilot, crossover, capacity and frozen Colab submission configurations belong to the private [heterogeneous benchmark archive](https://github.com/Wind-Maker1001/FactorLab-Research/tree/refactor/audit-r05b-complete-research-separation/reproduction/heterogeneous-mc-benchmark); frozen commands require their original checkout. Capacity runs are not five-seed reliability. Use the same tool's `compare` and `cost` commands with original study JSON identities. The fixed campaign report generator requires its archived original checkout.
+Run the migrated benchmark in a separate research environment with FactorLab-Research installed non-editably together with its pinned FactorLab dependency. The launcher and fixed configurations belong to FactorLab-Research, not this repository. Export the installed reliability configuration to a new file, then run the CPU pilot:
+
+```sh
+python -I -c "from importlib.resources import files; from pathlib import Path; Path('mc-colab-reliability.json').write_bytes(files('factorlab_research.monte_carlo').joinpath('resources/mc_colab_02_reliability.json').read_bytes())"
+python -I -m factorlab_research.tools.research.run_mc_colab_benchmark run --config mc-colab-reliability.json --device cpu --first-seed-only --points-only --output <new-results>
+```
+
+Use `--device gpu` separately in a research environment with FactorLab's `monte-carlo-cuda` extra and a compatible CUDA runtime. Packaged profiles `mc_colab_02_reliability.json` and `mc_colab_02_scale.json` distinguish reliability and scaling. The first-seed pilot retains the selected profile's path count; it is not the 257-path installation smoke. Remove `--first-seed-only` for five independent seeds; remove `--points-only` for path-level uncertainty. Historical pilot, crossover, capacity and frozen Colab submission configurations belong to the private [heterogeneous benchmark archive](https://github.com/Wind-Maker1001/FactorLab-Research/tree/refactor/audit-r05b-complete-research-separation/reproduction/heterogeneous-mc-benchmark); frozen commands require their original checkout. Capacity runs are not five-seed reliability. Use the same tool's `compare` and `cost` commands with original study JSON identities. The fixed campaign report generator requires its archived original checkout.
 
 Report cold imports/setup, warm simulation, reliability analysis and end-to-end time separately; synchronized profiling is not the steady-throughput denominator. Do not average batch VaR/CVaR. Disk-backed exact whole-sample statistics include I/O; do not silently subsample expensive uncertainty analysis. Report Wilson probability, binomial-order quantile and path-bootstrap CVaR intervals distinctly from across-seed variation. CPU/GPU Welch intervals are unpaired and family-adjusted; no supplied business-equivalence margin means no equivalence verdict. CU accounting needs balance before/after and the matching whole allocation interval including setup/idle as appropriate; missing CU is null, not zero. Hardware identity is actual allocation, not the requested tier. Do not convert local hardware into hypothetical Colab CU.
 

@@ -1,5 +1,10 @@
 # Grid external execution seam
 
+The Paper/Grid execution seam remains public. The project demonstration commands
+below describe their original source layout; their scripts now live in
+FactorLab-Research under `projects/grid/examples/research/`. For installed Grid
+research workloads, use that repository's `projects/grid/README.md`.
+
 ## Status
 
 P7_G01_GRID_SEAM_ACCEPTED

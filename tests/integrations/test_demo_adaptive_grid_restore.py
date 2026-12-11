@@ -4,8 +4,8 @@ import json
 
 import pytest
 
-from factorlab.experiments.grid_f11_f08_offline import default_demo_rules, _demo_grid_config
-from factorlab.experiments.grid_funding_adaptive import (
+from grid_fixture import rules as default_demo_rules, config as _demo_grid_config
+from factorlab.strategies.grid_adaptive import (
     FundingSensitiveGrid, FundingPolicy, VolatilityAdaptiveGrid, VolatilityPolicy,
 )
 from factorlab.integrations.binance_futures_trading.demo_runtime import restore_grid

@@ -10,8 +10,8 @@ from factorlab.backtest.execution import AShareExecutionBacktester
 from factorlab.data import market_evidence_sidecar as sidecar
 from factorlab.data.evidence import sha256
 from factorlab.errors import DataQualityError, SchemaError
-from factorlab.strategies.real_shared_portfolio import apply_issuer_execution_st
-from factorlab.strategies.real_shared_portfolio import execution_state_bars as execution_bars
+from factorlab.backtest.valuation import apply_issuer_execution_st
+from factorlab.backtest.valuation import execution_state_bars as execution_bars
 from factorlab.backtest.scenario import continue_qualified_fold
 
 

@@ -164,12 +164,6 @@ def test_batch_workspace_bounded_but_results_scale(task, resources):
     assert selection.select_task(task, resources)["estimated_gpu_bytes"] > large["estimated_gpu_bytes"]
 
 
-def test_static_grid_accounts_for_streamed_quote_batch(task, resources):
-    task["device"] = "cpu"
-    base = selection.select_task(task, resources)
-    task["entry"] = "static_grid"
-    grid = selection.select_task(task, resources)
-    assert grid["estimated_host_bytes"] - base["estimated_host_bytes"] == (task['parameters']['batch_size'] * 253 * 8 + 100000 * 8 * 12)
 
 
 @pytest.mark.parametrize("change", [{"authorized": False}, {"available": False},

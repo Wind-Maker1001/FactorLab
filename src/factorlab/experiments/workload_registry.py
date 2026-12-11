@@ -29,6 +29,8 @@ class Workload:
     devices: tuple[str, ...] = ('cpu',)
     comparison_capability: str = 'UNSUPPORTED'
     description: Mapping = field(default_factory=dict)
+    bind_resources: Callable | None = None
+    project_record: Callable | None = None
 
     def __post_init__(self):
         object.__setattr__(self, 'parameters', frozenset(self.parameters))

@@ -39,3 +39,15 @@ def audit_accounting(result, bars, initial_cash):
         raise SchemaError('daily costs do not reconcile')
     return dict(status='PASSED', cash=True, shares=True, equity=True, fees=True)
 
+
+
+def audit_frozen_fees(result, config):
+    """Recalculate each receipt through the same frozen fee schedule."""
+    from datetime import date
+    from factorlab.backtest.fees import FeeRule, FeeSchedule
+    schedule = FeeSchedule([FeeRule(effective_from=date(1990, 1, 1), **config['fees'])])
+    for trade in result.trades.itertuples(index=False):
+        expected = schedule.calculate(trade.execution_date, trade.side, trade.trade_notional)
+        for field in ('commission', 'stamp_duty', 'transfer_fee', 'side_fee', 'slippage'):
+            if not np.isclose(getattr(trade, field), getattr(expected, field), rtol=1e-12, atol=1e-7):
+                raise SchemaError(f'FROZEN_FEE_RECEIPT_MISMATCH: {trade.execution_date}/{trade.symbol}/{field}')

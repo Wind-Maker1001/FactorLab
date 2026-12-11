@@ -3,7 +3,7 @@ from decimal import Decimal as D
 
 import pytest
 
-from factorlab.experiments.grid_funding_adaptive import (FundingPolicy, VolatilityPolicy,
+from factorlab.strategies.grid_adaptive import (FundingPolicy, VolatilityPolicy,
     causal_funding_rate_bps_h, causal_realized_vol_1h, adaptive_half_width)
 from factorlab.integrations.binance_futures_trading.demo_strategy_context import DemoStrategyContext
 from factorlab.integrations.binance_futures_trading.fake import NOW

@@ -6,7 +6,7 @@ from fractions import Fraction
 import numpy as np
 import pytest
 
-from factorlab.experiments.grid_funding_adaptive import FundingPolicy, VolatilityPolicy
+from factorlab.strategies.grid_adaptive import FundingPolicy, VolatilityPolicy
 from factorlab.research.grid_simulation import BatchGridConfig, BatchMarketInputs, UnsupportedGridSimulation
 from factorlab.strategies.grid import GridConfig
 from factorlab.strategies.grid_execution import GridRules

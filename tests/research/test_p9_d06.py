@@ -8,7 +8,7 @@ from factorlab.cross_market.contracts import ContractError
 from factorlab.cross_market.identity import IdentityRegistry
 from factorlab.data.market_evidence_sidecar import MarketEvidence
 from factorlab.errors import DataQualityError, SchemaError
-from factorlab.strategies.real_shared_portfolio import qualify_valuations
+from factorlab.backtest.valuation import qualify_valuations
 from factorlab.strategies.shared_corporate_actions import CashDividendEvidence, saved_path_accounting
 from tests.research.test_shared_corporate_actions import account
 

@@ -5,7 +5,7 @@ from decimal import Decimal as D
 import numpy as np
 import pytest
 
-from factorlab.experiments.grid_funding_adaptive import FundingPolicy, VolatilityPolicy
+from factorlab.strategies.grid_adaptive import FundingPolicy, VolatilityPolicy
 from factorlab.research.grid_simulation import BatchGridConfig, COLUMNS, simulate
 from factorlab.research.grid_simulation.inputs import BatchMarketInputs
 from factorlab.research.grid_simulation.paper import canonical_order_events

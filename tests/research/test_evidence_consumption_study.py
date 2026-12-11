@@ -10,14 +10,14 @@ from factorlab.data.evidence import json_bytes, sha256
 from factorlab.data.market_evidence_sidecar import CandidateFact, MarketEvidence, POLICY
 from factorlab.errors import DataQualityError, SchemaError
 from tests.research.evidence_scope import SCOPE
-from factorlab.strategies.real_shared_portfolio import (
+from factorlab.backtest.valuation import (
     apply_signal_designation, execution_state_bars as original_execution_bars,
 )
 
 def execution_bars(bars, evidence, *, cutoff):
     return apply_signal_designation(bars, evidence, security="009991.SZ",
                                     day="2051-05-08", cutoff=cutoff)
-from factorlab.strategies.real_shared_portfolio import OBSERVED_ONLY, value_positions, audit_valuation_ledger
+from factorlab.backtest.valuation import OBSERVED_ONLY, value_positions, audit_valuation_ledger
 
 
 @pytest.fixture

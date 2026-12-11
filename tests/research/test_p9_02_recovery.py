@@ -7,11 +7,12 @@ import pytest
 
 from factorlab.backtest.execution import AShareExecutionBacktester
 from factorlab.errors import DataQualityError, SchemaError
-from factorlab.strategies.real_shared_portfolio import apply_signal_st, qualify_valuations, audit_frozen_fees
+from factorlab.backtest.valuation import apply_signal_st, qualify_valuations
+from factorlab.backtest.accounting import audit_frozen_fees
 
 def recovery_bars(bars, evidence, *, cutoff):
     return apply_signal_st(bars, evidence, security="009991.SZ", day="2051-05-08", cutoff=cutoff)
-from factorlab.strategies.real_shared_portfolio import audit_ledger
+from factorlab.backtest.valuation import audit_ledger
 
 spec = importlib.util.spec_from_file_location('p9_evidence_fixtures', Path(__file__).with_name('test_p9_market_evidence.py'))
 fixtures = importlib.util.module_from_spec(spec)

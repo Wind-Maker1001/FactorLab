@@ -63,7 +63,8 @@ def environment(device, *, extras=None):
 def execute_task(task, device, output, input_root, commit):
     import numpy as np
     from factorlab.compute import ComputeConfig
-    from factorlab.experiments.monte_carlo_benchmark import make_inputs, point_statistics
+    from factorlab.research.monte_carlo.examples import make_inputs
+    from factorlab.research.monte_carlo.reliability import point_statistics
     from factorlab.research.monte_carlo import MonteCarloConfig, MonteCarloInput, MonteCarloRunner
     from factorlab.experiments.research_workloads import execution_parameters
     params = execution_parameters(task)
@@ -143,12 +144,6 @@ def execute_task(task, device, output, input_root, commit):
         from factorlab.experiments.model_lifecycle_tasks import run_model_lifecycle
         inputs = {name: input_path(input_root, value) for name, value in task['inputs'].items()}
         report = run_model_lifecycle(inputs, output, **params)
-    elif task['entry'] == 'regime_optimization':
-        if device != 'cpu':
-            raise ValueError('Regime optimization is CPU-only')
-        from factorlab.experiments.regime_workloads import run_regime_optimization
-        inputs = {name: input_path(input_root, value) for name, value in task['inputs'].items()}
-        report = run_regime_optimization(inputs, output, **params)
     elif task['entry'] == 'parameter_robustness':
         if device != 'cpu':
             raise ValueError('Robustness research is CPU-only')
@@ -214,43 +209,6 @@ def execute_task(task, device, output, input_root, commit):
         np.savez_compressed(output/'samples.npz', terminal_values=result.terminal_values,
                             maximum_drawdowns=result.maximum_drawdowns)
         report = dict(entry=task['entry'], metrics=point_statistics(result), engine=result.metadata)
-    elif task['entry'] == 'grid_scan':
-        if device != 'cpu':
-            raise ValueError('Frozen-path parameter scans are CPU-only')
-        from factorlab.experiments.grid_batch import run_scan
-        report = run_scan(input_path(input_root, task['inputs']['definition']),
-            input_path(input_root, task['inputs']['data']), output,
-            batch_size=params['batch_size'], output_level=params.get('output_level'))
-    elif task['entry'] == 'static_grid':
-        from factorlab.experiments.grid_batch import batches, configuration
-        from factorlab.research.grid_simulation import BatchGridResult, COLUMNS, simulate
-        definition, config = configuration(input_path(input_root, task['inputs']['definition']))
-        size, batch_size = params['paths'], params['batch_size']
-        terminal = np.lib.format.open_memmap(output/'terminal.npy', mode='w+', dtype=np.float64,
-                                             shape=(size, len(COLUMNS)))
-        parts = []
-        for begin, prices in batches(definition, size, batch_size, params['seed']):
-            result = simulate(prices, config, backend='cuda' if device == 'gpu' else 'cpu', batch_size=batch_size)
-            terminal[begin:begin+len(prices)] = result.terminal
-            terminal.flush()
-            parts.append(result.metadata)
-        report = dict(entry='static_grid', paths=size, definition=definition,
-                      risk=BatchGridResult(terminal, None, {}).risk(config.capital), batches=parts)
-    else:
-        from factorlab.experiments.monte_carlo_benchmark import run_study
-        config = json.loads(files('factorlab').joinpath(
-            'resources/' + params['benchmark'] + '.json').read_text(encoding='utf-8'))
-        config['host_memory_budget_mb'] = task['memory_budget_mb']
-        config['budget_seconds'] = task['timeout_seconds']
-        if task['gpu_memory_limit_mb'] is not None:
-            for cell in config['cells']:
-                cell['gpu_memory_limit_mb'] = min(cell['gpu_memory_limit_mb'], task['gpu_memory_limit_mb'])
-        report = run_study(config, output/'study', device=device,
-            workers=params.get('workers', 1), statistics=params.get('statistics', True),
-            first_seed_only=params.get('first_seed_only', False), source_commit=commit)
-        if report['status'] != 'COMPLETED':
-            save(output/'report.json', report)
-            raise RuntimeError('Registered benchmark incomplete; retained study contains outcomes')
     report['elapsed_seconds'] = monotonic()-started
     save(output/'report.json', report)
 

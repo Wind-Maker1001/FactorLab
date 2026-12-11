@@ -45,6 +45,8 @@ def write_provenance(directory, provenance):
 class BuildPy(build_py):
     def run(self):
         provenance = source_provenance()
+        if Path(self.build_lib).exists():
+            shutil.rmtree(self.build_lib)
         super().run()
         write_provenance(self.build_lib, provenance)
         for relative in COLAB_TOOLS:

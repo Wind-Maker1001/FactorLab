@@ -55,6 +55,30 @@ def test_external_validation_admission_and_execution(installed, tmp_path):
         select_task(admission_task(task, tmp_path), dict(host_available_bytes=1024**3, gpus=[]))
 
 
+def test_resource_binding_shared_by_admission_and_execution(installed, monkeypatch, tmp_path):
+    from dataclasses import replace
+    from factorlab.experiments.research_workloads import execution_parameters
+    executed = []
+
+    def execute(parameters, inputs, output, commit):
+        executed.append(dict(parameters))
+        return installed.execute(parameters, inputs, output, commit)
+
+    bound = replace(installed, execute=execute,
+        bind_resources=lambda parameters, task: dict(
+            parameters, memory_limit=task['memory_budget_mb'], deadline=task['timeout_seconds']))
+    entry = SimpleNamespace(load=lambda: lambda: {'synthetic_scale': bound})
+    monkeypatch.setattr(workload_registry.metadata, 'entry_points', lambda **_: [entry])
+    (tmp_path / 'input.json').write_text('{"value": 7}')
+    task = manifest()['tasks'][0]
+    parameters = execution_parameters(task)
+    assert parameters == dict(count=2, memory_limit=64, deadline=30)
+    assert admission_task(task, tmp_path)['parameters'] == dict(parameters, estimated_host_bytes=32 * 1024**2)
+    execute_task(task, 'cpu', tmp_path, tmp_path, 'a' * 40)
+    assert executed == [parameters]
+    assert json.loads((tmp_path / 'report.json').read_text())['value'] == 14
+
+
 def test_external_invalid_parameters_and_bindings(installed, tmp_path):
     value = manifest()
     value['tasks'][0]['parameters'] = {'count': -1}
@@ -131,21 +155,8 @@ def test_provider_identity_uses_validated_snapshot(installed, monkeypatch):
     assert len(calls) == 1
 
 
-@pytest.mark.parametrize('workers', [None, 3])
-def test_admission_worker_estimate(installed, monkeypatch, tmp_path, workers):
-    from factorlab.experiments import regime_workloads
-    monkeypatch.setattr(regime_workloads, 'study_inputs', lambda _: None)
-    source = tmp_path / 'input.json'
-    source.write_text('{}')
-    parameters = {} if workers is None else {'workers': workers}
-    task = dict(entry='regime_optimization', parameters=parameters, inputs={'data': source.name})
-    admitted = admission_task(task, tmp_path)
-    expected_workers = 1 if workers is None else workers
-    assert admitted['parameters']['estimated_host_bytes'] == source.stat().st_size * 8 + (expected_workers + 1) * 256 * 1024**2
-
-
 def test_public_workload_cannot_be_shadowed(installed, monkeypatch):
-    entry = SimpleNamespace(load=lambda: lambda: {'benchmark': installed})
+    entry = SimpleNamespace(load=lambda: lambda: {'gbm': installed})
     monkeypatch.setattr(workload_registry.metadata, 'entry_points', lambda **_: [entry])
     with pytest.raises(ValueError, match='shadows a public entry'):
         workload_registry.installed_workloads()
