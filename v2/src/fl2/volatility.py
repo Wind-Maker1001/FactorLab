@@ -1,5 +1,44 @@
 """Conditional variance in squared percentage points, one market session ahead."""
-from math import fsum
+from dataclasses import dataclass
+from math import fsum, isfinite
+
+
+def next_variance(h, r, omega, alpha, beta):
+    return omega + alpha * (r * r) + beta * h
+
+
+def path(residuals, h, omega, alpha, beta):
+    values = []
+    for residual in residuals:
+        h = next_variance(h, float(residual), omega, alpha, beta)
+        values.append(h)
+    return values
+
+
+def ewma(returns):
+    return path(returns[1:], returns[0] ** 2, 0., .06, .94)[-1]
+
+
+@dataclass(frozen=True)
+class FrozenVariance:
+    observed_at: int
+    previous: float
+    residual: float
+    omega: float
+    alpha: float
+    beta: float
+
+    def forecast(self):
+        h = next_variance(self.previous, self.residual, self.omega, self.alpha, self.beta)
+        if not isfinite(h) or h <= 0:
+            raise ValueError('invalid conditional variance')
+        return h
+
+    def advance(self, observed_at, residual):
+        if observed_at <= self.observed_at:
+            raise ValueError('daily observation already absorbed')
+        return FrozenVariance(observed_at, self.forecast(), residual,
+                              self.omega, self.alpha, self.beta)
 
 
 def fixed_variance(returns):
