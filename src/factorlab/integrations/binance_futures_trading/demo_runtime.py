@@ -9,6 +9,7 @@ from pathlib import Path
 import sqlite3
 from uuid import NAMESPACE_URL, uuid4, uuid5
 
+from factorlab.strategies.grid import grid_deployment_id
 from factorlab.trading.control import RiskLimits
 
 from .demo_session import DEMO, SYMBOL, receipt_confirmed
@@ -882,10 +883,6 @@ def durable_control_state(runtime):
     if runtime._get('stop_epoch') and not runtime._get('active') and not runtime._get('continuous_window'):
         return 'STOPPED'
     return None
-
-
-def grid_deployment_id(prefix, generation=0):
-    return f'{prefix}-g-{generation:05x}' if generation else f'{prefix}-g'
 
 
 def _diagnostic_socket(stack):
