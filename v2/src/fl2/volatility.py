@@ -15,6 +15,14 @@ def path(residuals, h, omega, alpha, beta):
     return values
 
 
+def filtered_path(residuals, h, omega, alpha, beta):
+    import numpy as np
+    from scipy.signal import lfilter
+
+    drive = omega + alpha * np.square(residuals, dtype=np.float64)
+    return lfilter([1.], [1., -beta], drive, zi=[beta * h])[0]
+
+
 def ewma(returns):
     return path(returns[1:], returns[0] ** 2, 0., .06, .94)[-1]
 
