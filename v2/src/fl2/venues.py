@@ -1,0 +1,78 @@
+"""Offline Alpaca Paper and USD-M fixtures: independent durable exchange logs."""
+import json
+import sqlite3
+from decimal import Decimal as D
+
+from .ledger import RATE, money
+
+
+def match(open_orders, tick):
+    if not tick['tradable']:
+        return
+    volume = int(tick['volume'])
+    for oid, order in open_orders.items():
+        sign = 1 if order['qty'] > 0 else -1
+        price = money(D(str(tick['price'])) * (1 + sign * D('0.001')))
+        if (price - D(order['limit'])) * sign > 0:
+            continue
+        qty = min(abs(order['qty']), volume)
+        if not qty:
+            break
+        volume -= qty
+        yield dict(kind='fill', oid=oid, fid=f"{oid}:{tick['time']}", qty=sign * qty,
+                   price=str(price), fee=str(money(qty * price * RATE)))
+
+
+class Venue:
+    def __init__(self, path, asset):
+        self.asset = asset
+        self.db = sqlite3.connect(path)
+        self.db.executescript("""
+            CREATE TABLE IF NOT EXISTS orders(id TEXT PRIMARY KEY, body TEXT);
+            CREATE TABLE IF NOT EXISTS facts(seq INTEGER PRIMARY KEY, body TEXT);
+            CREATE TABLE IF NOT EXISTS balance(id INTEGER PRIMARY KEY, position INTEGER, cash TEXT);
+            INSERT OR IGNORE INTO balance VALUES(1,0,'10000');
+        """)
+        self.online = True
+
+    def _fact(self, event):
+        self.db.execute('INSERT INTO facts(body) VALUES(?)', (json.dumps(event),))
+
+    def send(self, oid, order):
+        with self.db:
+            self.db.execute('INSERT INTO orders VALUES(?,?)', (oid, json.dumps(order)))
+            self._fact(dict(kind='accept', oid=oid))
+
+    def cancel(self, oid):
+        with self.db:
+            self.db.execute('UPDATE orders SET body=NULL WHERE id=?', (oid,))
+            self._fact(dict(kind='cancel', oid=oid))
+
+    def trade(self, tick):
+        orders = {k: json.loads(v) for k, v in self.db.execute(
+            'SELECT id,body FROM orders WHERE body IS NOT NULL ORDER BY rowid')}
+        position, value = self.db.execute('SELECT position,cash FROM balance').fetchone()
+        cash = D(value)
+        if self.asset == 'perp':
+            cash -= money(position * D(str(tick['price'])) * D(str(tick.get('funding', 0))))
+        with self.db:
+            for event in match(orders, tick):
+                oid, qty = event['oid'], event['qty']
+                order = orders[oid]
+                if order['reduce_only'] and not 0 <= position + qty < position:
+                    raise ValueError('venue reduce-only violation')
+                position += qty
+                cash -= D(event['fee'])
+                if self.asset == 'stock':
+                    cash -= qty * D(event['price'])
+                order['qty'] -= qty
+                self.db.execute('UPDATE orders SET body=? WHERE id=?',
+                                (json.dumps(order) if order['qty'] else None, oid))
+                self._fact(event)
+            self.db.execute('UPDATE balance SET position=?,cash=?', (position, str(cash)))
+
+    def facts(self, after):
+        if not self.online:
+            raise ConnectionError(self.asset)
+        for seq, raw in self.db.execute('SELECT seq,body FROM facts WHERE seq>? ORDER BY seq', (after,)):
+            yield dict(json.loads(raw), seq=seq)
