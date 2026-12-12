@@ -66,13 +66,22 @@ class Finance(unittest.TestCase):
         self.assertEqual(plan(a, targets)['qty'], -1)
         self.assertEqual(split(1, {'a': 1, 'b': 1}), {'a': 1})
 
+    def test_published_variance_on_either_side_of_lot_boundary(self):
+        for asset, variance, qty in [('stock', 39.682539682539684, 9), ('stock', 39.68253968253968, 10),
+                                     ('perp', 76.10350076103501, 5), ('perp', 76.103500761035, 6)]:
+            account = Account(asset)
+            account.mark(100, 1)
+            data = dict(forecast(asset), variance=variance)
+            targets, _ = decide(asset, 1, data, {}, rules('garch11', False))
+            self.assertEqual(plan(account, targets)['qty'], qty)
+
     def test_stale_and_schedule(self):
         p = rules('garch11')
         f = forecast()
         for t, value in [(0, f), (601, f), (60, None)]:
             self.assertEqual(decide('stock', t, value, {}, p), ({}, {}))
         targets, state = decide('stock', 1, f, {}, p)
-        self.assertAlmostEqual(targets['risk']['weight'], 10 / 252**0.5)
+        self.assertAlmostEqual(float(targets['risk']['weight']), 10 / 252**0.5)
         self.assertIn('fixed', targets)
         self.assertNotIn('fixed', decide('stock', 61, f, state, p)[0])
         self.assertIn('fixed', decide('stock', 300, f, state, p)[0])

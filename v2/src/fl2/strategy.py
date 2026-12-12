@@ -1,6 +1,7 @@
 """Frozen long-only policies; variance is in squared percentage points."""
 import json
 import math
+from decimal import Decimal
 from pathlib import Path
 
 
@@ -25,13 +26,14 @@ def decide(asset, time, forecast, state, rules):
         return {}, state
     if rules['version'] != 1:
         raise ValueError('unsupported strategy version')
-    weight = rules['risk'] / (math.sqrt(forecast['variance'] * rules['years'][asset]) / 100)
+    annual = Decimal(str(forecast['variance'])) * rules['years'][asset]
+    weight = Decimal(str(rules['risk'])) * 100 / annual.sqrt()
     expires = min(time + 60, forecast['expires_at'])
-    targets = {'risk': {'weight': min(weight, rules['cap']), 'reason': 'annual risk',
+    targets = {'risk': {'weight': str(min(weight, rules['cap'])), 'reason': 'annual risk',
                         'expires_at': expires, 'version': rules['version']}}
     state = {'asof': forecast['observed_at'], 'next': state.get('next', time)}
     if rules['fixed'] and time >= state['next']:
-        targets['fixed'] = {'weight': rules['fixed'], 'reason': 'scheduled budget',
+        targets['fixed'] = {'weight': str(rules['fixed']), 'reason': 'scheduled budget',
                             'expires_at': expires, 'version': rules['version']}
         state['next'] = (time // rules['period'] + 1) * rules['period']
     return targets, state
