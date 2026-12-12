@@ -3,6 +3,7 @@ import json
 from copy import deepcopy
 import os
 import time
+from itertools import islice
 import sqlite3
 from contextlib import ExitStack
 from decimal import Decimal
@@ -11,34 +12,6 @@ from pathlib import Path
 from .ledger import Account
 from .simulation import decision, report, simulate, stream
 from .venues import Venue
-
-
-def apply(a, event):
-    data = event.copy()
-    kind = data.pop('kind')
-    if 'seq' in data:
-        a.remote_cursor = data.pop('seq')
-    if kind == 'duplicate':
-        return
-    if kind == 'decision':
-        a.state = data['state']
-        if data['order']:
-            a.order(**data['order'])
-    elif kind == 'sending':
-        a.pending[data['oid']]['status'] = 'UNKNOWN'
-    elif kind == 'accept':
-        a.pending[data['oid']]['status'] = 'LIVE'
-        a.count += 1
-    elif kind == 'mark':
-        a.mark(**data)
-    elif kind == 'cancel':
-        a.cancel(**data)
-    elif kind == 'fill':
-        a.fill(**data)
-        # The journal's unique index persists identity across projection rebuilds.
-        a.seen.clear()
-    else:
-        raise ValueError(kind)
 
 
 class Journal(ExitStack):
@@ -65,8 +38,14 @@ class Journal(ExitStack):
             offset = 0
             saved = self.db.execute('SELECT seq, body FROM checkpoint').fetchone()
             if saved:
-                offset, raw = saved
-                self.restore(raw)
+                seq, raw = saved
+                data = json.loads(raw)
+                if data['asset'] != self.account.asset:
+                    raise ValueError('wrong account')
+                # Pre-attribution pool snapshots omit all owner flows before seq.
+                if 'flows' in data:
+                    self.restore(data)
+                    offset = seq
             cursor = self.db.execute('SELECT body FROM events WHERE seq>? ORDER BY seq', (offset,))
             while page := cursor.fetchmany(512):
                 for raw, in page:
@@ -96,28 +75,83 @@ class Journal(ExitStack):
                 raise InterruptedError('checkpoint')
 
 
+    def apply(self, event):
+        self.account.apply(event)
+
+    def dump(self):
+        return json.dumps(vars(self.account.pool), default=str)
+
+    def restore(self, data):
+        a = self.account.pool
+        if 'basis' in data:
+            data['cost'] = {a.asset: data.pop('basis')}
+            data['marks'] = {a.asset: data.pop('price')}
+            data['positions'] = {a.asset: data['positions']}
+            for order in data['pending'].values():
+                order.update(symbol=a.asset, filled=0)
+                if 'expires_at' in order:
+                    order['send_before'] = order.pop('expires_at')
+        for key, value in vars(a).items():
+            if isinstance(value, Decimal) and key in data:
+                data[key] = Decimal(data[key])
+        for name in ('cost', 'marks', 'flows'):
+            data[name] = {k: Decimal(v) for k, v in data.get(name, {}).items()}
+        vars(a).update(data)
+
+    def facts(self, venue, now=None):
+        rows = venue.facts(self.account.remote_cursor)
+        fresh = set()
+        for event in rows:
+            if now is not None and venue.records_receipt:
+                event['received_at'] = now
+            if event['kind'] == 'fill':
+                fid = event['fid']
+                if fid in fresh or self.db.execute(
+                    "SELECT 1 FROM events WHERE json_extract(body,'$.kind')='fill' "
+                    "AND json_extract(body,'$.fid')=?", (fid,)
+                ).fetchone():
+                    event = dict(kind='duplicate', seq=event['seq'])
+                else:
+                    fresh.add(fid)
+            yield event
+
+    def receive(self, venue, now=None, *, collect=False):
+        events = self.facts(venue, now)
+        fills = []
+        while page := list(islice(events, 256)):
+            self.append_many(page)
+            if collect:
+                fills.extend({k: v for k, v in event.items() if k != 'seq'}
+                             for event in page if event['kind'] == 'fill')
+        return fills
+
+    def restart(self, venue, now, stop=None):
+        self.receive(venue, now)
+        sent = False
+        for oid, order in list(self.account.pending.items()):
+            if order['status'] == 'UNKNOWN' and venue.absent(oid, order):
+                self.append(dict(kind='terminal', oid=oid, cumulative=0,
+                                 reason='confirmed_absent', ended_at=now))
+            if order['status'] != 'READY':
+                continue
+            if now >= order['send_before'] or (order.get('end') is not None and now >= order['end']):
+                self.append(dict(kind='terminal', oid=oid, cumulative=0, reason='unsent', ended_at=now))
+                continue
+            self.append(dict(kind='sending', oid=oid))
+            if stop == 'unknown':
+                raise InterruptedError(stop)
+            venue.send(oid, order, now)
+            sent = True
+            if stop == 'accepted':
+                raise InterruptedError(stop)
+        if sent:
+            self.receive(venue, now)
+        return True
+
+
 class Book(Journal):
     def __init__(self, path, asset):
         super().__init__(path, Account(asset))
-
-    def apply(self, event):
-        apply(self.account, event)
-
-    def restore(self, raw):
-        data = json.loads(raw)
-        if data['asset'] != self.account.asset:
-            raise ValueError('wrong account')
-        for key, value in vars(self.account).items():
-            if isinstance(value, Decimal):
-                data[key] = Decimal(data[key])
-        data['flows'] = {k: Decimal(v) for k, v in data['flows'].items()}
-        self.account.__dict__.update(data)
-
-    def dump(self):
-        data = vars(self.account).copy()
-        del data['seen']
-        raw = json.dumps(data, default=str)
-        return raw
 
     def trace(self):
         projection = Account(self.account.asset)
@@ -129,7 +163,7 @@ class Book(Journal):
                 yield dict(**current, **projection.snapshot())
                 fills = []
                 current = None
-            apply(projection, event)
+            projection.apply(event)
             if event['kind'] == 'fill':
                 fills.append({k: v for k, v in event.items() if k != 'seq'})
             elif event['kind'] == 'decision':
@@ -137,46 +171,14 @@ class Book(Journal):
         if current is not None:
             yield dict(**current, **projection.snapshot())
 
-    def facts(self, venue):
-        fresh = set()
-        for event in venue.facts(self.account.remote_cursor):
-            if event['kind'] == 'fill':
-                fid = event['fid']
-                if fid in fresh or self.db.execute(
-                    "SELECT 1 FROM events WHERE json_extract(body,'$.kind')='fill' "
-                    "AND json_extract(body,'$.fid')=?", (fid,)
-                ).fetchone():
-                    yield dict(kind='duplicate', seq=event['seq'])
-                    continue
-                fresh.add(fid)
-            yield event
-
     def reconcile(self, venue):
-        fills = []
-        for event in self.facts(venue):
-            self.append(event)
-            if event['kind'] == 'fill':
-                fills.append({k: v for k, v in event.items() if k != 'seq'})
-        return fills
+        return self.receive(venue, collect=True)
 
     def resume(self, venue, now, stop=None):
-        self.reconcile(venue)
-        for oid, order in list(self.account.pending.items()):
-            if order['status'] != 'READY':
-                continue
-            if now >= order.get('send_before', order.get('expires_at')):
-                self.append(dict(kind='cancel', oid=oid))
-                continue
-            self.append(dict(kind='sending', oid=oid))
-            if stop == 'unknown':
-                raise InterruptedError(stop)
-            venue.send(oid, order)
-            if stop == 'accepted':
-                raise InterruptedError(stop)
-            self.reconcile(venue)
+        return self.restart(venue, now, stop)
 
 
-def execute(book, venue, events, package):
+def execute(book, venue, events, package, decide):
     account = book.account
     for tick, forecast in events:
         now = tick['time']
@@ -189,9 +191,9 @@ def execute(book, venue, events, package):
                  *book.facts(venue)]
         preview = deepcopy(account)
         for event in batch:
-            apply(preview, event)
+            preview.apply(event)
         fills = [{k: v for k, v in event.items() if k != 'seq'} for event in batch if event['kind'] == 'fill']
-        targets, state, order = decision(preview, tick, forecast, package)
+        targets, state, order = decision(preview, tick, forecast, package, decide)
         batch.append(dict(kind='decision', state=state, order=order, targets=targets))
         book.append_many(batch)
         if order:
@@ -205,23 +207,22 @@ def execute(book, venue, events, package):
         yield dict(time=now, targets=targets, order=order, fills=fills, **account.snapshot())
 
 
-def replay(output):
+def replay(output, decide):
     directory = Path(output)
     frozen = json.loads((directory / 'rules.json').read_text(encoding='utf8'))
     results = {}
-    for asset in ('stock', 'perp'):
-        package = frozen['assets'][asset]
-        events = list(stream(directory, asset, package['model'], package['forecasts']))
+    for asset, package in frozen['assets'].items():
+        events = list(stream(directory, asset, package.get('forecasts', ())))
         with Book(directory / f'{asset}.sqlite', asset) as book:
             remote = Venue(directory / f'{asset}-venue.sqlite', asset)
             book.callback(remote.db.close)
             path = directory / f'{asset}-execution.json'
             if events and book.account.time == events[-1][0]['time']:
                 book.resume(remote, book.account.time)
-            for _ in execute(book, remote, events, package):
+            for _ in execute(book, remote, events, package, decide):
                 pass
             trace = list(book.trace())
-            for expected, actual in zip(simulate(events, asset, package), trace, strict=True):
+            for expected, actual in zip(simulate(events, asset, package, decide), trace, strict=True):
                 if expected != actual:
                     raise ValueError(f"{asset} diverged at {expected['time']}: {actual} vs {expected}")
             path.write_text(json.dumps(trace), encoding='utf8')

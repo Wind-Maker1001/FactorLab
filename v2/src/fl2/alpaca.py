@@ -3,7 +3,7 @@ import json
 from decimal import Decimal as D
 from uuid import uuid4
 
-from .ledger import money
+from .amounts import money
 
 
 class Alpaca:
@@ -28,6 +28,9 @@ class Alpaca:
         self.db.execute('INSERT INTO equities VALUES(?,?,?,?,?)',
                         (oid, remote, o['symbol'], 'new', json.dumps(o)))
         return remote
+
+    def lookup(self, client, order):
+        return self.query(client)
 
     def query(self, client):
         row = self.db.execute('SELECT id,status,body FROM equities WHERE client=?', (client,)).fetchone()

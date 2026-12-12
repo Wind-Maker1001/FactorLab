@@ -16,6 +16,18 @@ class PortfolioTest(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = tmp.name
 
+    def test_checkpoint_before_owner_flows(self):
+        with Portfolio(self.root, 'stock') as p:
+            p.minute(60, ticks(), {'A': {'client': 8}})
+            p.minute(120, ticks(), {})
+            p.checkpoint()
+            with p.db:
+                p.db.execute("UPDATE checkpoint SET body=json_remove(body,'$.flows')")
+            p.minute(180, ticks(), {})
+        with Portfolio(self.root, 'stock') as p:
+            self.assertEqual(p.account.flows, {'client': D('-400.20')})
+            self.assertEqual(p.account.reserved, D('400.20'))
+
     def test_day_cancel_and_session(self):
         with Portfolio(self.root, 'stock') as p:
             p.minute(60, ticks(), {'A': {'fixed': 6}}, tif='DAY', end=180)
@@ -135,3 +147,31 @@ class PortfolioTest(unittest.TestCase):
             p.resume(130)
             self.assertEqual(p.account.position('A'), 2)
             self.assertFalse(p.account.pending)
+
+    def test_instance_removed_and_resumed(self):
+        saved = {'version': 1, 'payload': {'cursor': 60, 'next': 180}}
+        with Portfolio(self.root, 'stock', 601) as p:
+            p.minute(60, ticks('A'), {'A': {'old': 5}}, states={'old': saved})
+            p.minute(120, ticks('A'), {})
+            self.assertEqual((p.account.positions, p.account.reserved), ({'A': {'old': 2}}, D('300.15')))
+            p.checkpoint()
+            p.venue.trade(180, ticks('A', volume=1))
+        with Portfolio(self.root, 'stock') as p:
+            p.resume(181)
+            a = p.account
+            self.assertEqual((a.cash, a.reserved, a.fees), (D('300.85'), D('200.10'), D('.15')))
+            self.assertEqual((a.positions, a.flows), ({'A': {'old': 3}}, {'old': D('-300.15')}))
+            p.minute(240, ticks('A', volume=0), {'A': {'other': 5}}, states={'other': {'version': 2}})
+            self.assertEqual(a.pending['A-240']['owners'], {'other': 1})
+            p.cancel('A-60', 241)
+            self.assertEqual(a.reserved, D('100.05'))
+            self.assertEqual(a.state['old'], saved)
+        with Portfolio(self.root, 'stock') as p:
+            p.minute(240, ticks('A'), {'A': {'old': 4}})
+            self.assertEqual(list(p.account.pending), ['A-240'])
+            p.minute(300, ticks('A'), {'A': {'old': 4}}, states={'old': {'version': 1, 'payload': {'cursor': 300}}})
+            self.assertEqual(p.account.pending['A-300']['owners'], {'old': 1})
+            p.minute(360, ticks('A'), {})
+            self.assertEqual(p.account.positions, {'A': {'old': 4, 'other': 1}})
+            self.assertEqual(p.account.state['old']['payload']['cursor'], 300)
+            self.assertEqual(p.account.cash, D('100.75'))

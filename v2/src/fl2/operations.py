@@ -4,30 +4,12 @@ import json
 import sys
 
 
-def freeze(output):
-    from .strategy import freeze
-    return freeze(output)
-
-
-def compare(output):
-    from .simulation import compare
-    return compare(output)
-
-
-def replay(output):
-    from .execution import replay
-    return replay(output)
-
-
 def recover(output):
     from .execution import recover
     return recover(output)
 
 
 OPERATIONS = {
-    'strategy.freeze': (freeze, {}, 'Freeze strategy rules from published forecasts'),
-    'strategy.compare': (compare, {}, 'Compare single and combined strategies'),
-    'execution.replay': (replay, {}, 'Replay frozen strategies against offline accounts'),
     'execution.recover': (recover, {}, 'Reconcile offline account facts and reservations'),
 }
 

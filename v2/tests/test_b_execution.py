@@ -1,21 +1,12 @@
-import json
 import tempfile
 import unittest
-from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal as D
 from pathlib import Path
 from unittest.mock import patch
 
-from fl2.execution import Book, execute, recover, replay
+from fl2.execution import Book, recover
 from fl2.ledger import Account, plan, split
-from fl2.simulation import compare, simulate
-from fl2.strategy import decide, freeze, rules
 from fl2.venues import Venue
-
-
-def forecast(asset='stock', model='garch11'):
-    return dict(asset=asset, model=model, observed_at=0, published_at=1, expires_at=601,
-                variance=1 if model == 'garch11' else 4)
 
 
 def tick(time, asset='stock', volume=2):
@@ -65,27 +56,6 @@ class Finance(unittest.TestCase):
         targets['risk']['weight'] = 0
         self.assertEqual(plan(a, targets)['qty'], -1)
         self.assertEqual(split(1, {'a': 1, 'b': 1}), {'a': 1})
-
-    def test_published_variance_on_either_side_of_lot_boundary(self):
-        for asset, variance, qty in [('stock', 39.682539682539684, 9), ('stock', 39.68253968253968, 10),
-                                     ('perp', 76.10350076103501, 5), ('perp', 76.103500761035, 6)]:
-            account = Account(asset)
-            account.mark(100, 1)
-            data = dict(forecast(asset), variance=variance)
-            targets, _ = decide(asset, 1, data, {}, rules('garch11', False))
-            self.assertEqual(plan(account, targets)['qty'], qty)
-
-    def test_stale_and_schedule(self):
-        p = rules('garch11')
-        f = forecast()
-        for t, value in [(0, f), (601, f), (60, None)]:
-            self.assertEqual(decide('stock', t, value, {}, p), ({}, {}))
-        targets, state = decide('stock', 1, f, {}, p)
-        self.assertAlmostEqual(float(targets['risk']['weight']), 10 / 252**0.5)
-        self.assertIn('fixed', targets)
-        self.assertNotIn('fixed', decide('stock', 61, f, state, p)[0])
-        self.assertIn('fixed', decide('stock', 300, f, state, p)[0])
-
 
 class Recovery(unittest.TestCase):
     def setUp(self):
@@ -157,43 +127,3 @@ class Recovery(unittest.TestCase):
             b.resume(self.venue, 360)
             self.assertEqual(b.account.snapshot(), expected)
             self.assertEqual(self.venue.db.execute('SELECT count(*) FROM orders').fetchone()[0], 1)
-
-    def test_interrupted_mark(self):
-        package = rules('garch11')
-        events = [(tick(i), forecast()) for i in (60, 120, 180, 240)]
-        with Book(self.db, 'stock') as b:
-            list(execute(b, self.venue, events[:2], package))
-            with patch.object(b, 'append_many', side_effect=InterruptedError):
-                with self.assertRaises(InterruptedError):
-                    list(execute(b, self.venue, events[2:], package))
-        with Book(self.db, 'stock') as b:
-            list(execute(b, self.venue, events, package))
-            self.assertEqual(list(b.trace()), list(simulate(events, 'stock', package)))
-
-    def test_pair(self):
-        assets = ['stock', 'perp']
-        fixtures = {'forecasts': [forecast(a, m) for a in assets for m in ['garch11', 'ewma']],
-                    'minutes': [tick(i, a) for a in assets for i in range(60, 721, 60)]}
-        for name, rows in fixtures.items():
-            (self.root / f'{name}.json').write_text(json.dumps(rows))
-        study = dict(sample='test', split='fixture', assets={
-            a: dict(selected='garch11', selection_end=0) for a in assets})
-        (self.root / 'study.json').write_text(json.dumps(study))
-        for row in fixtures['forecasts']:
-            row.update(sample='test', version=1, unit='pct^2', state=dict(
-                observed_at=0, previous=1., residual=1., omega=.02, alpha=.08, beta=.90))
-        (self.root / 'forecasts.json').write_text(json.dumps(fixtures['forecasts']))
-        freeze(self.root)
-        baseline = compare(self.root)
-        actual = replay(self.root)
-        self.assertEqual(replay(self.root), actual)
-        def restart(asset):
-            with Book(self.root / f'{asset}.sqlite', asset) as b:
-                return b.account.snapshot()
-        with ThreadPoolExecutor(2) as pool:
-            snapshots = list(pool.map(restart, assets))
-        for asset, snapshot in zip(assets, snapshots):
-            self.assertEqual(baseline[asset + '-pair'], actual[asset])
-            self.assertEqual(actual[asset]['decisions'], 9)
-            for key, value in snapshot.items():
-                self.assertEqual(actual[asset]['final'][key], value)

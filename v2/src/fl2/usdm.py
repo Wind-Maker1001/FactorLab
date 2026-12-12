@@ -2,7 +2,7 @@
 import json
 from decimal import Decimal as D
 
-from .ledger import money, settle
+from .amounts import money, settle
 
 
 class Futures:
@@ -31,6 +31,9 @@ class Futures:
                                   (symbol,)).fetchone()
         self.db.execute('INSERT INTO futures VALUES(?,?,?,?,?)', (symbol, remote, oid, 'NEW', json.dumps(o)))
         return remote
+
+    def lookup(self, client, order):
+        return self.query(order['symbol'], client)
 
     def query(self, symbol, client):
         row = self.db.execute('SELECT orderId,status,body FROM futures WHERE symbol=? AND client=?',
@@ -81,3 +84,8 @@ class Futures:
         charge = D(event['amount'])
         account.cash -= charge
         account.funding += charge
+
+
+class WholeContracts(Futures):
+    """Early fixtures quote one coin per lot, not a milli-coin."""
+    unit = D(1)

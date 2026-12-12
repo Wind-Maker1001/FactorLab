@@ -3,7 +3,7 @@ import json
 import sqlite3
 from decimal import Decimal as D
 
-from .ledger import RATE, money, settle
+from .amounts import RATE, money, settle
 
 
 def match(open_orders, tick):
@@ -40,7 +40,7 @@ class Venue:
     def _fact(self, event):
         self.db.execute('INSERT INTO facts(body) VALUES(?)', (json.dumps(event),))
 
-    def send(self, oid, order):
+    def send(self, oid, order, now=None):
         with self.db:
             self.db.execute('INSERT INTO orders VALUES(?,?)', (oid, json.dumps(order)))
             self._fact(dict(kind='accept', oid=oid))
@@ -79,6 +79,12 @@ class Venue:
                                 (json.dumps(order) if order['qty'] else None, oid))
                 self._fact(event)
             self.db.execute('UPDATE balance SET position=?,cash=?,basis=?', (position, str(cash), str(basis)))
+
+    records_receipt = False
+
+    def absent(self, oid, order):
+        # The old asynchronous fixture permits a later acceptance after a missing query.
+        return False
 
     def facts(self, after):
         if not self.online:

@@ -1,11 +1,11 @@
-"""Execute with the isolated light wheel, taking the reference JSON as argv[1]."""
+"""Execute with the installed execution and variance wheels, taking the reference JSON as argv[1]."""
 from decimal import Decimal
 import json
 from pathlib import Path
 import sys
 
 from fl2.ledger import Account
-from fl2.volatility import next_variance
+from fl2vol.volatility import next_variance
 
 
 def state(account, expected):

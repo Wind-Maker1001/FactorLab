@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "factorlab-policies-v2"
+version = "2.1.0"
+requires-python = ">=3.11"
+
+dependencies = ["factorlab-v2==2.1.0"]
+
+[project.scripts]
+fl2-policies = "fl2policies:main"
+
+[tool.setuptools]
+packages = ["fl2policies"]

@@ -7,7 +7,7 @@ import sys
 import time
 
 from fl2.execution import Book, execute
-from fl2.strategy import rules
+from fl2policies import rules, decide
 from fl2.venues import Venue
 
 
@@ -32,10 +32,10 @@ def run(root, minutes):
             nav = {}
             for asset, (book, venue) in accounts.items():
                 day = now // 86400 * 86400
-                forecast = dict(asset=asset, model='garch11', observed_at=day, published_at=day,
+                forecast = dict(asset=asset, unit='pct^2', horizon='1-session', model='garch11', observed_at=day, published_at=day,
                                 expires_at=day+86400, variance=1.2)
                 tick = dict(price=str(100 + index % 3), volume=5, tradable=True, time=now)
-                row, = execute(book, venue, [(tick, forecast)], package)
+                row, = execute(book, venue, [(tick, forecast)], package, decide)
                 nav[asset] = row['nav']
                 if index % 60 == 0:
                     book.checkpoint()

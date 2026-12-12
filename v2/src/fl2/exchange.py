@@ -3,7 +3,7 @@ import json
 import sqlite3
 from decimal import Decimal as D
 
-from .ledger import RATE, money
+from .amounts import RATE, money
 
 
 class Exchange:
@@ -20,6 +20,17 @@ class Exchange:
         ''')
         self.protocol = protocol(self.db)
         self.arrival_quotes = {}
+
+    records_receipt = True
+
+    def absent(self, oid, order):
+        # Complete synchronous order tables exclude any deferred acceptance.
+        return self.protocol.lookup(oid, order) is None
+
+    def facts(self, after):
+        rows = self.db.execute('SELECT seq,body FROM reports WHERE seq>? ORDER BY seq', (after,))
+        for seq, raw in rows:
+            yield dict(json.loads(raw), seq=seq)
 
     def report(self, **event):
         self.db.execute('INSERT INTO reports(body) VALUES(?)', (json.dumps(event),))

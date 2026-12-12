@@ -1,56 +1,200 @@
-"""Single-instrument accounts. Signed integer lots; quote-currency cash."""
-from decimal import Decimal, ROUND_HALF_UP
+"""Shared account projection; signed integer lots and quote-currency cash."""
+from decimal import Decimal as D, ROUND_CEILING
 
-D = Decimal
-CENT = D('0.01')
-RATE = D('0.0005')
-
-
-def money(value):
-    return value.quantize(CENT, rounding=ROUND_HALF_UP)
+from .alpaca import Alpaca
+from .amounts import CENT, RATE, money, split
+from .usdm import Futures, WholeContracts
 
 
-def split(total, weights):
-    """Hamilton allocation, ties by policy name."""
-    denominator = sum(weights.values())
-    shares = {k: divmod(abs(total) * w, denominator) for k, w in weights.items()}
-    extra = abs(total) - sum(q for q, _ in shares.values())
-    winners = sorted(shares, key=lambda k: (-shares[k][1], k))[:extra]
-    return {k: (q + (k in winners)) * (-1 if total < 0 else 1)
-            for k, (q, _) in shares.items() if q or k in winners}
+class Pool:
+    def __init__(self, asset, cash):
+        self.asset = asset
+        self.cash = D(cash)
+        self.fees = self.funding = self.realized = D(0)
+        self.positions = {}
+        self.state = {}
+        self.flows = {}
+        self.marks = {}
+        self.cost = {}
+        self.pending = {}
+        self.unsettled = []
+        self.remote_cursor = self.count = 0
+        self.time = self.decision_time = -1
+
+    @property
+    def market(self):
+        return {'stock': Alpaca, 'perp': Futures}[self.asset]
+
+    def position(self, symbol):
+        return sum(self.positions.get(symbol, {}).values())
+
+    @property
+    def pool(self):
+        return self
+
+    @property
+    def reserved(self):
+        return sum((self.reservation(o) for o in self.pending.values()), D(0))
+
+    def reservation(self, order):
+        return abs(order['qty']) * D(order['reserve'])
+
+    @property
+    def available(self):
+        return self.market.balances(self)[2] - self.reserved
+
+    def snapshot(self):
+        nav, margin, usable = self.market.balances(self)
+        reserved = self.reserved
+        return dict(cash=str(self.cash), nav=str(nav), margin=str(margin), reserved=str(reserved),
+                    available=str(usable - reserved), fees=str(self.fees), funding=str(self.funding),
+                    realized=str(self.realized), orders=self.count,
+                    positions={k: v.copy() for k, v in self.positions.items()})
+
+    def post(self, event):
+        symbol, qty = event['symbol'], event['qty']
+        owners = self.positions.setdefault(symbol, {})
+        oid = event['oid']
+        order = self.pending.get(oid)
+        if order and not 0 < qty / order['qty'] <= 1:
+            raise ValueError('invalid fill quantity')
+        allocation = split(qty, order['owners'] if oid is not None else owners)
+        self.market.post(self, symbol, qty, D(event['price']), event)
+        charges = split(int(D(event['fee']) / CENT), {k: abs(q) for k, q in allocation.items()})
+        for key, amount in allocation.items():
+            self.flows[key] = (self.flows.get(key, D(0)) - amount * D(event['price']) * self.market.unit
+                               - charges.get(key, 0) * CENT)
+            owners[key] = owners.get(key, 0) + amount
+            if order:
+                order['owners'][key] -= abs(amount)
+        if order:
+            order['filled'] += abs(qty)
+            order['qty'] -= qty
+            if not order['qty'] or order.get('terminal') == order['filled']:
+                del self.pending[oid]
+        self.cash -= D(event['fee'])
+        self.fees += D(event['fee'])
+
+    def plan(self, symbol, targets, available, tif, end, send_before):
+        orders = [o for o in self.pending.values() if o['symbol'] == symbol]
+        if any(o['status'] != 'LIVE' for o in orders):
+            return None
+        held = self.positions.get(symbol, {})
+        delta = {k: max(0, q) - held.get(k, 0) - sum((1 if o['qty'] > 0 else -1) * o['owners'].get(k, 0)
+                                                    for o in orders) for k, q in targets.items()}
+        sign = -1 if any(v < 0 for v in delta.values()) else 1
+        if any(sign * o['qty'] < 0 for o in orders):
+            return None
+        demand = {k: abs(v) for k, v in delta.items() if v * sign > 0}
+        price = self.marks[symbol].quantize(self.market.tick)
+        notional = self.market.unit * price
+        fee = (notional * RATE).quantize(D('.01'), rounding=ROUND_CEILING)
+        reserve = fee
+        qty = sum(demand.values())
+        if sign > 0:
+            reserve += (notional / self.market.leverage).quantize(D('.01'), rounding=ROUND_CEILING)
+            qty = min(qty, int(available / reserve))
+            if qty * notional < self.market.minimum:
+                return None
+        if qty <= 0:
+            return None
+        return dict(symbol=symbol, owners=split(qty, demand), qty=sign * qty, filled=0, limit=str(price),
+                    reserve=str(reserve), reduce_only=sign < 0 and self.market.leverage > 1,
+                    send_before=send_before, tif=tif, end=end, status='READY')
 
 
-def settle(position, basis, qty, price):
-    if qty > 0:
-        return basis + qty * price, D(0)
-    released = money(basis * -qty / position)
-    return basis - released, -qty * price - released
+    def apply(self, e):
+        a = self
+        if 'seq' in e:
+            a.remote_cursor = e['seq']
+        kind = e['kind']
+        oid = e.get('oid')
+        if kind == 'opening':
+            a.cash = D(e['cash'])
+        elif kind == 'mark':
+            a.time = e['time']
+            a.marks[e['symbol']] = D(e['price'])
+            a.unsettled = [v for v in a.unsettled if v[0] > a.time]
+        elif kind == 'decision':
+            a.decision_time = e['time']
+            a.state.update(e.get('states', {}))
+            for key, order in e['orders'].items():
+                a.pending[key] = dict(order, owners=order['owners'].copy())
+        elif kind == 'sending':
+            a.pending[oid]['status'] = 'UNKNOWN'
+        elif kind == 'accept':
+            if oid in a.pending:
+                order = a.pending[oid]
+                if 'accepted_at' not in order:
+                    a.count += 1
+                order.update(remote=e.get('remote'), accepted_at=e.get('accepted_at'))
+                if 'terminal' not in order:
+                    order['status'] = 'LIVE'
+        elif kind == 'terminal':
+            if oid in a.pending:
+                order = a.pending[oid]
+                if order['filled'] >= e['cumulative']:
+                    del a.pending[oid]
+                else:
+                    order.update(terminal=e['cumulative'], status='AWAITING_FILLS')
+        elif kind == 'fill':
+            a.post(e)
+        elif kind != 'duplicate':
+            before = a.cash
+            a.market.activity(a, e)
+            cents = int((a.cash - before) / CENT)
+            if cents:
+                for owner, share in split(cents, a.positions[e['symbol']]).items():
+                    a.flows[owner] = a.flows.get(owner, D(0)) + share * CENT
+
+class SinglePool(Pool):
+    @property
+    def market(self):
+        return WholeContracts if self.asset == 'perp' else Alpaca
+
+    def reservation(self, order):
+        # These orders round margin once per outstanding order rather than per lot.
+        return (money(max(order['qty'], 0) * D(order['limit']) / self.market.leverage)
+                + abs(order['qty']) * D(order['fee']))
 
 
 class Account:
+    """Flat view of one symbol for legacy weights and replay traces."""
     def __init__(self, asset, cash=10000):
-        self.asset = asset
-        self.initial = D(cash)
-        self.cash = self.initial
-        self.basis = D(0)
-        self.price = D(0)
-        self.fees = self.funding = D(0)
-        self.positions = {}
-        self.flows = {}
-        self.pending = {}
+        self.pool = SinglePool(asset, cash)
+        self.pool.initial = D(cash)
         self.seen = set()
-        self.count = 0
-        self.state = {}
-        self.time = -1
-        self.remote_cursor = 0
+
+    def __getattr__(self, key):
+        return getattr(object.__getattribute__(self, 'pool'), key)
+
+    @property
+    def state(self):
+        return self.pool.state
+
+    @state.setter
+    def state(self, value):
+        self.pool.state = value
+
+    @property
+    def positions(self):
+        return self.pool.positions.get(self.asset, {})
+
+    @property
+    def price(self):
+        return self.marks.get(self.asset, D(0))
+
+    @property
+    def basis(self):
+        return self.cost.get(self.asset, D(0))
 
     @property
     def leverage(self):
-        return 3 if self.asset == 'perp' else 1
+        return self.market.leverage
 
     @property
     def position(self):
-        return sum(self.positions.values())
+        return self.pool.position(self.asset)
 
     @property
     def nav(self):
@@ -58,62 +202,60 @@ class Account:
 
     @property
     def margin(self):
-        return money(self.position * self.price / 3) if self.asset == 'perp' else D(0)
-
-    @property
-    def reserved(self):
-        return sum((money(max(o['qty'], 0) * D(o['limit']) / self.leverage)
-                    + abs(o['qty']) * D(o['fee']) for o in self.pending.values()), D(0))
+        return self.market.balances(self.pool)[1]
 
     @property
     def available(self):
         equity = self.nav if self.asset == 'perp' else self.cash
         return equity - self.margin - self.reserved
 
-    def order(self, oid, qty, limit, owners=None, fee='0', reduce_only=False, expires_at=None, *, send_before=None, tif="GTC"):
+    @property
+    def count(self):
+        return self.pool.count
+
+    @count.setter
+    def count(self, value):
+        self.pool.count = value
+
+    def order(self, oid, qty, limit, owners=None, fee='0', reduce_only=False, expires_at=None, *, send_before=None, tif='GTC'):
         if reduce_only and (qty >= 0 or -qty > self.position):
             raise ValueError('reduce-only would increase exposure')
-        self.pending[oid] = dict(qty=qty, limit=str(limit), owners=dict(owners) if owners else {'risk': abs(qty)},
-                                 fee=str(fee), status='READY', reduce_only=reduce_only,
-                                 send_before=expires_at if send_before is None else send_before, tif=tif)
+        order = dict(symbol=self.asset, qty=qty, limit=str(limit), owners=owners or {oid: abs(qty)},
+                     fee=str(fee), status='READY', reduce_only=reduce_only, filled=0,
+                     send_before=expires_at if send_before is None else send_before, tif=tif)
+        self.pool.apply(dict(kind='decision', time=self.time, orders={oid: order}))
 
     def fill(self, oid, fid, qty, price, fee):
-        if fid in self.seen:
-            return
-        order = self.pending[oid]
-        if not (0 < qty / order['qty'] <= 1):
-            raise ValueError('invalid fill quantity')
-        self.seen.add(fid)
-        price, fee = D(price), D(fee)
-        if self.asset == 'perp':
-            self.basis, realized = settle(self.position, self.basis, qty, price)
-            self.cash += realized
-        allocations = split(qty, order['owners'])
-        charges = split(int(fee / CENT), {k: abs(q) for k, q in allocations.items()})
-        for k, q in allocations.items():
-            self.positions[k] = self.positions.get(k, 0) + q
-            self.flows[k] = self.flows.get(k, D(0)) - q * price - charges.get(k, 0) * CENT
-            order['owners'][k] -= abs(q)
-        self.fees += fee
-        self.cash -= fee
-        if self.asset == 'stock':
-            self.cash -= qty * price
-        order['qty'] -= qty
-        if not order['qty']:
-            del self.pending[oid]
+        if fid not in self.seen:
+            self.pool.post(dict(oid=oid, symbol=self.asset, qty=qty, price=price, fee=fee))
+            self.seen.add(fid)
 
     def cancel(self, oid):
-        self.pending.pop(oid, None)
+        self.pool.apply(dict(kind='terminal', oid=oid, cumulative=0))
 
     def mark(self, price, time, funding=0):
-        self.price = D(str(price))
-        self.time = time
+        self.pool.apply(dict(kind='mark', symbol=self.asset, time=time, price=str(price)))
         if funding and self.asset == 'perp' and self.position:
             charge = money(self.position * self.price * D(str(funding)))
-            self.funding += charge
-            self.cash -= charge
-            for k, cents in split(int(charge / CENT), self.positions).items():
-                self.flows[k] -= cents * CENT
+            self.pool.apply(dict(kind='funding', symbol=self.asset, amount=str(charge)))
+
+    def apply(self, event):
+        kind = event['kind']
+        if kind == 'decision':
+            self.state = event['state']
+            if event['order']:
+                order = event['order']
+                if 'owners' not in order:
+                    order = dict(order, owners={'risk': abs(order['qty'])})
+                self.order(**order)
+        elif kind == 'mark':
+            self.mark(event['price'], event['time'], event.get('funding', 0))
+        else:
+            if kind == 'cancel':
+                event = dict(event, kind='terminal', cumulative=0)
+            elif kind == 'fill':
+                event = dict(event, symbol=self.asset)
+            self.pool.apply(event)
 
     def snapshot(self):
         result = {k: str(getattr(self, k)) for k in

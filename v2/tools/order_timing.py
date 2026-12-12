@@ -5,15 +5,16 @@ from pathlib import Path
 
 from decimal import Decimal as D, ROUND_HALF_UP
 
-from fl2.simulation import compare, stream
+from fl2policies import compare
+from fl2.simulation import stream
 
 
-def verify(rows, folder, asset, model):
+def verify(rows, folder, asset):
     cash = D(10000)
     cost = fees = D(0)
     qty = 0
     ids = set()
-    for row, (tick, _) in zip(rows, stream(folder, asset, model), strict=True):
+    for row, (tick, _) in zip(rows, stream(folder, asset, ()), strict=True):
         price = D(str(tick["price"]))
         if asset == "perp":
             cash -= (qty * price * D(str(tick.get("funding", 0)))).quantize(D(".01"), rounding=ROUND_HALF_UP)
@@ -78,7 +79,7 @@ def audit(root, output):
         pair = []
         for folder in root, output:
             rows = json.loads((folder / (key+".json")).read_text())
-            verify(rows, folder, key.split('-')[0], 'ewma' if key.endswith('ewma') else 'garch11')
+            verify(rows, folder, key.split('-')[0])
             final = rows[-1]
             pair.append(dict(orders=final["orders"], fills=sum(len(r["fills"]) for r in rows),
                              position=final["position"], fees=final["fees"], nav=final["nav"],

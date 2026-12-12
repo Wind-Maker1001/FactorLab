@@ -1,0 +1,133 @@
+"""Long-only policies and the two-market comparison experiment."""
+import json
+import math
+from decimal import Decimal
+from pathlib import Path
+
+from fl2 import execution, operations
+from fl2.simulation import report, simulate, stream
+
+
+def rules(model, pair=True):
+    return dict(version=1, model=model, risk=.10, cap=1, years={'stock': 252, 'perp': 365},
+                fixed=.65 if pair else 0, period=300)
+
+
+def validate(asset, row):
+    for key, expected in [('asset', asset), ('unit', 'pct^2'), ('horizon', '1-session')]:
+        if row.get(key) != expected:
+            raise ValueError(f'{asset}: expected {key}={expected}, got {row.get(key)}')
+    if not row['observed_at'] <= row['published_at'] < row['expires_at']:
+        raise ValueError(f'{asset}: invalid forecast validity interval')
+    if not math.isfinite(row['variance']) or row['variance'] <= 0:
+        raise ValueError(f'{asset}: expected positive finite variance')
+
+
+def freeze(output):
+    directory = Path(output)
+    package = json.loads((directory / 'predictions.json').read_text(encoding='utf8'))
+    for asset, spec in package['assets'].items():
+        if not spec['forecasts']:
+            raise ValueError(f'{asset}: missing forecasts')
+        for row in spec['forecasts']:
+            validate(asset, row)
+            if (row['sample'] != package['sample'] or row['model'] != spec['model'] or
+                    row['version'] != spec['model_version'] or row['observed_at'] < spec['selection_end']):
+                raise ValueError(f'{asset}: inconsistent publication')
+        spec.update(rules(spec['model']))
+    (directory / 'rules.json').write_text(json.dumps(package), encoding='utf8')
+    return package
+
+
+def fixed_budget(asset, time, forecast, state, config):
+    if config['version'] != 1:
+        raise ValueError('unsupported budget version')
+    if time < state.get('next', time):
+        return {}, state
+    target = dict(weight=str(config['fixed']), reason='scheduled budget', expires_at=time + 60, version=1)
+    period = config['period']
+    return {config['instance']: target}, {'next': (time // period + 1) * period}
+
+
+def volatility_target(asset, time, forecast, state, config):
+    if config['version'] != 1:
+        raise ValueError('unsupported volatility target version')
+    if forecast is None:
+        return {}, state
+    validate(asset, forecast)
+    if not forecast['published_at'] <= time < forecast['expires_at']:
+        raise ValueError(f'{asset}: forecast outside validity interval at {time}')
+    annual = Decimal(str(forecast['variance'])) * config['years'][asset]
+    weight = Decimal(str(config['risk'])) * 100 / annual.sqrt()
+    target = dict(weight=str(min(weight, config['cap'])), reason='annual risk',
+                  expires_at=min(time + 60, forecast['expires_at']), version=1)
+    return {config['instance']: target}, {'asof': forecast['observed_at']}
+
+
+def decide(asset, time, forecast, state, package):
+    # The paired experiment trades both legs only inside the publication window.
+    if not forecast or not forecast['published_at'] <= time < forecast['expires_at']:
+        return {}, state
+    targets, updated = volatility_target(asset, time, forecast, state, dict(package, instance='risk'))
+    updated['next'] = state.get('next', time)
+    if package['fixed']:
+        other, schedule = fixed_budget(asset, time, None, state, dict(package, instance='fixed'))
+        if other:
+            other['fixed']['expires_at'] = targets['risk']['expires_at']
+            targets.update(other)
+            updated.update(schedule)
+    return targets, updated
+
+
+def published(rows):
+    for row in rows:
+        if 'horizon' not in row and row.get('version') == 1:
+            row = dict(row, horizon='1-session')
+        yield row
+
+
+def compare(output):
+    directory = Path(output)
+    rows = list(published(json.loads((directory / 'forecasts.json').read_text(encoding='utf8'))))
+    results = {}
+    for asset in ('stock', 'perp'):
+        for name, package in [('single', rules('garch11', False)), ('pair', rules('garch11')),
+                              ('ewma', rules('ewma'))]:
+            selected = [r for r in rows if r['asset'] == asset and r['model'] == package['model']]
+            if not selected:
+                raise ValueError(f"{asset}: missing {package['model']} publication")
+            trace = list(simulate(stream(directory, asset, selected), asset, package, decide))
+            key = f'{asset}-{name}'
+            (directory / f'{key}.json').write_text(json.dumps(trace), encoding='utf8')
+            results[key] = report(trace)
+    return results
+
+
+def replay(output):
+    def paired(asset, time, forecast, state, config):
+        if not config.get('forecasts'):
+            raise ValueError(f'{asset}: missing frozen forecasts')
+        if forecast and 'warmup' in config:
+            forecast = next(published([forecast]))
+        return decide(asset, time, forecast, state, config)
+    return execution.replay(output, paired)
+
+
+def budget_replay(output):
+    return execution.replay(output, fixed_budget)
+
+
+OPERATIONS = {
+    'strategy.freeze': (freeze, {}, 'Bind predictions.json to the paired experiment'),
+    'strategy.compare': (compare, {}, 'Compare the six historical cases'),
+    'execution.replay': (replay, {}, 'Replay paired rules'),
+    'budget.replay': (budget_replay, {}, 'Replay instance, fixed, period and version without forecasts'),
+}
+
+
+def invoke(request):
+    return operations.call(request, OPERATIONS)
+
+
+def main():
+    return operations.cli(invoke)

@@ -18,7 +18,7 @@ start = perf_counter()
 from fl2.execution import Book
 from fl2.ledger import Account
 from fl2.simulation import decision
-from fl2.strategy import rules
+from fl2policies import rules, decide
 import_seconds = perf_counter() - start
 
 ASSETS = ('stock', 'perp')
@@ -95,7 +95,7 @@ def restore(root, count, repeats):
 
 def load(symbols, instances, lookback, minutes):
     package = rules('garch11')
-    forecasts = {asset: dict(asset=asset, variance=1., observed_at=0, published_at=0,
+    forecasts = {asset: dict(asset=asset, unit='pct^2', horizon='1-session', variance=1., observed_at=0, published_at=0,
                              expires_at=minutes * 60, model='garch11') for asset in ASSETS}
     # Independent planning views, not independent accounts or exchange writers.
     views = [(array('d', [100.]) * lookback, [Account(asset) for _ in range(instances)])
@@ -109,7 +109,7 @@ def load(symbols, instances, lookback, minutes):
             window[i % lookback] = 100. + i % 10
             for account in group:
                 account.mark(window[i % lookback], tick['time'])
-                targets, account.state, order = decision(account, tick, forecasts[account.asset], package)
+                targets, account.state, order = decision(account, tick, forecasts[account.asset], package, decide)
                 if i == minutes:
                     assert not targets and not order
                 else:
