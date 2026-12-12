@@ -182,6 +182,12 @@ def execute(book, venue, events, package):
         book.append_many(batch)
         if order:
             book.resume(venue, now)
+        position, cash, basis = venue.db.execute('SELECT position,cash,basis FROM balance').fetchone()
+        count = venue.db.execute('SELECT count(*) FROM orders').fetchone()[0]
+        if (position, Decimal(cash), Decimal(basis), count) != (
+            account.position, account.cash, account.basis, account.count
+        ):
+            raise ValueError(f'{account.asset} remote account diverged at {now}')
         yield dict(time=now, targets=targets, order=order, fills=fills, **account.snapshot())
 
 

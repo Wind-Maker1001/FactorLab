@@ -73,7 +73,7 @@ class Account:
     def order(self, oid, qty, limit, owners=None, fee='0', reduce_only=False, expires_at=None):
         if reduce_only and (qty >= 0 or -qty > self.position):
             raise ValueError('reduce-only would increase exposure')
-        self.pending[oid] = dict(qty=qty, limit=str(limit), owners=owners or {'risk': abs(qty)},
+        self.pending[oid] = dict(qty=qty, limit=str(limit), owners=dict(owners) if owners else {'risk': abs(qty)},
                                  fee=str(fee), status='READY', reduce_only=reduce_only,
                                  expires_at=expires_at)
 
