@@ -41,8 +41,8 @@ def apply(a, event):
         raise ValueError(kind)
 
 
-class Book(ExitStack):
-    def __init__(self, path, asset):
+class Journal(ExitStack):
+    def __init__(self, path, account):
         super().__init__()
         try:
             lock = self.enter_context(open(str(path) + '.lock', 'a+b'))
@@ -61,23 +61,16 @@ class Book(ExitStack):
                     WHERE json_extract(body,'$.kind')='fill';
                 CREATE TABLE IF NOT EXISTS checkpoint(id INTEGER PRIMARY KEY, seq INTEGER, body TEXT);
             """)
-            self.account = Account(asset)
+            self.account = account
             offset = 0
             saved = self.db.execute('SELECT seq, body FROM checkpoint').fetchone()
             if saved:
                 offset, raw = saved
-                data = json.loads(raw)
-                if data['asset'] != asset:
-                    raise ValueError('wrong account')
-                for key, value in vars(self.account).items():
-                    if isinstance(value, Decimal):
-                        data[key] = Decimal(data[key])
-                data['flows'] = {k: Decimal(v) for k, v in data['flows'].items()}
-                self.account.__dict__.update(data)
+                self.restore(raw)
             cursor = self.db.execute('SELECT body FROM events WHERE seq>? ORDER BY seq', (offset,))
             while page := cursor.fetchmany(512):
                 for raw, in page:
-                    apply(self.account, json.loads(raw))
+                    self.apply(json.loads(raw))
         except BaseException:
             self.close()
             raise
@@ -91,19 +84,40 @@ class Book(ExitStack):
             self.db.executemany('INSERT INTO events(body) VALUES(?)',
                                 ((json.dumps(e),) for e in batch))
         for event in batch:
-            apply(self.account, event)
+            self.apply(event)
 
     def checkpoint(self, interrupt=False):
         # The venue cursor covers the immutable prefix, including its execution IDs.
-        data = vars(self.account).copy()
-        del data['seen']
-        raw = json.dumps(data, default=str)
+        raw = self.dump()
         with self.db:
             self.db.execute('INSERT OR REPLACE INTO checkpoint SELECT 1,coalesce(max(seq),0),? FROM events',
                             (raw,))
             if interrupt:
                 raise InterruptedError('checkpoint')
-        self.account.seen.clear()
+
+
+class Book(Journal):
+    def __init__(self, path, asset):
+        super().__init__(path, Account(asset))
+
+    def apply(self, event):
+        apply(self.account, event)
+
+    def restore(self, raw):
+        data = json.loads(raw)
+        if data['asset'] != self.account.asset:
+            raise ValueError('wrong account')
+        for key, value in vars(self.account).items():
+            if isinstance(value, Decimal):
+                data[key] = Decimal(data[key])
+        data['flows'] = {k: Decimal(v) for k, v in data['flows'].items()}
+        self.account.__dict__.update(data)
+
+    def dump(self):
+        data = vars(self.account).copy()
+        del data['seen']
+        raw = json.dumps(data, default=str)
+        return raw
 
     def trace(self):
         projection = Account(self.account.asset)
@@ -150,7 +164,7 @@ class Book(ExitStack):
         for oid, order in list(self.account.pending.items()):
             if order['status'] != 'READY':
                 continue
-            if now >= order['expires_at']:
+            if now >= order.get('send_before', order.get('expires_at')):
                 self.append(dict(kind='cancel', oid=oid))
                 continue
             self.append(dict(kind='sending', oid=oid))
@@ -193,10 +207,11 @@ def execute(book, venue, events, package):
 
 def replay(output):
     directory = Path(output)
-    package = json.loads((directory / 'rules.json').read_text(encoding='utf8'))
+    frozen = json.loads((directory / 'rules.json').read_text(encoding='utf8'))
     results = {}
     for asset in ('stock', 'perp'):
-        events = list(stream(directory, asset, package['model']))
+        package = frozen['assets'][asset]
+        events = list(stream(directory, asset, package['model'], package['forecasts']))
         with Book(directory / f'{asset}.sqlite', asset) as book:
             remote = Venue(directory / f'{asset}-venue.sqlite', asset)
             book.callback(remote.db.close)

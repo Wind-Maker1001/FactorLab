@@ -176,6 +176,13 @@ class Recovery(unittest.TestCase):
                     'minutes': [tick(i, a) for a in assets for i in range(60, 721, 60)]}
         for name, rows in fixtures.items():
             (self.root / f'{name}.json').write_text(json.dumps(rows))
+        study = dict(sample='test', split='fixture', assets={
+            a: dict(selected='garch11', selection_end=0) for a in assets})
+        (self.root / 'study.json').write_text(json.dumps(study))
+        for row in fixtures['forecasts']:
+            row.update(sample='test', version=1, unit='pct^2', state=dict(
+                observed_at=0, previous=1., residual=1., omega=.02, alpha=.08, beta=.90))
+        (self.root / 'forecasts.json').write_text(json.dumps(fixtures['forecasts']))
         freeze(self.root)
         baseline = compare(self.root)
         actual = replay(self.root)

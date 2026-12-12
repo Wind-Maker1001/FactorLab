@@ -14,7 +14,37 @@ def rules(model, pair=True):
 
 def freeze(output):
     directory = Path(output)
-    package = rules('garch11')
+    from .volatility import FrozenVariance, mean_square_20
+
+    study = json.loads((directory / 'study.json').read_text(encoding='utf8'))
+    forecasts = json.loads((directory / 'forecasts.json').read_text(encoding='utf8'))
+    package = dict(sample=study['sample'], split=study['split'], assets={})
+    for asset, result in study['assets'].items():
+        model = result['selected']
+        if model not in ('garch11', 'ewma', 'mean-square-20', 'fixed'):
+            raise ValueError(f'no publishable model for {asset}')
+        selected = [row for row in forecasts if row['asset'] == asset and row['model'] == model
+                    and row['observed_at'] >= result['selection_end']]
+        if not selected:
+            raise ValueError(f'missing publication for {asset}')
+        for row in selected:
+            if (row['sample'] != study['sample'] or row['unit'] != 'pct^2' or row['version'] != 1
+                    or not row['observed_at'] <= row['published_at'] < row['expires_at']):
+                raise ValueError('incompatible forecast')
+            if model in ('garch11', 'ewma'):
+                state = FrozenVariance(**row['state'])
+                if state.observed_at != row['observed_at'] or (model == 'ewma' and
+                        (state.omega, state.alpha, state.beta) != (0., .06, .94)):
+                    raise ValueError('incompatible variance state')
+                variance = state.forecast()
+            elif model == 'mean-square-20':
+                variance = mean_square_20(row['state']['returns'])
+            else:
+                variance = 1.
+            if not math.isclose(variance, row['variance'], rel_tol=1e-12):
+                raise ValueError('forecast disagrees with published state')
+        package['assets'][asset] = dict(**rules(model), model_version=1, forecasts=selected,
+                                        selection_end=result['selection_end'])
     (directory / 'rules.json').write_text(json.dumps(package), encoding='utf8')
     return package
 

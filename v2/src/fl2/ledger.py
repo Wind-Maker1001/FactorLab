@@ -70,12 +70,12 @@ class Account:
         equity = self.nav if self.asset == 'perp' else self.cash
         return equity - self.margin - self.reserved
 
-    def order(self, oid, qty, limit, owners=None, fee='0', reduce_only=False, expires_at=None):
+    def order(self, oid, qty, limit, owners=None, fee='0', reduce_only=False, expires_at=None, *, send_before=None, tif="GTC"):
         if reduce_only and (qty >= 0 or -qty > self.position):
             raise ValueError('reduce-only would increase exposure')
         self.pending[oid] = dict(qty=qty, limit=str(limit), owners=dict(owners) if owners else {'risk': abs(qty)},
                                  fee=str(fee), status='READY', reduce_only=reduce_only,
-                                 expires_at=expires_at)
+                                 send_before=expires_at if send_before is None else send_before, tif=tif)
 
     def fill(self, oid, fid, qty, price, fee):
         if fid in self.seen:
@@ -147,4 +147,4 @@ def plan(account, targets):
         return None
     return dict(oid=f'{account.asset}-{account.time}', qty=sign * qty, limit=str(price),
                 owners=split(qty, demand), fee=str(fee), reduce_only=sign < 0 and account.asset == 'perp',
-                expires_at=min(t['expires_at'] for t in targets.values()))
+                send_before=min(t['expires_at'] for t in targets.values()), tif='GTC')

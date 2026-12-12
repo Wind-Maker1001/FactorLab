@@ -7,11 +7,12 @@ from .strategy import decide, rules
 from .venues import match
 
 
-def stream(directory, asset, model):
+def stream(directory, asset, model, published=None):
     def rows(name):
         return [r for r in json.loads((directory / name).read_text(encoding='utf8'))
                 if r['asset'] == asset]
-    forecasts = sorted((r for r in rows('forecasts.json') if r['model'] == model),
+    source = rows('forecasts.json') if published is None else published
+    forecasts = sorted((r for r in source if r['model'] == model and r['asset'] == asset),
                        key=lambda r: r['published_at'], reverse=True)
     current = None
     previous = -1
