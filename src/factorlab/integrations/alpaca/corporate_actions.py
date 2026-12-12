@@ -4,11 +4,8 @@ from datetime import date, datetime, timedelta
 from decimal import Decimal as D, InvalidOperation
 from zoneinfo import ZoneInfo
 
+from factorlab.errors import PreparationIncomplete as PreparationIncomplete
 from factorlab.trading.storage import decode
-
-
-class PreparationIncomplete(RuntimeError):
-    """The market supplied no complete execution-basis preparation yet."""
 
 
 def read_announcements(http, *, since, until):

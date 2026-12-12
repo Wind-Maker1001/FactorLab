@@ -20,7 +20,7 @@ from urllib.request import Request, urlopen
 import numpy as np
 import pandas as pd
 
-from .corporate_actions import PreparationIncomplete
+from factorlab.errors import PreparationIncomplete
 
 BENCHMARK_SERIES = '^SP500TR'
 DISALLOWED_BENCHMARK_SUBSTITUTES = frozenset({'SPY', 'QQQ', 'IVV', 'VOO', '^GSPC', 'SPX', '^SPX'})

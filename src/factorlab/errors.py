@@ -7,6 +7,10 @@ POINT_IN_TIME_UNIVERSE_REQUIRED = "POINT-IN-TIME UNIVERSE REQUIRED"
 SECURITY_STATUS_DATA_REQUIRED = "SECURITY STATUS DATA REQUIRED"
 
 
+class PreparationIncomplete(RuntimeError):
+    """The market supplied no complete execution-basis preparation yet."""
+
+
 class FactorLabError(Exception):
     """Base class for expected, user-facing FactorLab failures."""
 

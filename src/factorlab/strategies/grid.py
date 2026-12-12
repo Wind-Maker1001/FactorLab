@@ -10,6 +10,10 @@ _ISO_FRAC_RE = re.compile(r"[.,](\d+)$")
 _EPOCH = datetime(1970, 1, 1)
 
 
+def grid_deployment_id(prefix, generation=0):
+    return f'{prefix}-g-{generation:05x}' if generation else f'{prefix}-g'
+
+
 class _NaiveTimestamp(datetime):
     """Timezone-free datetime subclass preserving nanosecond precision without pandas."""
 
