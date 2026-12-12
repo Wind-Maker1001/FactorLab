@@ -1,4 +1,5 @@
 """Version-one calls take JSON objects and return JSON objects."""
+from copy import deepcopy
 import json
 import sys
 
@@ -8,8 +9,26 @@ def freeze(output):
     return freeze(output)
 
 
+def compare(output):
+    from .simulation import compare
+    return compare(output)
+
+
+def replay(output):
+    from .execution import replay
+    return replay(output)
+
+
+def recover(output):
+    from .execution import recover
+    return recover(output)
+
+
 OPERATIONS = {
     'strategy.freeze': (freeze, {}, 'Freeze strategy rules from published forecasts'),
+    'strategy.compare': (compare, {}, 'Compare single and combined strategies'),
+    'execution.replay': (replay, {}, 'Replay frozen strategies against offline accounts'),
+    'execution.recover': (recover, {}, 'Reconcile offline account facts and reservations'),
 }
 
 
@@ -22,7 +41,7 @@ def call(request, operations):
         name = request.get('op')
         if name == 'discover':
             return {'operations': {op: {'version': 1, 'required': {'output': 'result directory'},
-                                        'defaults': defaults.copy(), 'result': result}
+                                        'defaults': deepcopy(defaults), 'result': result}
                                    for op, (_, defaults, result) in operations.items()}}
         if not isinstance(name, str) or name not in operations:
             raise ValueError('unknown operation; use discover')
