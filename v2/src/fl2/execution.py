@@ -1,6 +1,8 @@
 """Single writer per SQLite account. Only READY proves no send was attempted."""
 import json
+from copy import deepcopy
 import os
+import time
 import sqlite3
 from contextlib import ExitStack
 from decimal import Decimal
@@ -16,6 +18,8 @@ def apply(a, event):
     kind = data.pop('kind')
     if 'seq' in data:
         a.remote_cursor = data.pop('seq')
+    if kind == 'duplicate':
+        return
     if kind == 'decision':
         a.state = data['state']
         if data['order']:
@@ -31,6 +35,8 @@ def apply(a, event):
         a.cancel(**data)
     elif kind == 'fill':
         a.fill(**data)
+        # The journal's unique index persists identity across projection rebuilds.
+        a.seen.clear()
     else:
         raise ValueError(kind)
 
@@ -51,6 +57,8 @@ class Book(ExitStack):
             self.db.executescript("""
                 PRAGMA journal_mode=WAL;
                 CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY, body TEXT);
+                CREATE UNIQUE INDEX IF NOT EXISTS fills ON events(json_extract(body,'$.fid'))
+                    WHERE json_extract(body,'$.kind')='fill';
                 CREATE TABLE IF NOT EXISTS checkpoint(id INTEGER PRIMARY KEY, seq INTEGER, body TEXT);
             """)
             self.account = Account(asset)
@@ -97,9 +105,41 @@ class Book(ExitStack):
                 raise InterruptedError('checkpoint')
         self.account.seen.clear()
 
+    def trace(self):
+        projection = Account(self.account.asset)
+        fills = []
+        current = None
+        for raw, in self.db.execute('SELECT body FROM events ORDER BY seq'):
+            event = json.loads(raw)
+            if event['kind'] == 'mark' and current is not None:
+                yield dict(**current, **projection.snapshot())
+                fills = []
+                current = None
+            apply(projection, event)
+            if event['kind'] == 'fill':
+                fills.append({k: v for k, v in event.items() if k != 'seq'})
+            elif event['kind'] == 'decision':
+                current = dict(time=projection.time, targets=event['targets'], order=event['order'], fills=fills)
+        if current is not None:
+            yield dict(**current, **projection.snapshot())
+
+    def facts(self, venue):
+        fresh = set()
+        for event in venue.facts(self.account.remote_cursor):
+            if event['kind'] == 'fill':
+                fid = event['fid']
+                if fid in fresh or self.db.execute(
+                    "SELECT 1 FROM events WHERE json_extract(body,'$.kind')='fill' "
+                    "AND json_extract(body,'$.fid')=?", (fid,)
+                ).fetchone():
+                    yield dict(kind='duplicate', seq=event['seq'])
+                    continue
+                fresh.add(fid)
+            yield event
+
     def reconcile(self, venue):
         fills = []
-        for event in venue.facts(self.account.remote_cursor):
+        for event in self.facts(venue):
             self.append(event)
             if event['kind'] == 'fill':
                 fills.append({k: v for k, v in event.items() if k != 'seq'})
@@ -128,12 +168,18 @@ def execute(book, venue, events, package):
         now = tick['time']
         if now <= account.time:
             continue
-        book.resume(venue, now)
+        if any(o['status'] != 'LIVE' for o in account.pending.values()):
+            book.resume(venue, now)
         venue.trade(tick)
-        book.append(dict(kind='mark', price=tick['price'], time=now, funding=tick.get('funding', 0)))
-        fills = book.reconcile(venue)
-        targets, state, order = decision(account, tick, forecast, package)
-        book.append(dict(kind='decision', state=state, order=order))
+        batch = [dict(kind='mark', price=tick['price'], time=now, funding=tick.get('funding', 0)),
+                 *book.facts(venue)]
+        preview = deepcopy(account)
+        for event in batch:
+            apply(preview, event)
+        fills = [{k: v for k, v in event.items() if k != 'seq'} for event in batch if event['kind'] == 'fill']
+        targets, state, order = decision(preview, tick, forecast, package)
+        batch.append(dict(kind='decision', state=state, order=order, targets=targets))
+        book.append_many(batch)
         if order:
             book.resume(venue, now)
         yield dict(time=now, targets=targets, order=order, fills=fills, **account.snapshot())
@@ -149,8 +195,11 @@ def replay(output):
             remote = Venue(directory / f'{asset}-venue.sqlite', asset)
             book.callback(remote.db.close)
             path = directory / f'{asset}-execution.json'
-            trace = json.loads(path.read_text(encoding='utf8')) if path.exists() else []
-            trace.extend(execute(book, remote, events, package))
+            if events and book.account.time == events[-1][0]['time']:
+                book.resume(remote, book.account.time)
+            for _ in execute(book, remote, events, package):
+                pass
+            trace = list(book.trace())
             for expected, actual in zip(simulate(events, asset, package), trace, strict=True):
                 if expected != actual:
                     raise ValueError(f"{asset} diverged at {expected['time']}: {actual} vs {expected}")
@@ -160,7 +209,7 @@ def replay(output):
     return results
 
 
-def recover(output):
+def recover(output, now=None):
     directory = Path(output)
     results = {}
     for asset in ('stock', 'perp'):
@@ -168,7 +217,7 @@ def recover(output):
             venue = Venue(directory / f'{asset}-venue.sqlite', asset)
             book.callback(venue.db.close)
             try:
-                book.resume(venue, book.account.time)
+                book.resume(venue, int(time.time()) if now is None else now)
             except ConnectionError:
                 results[asset] = {'risk': 'UNRECONCILED'}
             else:

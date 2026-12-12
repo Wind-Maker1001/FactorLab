@@ -20,11 +20,19 @@ def split(total, weights):
             for k, (q, _) in shares.items() if q or k in winners}
 
 
+def settle(position, basis, qty, price):
+    if qty > 0:
+        return basis + qty * price, D(0)
+    released = money(basis * -qty / position)
+    return basis - released, -qty * price - released
+
+
 class Account:
     def __init__(self, asset, cash=10000):
         self.asset = asset
         self.initial = D(cash)
         self.cash = self.initial
+        self.basis = D(0)
         self.price = D(0)
         self.fees = self.funding = D(0)
         self.positions = {}
@@ -77,6 +85,9 @@ class Account:
             raise ValueError('invalid fill quantity')
         self.seen.add(fid)
         price, fee = D(price), D(fee)
+        if self.asset == 'perp':
+            self.basis, realized = settle(self.position, self.basis, qty, price)
+            self.cash += realized
         allocations = split(qty, order['owners'])
         charges = split(int(fee / CENT), {k: abs(q) for k, q in allocations.items()})
         for k, q in allocations.items():

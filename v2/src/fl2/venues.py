@@ -3,7 +3,7 @@ import json
 import sqlite3
 from decimal import Decimal as D
 
-from .ledger import RATE, money
+from .ledger import RATE, money, settle
 
 
 def match(open_orders, tick):
@@ -30,8 +30,10 @@ class Venue:
         self.db.executescript("""
             CREATE TABLE IF NOT EXISTS orders(id TEXT PRIMARY KEY, body TEXT);
             CREATE TABLE IF NOT EXISTS facts(seq INTEGER PRIMARY KEY, body TEXT);
-            CREATE TABLE IF NOT EXISTS balance(id INTEGER PRIMARY KEY, position INTEGER, cash TEXT);
-            INSERT OR IGNORE INTO balance VALUES(1,0,'10000');
+            CREATE TABLE IF NOT EXISTS balance(id INTEGER PRIMARY KEY, position INTEGER, cash TEXT, basis TEXT);
+            INSERT OR IGNORE INTO balance VALUES(1,0,'10000','0');
+            CREATE TABLE IF NOT EXISTS clock(time INTEGER);
+            INSERT INTO clock SELECT -1 WHERE NOT EXISTS(SELECT 1 FROM clock);
         """)
         self.online = True
 
@@ -49,18 +51,25 @@ class Venue:
             self._fact(dict(kind='cancel', oid=oid))
 
     def trade(self, tick):
+        if self.db.execute('SELECT time FROM clock').fetchone()[0] >= tick['time']:
+            return
         orders = {k: json.loads(v) for k, v in self.db.execute(
             'SELECT id,body FROM orders WHERE body IS NOT NULL ORDER BY rowid')}
-        position, value = self.db.execute('SELECT position,cash FROM balance').fetchone()
+        position, value, cost = self.db.execute('SELECT position,cash,basis FROM balance').fetchone()
+        basis = D(cost)
         cash = D(value)
         if self.asset == 'perp':
             cash -= money(position * D(str(tick['price'])) * D(str(tick.get('funding', 0))))
         with self.db:
+            self.db.execute('UPDATE clock SET time=?', (tick['time'],))
             for event in match(orders, tick):
                 oid, qty = event['oid'], event['qty']
                 order = orders[oid]
                 if order['reduce_only'] and not 0 <= position + qty < position:
                     raise ValueError('venue reduce-only violation')
+                if self.asset == 'perp':
+                    basis, realized = settle(position, basis, qty, D(event['price']))
+                    cash += realized
                 position += qty
                 cash -= D(event['fee'])
                 if self.asset == 'stock':
@@ -69,7 +78,7 @@ class Venue:
                 self.db.execute('UPDATE orders SET body=? WHERE id=?',
                                 (json.dumps(order) if order['qty'] else None, oid))
                 self._fact(event)
-            self.db.execute('UPDATE balance SET position=?,cash=?', (position, str(cash)))
+            self.db.execute('UPDATE balance SET position=?,cash=?,basis=?', (position, str(cash), str(basis)))
 
     def facts(self, after):
         if not self.online:
