@@ -10,7 +10,20 @@ def recover(output):
     return recover(output)
 
 
+def export_slice(**args):
+    from .history import export
+    return export(**args)
+
+
+def import_slice(**args):
+    from .partitions import import_slice
+    return import_slice(**args)
+
+
 OPERATIONS = {
+    'market.slice': (export_slice, {'request': ''}, 'Query a frozen local snapshot'),
+    'market.import': (import_slice, dict(root='', source='', version='', assets=[], months=[]),
+                      'Normalize local monthly partitions'),
     'execution.recover': (recover, {}, 'Reconcile offline account facts and reservations'),
 }
 
@@ -54,7 +67,7 @@ def call(request, operations, requires=()):
 
 
 def invoke(request):
-    return call(request, OPERATIONS)
+    return call(request, OPERATIONS, {'market.import': ('pyarrow',)})
 
 
 def cli(invoke):
