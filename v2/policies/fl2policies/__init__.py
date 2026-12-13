@@ -59,7 +59,7 @@ def freeze(output):
         raise ValueError('risk: publication revision mismatch')
     package['release'] = identity(package)
     for spec in package['assets'].values():
-        spec.update(rules(spec['model']), strategy='paired', input_version=1, state_version=1, initial={})
+        spec.update(rules(spec['model']), strategy='paired', output='weight', output_version=1, input_version=1, state_version=1, initial={})
     package['definition'] = identity(package)
     publish(directory / 'rules.json', package)
     return package
@@ -108,6 +108,9 @@ def decide(asset, time, forecast, state, package):
     return targets, updated
 
 
+fixed_budget.release = 'factorlab-policies-v2:2.3.0/budget'
+volatility_target.release = 'factorlab-policies-v2:2.3.0/volatility'
+decide.release = 'factorlab-policies-v2:2.3.0/paired'
 fixed_budget.parameters = ('period', 'fixed')
 volatility_target.parameters = ('risk', 'cap', 'years')
 volatility_target.validate_forecast = validate
@@ -156,7 +159,7 @@ def _budget_contract(package):
 
 def freeze_budget(output, assets):
     """Publish an immutable fixed-budget definition without a forecast release."""
-    package = dict(assets={key: dict({'initial': {}, 'version': 1, 'strategy': 'fixed_budget',
+    package = dict(assets={key: dict({'initial': {}, 'version': 1, 'strategy': 'fixed_budget', 'output': 'weight', 'output_version': 1,
                                       'input_version': 1, 'state_version': 1}, **spec)
                            for key, spec in assets.items()})
     package['definition'] = identity(package)

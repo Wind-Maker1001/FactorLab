@@ -228,20 +228,13 @@ def _files(run):
 
 
 def _implementation(function, resume):
-    from inspect import getsource
 
     if hasattr(function, 'components'):
         return {owner: [version, _implementation(component, resume)]
                 for owner, (version, component) in function.components.items()}
     release = getattr(function, 'release', None)
-    if release:
+    if isinstance(release, str) and release.strip():
         return ['release', release]
-    if (getattr(function, '__code__', None) and not function.__closure__
-            and not getattr(function, '__self__', None) and function.__name__ != '<lambda>'):
-        try:
-            return [function.__module__, function.__qualname__, identity(getsource(function))]
-        except (OSError, TypeError):
-            pass
     if resume:
         raise ValueError('ambiguous simulation identity: provide an immutable release')
     return None
@@ -251,7 +244,7 @@ def _workspace(source, frozen, resume, decide):
     assets = sorted(frozen['assets'])
     if not assets or set(assets) - {'stock', 'perp'}:
         raise ValueError('unsupported simulation market')
-    binding = identity([_implementation(decide, resume), frozen,
+    binding = identity([_implementation(decide, resume), json.dumps(frozen, sort_keys=True),
                         json.loads((source / 'minutes.json').read_text(encoding='utf8'))])
     run = Path(resume) if resume else Path(mkdtemp(prefix='fl2-sim-'))
     marker = run / 'simulation.json'

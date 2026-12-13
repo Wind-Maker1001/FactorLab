@@ -1,5 +1,13 @@
 # FactorLab
 
+## 独立 V2 Python 包（`v2/`）
+
+`fl2.decisions.strategy('position', 'stock', now + 60, quantity=5, unit='share')` 表达目标持仓，不是再买五股。回调按实例返回 `{owner: decision}, next_state`；冻结实例声明 `output='position', output_version=1`。`json.dumps` 保存后用 `fl2.decisions.read(json.loads(text))` 重读。旧权重默认按账户净值换算；显式 `weight` 使用 `benchmark='account', basis='nav'`。目标经只做多裁剪、扣除持仓和同实例在途余量，再按资金与市场约束规划。回放的时间和实例键定位原决策，调整或拒绝不代表场所已受理，成交以回报为准。
+
+`risk`、`limits`、`linked`、`quote` 保留风险口径、逐笔委托和撤单引用、关联腿与残余敞口、双边报价及库存约束。单流规划器没有这些转换或撮合能力，记录拒绝而不拆单。多标的数量目标用 `Portfolio.minute` 按标的提供行情与实例目标，单流不混用市场、标的或事件类型。
+
+`fl2.simulation.instances` 分别选择当时可见的预测。相同来源和语义内优先最近观察、较高修订、较晚发布；同级冲突不交易。实现方须将行为参数放在冻结定义中，为可恢复回调设置不可变 `function.release`，并在实现或影响结果的依赖变化时更新。没有引用仍可直调或新建运行，不能接管旧仿真。复用错误的引用不能检测到外部行为漂移。
+
 公共量化研究、金融计算、交易执行与运维基础设施。独立导入包为 `factorlab`。
 提供因子与模型、组合构建、统计推断、回测、数据资格及 Forward 软件合同；
 研究任务通过原有 Runner、Tracker、Catalog 和 Dispatch 执行、追踪与发现。

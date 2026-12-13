@@ -4,9 +4,10 @@ from decimal import Decimal
 from itertools import groupby
 from copy import deepcopy
 from types import MappingProxyType
-from .publication import visible
+from .publication import select, windows
 
 from .ledger import Account, plan
+from .decisions import unsupported
 from .venues import match
 
 
@@ -14,23 +15,27 @@ def stream(directory, asset, published):
     def rows(name):
         return [r for r in json.loads((directory / name).read_text(encoding='utf8'))
                 if r['asset'] == asset]
-    forecasts = sorted(published, key=lambda r: r['published_at'], reverse=True)
-    current = None
-    ticks = sorted(rows('minutes.json'), key=lambda t: t['time'])
+    yield from windows(published, _minutes(rows('minutes.json'), asset))
+
+
+def _minutes(rows, asset):
+    for key in ('market', 'symbol', 'kind'):
+        if any(row.get(key) != rows[0].get(key) for row in rows):
+            raise ValueError(f'{asset}: mixed {key} in single stream; use Portfolio.minute for multiple symbols')
+    ticks = sorted(rows, key=lambda t: t['time'])
     for previous, group in groupby(ticks, key=lambda t: t['time']):
         revisions = {}
         for row in group:
             if row.get('known_at', previous) > previous:
                 continue
             revision = row.get('revision', 0)
+            if type(revision) is not int or revision < 0:
+                raise ValueError(f'{asset}: invalid revision at {previous}')
             if revisions.setdefault(revision, row) != row:
                 raise ValueError(f'{asset}: conflicting minutes at {previous}, revision {revision}')
         if not revisions:
             continue
-        tick = revisions[max(revisions)]
-        while forecasts and forecasts[-1]['published_at'] <= previous:
-            current = forecasts.pop()
-        yield tick, current if visible(current, previous) else None
+        yield revisions[max(revisions)]
 
 
 def instances(selected, unavailable):
@@ -51,12 +56,17 @@ def instances(selected, unavailable):
                 continue
             required = config.get('requires_forecast') or 'model_version' in config
             if required:
-                error = _incompatible(asset, forecast, config, function)
+                current, error = select(forecast, asset, time, config)
+                if not error and (validator := getattr(function, 'validate_forecast', None)):
+                    try:
+                        validator(asset, current)
+                    except ValueError as exc:
+                        error = str(exc)
                 if error:
                     unavailable(owner, f'{error} at {time}')
                     continue
             private = saved['state'] if saved else _mutable(config.get('initial', {}))
-            result, private = function(asset, time, forecast if required else None, private,
+            result, private = function(asset, time, _readonly(current) if required else None, private,
                                        MappingProxyType(dict(config, instance=owner, market=package['market'],
                                                              account=package['account'])))
             if result.keys() - {owner}:
@@ -67,25 +77,6 @@ def instances(selected, unavailable):
         return targets, updated
     decide.components = MappingProxyType(selected)
     return decide
-
-
-def _incompatible(asset, row, config, function):
-    if not row:
-        return 'missing or expired forecast'
-    if row.get('asset') != asset:
-        return 'incompatible forecast asset'
-    if 'version' in row and type(row['version']) is not int:
-        return 'incompatible forecast version'
-    for field, key in [('model', 'model'), ('version', 'model_version'), ('sample', 'sample'),
-                       ('unit', 'unit'), ('horizon', 'horizon'), ('measure', 'measure'),
-                       ('revision', 'revision'), ('quantity', 'quantity')]:
-        if key in config and (type(row.get(field)) is not type(config[key]) or row.get(field) != config[key]):
-            return f'incompatible forecast {field}'
-    if validator := getattr(function, 'validate_forecast', None):
-        try:
-            validator(asset, row)
-        except ValueError as error:
-            return str(error)
 
 
 def _mutable(value):
@@ -106,16 +97,23 @@ def _readonly(value):
 
 def _parameters(package, function):
     keys = ('instance', 'version', 'model', 'model_version', 'requires_forecast', 'sample', 'unit',
-            'horizon', 'initial', 'state_version', 'input_version', 'measure', 'revision', 'quantity')
+            'horizon', 'initial', 'state_version', 'input_version', 'measure', 'revision', 'quantity', 'output', 'output_version')
     params = {key: package[key] for key in keys if key in package}
-    for key in ('version', 'state_version', 'input_version'):
+    for key in ('version', 'state_version', 'input_version', 'output_version'):
         version = params.get(key, 1)
         if type(version) is not int or (key != 'version' and version != 1):
             raise ValueError(f'unsupported {key}: {version}')
     components = getattr(function, 'components', {})
     if 'instances' in package:
-        params['instances'] = {owner: _parameters(config, components.get(owner, (None, None))[1])
-                               for owner, config in package['instances'].items()}
+        params['instances'] = {}
+        for owner, config in package['instances'].items():
+            installed, component = components.get(owner, (None, None))
+            available = type(installed) is int and installed == config['version']
+            params['instances'][owner] = _parameters(config, component if available else None)
+    if function is None:
+        if not isinstance(package.get('parameters', {}), dict):
+            raise ValueError('invalid policy parameters')
+        return params
     declared = getattr(function, 'parameters', ())
     for key, value in package.items():
         if key in params or key in ('selection_end', 'warmup', 'forecasts', 'strategy', 'parameters'):
@@ -125,7 +123,7 @@ def _parameters(package, function):
         elif not (isinstance(value, dict) and 'forecasts' in value):
             raise ValueError(f'undeclared policy parameter {key}')
     for key, value in package.get('parameters', {}).items():
-        if key in params or key in ('account', 'market', 'instances', 'forecasts'):
+        if key in keys or key in params or key in ('account', 'market', 'instances', 'forecasts'):
             raise ValueError(f'conflicting policy parameter {key}')
         params[key] = _parameter(value, key)
     return params
@@ -149,16 +147,31 @@ def decision(account, tick, forecast, package, decide):
     view = account.snapshot()
     view['pending'] = account.pending
     config = _readonly(dict(_parameters(package, decide), market=market, account=view))
-    current = None
-    if visible(forecast, now) and (forecast.get('asset') == account.asset or hasattr(decide, 'components')):
-        current = _readonly({k: v for k, v in forecast.items() if not isinstance(v, (dict, list))})
+    current = forecast
+    if not hasattr(decide, 'components'):
+        row, _ = select(forecast, account.asset, now, config)
+        current = _readonly(row)
     targets, state = decide(account.asset, now, current, deepcopy(account.state), config)
     targets = {k: v for k, v in targets.items() if now < v['expires_at']}
+    executable = {}
     for owner, target in targets.items():
-        if Decimal(str(target['weight'])) < 0:
-            targets[owner] = dict(target, weight='0', requested_weight=target['weight'],
-                                  reason='long-only: negative target clipped to zero')
-    return targets, state, plan(account, targets)
+        spec = config['instances'][owner] if 'instances' in config else config
+        kind = target.get('kind', 'weight')
+        error = unsupported(target, account.asset)
+        if kind != spec.get('output', 'weight'):
+            error = f"expected {spec.get('output', 'weight')}, received {kind}"
+        if error:
+            targets[owner] = dict(decision=target, rejected=f'{owner} at {now}: {error}')
+            continue
+        key = 'quantity' if kind == 'position' else 'weight'
+        if Decimal(str(target[key])) < 0:
+            adjusted = dict(target, **{key: 0 if key == 'quantity' else '0'})
+            reason = 'long-only: negative target clipped to zero'
+            targets[owner] = (dict(decision=target, adjusted=adjusted, reason=reason) if 'kind' in target
+                              else dict(adjusted, requested_weight=target['weight'], reason=reason))
+            target = adjusted
+        executable[owner] = target
+    return targets, state, plan(account, executable)
 
 
 def simulate(events, asset, package, decide):

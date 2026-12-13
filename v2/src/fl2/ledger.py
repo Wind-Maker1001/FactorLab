@@ -2,6 +2,7 @@
 from decimal import Decimal as D, ROUND_CEILING
 
 from .alpaca import Alpaca
+from .decisions import unsupported
 from .amounts import CENT, RATE, money, split
 from .usdm import Futures, WholeContracts
 
@@ -280,7 +281,12 @@ def plan(account, targets):
     if not targets or account.price <= 0 or any(
             o['status'] in ('UNKNOWN', 'AWAITING_FILLS') for o in account.pending.values()):
         return None
-    desired = {k: int(account.nav * D(str(t['weight'])) / account.price) for k, t in targets.items()}
+    desired = {}
+    for owner, target in targets.items():
+        if error := unsupported(target, account.asset):
+            raise ValueError(f'{owner}: {error}')
+        desired[owner] = (target['quantity'] if target.get('kind') == 'position' else
+                          int(account.nav * D(str(target['weight'])) / account.price))
     delta = _deltas(account.positions, desired, account.pending.values())
     # Do not cross policies internally: sell settled inventory before competing buys.
     sign = -1 if any(v < 0 for v in delta.values()) else 1
