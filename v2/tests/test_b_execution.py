@@ -92,6 +92,7 @@ class Recovery(unittest.TestCase):
             self.assertEqual(b.account.count, 1)
         with Book(self.root / 'perp.sqlite', 'perp') as b:
             b.append(self.intent)
+        Venue(self.root / 'perp-venue.sqlite', 'perp').db.close()
         facts = Venue.facts
         def offline(venue, after):
             if venue.asset == 'stock':

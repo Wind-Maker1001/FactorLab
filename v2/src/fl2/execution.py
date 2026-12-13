@@ -3,6 +3,8 @@ import json
 from copy import deepcopy
 import os
 import time
+from tempfile import gettempdir, mkdtemp
+from .publication import identity
 from itertools import islice
 import sqlite3
 from contextlib import ExitStack
@@ -207,16 +209,70 @@ def execute(book, venue, events, package, decide):
         yield dict(time=now, targets=targets, order=order, fills=fills, **account.snapshot())
 
 
-def replay(output, decide):
+class Replay(dict):
+    def __init__(self, run):
+        super().__init__()
+        self.run = run
+
+
+def _files(run):
+    files = {}
+    for path in run.iterdir():
+        st = path.lstat()
+        if (not path.is_file() or path.is_symlink() or st.st_nlink != 1 or
+                getattr(st, 'st_file_attributes', 0) & 1024):
+            raise ValueError(f'aliased simulation file: {path}')
+        if path.name.endswith(('.sqlite', '.lock')):
+            files[path.name] = [st.st_dev, st.st_ino]
+    return files
+
+
+def _workspace(source, frozen, resume, decide):
+    assets = sorted(frozen['assets'])
+    if not assets or set(assets) - {'stock', 'perp'}:
+        raise ValueError('unsupported simulation market')
+    binding = identity([decide.__module__, decide.__qualname__, frozen, json.loads((source / 'minutes.json').read_text(encoding='utf8'))])
+    run = Path(resume) if resume else Path(mkdtemp(prefix='fl2-sim-'))
+    marker = run / 'simulation.json'
+    if resume:
+        if (run.parent != Path(gettempdir()) or not run.name.startswith('fl2-sim-')
+                or run.resolve() != run or not marker.is_file()
+                or run.samefile(source)):
+            raise ValueError('not an independent simulation')
+    else:
+        for asset in assets:
+            with Book(run / f'{asset}.sqlite', asset):
+                Venue(run / f'{asset}-venue.sqlite', asset).db.close()
+    st = run.stat()
+    manifest = dict(environment='simulation', venue='offline', run=str(run), directory=[st.st_dev, st.st_ino],
+                    accounts=assets, inputs=binding, files=_files(run))
+    if resume:
+        if json.loads(marker.read_text(encoding='utf8')) != manifest:
+            raise ValueError('incompatible simulation identity or inputs')
+    else:
+        marker.write_text(json.dumps(manifest), encoding='utf8')
+    return run
+
+
+def prepare(output, decide, *, resume=None, bind=None):
+    """Open a validated simulation or allocate one before starting the replay clock."""
     directory = Path(output)
     frozen = json.loads((directory / 'rules.json').read_text(encoding='utf8'))
-    results = {}
+    if bind:
+        bind(frozen)
+    return _workspace(directory, frozen, resume, decide), frozen
+
+
+def replay(output, decide, *, resume=None, bind=None):
+    directory = Path(output)
+    run, frozen = prepare(output, decide, resume=resume, bind=bind)
+    results = Replay(run)
     for asset, package in frozen['assets'].items():
         events = list(stream(directory, asset, package.get('forecasts', ())))
-        with Book(directory / f'{asset}.sqlite', asset) as book:
-            remote = Venue(directory / f'{asset}-venue.sqlite', asset)
+        with Book(run / f'{asset}.sqlite', asset) as book:
+            remote = Venue(run / f'{asset}-venue.sqlite', asset)
             book.callback(remote.db.close)
-            path = directory / f'{asset}-execution.json'
+            path = run / f'{asset}-execution.json'
             if events and book.account.time == events[-1][0]['time']:
                 book.resume(remote, book.account.time)
             for _ in execute(book, remote, events, package, decide):
@@ -234,7 +290,11 @@ def replay(output, decide):
 def recover(output, now=None):
     directory = Path(output)
     results = {}
-    for asset in ('stock', 'perp'):
+    assets = [a for a in ('stock', 'perp') if (directory / f'{a}.sqlite').is_file()]
+    if not assets or (directory / 'simulation.json').exists() or any(
+            not (directory / f'{a}-venue.sqlite').is_file() for a in assets):
+        raise ValueError('expected existing execution account and venue')
+    for asset in assets:
         with Book(directory / f'{asset}.sqlite', asset) as book:
             venue = Venue(directory / f'{asset}-venue.sqlite', asset)
             book.callback(venue.db.close)

@@ -1,6 +1,6 @@
 """Long-only policies and the two-market comparison experiment."""
 import json
-import math
+from fl2.publication import identity, positive, publish, validate as contract, visible
 from decimal import Decimal
 from pathlib import Path
 
@@ -19,23 +19,43 @@ def validate(asset, row):
             raise ValueError(f'{asset}: expected {key}={expected}, got {row.get(key)}')
     if not row['observed_at'] <= row['published_at'] < row['expires_at']:
         raise ValueError(f'{asset}: invalid forecast validity interval')
-    if not math.isfinite(row['variance']) or row['variance'] <= 0:
+    if not positive(row['variance']):
         raise ValueError(f'{asset}: expected positive finite variance')
+
+
+def bind(package):
+    for asset, spec in package['assets'].items():
+        if not spec.get('forecasts'):
+            raise ValueError(f'{asset}/risk: missing forecasts')
+        seen = set()
+        if 'warmup' in spec:
+            spec['forecasts'] = list(published(spec['forecasts']))
+        for row in spec['forecasts']:
+            try:
+                contract(row, asset, package['sample'], spec, 'pct^2', '1-session')
+                validate(asset, row)
+                if row['published_at'] in seen:
+                    raise ValueError('conflicting published_at')
+                seen.add(row['published_at'])
+            except (KeyError, TypeError, ValueError) as exc:
+                raise ValueError(f'{asset}/risk: {exc}') from exc
+    if ('definition' in package or any('strategy' in s for s in package['assets'].values())) and (
+            package.get('definition') != identity({k: v for k, v in package.items() if k != 'definition'})):
+        raise ValueError('risk: frozen definition mismatch')
 
 
 def freeze(output):
     directory = Path(output)
     package = json.loads((directory / 'predictions.json').read_text(encoding='utf8'))
-    for asset, spec in package['assets'].items():
-        if not spec['forecasts']:
-            raise ValueError(f'{asset}: missing forecasts')
-        for row in spec['forecasts']:
-            validate(asset, row)
-            if (row['sample'] != package['sample'] or row['model'] != spec['model'] or
-                    row['version'] != spec['model_version'] or row['observed_at'] < spec['selection_end']):
-                raise ValueError(f'{asset}: inconsistent publication')
-        spec.update(rules(spec['model']))
-    (directory / 'rules.json').write_text(json.dumps(package), encoding='utf8')
+    bind(package)
+    release = package.pop('release', None)
+    if release is not None and release != identity(package):
+        raise ValueError('risk: publication revision mismatch')
+    package['release'] = identity(package)
+    for spec in package['assets'].values():
+        spec.update(rules(spec['model']), strategy='paired', input_version=1, state_version=1, initial={})
+    package['definition'] = identity(package)
+    publish(directory / 'rules.json', package)
     return package
 
 
@@ -55,7 +75,7 @@ def volatility_target(asset, time, forecast, state, config):
     if forecast is None:
         return {}, state
     validate(asset, forecast)
-    if not forecast['published_at'] <= time < forecast['expires_at']:
+    if not visible(forecast, time):
         raise ValueError(f'{asset}: forecast outside validity interval at {time}')
     annual = Decimal(str(forecast['variance'])) * config['years'][asset]
     weight = Decimal(str(config['risk'])) * 100 / annual.sqrt()
@@ -66,7 +86,7 @@ def volatility_target(asset, time, forecast, state, config):
 
 def decide(asset, time, forecast, state, package):
     # The paired experiment trades both legs only inside the publication window.
-    if not forecast or not forecast['published_at'] <= time < forecast['expires_at']:
+    if not forecast or not visible(forecast, time):
         return {}, state
     targets, updated = volatility_target(asset, time, forecast, state, dict(package, instance='risk'))
     updated['next'] = state.get('next', time)
@@ -103,25 +123,26 @@ def compare(output):
     return results
 
 
-def replay(output):
-    def paired(asset, time, forecast, state, config):
-        if not config.get('forecasts'):
-            raise ValueError(f'{asset}: missing frozen forecasts')
-        if forecast and 'warmup' in config:
-            forecast = next(published([forecast]))
-        return decide(asset, time, forecast, state, config)
-    return execution.replay(output, paired)
+def replay(output, *, resume=None):
+    return execution.replay(output, decide, resume=resume, bind=bind)
 
 
-def budget_replay(output):
-    return execution.replay(output, fixed_budget)
+def budget_replay(output, *, resume=None):
+    return execution.replay(output, fixed_budget, resume=resume)
+
+
+def _run(function):
+    def run(output, resume):
+        result = function(output, resume=resume)
+        return dict(run=str(result.run), results=result)
+    return run
 
 
 OPERATIONS = {
     'strategy.freeze': (freeze, {}, 'Bind predictions.json to the paired experiment'),
     'strategy.compare': (compare, {}, 'Compare the six historical cases'),
-    'execution.replay': (replay, {}, 'Replay paired rules'),
-    'budget.replay': (budget_replay, {}, 'Replay instance, fixed, period and version without forecasts'),
+    'execution.replay': (_run(replay), {'resume': ''}, 'Replay paired rules'),
+    'budget.replay': (_run(budget_replay), {'resume': ''}, 'Replay instance, fixed, period and version without forecasts'),
 }
 
 

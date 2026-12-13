@@ -1,6 +1,8 @@
 """One frozen policy, independent simulated and exchange order lifecycles."""
 import json
-from pathlib import Path
+from copy import deepcopy
+from types import MappingProxyType
+from .publication import visible
 
 from .ledger import Account, plan
 from .venues import match
@@ -19,7 +21,7 @@ def stream(directory, asset, published):
         previous = tick['time']
         while forecasts and forecasts[-1]['published_at'] <= previous:
             current = forecasts.pop()
-        yield tick, current
+        yield tick, current if visible(current, previous) else None
 
 
 def instances(selected, unavailable):
@@ -36,8 +38,15 @@ def instances(selected, unavailable):
             if installed != version or saved.get('version', version) != version:
                 unavailable(owner, 'incompatible version')
                 continue
-            result, private = function(asset, time, forecast, saved.get('state', {}),
-                                       dict(config, instance=owner))
+            required = config.get('requires_forecast') or 'model_version' in config
+            if required and (not forecast or any(config[k] != forecast.get(field) for k, field in (
+                    ('model', 'model'), ('model_version', 'version'), ('sample', 'sample'),
+                    ('unit', 'unit'), ('horizon', 'horizon')) if k in config)):
+                unavailable(owner, f'missing, expired or incompatible forecast at {time}')
+                continue
+            result, private = function(asset, time, forecast if required else None, saved.get('state', config.get('initial', {})),
+                                       MappingProxyType(dict(config, instance=owner, market=package['market'],
+                                                             account=package['account'])))
             if result.keys() - {owner}:
                 raise ValueError(f'{owner}: foreign target')
             if owner in result and time < result[owner]['expires_at']:
@@ -47,10 +56,34 @@ def instances(selected, unavailable):
     return decide
 
 
+def _readonly(value):
+    if isinstance(value, dict):
+        return MappingProxyType({k: _readonly(v) for k, v in value.items()})
+    if isinstance(value, list):
+        return tuple(map(_readonly, value))
+    return value
+
+
+def _parameters(package):
+    keys = ('instance', 'version', 'period', 'fixed', 'risk', 'cap', 'model', 'model_version',
+            'years', 'requires_forecast', 'sample', 'unit', 'horizon', 'initial')
+    params = {key: package[key] for key in keys if key in package}
+    if 'instances' in package:
+        params['instances'] = {owner: _parameters(config) for owner, config in package['instances'].items()}
+    return params
+
+
 def decision(account, tick, forecast, package, decide):
     if not tick['tradable']:
         return {}, account.state, None
-    targets, state = decide(account.asset, tick['time'], forecast, account.state, package)
+    now = tick['time']
+    market = {k: tick[k] for k in ('time', 'price', 'tradable', 'volume', 'funding') if k in tick}
+    config = _readonly(dict(_parameters(package), market=market, account=account.snapshot()))
+    current = None
+    if visible(forecast, now) and forecast['asset'] == account.asset:
+        current = _readonly({k: v for k, v in forecast.items() if not isinstance(v, (dict, list))})
+    targets, state = decide(account.asset, now, current, deepcopy(account.state), config)
+    targets = {k: v for k, v in targets.items() if now < v['expires_at']}
     return targets, state, plan(account, targets)
 
 

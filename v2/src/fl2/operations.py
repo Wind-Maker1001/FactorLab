@@ -2,6 +2,7 @@
 from copy import deepcopy
 import json
 import sys
+from importlib.util import find_spec
 
 
 def recover(output):
@@ -14,7 +15,11 @@ OPERATIONS = {
 }
 
 
-def call(request, operations):
+def call(request, operations, requires=()):
+    def missing(op):
+        names = requires.get(op, ()) if isinstance(requires, dict) else requires
+        return [name for name in names if find_spec(name) is None]
+
     try:
         if not isinstance(request, dict) or request.keys() - {'op', 'version', 'args'}:
             raise ValueError('expected {op, version, args}')
@@ -23,10 +28,13 @@ def call(request, operations):
         name = request.get('op')
         if name == 'discover':
             return {'operations': {op: {'version': 1, 'required': {'output': 'result directory'},
-                                        'defaults': deepcopy(defaults), 'result': result}
+                                        'defaults': deepcopy(defaults), 'result': result,
+                                        'available': not (absent := missing(op)), 'missing': absent}
                                    for op, (_, defaults, result) in operations.items()}}
         if not isinstance(name, str) or name not in operations:
             raise ValueError('unknown operation; use discover')
+        if absent := missing(name):
+            return {'error': 'missing_dependency', 'modules': absent}
         function, defaults, _ = operations[name]
         args = request.get('args')
         if not isinstance(args, dict) or not isinstance(args.get('output'), str) or not args['output']:

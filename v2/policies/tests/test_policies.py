@@ -92,9 +92,9 @@ class Recovery(unittest.TestCase):
         freeze(self.root)
         baseline = compare(self.root)
         actual = replay(self.root)
-        self.assertEqual(replay(self.root), actual)
+        self.assertEqual(replay(self.root, resume=actual.run), actual)
         def restart(asset):
-            with Book(self.root / f'{asset}.sqlite', asset) as b:
+            with Book(actual.run / f'{asset}.sqlite', asset) as b:
                 return b.account.snapshot()
         with ThreadPoolExecutor(2) as pool:
             snapshots = list(pool.map(restart, assets))
