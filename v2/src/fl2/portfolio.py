@@ -53,6 +53,10 @@ class Portfolio(Journal):
                     orders[oid] = order
                     available -= abs(order['qty']) * D(order['reserve'])
         event = dict(kind='decision', time=now, orders=orders)
+        clipped = {symbol: {owner: q for owner, q in lots.items() if q < 0}
+                   for symbol, lots in targets.items() if any(q < 0 for q in lots.values())}
+        if clipped:
+            event['long_only_clipped_to_zero'] = clipped
         if states:
             event['states'] = states
         self.append(event)

@@ -24,12 +24,18 @@ def positive(value):
 def visible(row, now):
     if not row:
         return False
+    if any(type(row.get(k)) not in (int, float) or not isfinite(row[k])
+           for k in ('observed_at', 'published_at', 'expires_at', 'known_at', 'effective_at')
+           if k in row or k not in ('known_at', 'effective_at')):
+        return False
     published = row['published_at']
     return (row['observed_at'] <= row.get('known_at', published) <= published <= now
             and row.get('effective_at', published) <= now < row['expires_at'])
 
 
 def validate(row, asset, sample, spec, unit, horizon):
+    if type(row.get('version')) is not int:
+        raise ValueError(f'{asset}: incompatible forecast version')
     for field, expected in dict(asset=asset, sample=sample, model=spec['model'], version=spec['model_version'],
                                 unit=unit, horizon=horizon).items():
         if row.get(field) != expected or type(row.get(field)) != type(expected):

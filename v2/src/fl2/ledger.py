@@ -6,6 +6,16 @@ from .amounts import CENT, RATE, money, split
 from .usdm import Futures, WholeContracts
 
 
+def _deltas(held, targets, orders):
+    remaining = {k: max(0, qty) - held.get(k, 0) for k, qty in targets.items()}
+    for order in orders:
+        sign = 1 if order['qty'] > 0 else -1
+        for owner, qty in order['owners'].items():
+            if owner in remaining:
+                remaining[owner] -= sign * qty
+    return remaining
+
+
 class Pool:
     def __init__(self, asset, cash):
         self.asset = asset
@@ -80,8 +90,7 @@ class Pool:
         if any(o['status'] != 'LIVE' for o in orders):
             return None
         held = self.positions.get(symbol, {})
-        delta = {k: max(0, q) - held.get(k, 0) - sum((1 if o['qty'] > 0 else -1) * o['owners'].get(k, 0)
-                                                    for o in orders) for k, q in targets.items()}
+        delta = _deltas(held, targets, orders)
         sign = -1 if any(v < 0 for v in delta.values()) else 1
         if any(sign * o['qty'] < 0 for o in orders):
             return None
@@ -262,19 +271,17 @@ class Account:
                   ('cash', 'nav', 'margin', 'reserved', 'available', 'fees', 'funding', 'position')}
         result.update(orders=self.count, positions=self.positions.copy(),
                       pnl={k: str(v + self.positions[k] * self.price) for k, v in self.flows.items()},
-                      risk='UNKNOWN' if any(o['status'] == 'UNKNOWN' for o in self.pending.values())
+                      risk='UNKNOWN' if any(o['status'] in ('UNKNOWN', 'AWAITING_FILLS') for o in self.pending.values())
                       else 'DEFICIT' if self.available < 0 else 'OK')
         return result
 
 
 def plan(account, targets):
     if not targets or account.price <= 0 or any(
-            o['status'] == 'UNKNOWN' for o in account.pending.values()):
+            o['status'] in ('UNKNOWN', 'AWAITING_FILLS') for o in account.pending.values()):
         return None
-    pending = {k: sum((1 if o['qty'] > 0 else -1) * o['owners'].get(k, 0)
-                      for o in account.pending.values()) for k in targets}
-    delta = {k: int(account.nav * D(str(t['weight'])) / account.price)
-             - account.positions.get(k, 0) - pending[k] for k, t in targets.items()}
+    desired = {k: int(account.nav * D(str(t['weight'])) / account.price) for k, t in targets.items()}
+    delta = _deltas(account.positions, desired, account.pending.values())
     # Do not cross policies internally: sell settled inventory before competing buys.
     sign = -1 if any(v < 0 for v in delta.values()) else 1
     if any(o['qty'] * sign < 0 for o in account.pending.values()):

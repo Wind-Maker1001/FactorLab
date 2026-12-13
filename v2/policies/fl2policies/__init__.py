@@ -17,9 +17,13 @@ def validate(asset, row):
     for key, expected in [('asset', asset), ('unit', 'pct^2'), ('horizon', '1-session')]:
         if row.get(key) != expected:
             raise ValueError(f'{asset}: expected {key}={expected}, got {row.get(key)}')
+    if row.get('quantity', 'variance') != 'variance':
+        raise ValueError(f'{asset}: expected variance quantity')
+    if row.get('measure', 'physical') != 'physical':
+        raise ValueError(f'{asset}: expected physical measure')
     if not row['observed_at'] <= row['published_at'] < row['expires_at']:
         raise ValueError(f'{asset}: invalid forecast validity interval')
-    if not positive(row['variance']):
+    if not positive(row.get('variance')):
         raise ValueError(f'{asset}: expected positive finite variance')
 
 
@@ -30,6 +34,8 @@ def bind(package):
         seen = set()
         if 'warmup' in spec:
             spec['forecasts'] = list(published(spec['forecasts']))
+            for key in ('features', 'dependencies', 'state'):
+                spec.pop(key, None)
         for row in spec['forecasts']:
             try:
                 contract(row, asset, package['sample'], spec, 'pct^2', '1-session')
@@ -60,8 +66,11 @@ def freeze(output):
 
 
 def fixed_budget(asset, time, forecast, state, config):
-    if config['version'] != 1:
+    if any(type(config.get(k, 1)) is not int or config.get(k, 1) != 1
+           for k in ('version', 'state_version', 'input_version')):
         raise ValueError('unsupported budget version')
+    if not state and 'initial' in config:
+        state = {'next': config['initial']['next']} if 'next' in config['initial'] else {}
     if time < state.get('next', time):
         return {}, state
     target = dict(weight=str(config['fixed']), reason='scheduled budget', expires_at=time + 60, version=1)
@@ -99,6 +108,12 @@ def decide(asset, time, forecast, state, package):
     return targets, updated
 
 
+fixed_budget.parameters = ('period', 'fixed')
+volatility_target.parameters = ('risk', 'cap', 'years')
+volatility_target.validate_forecast = validate
+decide.parameters = fixed_budget.parameters + volatility_target.parameters
+
+
 def published(rows):
     for row in rows:
         if 'horizon' not in row and row.get('version') == 1:
@@ -127,8 +142,31 @@ def replay(output, *, resume=None):
     return execution.replay(output, decide, resume=resume, bind=bind)
 
 
+def _budget_contract(package):
+    for spec in package['assets'].values():
+        if spec.get('strategy', 'fixed_budget') != 'fixed_budget':
+            raise ValueError('incompatible budget strategy')
+        for key in ('version', 'input_version', 'state_version'):
+            if type(spec.get(key, 1)) is not int or spec.get(key, 1) != 1:
+                raise ValueError(f'unsupported budget {key}')
+    if ('definition' in package or any('strategy' in s for s in package['assets'].values())) and (
+            package.get('definition') != identity({k: v for k, v in package.items() if k != 'definition'})):
+        raise ValueError('budget: frozen definition mismatch')
+
+
+def freeze_budget(output, assets):
+    """Publish an immutable fixed-budget definition without a forecast release."""
+    package = dict(assets={key: dict({'initial': {}, 'version': 1, 'strategy': 'fixed_budget',
+                                      'input_version': 1, 'state_version': 1}, **spec)
+                           for key, spec in assets.items()})
+    package['definition'] = identity(package)
+    _budget_contract(package)
+    publish(Path(output) / 'rules.json', package)
+    return package
+
+
 def budget_replay(output, *, resume=None):
-    return execution.replay(output, fixed_budget, resume=resume)
+    return execution.replay(output, fixed_budget, resume=resume, bind=_budget_contract)
 
 
 def _run(function):
