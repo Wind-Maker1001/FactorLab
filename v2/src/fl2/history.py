@@ -2,6 +2,7 @@
 from collections import defaultdict
 from itertools import chain
 import json
+from math import isfinite
 from pathlib import Path
 
 from .market import Close, History
@@ -35,39 +36,71 @@ def load(directory):
 
 
 def _select(rows, cutoff):
-    if cutoff is not None:
-        known = [r for r in rows if r['available_at'] is not None]
-        rows = [r for r in known if r['available_at'] <= cutoff and
-                r.get('disclosed_at', cutoff) <= cutoff < r.get('known_until', cutoff + 1)]
-        if not rows:
-            return None, 'not_arrived' if known else 'unknown_availability'
-    revision = max(r['revision'] for r in rows)
-    latest = [r for r in rows if r['revision'] == revision]
-    row = latest[0]
-    if any(other != row for other in latest[1:]):
-        return None, 'conflict'
-    return row, None
+    if len(rows) > 1:
+        rows = sorted(rows, key=lambda r: json.dumps(r, sort_keys=True))
+    visible = []
+    known = False
+    for r in rows:
+        at = r.get('available_at')
+        if at is not None and type(at) is not int:
+            return [], 'invalid available_at'
+        if cutoff is not None:
+            if at is None:
+                continue
+            known = True
+            if at > cutoff:
+                continue
+        for key in ('disclosed_at', 'known_until'):
+            if key in r and type(r[key]) is not int:
+                return [], 'invalid ' + key
+        if cutoff is not None and not r.get('disclosed_at', cutoff) <= cutoff < r.get('known_until', cutoff + 1):
+            continue
+        if type(r.get('revision')) is not int:
+            return [], 'invalid revision'
+        visible.append(r)
+    if not visible:
+        return [], 'not_arrived' if known else 'unknown_availability'
+    revision = max(r['revision'] for r in visible)
+    latest = [r for r in visible if r['revision'] == revision]
+    for r in latest:
+        if (r['field'] == 'alias' or 'until' in r) and type(r.get('until')) is not int:
+            return latest, 'invalid until'
+        value = r.get('value')
+        if value is None:
+            return latest, 'missing'
+        if type(value) is bool and r['field'] != 'is_st':
+            return latest, 'invalid value'
+        if r['field'] in ('open', 'high', 'low', 'close', 'adj_close', 'volume', 'amount',
+                          'quote_volume', 'split', 'funding_rate', 'mark_price', 'payment', 'ex_dividend'):
+            try:
+                number = float(value)
+            except (ValueError, TypeError, OverflowError):
+                return latest, 'invalid number'
+            if not isfinite(number) or (r['field'] in ('close', 'split') and number <= 0):
+                return latest, 'invalid number'
+    if len(latest) > 1 and json.dumps(latest[0], sort_keys=True) != json.dumps(latest[-1], sort_keys=True):
+        return latest, 'conflict'
+    return latest, None
 
 
 def resolve(snapshot, venue, code, time, cutoff=None):
+    if type(time) is not int or (cutoff is not None and type(cutoff) is not int):
+        raise ValueError('invalid time')
     groups = defaultdict(list)
     for r in snapshot['facts']:
-        if (r['field'] == 'alias' and r['venue'] == venue and r['value'] == code
-                and r['time'] <= time < r['until']):
+        if r['field'] == 'alias' and r.get('venue') == venue and type(r.get('time')) is int and r['time'] <= time:
             groups[r['asset'], r['time']].append(r)
-    matches = []
-    reason = 'uncovered'
+    matches = set()
     for group in groups.values():
-        row, error = _select(group, cutoff)
-        if error == 'conflict':
+        latest, error = _select(group, cutoff)
+        if not any(r.get('value') == code and (type(r.get('until')) is not int or time < r['until']) for r in latest):
+            continue
+        if error:
             raise ValueError(error)
-        if row:
-            matches.append(row['asset'])
-        else:
-            reason = error
+        matches.add(latest[0]['asset'])
     if len(matches) != 1:
-        raise ValueError('ambiguous' if matches else reason)
-    return matches[0]
+        raise ValueError('ambiguous' if matches else 'uncovered')
+    return matches.pop()
 
 
 def query(snapshot, *, source, version, asset, start, end, fields, cutoff=None):
@@ -81,23 +114,37 @@ def query(snapshot, *, source, version, asset, start, end, fields, cutoff=None):
         raise ValueError('invalid slice')
     wanted = set(fields)
     groups = defaultdict(list)
+    if not isinstance(snapshot.get('facts'), list):
+        raise ValueError('invalid facts')
+    invalid_times = set()
     for row in snapshot['facts']:
-        t, f = row['time'], row['field']
-        if row['asset'] != asset or f not in wanted or not start <= t < end:
+        if not isinstance(row, dict) or not isinstance(row.get('asset'), str) or not isinstance(row.get('field'), str):
+            raise ValueError('invalid fact key')
+        t, f = row.get('time'), row['field']
+        if row['asset'] != asset or f not in wanted:
+            continue
+        if type(t) is not int:
+            invalid_times.add(f)
+            continue
+        if not start <= t < end:
             continue
         if cutoff is not None and ((t > cutoff and f != 'terms') or
                                    (f in ('funding_rate', 'mark_price', 'rate_type') and t == cutoff)):
             continue
-        groups[t, f].append(row)
-    rows, issues = [], []
+        venue = row.get('venue') if f == 'alias' else ''
+        if not isinstance(venue, str):
+            raise ValueError('invalid venue')
+        groups[t, f, venue].append(row)
+    rows, issues = [], [[None, f, 'invalid time'] for f in sorted(invalid_times)]
     selected = {}
-    for (t, f), group in sorted(groups.items()):
-        row, reason = _select(group, cutoff)
+    for (t, f, _), group in sorted(groups.items()):
+        latest, reason = _select(group, cutoff)
         if reason:
             issues.append([t, f, reason])
-        elif row['value'] is None or (f == 'status' and row['value'] not in (0, 1)):
+        elif f == 'status' and latest[0]['value'] not in (0, 1):
             issues.append([t, f, 'missing'])
         else:
+            row = latest[0]
             rows.append(row)
             selected[t, f] = row['value']
     for f in sorted(wanted - {key[1] for key in groups}):
@@ -106,7 +153,7 @@ def query(snapshot, *, source, version, asset, start, end, fields, cutoff=None):
         if f == 'session':
             if value == 'closed':
                 issues.append([t, 'close', 'closed'])
-            elif 'close' in wanted and (t, 'close') not in groups:
+            elif 'close' in wanted and (t, 'close', '') not in groups:
                 issues.append([t, 'close', 'missing'])
         if f == 'status' and value == 0:
             issues.append([t, 'status', 'suspended_or_vendor_fill'])
@@ -124,8 +171,21 @@ def window(result, count):
     if len(calendar) <= count:
         raise ValueError('short history')
     times = calendar[-count-1:]
-    if any(f == 'session' and (t is None or t >= times[0]) for t, f, _ in result['issues']):
-        raise ValueError('uncertain calendar')
+    observations = {'close', 'status', 'open', 'high', 'low', 'volume', 'amount', 'quote_volume'}
+    evidence = {t for t, f in data if f in observations}
+    for t, f, reason in result['issues']:
+        if t is None or t < times[0]:
+            continue
+        if f == 'session':
+            raise ValueError(f'uncertain calendar at {t}')
+        if f in observations and reason != 'closed':
+            evidence.add(t)
+    for t in sorted(evidence | {t for t, f in data if f == 'session'}):
+        if t < times[0]:
+            continue
+        session = data.get((t, 'session'))
+        if session != 'open' and (session != 'closed' or t in evidence):
+            raise ValueError(f'uncertain calendar at {t}')
     closes = []
     for t in times:
         if data.get((t, 'status')) != 1 or (t, 'close') not in data:

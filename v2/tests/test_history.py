@@ -105,3 +105,82 @@ class HistoryTest(unittest.TestCase):
             if not op['available']:
                 self.assertEqual(invoke(dict(op='market.import', version=1, args={'output':tmp}))['error'],
                                  'missing_dependency')
+
+    def test_mapping_revision(self):
+        x = fact('A', 0, 'alias', 'X', 0, venue='V', until=300)
+        y = dict(x, revision=1, available_at=150, value='Y')
+        short = dict(y, value='X', until=100)
+        for new in (y, short, dict(x, value='Y')):
+            for s in (batch(x, new), batch(new, x), merge(batch(new), batch(x, new), batch(x))):
+                q = query(s, **dict(request(150), fields=['alias']))
+                if new['revision']:
+                    self.assertEqual(resolve(s, 'V', 'X', 120, 149), 'A')
+                    self.assertEqual(q['rows'], [new])
+                else:
+                    self.assertEqual(q['issues'], [[0, 'alias', 'conflict']])
+                    with self.assertRaisesRegex(ValueError, 'conflict'):
+                        resolve(s, 'V', 'Y', 120, 150)
+                with self.assertRaises(ValueError):
+                    resolve(s, 'V', 'X', 120, 150)
+        self.assertEqual(resolve(batch(x, y), 'V', 'Y', 120, 150), 'A')
+        self.assertEqual(resolve(batch(x, short), 'V', 'X', 99, 150), 'A')
+        with self.assertRaises(ValueError):
+            resolve(batch(x, short), 'V', 'X', 100, 150)
+        with self.assertRaisesRegex(ValueError, 'ambiguous'):
+            resolve(batch(x, dict(x, asset='B')), 'V', 'X', 199, 150)
+        s = batch(x, dict(x, venue='W'), dict(x, available_at=200, value='Y'),
+                  dict(x, asset='B', value='Z'), dict(x, asset='B', value='Q'))
+        self.assertEqual(resolve(s, 'V', 'X', 120, 150), 'A')
+
+    def test_uncertain_session(self):
+        def bar(t, price):
+            return [fact('A', t, f, v, t) for f, v in [('close', price), ('status', 1),
+                    ('session', 'open'), ('split', 1), ('volume', 0)]]
+        ends = bar(60, 100) + bar(180, 121)
+        for status in (0, 1):
+            for session in ([], [fact('A', 120, 'session', 'unknown', 120)]):
+                mid = [fact('A', 120, 'status', status, 120), fact('A', 120, 'close', 110, 120)] + session
+                for s in (batch(*ends, *mid), merge(batch(*mid), batch(*ends), batch(*mid))):
+                    with self.assertRaisesRegex(ValueError, '120'):
+                        window(query(s, **request(200)), 1)
+                recovered = batch(*ends, *mid, *bar(240, 121))
+                self.assertEqual(window(query(recovered, **request(250)), 1), [0])
+        gap = batch(*ends, fact('A', 120, 'session', 'closed', 120),
+                    fact('A', 130, 'funding_rate', '-0.001', 130), fact('B', 140, 'status', 0, 140))
+        self.assertEqual(window(query(gap, **request(200)), 1), [100*log(1.21)])
+
+    def test_raw_cli_types(self):
+        old = fact('A', 60, 'close', 100, 61)
+        new = dict(old, value=99, revision=1, available_at=125)
+        peer = dict(old, asset='B', value=24)
+        controls = [fact('A', 60, f, v, 60) for f, v in
+                    [('is_st', True), ('volume', 0), ('funding_rate', '-0.000000000000001')]]
+        cases = [([dict(new, available_at=t)], expected) for t, expected in
+                 [(None, 100), (180, 100), (179, 99), (False, None), (True, None)]]
+        cases += [([dict(new, **{k: True})], None) for k in ('revision', 'known_until', 'disclosed_at')]
+        cases += [([dict(new, time=False)], 100), ([dict(new, value=True), dict(new, value=1)], None)]
+        def encode(x):
+            return json.dumps(x, sort_keys=True)
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root/'slice.json'
+            for i, (changes, expected) in enumerate(cases):
+                base = batch(old, peer, *controls)
+                rows = base['facts'] + changes
+                args = dict(request(179), fields=['close', 'volume', 'is_st', 'funding_rate'])
+                q = query(batch(*rows), **args)
+                self.assertEqual([r['value'] for r in q['rows'] if r['field'] == 'close'],
+                                 [] if expected is None else [expected])
+                self.assertEqual(bool(q['issues']), expected is None or i == 8)
+                for r in controls:
+                    self.assertIn(encode(r), list(map(encode, q['rows'])))
+                for j, s in enumerate((batch(*rows), batch(*rows[::-1]), merge(base, batch(*rows), base))):
+                    self.assertEqual(encode(query(s, **args)), encode(q))
+                    self.assertEqual(query(s, **dict(args, asset='B'))['rows'], [peer])
+                    (root/'result.json').write_text(encode(s))
+                    path.write_text(encode(dict(snapshot=tmp, **args)))
+                    out = root/f'out{i}-{j}'
+                    raw = subprocess.check_output([sys.executable, '-I', '-m', 'fl2.operations', 'market.slice',
+                                                   encode(dict(output=str(out), request=str(path)))])
+                    self.assertEqual(encode(json.loads(raw)['result']), encode(q))
+                    self.assertEqual(encode(load(out)), encode(q))
