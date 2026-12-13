@@ -16,11 +16,15 @@ class Exchange:
             PRAGMA journal_mode=WAL;
             CREATE TABLE IF NOT EXISTS reports(seq INTEGER PRIMARY KEY, body TEXT);
             CREATE TABLE IF NOT EXISTS positions(symbol TEXT PRIMARY KEY, lots INTEGER);
+            CREATE TABLE IF NOT EXISTS tradable(symbol TEXT PRIMARY KEY, arrival TEXT);
             CREATE TABLE IF NOT EXISTS clock(time INTEGER);
             INSERT INTO clock SELECT -1 WHERE NOT EXISTS (SELECT 1 FROM clock);
         ''')
         self.protocol = protocol(self.db)
-        self.arrival_quotes = {}
+
+    @property
+    def time(self):
+        return self.db.execute('SELECT time FROM clock').fetchone()[0]
 
     records_receipt = True
 
@@ -44,16 +48,16 @@ class Exchange:
                 # A closed bar is not executable at submission. Only a fresh quote
                 # timestamped at arrival supplies liquidity; never wait for another bar.
                 symbol = order['symbol']
-                key = now, symbol
-                arrival = self.arrival_quotes.get(key)
+                row = self.db.execute('SELECT arrival FROM tradable WHERE symbol=? AND arrival IS NOT NULL',
+                                      (symbol,)).fetchone()
                 o = order.copy()
-                if arrival is not None:
+                if row and now == self.time:
+                    arrival = json.loads(row[0])
+                    self.db.execute('UPDATE tradable SET arrival=NULL WHERE symbol=?', (symbol,))
                     volume = quote(arrival, self.protocol.tick, arrival=True)
                     self._match(oid, remote, o, now, arrival, volume)
                 if o['qty']:
                     self.terminal(oid, remote, o, now, 'expired')
-        if order['tif'] == 'IOC':
-            self.arrival_quotes.pop(key, None)
 
     def terminal(self, oid, remote, o, now, reason):
         self.protocol.update(remote, o, reason)
@@ -83,17 +87,21 @@ class Exchange:
                     executed_at=now, settle_at=settle_at)
 
     def trade(self, now, ticks):
-        if now <= self.db.execute('SELECT time FROM clock').fetchone()[0]:
-            return
         volume = {}
         for symbol, row in ticks.items():
             try:
                 volume[symbol] = quote(row, self.protocol.tick)
             except ValueError as exc:
                 raise ValueError(f'{symbol} at {now}: {exc}') from exc
-        arrivals = {(now, s): t['arrival'] for s, t in ticks.items() if 'arrival' in t and t['tradable']}
+        if now <= self.time:
+            return {s for s, in self.db.execute('SELECT symbol FROM tradable')}
+        tradable = {s for s, t in ticks.items() if t['tradable']}
         with self.db:
             self.db.execute('UPDATE clock SET time=?', (now,))
+            self.db.execute('DELETE FROM tradable')
+            self.db.executemany('INSERT INTO tradable VALUES(?,?)', (
+                (s, json.dumps(ticks[s]['arrival'], default=str) if 'arrival' in ticks[s] else None)
+                for s in tradable))
             for symbol, tick in ticks.items():
                 mark = D(str(tick.get('mark', tick['price'])))
                 self.report(kind='mark', symbol=symbol, price=str(mark), time=now)
@@ -113,15 +121,15 @@ class Exchange:
                 tick = ticks[symbol]
                 volume[symbol] -= self._match(oid, remote, o, now, tick, volume[symbol])
             for symbol, tick in ticks.items():
-                if tick.get('adl') and self.protocol.leverage > 1:
+                if self.protocol.leverage > 1 and (adl := lots(tick.get('adl', 0), 'adl')):
                     for oid, remote, o in list(self.protocol.live()):
                         if o['symbol'] == symbol:
                             self.terminal(oid, remote, o, now, 'expired')
-                    n = min(self.position(symbol), lots(tick['adl'], 'adl'))
+                    n = min(self.position(symbol), adl)
                     if n:
                         self.fill(None, 0, symbol, -n, D(str(tick['price'])), now)
 
-        self.arrival_quotes = arrivals
+        return tradable
 
     def match(self, oid, remote, o, now, tick, volume):
         available = min(lots(volume), quote(tick, self.protocol.tick, arrival=True))

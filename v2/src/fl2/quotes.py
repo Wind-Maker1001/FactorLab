@@ -32,6 +32,11 @@ def price(value, tick, field='price'):
     return n
 
 
+def settlement(value):
+    if value is not None and type(value) is not int:
+        raise ValueError(f'invalid settle_at: {value!r}')
+
+
 def quote(row, tick=None, *, arrival=False):
     if not isinstance(row, dict):
         raise ValueError('invalid quote')
@@ -44,6 +49,7 @@ def quote(row, tick=None, *, arrival=False):
     for key in ('funding', 'dividend'):
         if key in row:
             number(row[key], key)
+    settlement(row.get('settle_at'))
     if 'adl' in row:
         lots(row['adl'], 'adl')
     volume = lots(row.get('volume', None if tradable else 0))

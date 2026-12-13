@@ -1,4 +1,5 @@
 """One cash or cross-margin pool. Targets are long integer lots per strategy instance."""
+import json
 from decimal import Decimal as D
 from pathlib import Path
 
@@ -17,10 +18,16 @@ class Portfolio(Journal):
         if not self.db.execute('SELECT 1 FROM events LIMIT 1').fetchone():
             self.append(dict(kind='opening', cash=str(cash)))
 
+    def _clock(self, now):
+        return max(now, self.venue.time, self.account.time, self.account.decision_time)
+
+    def restart(self, venue, now, stop=None):
+        return super().restart(venue, self._clock(now), stop)
+
     def reconcile(self, now):
         if not self.venue.online:
             return False
-        self.receive(self.venue, now)
+        self.receive(self.venue, self._clock(now))
         return True
 
     def resume(self, now):
@@ -28,7 +35,7 @@ class Portfolio(Journal):
 
     def cancel(self, oid, now):
         if self.venue.online:
-            self.venue.cancel(oid, now)
+            self.venue.cancel(oid, self._clock(now))
             self.reconcile(now)
 
     def minute(self, now, ticks, targets, *, tif='GTC', end=None, send_before=None, states=None):
@@ -36,9 +43,18 @@ class Portfolio(Journal):
             raise ValueError('DAY requires an equity session close')
         if now <= self.account.decision_time:
             return self.resume(now)
-        self.venue.trade(now, ticks)
+        if now < self._clock(now):
+            self.resume(now)
+            return False
+        tradable = self.venue.trade(now, ticks)
         if not self.resume(now):
             return False
+        if now < self.account.time:
+            return False
+        if states is not None:
+            if not isinstance(states, dict) or not all(isinstance(k, str) for k in states):
+                raise ValueError('expected states keyed by instance')
+            states = json.loads(json.dumps(states, allow_nan=False))
         for quantities in targets.values():
             self.account.validate_targets(quantities)
         deadline = now + 60 if send_before is None else send_before
@@ -46,7 +62,7 @@ class Portfolio(Journal):
         if now < deadline and (end is None or now < end):
             available = self.account.available
             for symbol in sorted(targets):
-                if symbol not in ticks or not ticks[symbol]['tradable']:
+                if symbol not in tradable:
                     continue
                 order = self.account.plan(symbol, targets[symbol], available, tif, end, deadline)
                 if order:

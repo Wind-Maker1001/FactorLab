@@ -3,7 +3,7 @@ from decimal import Decimal as D, ROUND_CEILING
 
 from .alpaca import Alpaca
 from .decisions import _integer, unsupported
-from .quotes import number, price as valid_price
+from .quotes import number, price as valid_price, settlement
 from .amounts import CENT, RATE, money, split
 from .usdm import Futures, WholeContracts
 
@@ -76,6 +76,7 @@ class Pool:
             raise ValueError('invalid fill quantity or order')
         valid_price(event['price'], self.market.tick)
         number(event['fee'], 'fee')
+        settlement(event.get('settle_at'))
         owners = self.positions.setdefault(symbol, {})
         allocation = split(qty, order['owners'] if oid is not None else owners)
         self.market.post(self, symbol, qty, D(event['price']), event)
