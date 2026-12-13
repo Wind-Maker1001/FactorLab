@@ -3,13 +3,15 @@ import json
 import sqlite3
 from decimal import Decimal as D
 
+from .quotes import quote
 from .amounts import RATE, money, settle
 
 
 def match(open_orders, tick):
-    if not tick['tradable']:
-        return
-    volume = int(tick['volume'])
+    yield from _match(open_orders, tick, quote(tick))
+
+
+def _match(open_orders, tick, volume):
     for oid, order in open_orders.items():
         sign = 1 if order['qty'] > 0 else -1
         price = money(D(str(tick['price'])) * (1 + sign * D('0.001')))
@@ -53,6 +55,7 @@ class Venue:
     def trade(self, tick):
         if self.db.execute('SELECT time FROM clock').fetchone()[0] >= tick['time']:
             return
+        volume = quote(tick)
         orders = {k: json.loads(v) for k, v in self.db.execute(
             'SELECT id,body FROM orders WHERE body IS NOT NULL ORDER BY rowid')}
         position, value, cost = self.db.execute('SELECT position,cash,basis FROM balance').fetchone()
@@ -62,7 +65,7 @@ class Venue:
             cash -= money(position * D(str(tick['price'])) * D(str(tick.get('funding', 0))))
         with self.db:
             self.db.execute('UPDATE clock SET time=?', (tick['time'],))
-            for event in match(orders, tick):
+            for event in _match(orders, tick, volume):
                 oid, qty = event['oid'], event['qty']
                 order = orders[oid]
                 if order['reduce_only'] and not 0 <= position + qty < position:

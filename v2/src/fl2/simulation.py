@@ -8,6 +8,7 @@ from .publication import select, windows
 
 from .ledger import Account, plan
 from .decisions import unsupported
+from .quotes import quote
 from .venues import match
 
 
@@ -177,6 +178,7 @@ def decision(account, tick, forecast, package, decide):
 def simulate(events, asset, package, decide):
     account = Account(asset)
     for tick, forecast in events:
+        quote(tick)
         account.mark(tick['price'], tick['time'], tick.get('funding', 0))
         fills = list(match(account.pending, tick))
         for fill in fills:

@@ -46,6 +46,25 @@ class Inputs(TestCase):
         with Book(run / 'stock.sqlite', 'stock') as book:
             return list(book.trace()), book.account.state, observations, errors
 
+    def test_window_clock(self):
+        from fl2.publication import windows
+        from fl2.simulation import simulate
+
+        calls = []
+        def external(asset, now, forecast, state, config):
+            calls.append(now)
+            return {'one': dict(weight='.12', expires_at=now+60, version=1)}, state
+
+        decide = instances(dict(rule=(1, fixed_budget), one=(1, external)), lambda *args: None)
+        config = dict(instances=dict(rule=RULE, one=dict(version=1, model='m', model_version=1)))
+        row = dict(ROW, published_at=120, expires_at=180)
+        _, cached = next(windows([row], [dict(TICK, time=120)]))
+        for source in (row, cached):
+            for now in (60, 120, 180, 120, 60):
+                result = next(simulate([(dict(TICK, time=now), source)], 'stock', config, decide))
+                self.assertEqual(sum(result['order']['owners'].values()), 20 if now == 120 else 8)
+        self.assertEqual(calls, [120]*4)
+
     def test_selection(self):
         other = dict(ROW, model='n', variance=9)
         account = Account('stock')

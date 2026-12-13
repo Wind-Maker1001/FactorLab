@@ -3,6 +3,7 @@ import json
 import sqlite3
 from decimal import Decimal as D
 
+from .quotes import lots, quote
 from .amounts import RATE, money
 
 
@@ -43,12 +44,16 @@ class Exchange:
                 # A closed bar is not executable at submission. Only a fresh quote
                 # timestamped at arrival supplies liquidity; never wait for another bar.
                 symbol = order['symbol']
-                quote = self.arrival_quotes.pop((now, symbol), None)
+                key = now, symbol
+                arrival = self.arrival_quotes.get(key)
                 o = order.copy()
-                if quote:
-                    self.match(oid, remote, o, now, quote, int(quote['volume']))
+                if arrival is not None:
+                    volume = quote(arrival, self.protocol.tick, arrival=True)
+                    self._match(oid, remote, o, now, arrival, volume)
                 if o['qty']:
                     self.terminal(oid, remote, o, now, 'expired')
+        if order['tif'] == 'IOC':
+            self.arrival_quotes.pop(key, None)
 
     def terminal(self, oid, remote, o, now, reason):
         self.protocol.update(remote, o, reason)
@@ -80,12 +85,16 @@ class Exchange:
     def trade(self, now, ticks):
         if now <= self.db.execute('SELECT time FROM clock').fetchone()[0]:
             return
-        self.arrival_quotes = {(now, s): t['arrival'] for s, t in ticks.items() if 'arrival' in t and t['tradable']}
         volume = {}
+        for symbol, row in ticks.items():
+            try:
+                volume[symbol] = quote(row, self.protocol.tick)
+            except ValueError as exc:
+                raise ValueError(f'{symbol} at {now}: {exc}') from exc
+        arrivals = {(now, s): t['arrival'] for s, t in ticks.items() if 'arrival' in t and t['tradable']}
         with self.db:
             self.db.execute('UPDATE clock SET time=?', (now,))
             for symbol, tick in ticks.items():
-                volume[symbol] = int(tick['volume']) if tick['tradable'] else 0
                 mark = D(str(tick.get('mark', tick['price'])))
                 self.report(kind='mark', symbol=symbol, price=str(mark), time=now)
                 if tick.get('funding') and self.protocol.leverage > 1:
@@ -102,17 +111,23 @@ class Exchange:
                 if symbol not in ticks:
                     continue
                 tick = ticks[symbol]
-                volume[symbol] -= self.match(oid, remote, o, now, tick, volume[symbol])
+                volume[symbol] -= self._match(oid, remote, o, now, tick, volume[symbol])
             for symbol, tick in ticks.items():
                 if tick.get('adl') and self.protocol.leverage > 1:
                     for oid, remote, o in list(self.protocol.live()):
                         if o['symbol'] == symbol:
                             self.terminal(oid, remote, o, now, 'expired')
-                    n = min(self.position(symbol), tick['adl'])
+                    n = min(self.position(symbol), lots(tick['adl'], 'adl'))
                     if n:
                         self.fill(None, 0, symbol, -n, D(str(tick['price'])), now)
 
+        self.arrival_quotes = arrivals
+
     def match(self, oid, remote, o, now, tick, volume):
+        available = min(lots(volume), quote(tick, self.protocol.tick, arrival=True))
+        return self._match(oid, remote, o, now, tick, available)
+
+    def _match(self, oid, remote, o, now, tick, volume):
         symbol = o['symbol']
         matched = 0
         sign = 1 if o['qty'] > 0 else -1

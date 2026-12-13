@@ -85,8 +85,12 @@ def windows(rows, ticks):
         pending.append((max(row['published_at'], row.get('effective_at', row['published_at'])), view))
     pending.sort(key=lambda pair: pair[0], reverse=True)
     active = []
+    previous = None
     for tick in ticks:
         now = tick['time']
+        if previous is not None and now < previous:
+            raise ValueError('forecast window clock moved backwards')
+        previous = now
         while pending and pending[-1][0] <= now:
             active.append(pending.pop()[1])
         active = [r for r in active if now < r['expires_at']]
@@ -95,14 +99,18 @@ def windows(rows, ticks):
 
 def select(window, asset, now, config):
     if isinstance(window, tuple):
+        if len(window) != 2 or not isinstance(window[0], tuple) or not isinstance(window[1], dict):
+            return None, 'invalid forecast window'
         rows, errors = window
+        if any(not isinstance(row, dict) or _invalid(row) for row in rows):
+            return None, 'invalid cached forecast'
     elif window:
         if error := _invalid(window):
             return None, f'invalid forecast {error}'
-        rows, errors = ([window] if visible(window, now) else []), {}
+        rows, errors = (window,), {}
     else:
         return None, 'missing or expired forecast'
-    candidates = [r for r in rows if r['asset'] == asset]
+    candidates = [r for r in rows if r['asset'] == asset and visible(r, now)]
     if not candidates:
         return None, errors.get(config.get('model'), errors.get(None, 'missing or expired forecast'))
     for key in ('model', 'version', 'sample', 'unit', 'horizon', 'measure', 'quantity', 'revision'):

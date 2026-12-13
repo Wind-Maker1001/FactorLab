@@ -1,6 +1,6 @@
 """Single writer per SQLite account. Only READY proves no send was attempted."""
 import json
-from copy import deepcopy
+from copy import copy, deepcopy
 import os
 import time
 from tempfile import gettempdir, mkdtemp
@@ -13,6 +13,7 @@ from pathlib import Path
 
 from .ledger import Account
 from .simulation import decision, report, simulate, stream
+from .quotes import quote
 from .venues import Venue
 
 
@@ -59,8 +60,30 @@ class Journal(ExitStack):
     def append(self, event):
         self.append_many([event])
 
-    def append_many(self, events):
+    def append_many(self, events, *, preview=None):
         batch = list(events)
+        if preview is not None:
+            preview.apply(batch[-1])
+        elif any(e['kind'] == 'fill' or 'seq' in e and e['kind'] != 'accept' for e in batch):
+            pool = self.account.pool
+            # Project a receipt page, not the journal or policy history.
+            projected = copy(pool)
+            for name in ('state', 'flows', 'marks', 'cost', 'unsettled', 'positions', 'pending'):
+                setattr(projected, name, getattr(pool, name).copy())
+            for e in batch:
+                oid = e.get('oid')
+                if oid in pool.pending:
+                    projected.pending[oid] = deepcopy(pool.pending[oid])
+                if e['kind'] == 'fill':
+                    symbol = e.get('symbol', pool.asset)
+                    if symbol in pool.positions:
+                        projected.positions[symbol] = pool.positions[symbol].copy()
+            projection = projected
+            if self.account is not pool:
+                projection = copy(self.account)
+                projection.pool = projected
+            for event in batch:
+                projection.apply(event)
         with self.db:
             self.db.executemany('INSERT INTO events(body) VALUES(?)',
                                 ((json.dumps(e),) for e in batch))
@@ -186,6 +209,7 @@ def execute(book, venue, events, package, decide):
         now = tick['time']
         if now <= account.time:
             continue
+        quote(tick)
         if any(o['status'] != 'LIVE' for o in account.pending.values()):
             book.resume(venue, now)
         venue.trade(tick)
@@ -197,7 +221,7 @@ def execute(book, venue, events, package, decide):
         fills = [{k: v for k, v in event.items() if k != 'seq'} for event in batch if event['kind'] == 'fill']
         targets, state, order = decision(preview, tick, forecast, package, decide)
         batch.append(dict(kind='decision', state=state, order=order, targets=targets))
-        book.append_many(batch)
+        book.append_many(batch, preview=preview)
         if order:
             book.resume(venue, now)
         position, cash, basis = venue.db.execute('SELECT position,cash,basis FROM balance').fetchone()

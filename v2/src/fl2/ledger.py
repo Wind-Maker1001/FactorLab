@@ -2,7 +2,8 @@
 from decimal import Decimal as D, ROUND_CEILING
 
 from .alpaca import Alpaca
-from .decisions import unsupported
+from .decisions import _integer, unsupported
+from .quotes import number, price as valid_price
 from .amounts import CENT, RATE, money, split
 from .usdm import Futures, WholeContracts
 
@@ -64,11 +65,18 @@ class Pool:
 
     def post(self, event):
         symbol, qty = event['symbol'], event['qty']
-        owners = self.positions.setdefault(symbol, {})
         oid = event['oid']
         order = self.pending.get(oid)
-        if order and not 0 < qty / order['qty'] <= 1:
+        if not _integer(qty) or not qty:
             raise ValueError('invalid fill quantity')
+        if oid is None:
+            if self.asset != 'perp' or not -self.position(symbol) <= qty < 0:
+                raise ValueError('invalid forced reduction')
+        elif not order or order['symbol'] != symbol or qty * order['qty'] <= 0 or abs(qty) > abs(order['qty']):
+            raise ValueError('invalid fill quantity or order')
+        valid_price(event['price'], self.market.tick)
+        number(event['fee'], 'fee')
+        owners = self.positions.setdefault(symbol, {})
         allocation = split(qty, order['owners'] if oid is not None else owners)
         self.market.post(self, symbol, qty, D(event['price']), event)
         charges = split(int(D(event['fee']) / CENT), {k: abs(q) for k, q in allocation.items()})
@@ -86,7 +94,14 @@ class Pool:
         self.cash -= D(event['fee'])
         self.fees += D(event['fee'])
 
+    @staticmethod
+    def validate_targets(targets):
+        for owner, qty in targets.items():
+            if not _integer(qty):
+                raise ValueError(f'{owner}: expected integer quantity')
+
     def plan(self, symbol, targets, available, tif, end, send_before):
+        self.validate_targets(targets)
         orders = [o for o in self.pending.values() if o['symbol'] == symbol]
         if any(o['status'] != 'LIVE' for o in orders):
             return None

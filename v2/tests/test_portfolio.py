@@ -91,8 +91,10 @@ class PortfolioTest(unittest.TestCase):
             self.assertFalse(p.account.pending)
             p.minute(240, ticks(dividend='1.00'), {})
             self.assertEqual(p.account.cash, D('208.40'))
-            p.minute(300, dict(ticks(), A=dict(price=0, volume=5, tradable=True)),
-                     {'C': {'risk1': 6}, 'A': {'risk1': 9}})
+            with self.assertRaisesRegex(ValueError, 'price'):
+                p.minute(300, dict(ticks(), A=dict(price=0, volume=5, tradable=True)),
+                         {'C': {'risk1': 6}, 'A': {'risk1': 9}})
+            p.minute(300, {s: t for s, t in ticks().items() if s != 'A'}, {'C': {'risk1': 6}})
             self.assertEqual(list(p.account.pending), ['C-300'])
             self.assertEqual(p.account.pending['C-300']['qty'], 2)
 

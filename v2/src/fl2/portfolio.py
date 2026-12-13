@@ -36,10 +36,11 @@ class Portfolio(Journal):
             raise ValueError('DAY requires an equity session close')
         if now <= self.account.decision_time:
             return self.resume(now)
-        ticks = {s: t for s, t in ticks.items() if D(str(t['price'])) > 0 and D(str(t.get('mark', 1))) > 0}
         self.venue.trade(now, ticks)
         if not self.resume(now):
             return False
+        for quantities in targets.values():
+            self.account.validate_targets(quantities)
         deadline = now + 60 if send_before is None else send_before
         orders = {}
         if now < deadline and (end is None or now < end):
