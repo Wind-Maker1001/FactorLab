@@ -60,14 +60,18 @@ def published(root, source, version, assets, months):
     return dict(meta=dict(data['meta'], source=source, version=version), facts=facts)
 
 
-def page(asset, stream, start, end, records, *, complete, received_at):
+def page(asset, stream, start, end, records, *, complete, received_at, calendar=None):
     """Normalize a recorded USD-M response; incomplete pages resume after the last business key."""
     fields = STREAMS['usdm'][stream]
     bars = stream == 'bars_1h'
     times = [r['open_time' if bars else 'funding_time'] for r in records]
-    if times != sorted(times) or any(not start <= t < end for t in times) or not (complete or times):
+    if (type(complete) is not bool or type(start) is not int or type(end) is not int or start >= end
+            or (bars and (start % HOUR or end % HOUR)) or not (complete or times)
+            or any(type(t) is not int or not start <= t < end for t in times) or times != sorted(times)):
         raise ValueError('invalid page')
     stop = end if complete else times[-1] + (HOUR if bars else 1)
+    if not complete and stop >= end:
+        raise ValueError('incomplete page exhausted request')
     rows = []
     for t, item in zip(times, records):
         if item.get('symbol', asset) != asset or (bars and (t % HOUR or item['close_time'] != t + HOUR - 1)):
@@ -75,8 +79,11 @@ def page(asset, stream, start, end, records, *, complete, received_at):
         event = item['close_time'] if bars else t
         evidence = {k: item[k] for k in ('available_at', 'disclosed_at', 'revision') if k in item}
         rows.extend(fact(asset, event, f, item[f], **evidence) for f in fields)
-    return dict(asset=asset, stream=stream, start=start, end=stop, facts=rows, received_at=received_at,
+    batch = dict(asset=asset, stream=stream, start=start, end=stop, facts=rows, received_at=received_at,
                 next_request=None if complete else dict(asset=asset, stream=stream, start=stop, end=end))
+    if calendar is not None:
+        batch['calendar'] = calendar
+    return batch
 
 
 def local(root, source, version, asset, month, received_at):
@@ -89,6 +96,21 @@ def local(root, source, version, asset, month, received_at):
                  end=int(last.timestamp()) * 1000, received_at=received_at, meta=snap['meta'],
                  facts=[r for r in snap['facts'] if r['field'] in fields])
             for stream, fields in STREAMS[source].items()]
+
+
+def _calendar(batch):
+    evidence = batch['calendar']
+    if (batch['stream'] != 'bars_1h' or not isinstance(evidence, dict)
+            or evidence.get('asset') != batch['asset'] or not isinstance(evidence.get('source'), str)
+            or not evidence['source'].strip() or type(evidence.get('revision')) is not int
+            or evidence['revision'] <= 0 or type(evidence.get('available_at')) is not int
+            or ('disclosed_at' in evidence and type(evidence['disclosed_at']) is not int)
+            or any(type(evidence.get(k)) is not int or evidence[k] % HOUR for k in ('start', 'end'))
+            or evidence['start'] >= evidence['end']):
+        raise ValueError('invalid hourly calendar evidence')
+    return dict(calendar_source=evidence['source'], calendar_start=evidence['start'],
+                calendar_end=evidence['end'], **{k: evidence[k] for k in
+                ('available_at', 'revision', 'disclosed_at') if k in evidence})
 
 
 def _union(ranges):
@@ -198,6 +220,13 @@ def _publish(root, source, parent, batches):
         bars = stream == 'bars_1h'
         if bars and (start % HOUR or end % HOUR):
             raise ValueError('unaligned hour range')
+        cursor = batch.get('next_request')
+        if cursor is not None and (not isinstance(cursor, dict) or cursor.get('asset') != asset
+                or cursor.get('stream') != stream or type(cursor.get('start')) is not int
+                or cursor['start'] != end or type(cursor.get('end')) is not int or cursor['end'] <= end
+                or (bars and cursor['end'] % HOUR)):
+            raise ValueError('invalid continuation')
+        calendar = _calendar(batch) if 'calendar' in batch else None
         coverage = data['coverage']
         coverage[prefix] = _union(coverage.get(prefix, []) + [[start, end]])
         zone = timezone(timedelta(hours=8)) if source == 'csmar' else timezone.utc
@@ -207,7 +236,8 @@ def _publish(root, source, parent, batches):
             for opening in range(start, end, HOUR):
                 t = opening + HOUR - 1
                 part = key(t)
-                pending[part].append(fact(asset, t, 'session', 'open', partition=part))
+                evidence = calendar if calendar and calendar['calendar_start'] <= opening < calendar['calendar_end'] else {}
+                pending[part].append(fact(asset, t, 'session', 'open', partition=part, **evidence))
         events = defaultdict(set)
         for row in batch['facts']:
             t, field = row['time'], row['field']
@@ -232,14 +262,19 @@ def _publish(root, source, parent, batches):
             if '/bars_1h/' in key:
                 data['gaps'][key] = part['gaps']
     version = parent
+    pages = [{k: b[k] for k in ('asset', 'stream', 'start', 'end', 'received_at', 'next_request') if k in b} for b in batches]
     if changed or before != _encode(data['coverage']):
+        for name, inherited in data['parts'].items():
+            if name not in pending:
+                path = root / 'objects' / (inherited['sha256'] + '.parquet')
+                if not path.is_file():
+                    raise FileNotFoundError(path)
         data['parent'] = parent
-        data['receipts'] = [{k: b[k] for k in ('asset', 'stream', 'start', 'end', 'received_at', 'next_request') if k in b} for b in batches]
+        data['receipts'] = pages
         raw = _encode(data)
         version = sha256(raw).hexdigest()
         _put(root / 'editions' / (version + '.json'), raw)
     receipt = dict(source=source, version=version, coverage=data['coverage'], gaps=data['gaps'],
-                   changed=changed, counts=counts, reads=reads, writes=len(changed), pages=data['receipts'])
-    if version != parent:
-        _put(pointer, _encode(dict(request=request, receipt=receipt)))
+                   changed=changed, counts=counts, reads=reads, writes=len(changed), pages=pages)
+    _put(pointer, _encode(dict(request=request, receipt=receipt)))
     return receipt
