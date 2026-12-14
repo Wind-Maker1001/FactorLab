@@ -149,6 +149,17 @@ class HistoryTest(unittest.TestCase):
                     fact('A', 130, 'funding_rate', '-0.001', 130), fact('B', 140, 'status', 0, 140))
         self.assertEqual(window(query(gap, **request(200)), 1), [100*log(1.21)])
 
+    def test_closed_revision_conflict(self):
+        for field, value in [('close', 110), ('status', 1)]:
+            data = batch(fact('A', 120, 'session', 'closed', 0),
+                         fact('A', 120, field, None, 200), fact('A', 120, field, value, 210),
+                         fact('A', 120, field, None, 220, 1))
+            for cutoff, reason in [(200, 'missing'), (210, 'conflict'), (220, 'missing')]:
+                result = query(data, **request(cutoff))
+                self.assertEqual([i for i in result['issues'] if i[0] == 120],
+                                 [[120, field, reason], [120, 'close', 'closed']])
+                self.assertFalse(any(r['field'] == field for r in result['rows']))
+
     def test_calendar_visibility(self):
         def bar(t, price):
             return [fact('A', t, f, v, t) for f, v in

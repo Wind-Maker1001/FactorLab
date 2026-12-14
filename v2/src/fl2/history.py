@@ -62,12 +62,14 @@ def _select(rows, cutoff):
         return [], 'not_arrived' if known else 'unknown_availability'
     revision = max(r['revision'] for r in visible)
     latest = [r for r in visible if r['revision'] == revision]
+    missing = 0
     for r in latest:
         if (r['field'] == 'alias' or 'until' in r) and type(r.get('until')) is not int:
             return latest, 'invalid until'
         value = r.get('value')
         if value is None:
-            return latest, 'missing'
+            missing += 1
+            continue
         if type(value) is bool and r['field'] != 'is_st':
             return latest, 'invalid value'
         if r['field'] in ('open', 'high', 'low', 'close', 'adj_close', 'volume', 'amount',
@@ -78,6 +80,8 @@ def _select(rows, cutoff):
                 return latest, 'invalid number'
             if not isfinite(number) or (r['field'] in ('close', 'split') and number <= 0):
                 return latest, 'invalid number'
+    if missing:
+        return latest, 'missing' if missing == len(latest) else 'conflict'
     if len(latest) > 1 and json.dumps(latest[0], sort_keys=True) != json.dumps(latest[-1], sort_keys=True):
         return latest, 'conflict'
     return latest, None
