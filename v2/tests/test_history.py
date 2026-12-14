@@ -149,6 +149,50 @@ class HistoryTest(unittest.TestCase):
                     fact('A', 130, 'funding_rate', '-0.001', 130), fact('B', 140, 'status', 0, 140))
         self.assertEqual(window(query(gap, **request(200)), 1), [100*log(1.21)])
 
+    def test_calendar_visibility(self):
+        def bar(t, price):
+            return [fact('A', t, f, v, t) for f, v in
+                    [('session', 'open'), ('status', 1), ('close', price), ('split', 1)]]
+        base = batch(*bar(30, 80), *bar(60, 100), *bar(180, 121), fact('A', 120, 'session', 'closed', 0))
+        fix = batch(*(dict(r, available_at=210, revision=1) for r in bar(120, 110)))
+        for cutoff in (180, 200, 209, 210):
+            args = dict(request(cutoff), end=201)
+            clean = query(base, **args)
+            for snap in (merge(base, fix, base), batch(*fix['facts'][::-1], *base['facts'])):
+                q = query(snap, **args)
+                for sample, times, ratios in [(clean, [30, 60, 180], [1.25, 1.21]),
+                        (q, [60, 120, 180], [1.1, 1.1]) if cutoff == 210 else
+                        (q, [30, 60, 180], [1.25, 1.21])]:
+                    self.assertEqual([r['time'] for r in sample['rows'] if r['field'] == 'close'][-3:], times)
+                    for n in (1, 2):
+                        self.assertEqual(len(window(sample, n)), n)
+                        for actual, ratio in zip(window(sample, n), ratios[-n:]):
+                            self.assertAlmostEqual(actual, 100*log(ratio), delta=1e-12)
+        for extra in (fact('A', 120, 'close', None, 120), fact('A', 120, 'close', 110),
+                      fact('A', 120, 'close', 110, 120, disclosed_at=210),
+                      fact('A', 90, 'session', 'open', 210), fact('A', 60, 'close', 90, 210, 1)):
+            q = query(merge(base, batch(extra)), **request(200))
+            self.assertEqual(window(q, 2), window(clean, 2))
+        for f, v in [('status', 1), ('close', 110)]:
+            with self.assertRaisesRegex(ValueError, '120'):
+                window(query(merge(base, batch(fact('A', 120, f, v, 200))), **request(200)), 1)
+
+    def test_local_keys(self):
+        x = fact('A', 60, 'alias', 'X', 60, venue='V', until=300)
+        base = batch(x, fact('A', 60, 'close', 100, 60), fact('B', 60, 'close', 24, 60))
+        args = dict(request(200), fields=['alias', 'close'])
+        for bad in (False, None, [], {}):
+            changes = batch(dict(x, time=120, field=bad), dict(x, time=120, venue=bad, value='Y'))
+            for s in (merge(changes, base), batch(*base['facts'], *changes['facts']*2)):
+                self.assertEqual(resolve(s, 'V', 'X', 120, 200), 'A')
+                q = query(s, **args)
+                self.assertEqual(q['rows'], query(base, **args)['rows'])
+                self.assertEqual(q['issues'], [[120, None, 'invalid field'], [120, 'alias', 'invalid venue']])
+                peer = dict(args, asset='B')
+                self.assertEqual(query(s, **peer), query(base, **peer))
+            with self.assertRaisesRegex(ValueError, 'invalid fact key'):
+                query(batch(dict(x, asset=bad)), **args)
+
     def test_raw_cli_types(self):
         old = fact('A', 60, 'close', 100, 61)
         new = dict(old, value=99, revision=1, available_at=125)

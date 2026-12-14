@@ -83,12 +83,21 @@ def _select(rows, cutoff):
     return latest, None
 
 
+def _facts(snapshot):
+    if not isinstance(snapshot, dict) or not isinstance(snapshot.get('facts'), list):
+        raise ValueError('invalid facts')
+    for row in snapshot['facts']:
+        if not isinstance(row, dict) or not isinstance(row.get('asset'), str) or not row['asset']:
+            raise ValueError('invalid fact key')
+        yield row
+
+
 def resolve(snapshot, venue, code, time, cutoff=None):
     if type(time) is not int or (cutoff is not None and type(cutoff) is not int):
         raise ValueError('invalid time')
     groups = defaultdict(list)
-    for r in snapshot['facts']:
-        if r['field'] == 'alias' and r.get('venue') == venue and type(r.get('time')) is int and r['time'] <= time:
+    for r in _facts(snapshot):
+        if r.get('field') == 'alias' and r.get('venue') == venue and type(r.get('time')) is int and r['time'] <= time:
             groups[r['asset'], r['time']].append(r)
     matches = set()
     for group in groups.values():
@@ -104,7 +113,11 @@ def resolve(snapshot, venue, code, time, cutoff=None):
 
 
 def query(snapshot, *, source, version, asset, start, end, fields, cutoff=None):
+    if not isinstance(snapshot, dict) or not isinstance(snapshot.get('meta'), dict):
+        raise ValueError('invalid snapshot')
     meta = snapshot['meta']
+    if not isinstance(meta.get('fields'), list):
+        raise ValueError('invalid fields')
     if (source, version) != (meta['source'], meta['version']):
         raise ValueError('wrong edition')
     if not all(isinstance(s, str) and s for s in (asset, source, version)) or not (
@@ -114,28 +127,32 @@ def query(snapshot, *, source, version, asset, start, end, fields, cutoff=None):
         raise ValueError('invalid slice')
     wanted = set(fields)
     groups = defaultdict(list)
-    if not isinstance(snapshot.get('facts'), list):
-        raise ValueError('invalid facts')
-    invalid_times = set()
-    for row in snapshot['facts']:
-        if not isinstance(row, dict) or not isinstance(row.get('asset'), str) or not isinstance(row.get('field'), str):
-            raise ValueError('invalid fact key')
-        t, f = row.get('time'), row['field']
-        if row['asset'] != asset or f not in wanted:
+    invalid = set()
+    for row in _facts(snapshot):
+        if row['asset'] != asset:
+            continue
+        t, f = row.get('time'), row.get('field')
+        if type(t) is int and not start <= t < end:
+            continue
+        if not isinstance(f, str) or not f:
+            if type(t) is not int or cutoff is None or t <= cutoff:
+                invalid.add((t if type(t) is int else None, None, 'invalid field'))
+            continue
+        if f not in wanted:
             continue
         if type(t) is not int:
-            invalid_times.add(f)
-            continue
-        if not start <= t < end:
+            invalid.add((None, f, 'invalid time'))
             continue
         if cutoff is not None and ((t > cutoff and f != 'terms') or
                                    (f in ('funding_rate', 'mark_price', 'rate_type') and t == cutoff)):
             continue
         venue = row.get('venue') if f == 'alias' else ''
-        if not isinstance(venue, str):
-            raise ValueError('invalid venue')
+        if f == 'alias' and (not isinstance(venue, str) or not venue):
+            invalid.add((t, f, 'invalid venue'))
+            continue
         groups[t, f, venue].append(row)
-    rows, issues = [], [[None, f, 'invalid time'] for f in sorted(invalid_times)]
+    rows = []
+    issues = [list(i) for i in sorted(invalid, key=lambda i: (i[0] is not None, i[0], i[1] or ''))]
     selected = {}
     for (t, f, _), group in sorted(groups.items()):
         latest, reason = _select(group, cutoff)
@@ -174,11 +191,11 @@ def window(result, count):
     observations = {'close', 'status', 'open', 'high', 'low', 'volume', 'amount', 'quote_volume'}
     evidence = {t for t, f in data if f in observations}
     for t, f, reason in result['issues']:
-        if t is None or t < times[0]:
+        if t is None or t < times[0] or reason in ('not_arrived', 'unknown_availability'):
             continue
         if f == 'session':
             raise ValueError(f'uncertain calendar at {t}')
-        if f in observations and reason != 'closed':
+        if f in observations and reason not in ('closed', 'missing'):
             evidence.add(t)
     for t in sorted(evidence | {t for t, f in data if f == 'session'}):
         if t < times[0]:
