@@ -1,0 +1,245 @@
+"""Local immutable editions. Ranges are half-open, in event milliseconds."""
+from collections import defaultdict
+from datetime import datetime, timezone, timedelta
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import re
+from tempfile import NamedTemporaryFile
+
+from .history import fact, _select
+from .partitions import _table, read
+
+HOUR = 3600000
+BARS = ('open', 'high', 'low', 'close', 'volume', 'quote_volume')
+RATES = ('funding_rate', 'mark_price', 'rate_type')
+STOCK = ('open', 'high', 'low', 'close', 'volume', 'amount', 'adj_close', 'status', 'is_st')
+STREAMS = {'usdm': {'bars_1h': BARS, 'funding': RATES}, 'csmar': {'daily': STOCK}}
+
+
+def _encode(value):
+    return json.dumps(value, sort_keys=True, allow_nan=False, separators=(',', ':')).encode()
+
+
+def _put(path, content):
+    with NamedTemporaryFile(dir=path.parent, delete=False) as file:
+        file.write(content)
+        file.flush()
+        os.fsync(file.fileno())
+    os.replace(file.name, path)
+
+
+def _manifest(root, source, version):
+    if not re.fullmatch('[0-9a-f]{64}', version):
+        raise ValueError('invalid edition')
+    raw = (root / 'editions' / (version + '.json')).read_bytes()
+    data = json.loads(raw)
+    if sha256(raw).hexdigest() != version or data['source'] != source:
+        raise ValueError('wrong edition or source')
+    return data
+
+
+def _rows(root, part):
+    digest = part['sha256']
+    table = _table(root / 'objects' / (digest + '.parquet'), digest, ['fact'])
+    return [json.loads(raw) for raw in table['fact'].to_pylist()]
+
+
+def published(root, source, version, assets, months):
+    data = _manifest(root, source, version)
+    if not set(assets) <= set(data['assets']):
+        raise ValueError('unknown security')
+    facts = []
+    for asset in sorted(set(assets)):
+        for stream in STREAMS[source]:
+            for month in sorted(set(months)):
+                key = f'{asset}/{stream}/{month}'
+                if key in data['parts']:
+                    facts.extend(_rows(root, data['parts'][key]))
+    return dict(meta=dict(data['meta'], source=source, version=version), facts=facts)
+
+
+def page(asset, stream, start, end, records, *, complete, received_at):
+    """Normalize a recorded USD-M response; incomplete pages resume after the last business key."""
+    fields = STREAMS['usdm'][stream]
+    bars = stream == 'bars_1h'
+    times = [r['open_time' if bars else 'funding_time'] for r in records]
+    if times != sorted(times) or any(not start <= t < end for t in times) or not (complete or times):
+        raise ValueError('invalid page')
+    stop = end if complete else times[-1] + (HOUR if bars else 1)
+    rows = []
+    for t, item in zip(times, records):
+        if item.get('symbol', asset) != asset or (bars and (t % HOUR or item['close_time'] != t + HOUR - 1)):
+            raise ValueError('wrong contract or hourly bar')
+        event = item['close_time'] if bars else t
+        evidence = {k: item[k] for k in ('available_at', 'disclosed_at', 'revision') if k in item}
+        rows.extend(fact(asset, event, f, item[f], **evidence) for f in fields)
+    return dict(asset=asset, stream=stream, start=start, end=stop, facts=rows, received_at=received_at,
+                next_request=None if complete else dict(asset=asset, stream=stream, start=stop, end=end))
+
+
+def local(root, source, version, asset, month, received_at):
+    """Convert a fixed legacy month to update batches without assigning availability."""
+    snap = read(root, source, version, [asset], [month])
+    zone = timezone(timedelta(hours=8)) if source == 'csmar' else timezone.utc
+    first = datetime.fromisoformat(month + '-01').replace(tzinfo=zone)
+    last = (first + timedelta(days=32)).replace(day=1)
+    return [dict(asset=asset, stream=stream, start=int(first.timestamp()) * 1000,
+                 end=int(last.timestamp()) * 1000, received_at=received_at, meta=snap['meta'],
+                 facts=[r for r in snap['facts'] if r['field'] in fields])
+            for stream, fields in STREAMS[source].items()]
+
+
+def _union(ranges):
+    result = []
+    for start, end in sorted(ranges):
+        if result and start <= result[-1][1]:
+            result[-1][1] = max(result[-1][1], end)
+        else:
+            result.append([start, end])
+    return result
+
+
+def _write(root, old, incoming, counts):
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+    existing = _rows(root, old) if old else []
+    records = {_encode(r) for r in existing}
+    revisions = defaultdict(set)
+    rates = {}
+    for r in existing + sorted(incoming, key=lambda r: r['revision']):
+        t, f = r['time'], r['field']
+        if f == 'rate_type' and (not r['value'] or rates.setdefault(t, r['value']) != r['value']):
+            raise ValueError('ambiguous settlement type')
+        revisions[t, f].add(r['revision'])
+    prior = defaultdict(set)
+    for r in existing:
+        prior[r['time'], r['field']].add(r['revision'])
+    for r in sorted(incoming, key=lambda r: r['revision']):
+        raw = _encode(r)
+        seen = prior[r['time'], r['field']]
+        if raw in records:
+            counts['duplicate'] += 1
+        else:
+            counts['corrected' if seen else 'added'] += 1
+            records.add(raw)
+            seen.add(r['revision'])
+    if old and len(records) == len(existing):
+        return old
+    sink = pa.BufferOutputStream()
+    pq.write_table(pa.table({'fact': pa.array(sorted(records), type=pa.binary())}), sink)
+    content = sink.getvalue().to_pybytes()
+    digest = sha256(content).hexdigest()
+    _put(root / 'objects' / (digest + '.parquet'), content)
+    sessions = {t for t, field in revisions if field == 'session'}
+    closes = {t for t, field in revisions if field == 'close'}
+    return dict(sha256=digest, gaps=sorted(sessions - closes),
+                last=max((t for t, field in revisions if field != 'session'), default=None))
+
+
+def update(root, source, parent, batches):
+    """Publish batches against an explicit parent (None for an empty store). Counts are field facts."""
+    if not root or not batches or source not in STREAMS:
+        raise ValueError('expected root, source and batches')
+    root = Path(root)
+    for directory in ('editions', 'objects'):
+        (root / directory).mkdir(parents=True, exist_ok=True)
+    with (root / 'writer.lock').open('a+b') as lock:
+        if os.name == 'nt':
+            import msvcrt
+            msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return _publish(root, source, parent, batches)
+
+
+def _publish(root, source, parent, batches):
+    pointer = root / 'current.json'
+    current = json.loads(pointer.read_bytes()) if pointer.exists() else None
+    request = sha256(_encode([source, parent, batches])).hexdigest()
+    if current and current['request'] == request:
+        return current['receipt']
+    if parent != (current and current['receipt']['version']):
+        raise ValueError('stale parent')
+    streams = STREAMS[source]
+    fields = [f for group in streams.values() for f in group]
+    if source == 'usdm':
+        fields.append('session')
+    data = _manifest(root, source, parent) if parent else dict(source=source, assets=[], parts={},
+        coverage={}, gaps={}, receipts=[], meta=dict(fields=fields, zone='UTC' if source == 'usdm' else 'Asia/Shanghai'))
+    pending = defaultdict(list)
+    assets = set(data['assets'])
+    before = _encode(data['coverage'])
+    for batch in batches:
+        asset, stream = batch['asset'], batch['stream']
+        start, end = batch['start'], batch['end']
+        if not re.fullmatch(r'[A-Z0-9._-]+', asset) or type(start) is not int or type(end) is not int or start >= end:
+            raise ValueError('invalid asset or range')
+        if type(batch['received_at']) is not int:
+            raise ValueError('invalid receipt time')
+        if source == 'csmar' and ('meta' not in batch or '.' not in asset):
+            raise ValueError('expected qualified local CSMAR snapshot')
+        if 'meta' in batch:
+            meta = batch['meta']
+            if meta['source'] != source:
+                raise ValueError('wrong source')
+            for name, value in meta.items():
+                if name == 'contracts':
+                    contracts = data['meta'].setdefault(name, {})
+                    if contracts.setdefault(asset, value[asset]) != value[asset]:
+                        raise ValueError('changed contract')
+                elif name not in ('source', 'version', 'fields') and data['meta'].setdefault(name, value) != value:
+                    raise ValueError('changed source semantics')
+        assets.add(asset)
+        prefix = f'{asset}/{stream}'
+        allowed = streams[stream]
+        bars = stream == 'bars_1h'
+        if bars and (start % HOUR or end % HOUR):
+            raise ValueError('unaligned hour range')
+        coverage = data['coverage']
+        coverage[prefix] = _union(coverage.get(prefix, []) + [[start, end]])
+        zone = timezone(timedelta(hours=8)) if source == 'csmar' else timezone.utc
+        def key(t):
+            return prefix + '/' + datetime.fromtimestamp(t // 1000, zone).strftime('%Y-%m')
+        if bars:
+            for opening in range(start, end, HOUR):
+                t = opening + HOUR - 1
+                part = key(t)
+                pending[part].append(fact(asset, t, 'session', 'open', partition=part))
+        events = defaultdict(set)
+        for row in batch['facts']:
+            t, field = row['time'], row['field']
+            if (row['asset'] != asset or field not in allowed or type(t) is not int or not start <= t < end
+                    or (bars and (t + 1) % HOUR) or _select([row], None)[1] not in (None, 'missing')):
+                raise ValueError('invalid market fact')
+            events[t, row['revision']].add(field)
+            pending[key(t)].append(dict(row, partition=key(t)))
+        if stream == 'funding' and any(fields != set(RATES) for fields in events.values()):
+            raise ValueError('incomplete settlement')
+    data['assets'] = sorted(assets)
+    counts = dict(added=0, corrected=0, duplicate=0)
+    changed = []
+    reads = 0
+    for key, incoming in sorted(pending.items()):
+        old = data['parts'].get(key)
+        reads += int(old is not None)
+        part = _write(root, old, incoming, counts)
+        if part != old:
+            changed.append(key)
+            data['parts'][key] = part
+            if '/bars_1h/' in key:
+                data['gaps'][key] = part['gaps']
+    version = parent
+    if changed or before != _encode(data['coverage']):
+        data['parent'] = parent
+        data['receipts'] = [{k: b[k] for k in ('asset', 'stream', 'start', 'end', 'received_at', 'next_request') if k in b} for b in batches]
+        raw = _encode(data)
+        version = sha256(raw).hexdigest()
+        _put(root / 'editions' / (version + '.json'), raw)
+    receipt = dict(source=source, version=version, coverage=data['coverage'], gaps=data['gaps'],
+                   changed=changed, counts=counts, reads=reads, writes=len(changed), pages=data['receipts'])
+    if version != parent:
+        _put(pointer, _encode(dict(request=request, receipt=receipt)))
+    return receipt

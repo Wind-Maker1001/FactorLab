@@ -82,6 +82,9 @@ def read(root, source, version, assets, months):
     if not re.fullmatch('[0-9a-f]{64}', version) or not assets or not months or not all(
             re.fullmatch(r'\d{4}-(0[1-9]|1[0-2])', m) for m in months):
         raise ValueError('expected fixed digest, assets and YYYY-MM partitions')
+    if (Path(root) / 'editions' / (version + '.json')).is_file():
+        from .updates import published
+        return merge(published(Path(root), source, version, assets, months))
     reader = {'csmar': _stock, 'usdm': _linear}[source]
     return merge(reader(Path(root), version, assets, months))
 

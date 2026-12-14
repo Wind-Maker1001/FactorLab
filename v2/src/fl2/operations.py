@@ -20,7 +20,17 @@ def import_slice(**args):
     return import_slice(**args)
 
 
+def update_market(output, request):
+    from .updates import update
+    from .history import save
+    with open(request, encoding='utf8') as stream:
+        receipt = update(**json.load(stream))
+    save(output, receipt)
+    return receipt
+
+
 OPERATIONS = {
+    'market.update': (update_market, {'request': ''}, 'Publish a local market edition'),
     'market.slice': (export_slice, {'request': ''}, 'Query a frozen local snapshot'),
     'market.import': (import_slice, dict(root='', source='', version='', assets=[], months=[]),
                       'Normalize local monthly partitions'),
@@ -67,7 +77,7 @@ def call(request, operations, requires=()):
 
 
 def invoke(request):
-    return call(request, OPERATIONS, {'market.import': ('pyarrow',)})
+    return call(request, OPERATIONS, {op: ('pyarrow',) for op in ('market.import', 'market.update')})
 
 
 def cli(invoke):
