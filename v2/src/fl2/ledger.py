@@ -28,6 +28,8 @@ class Pool:
         self.flows = {}
         self.marks = {}
         self.cost = {}
+        self.actions = {}
+        self.legacy_dividends = {}
         self.pending = {}
         self.unsettled = []
         self.remote_cursor = self.count = 0
@@ -55,10 +57,14 @@ class Pool:
     def available(self):
         return self.market.balances(self)[2] - self.reserved
 
+    @property
+    def receivable(self):
+        return sum((D(v) for a in self.actions.values() for v in a.get('due', {}).values()), D(0))
+
     def snapshot(self):
         nav, margin, usable = self.market.balances(self)
         reserved = self.reserved
-        return dict(cash=str(self.cash), nav=str(nav), margin=str(margin), reserved=str(reserved),
+        return dict(**(dict(receivable=str(self.receivable)) if self.actions else {}), cash=str(self.cash), nav=str(nav), margin=str(margin), reserved=str(reserved),
                     available=str(usable - reserved), fees=str(self.fees), funding=str(self.funding),
                     realized=str(self.realized), orders=self.count,
                     positions={k: v.copy() for k, v in self.positions.items()})
@@ -165,7 +171,17 @@ class Pool:
                     order.update(terminal=e['cumulative'], status='AWAITING_FILLS')
         elif kind == 'fill':
             a.post(e)
+        elif kind == 'action':
+            state = e['state']
+            a.actions[state['terms']['id']] = state
+            if 'shares' in e:
+                a.positions[e['symbol']] = e['shares'].copy()
+            for owner, change in e.get('cash', {}).items():
+                a.cash += D(change)
+                a.flows[owner] = a.flows.get(owner, D(0)) + D(change)
         elif kind != 'duplicate':
+            if kind == 'dividend':
+                a.legacy_dividends[e['symbol']] = True
             before = a.cash
             a.market.activity(a, e)
             cents = int((a.cash - before) / CENT)
@@ -212,7 +228,7 @@ class Account:
 
     @property
     def basis(self):
-        return self.cost.get(self.asset, D(0))
+        return self.cost.get(self.asset, D(0)) if self.asset == 'perp' else D(0)
 
     @property
     def leverage(self):

@@ -86,7 +86,7 @@ class Exchange:
                     fee=str(money(abs(qty) * self.protocol.unit * price * RATE)),
                     executed_at=now, settle_at=settle_at)
 
-    def trade(self, now, ticks):
+    def trade(self, now, ticks, actions=()):
         volume = {}
         for symbol, row in ticks.items():
             try:
@@ -102,6 +102,11 @@ class Exchange:
             self.db.executemany('INSERT INTO tradable VALUES(?,?)', (
                 (s, json.dumps(ticks[s]['arrival'], default=str) if 'arrival' in ticks[s] else None)
                 for s in tradable))
+            for event in actions:
+                if 'shares' in event:
+                    self.db.execute('UPDATE positions SET lots=? WHERE symbol=?',
+                                    (sum(event['shares'].values()), event['symbol']))
+                self.report(**event)
             for symbol, tick in ticks.items():
                 mark = D(str(tick.get('mark', tick['price'])))
                 self.report(kind='mark', symbol=symbol, price=str(mark), time=now)

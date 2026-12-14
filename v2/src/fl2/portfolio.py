@@ -38,7 +38,7 @@ class Portfolio(Journal):
             self.venue.cancel(oid, self._clock(now))
             self.reconcile(now)
 
-    def minute(self, now, ticks, targets, *, tif='GTC', end=None, send_before=None, states=None):
+    def minute(self, now, ticks, targets, *, tif='GTC', end=None, send_before=None, states=None, actions=()):
         if tif not in ('DAY', 'IOC', 'GTC') or tif == 'DAY' and (end is None or self.account.market != Alpaca):
             raise ValueError('DAY requires an equity session close')
         if now <= self.account.decision_time:
@@ -46,7 +46,14 @@ class Portfolio(Journal):
         if now < self._clock(now):
             self.resume(now)
             return False
-        tradable = self.venue.trade(now, ticks)
+        reports = ()
+        if actions or self.account.actions:
+            from .actions import prepare
+            if now > self.venue.time:
+                if not self.reconcile(now):
+                    return False
+                reports = prepare(self, ticks, now, actions)
+        tradable = self.venue.trade(now, ticks, reports)
         if not self.resume(now):
             return False
         if now < self.account.time:

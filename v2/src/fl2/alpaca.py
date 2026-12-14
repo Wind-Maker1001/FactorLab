@@ -3,7 +3,7 @@ import json
 from decimal import Decimal as D
 from uuid import uuid4
 
-from .amounts import money
+from .amounts import money, settle
 
 
 class Alpaca:
@@ -61,6 +61,7 @@ class Alpaca:
     @staticmethod
     def post(account, symbol, qty, price, event):
         amount = qty * price
+        account.cost[symbol], _ = settle(account.position(symbol), account.cost.get(symbol, D(0)), qty, price)
         account.cash -= amount
         if qty < 0 and event.get('settle_at'):
             account.unsettled.append((event['settle_at'], str(-amount)))
@@ -69,7 +70,7 @@ class Alpaca:
     def balances(account):
         equity = sum(account.position(s) * p for s, p in account.marks.items())
         locked = sum(D(amount) for _, amount in account.unsettled)
-        return account.cash + equity, D(0), account.cash - locked
+        return account.cash + equity + account.receivable, D(0), account.cash - locked
 
     @staticmethod
     def activity(account, event):

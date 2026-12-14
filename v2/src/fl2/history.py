@@ -224,3 +224,75 @@ def export(output, request):
     result = query(load(args.pop('snapshot')), **args)
     save(output, result)
     return result
+
+
+def holding_returns(snapshot, *, asset, version, grid, cutoff, output=None):
+    """Close-to-close decimal wealth returns, no reinvestment. Explicit open-session grid, UTC ms."""
+    from fractions import Fraction
+    from .actions import known, ratio, select
+    if (type(cutoff) is not int or len(grid) < 2 or any(type(t) is not int for t in grid)
+            or sorted(set(grid)) != grid or grid[-1] > cutoff):
+        raise ValueError('invalid trading grid or cutoff')
+    meta = snapshot['meta']
+    if meta.get('currency') != 'USD' or meta.get('actions_complete_through', -1) < grid[-1]:
+        raise ValueError('missing action coverage or unsupported currency')
+    data = query(snapshot, source=meta['source'], version=version, asset=asset, start=grid[0],
+                 end=grid[-1]+1, fields=['session','close'], cutoff=cutoff)
+    by_key = {(r['time'],r['field']):r for r in data['rows']}
+    periods = set(grid)
+    if any(t not in periods and f == 'session' and r['value']=='open' for (t,f),r in by_key.items()):
+        raise ValueError('omitted trading period')
+    events = select([r for r in snapshot['actions'] if r['asset']==asset], cutoff)
+    splits, dividends = defaultdict(list), defaultdict(list)
+    for r in events.values():
+        if not grid[0] < r['effective'] <= grid[-1]:
+            continue
+        if r['currency'] != meta['currency']:
+            raise ValueError('currency mismatch')
+        if r['type'] == 'cash':
+            if r['record'] < grid[0]:
+                continue
+            if r['record'] not in periods:
+                raise ValueError('missing record close')
+            dividends[r['effective']].append(r)
+        else:
+            splits[r['effective']].append(r)
+    timeline = iter(sorted(set(splits) | set(dividends)))
+    next_event = next(timeline, None)
+    shares, income = Fraction(1), Fraction(0)
+    split_at = income_at = meta['actions_available_at']
+    if type(split_at) is not int or split_at > cutoff:
+        raise ValueError('unknown action coverage')
+    held, previous, result = {}, {}, []
+    for i,t in enumerate(grid):
+        while next_event is not None and next_event <= t:
+            for event in dividends[next_event]:
+                income_at = max(income_at, known(event))
+                if not event['cancelled']:
+                    income += held[event['record']] * Fraction(str(event['amount']))
+            for event in splits[next_event]:
+                split_at = max(split_at, known(event))
+                shares *= ratio(event)
+            next_event = next(timeline, None)
+        held[t] = shares
+        close, session = by_key.get((t,'close')), by_key.get((t,'session'))
+        valid = close and session and session['value']=='open'
+        price = Fraction(str(close['value'])) if valid else None
+        at = max(t, *(max(r['available_at'],r.get('disclosed_at',0)) for r in (close,session))) if valid else None
+        for basis, quantity, cash, evidence in [('raw',1,0,t), ('split',shares,0,split_at),
+                                                 ('total',shares,income,max(income_at,split_at))]:
+            wealth = quantity*price + cash if valid else None
+            available = max(at,evidence) if valid else None
+            if i:
+                prior, prev_at = previous[basis]
+                eligible = prior is not None and wealth is not None
+                result.append(dict(asset=asset, start=grid[i-1], end=t, basis=basis, version=version,
+                                   unit='decimal', available_at=max(prev_at,available) if eligible else None,
+                                   eligibility=eligible, exclusion_reason=None if eligible else 'missing or disputed close/session',
+                                   **{'return': float(wealth/prior-1) if eligible else None}))
+            previous[basis] = wealth, available
+    report = dict(source=meta['source'], version=version, asset=asset, cutoff=cutoff, time_unit='UTC ms',
+                  currency=meta['currency'], reinvestment='none', tax=0, fees=0, rows=result, issues=data['issues'])
+    if output is not None:
+        save(output,report)
+    return report

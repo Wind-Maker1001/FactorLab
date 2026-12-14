@@ -46,7 +46,7 @@ class Journal(ExitStack):
                 if data['asset'] != self.account.asset:
                     raise ValueError('wrong account')
                 # Pre-attribution pool snapshots omit all owner flows before seq.
-                if 'flows' in data:
+                if 'flows' in data and (data['asset'] != 'stock' or 'actions' in data):
                     self.restore(data)
                     offset = seq
             cursor = self.db.execute('SELECT body FROM events WHERE seq>? ORDER BY seq', (offset,))
@@ -68,7 +68,7 @@ class Journal(ExitStack):
             pool = self.account.pool
             # Project a receipt page, not the journal or policy history.
             projected = copy(pool)
-            for name in ('state', 'flows', 'marks', 'cost', 'unsettled', 'positions', 'pending'):
+            for name in ('state', 'flows', 'marks', 'cost', 'unsettled', 'positions', 'pending', 'actions', 'legacy_dividends'):
                 setattr(projected, name, getattr(pool, name).copy())
             for e in batch:
                 oid = e.get('oid')
