@@ -53,7 +53,7 @@ def published(root, source, version, assets, months):
         raise ValueError('unknown security')
     facts = []
     for asset in sorted(set(assets)):
-        for stream in STREAMS[source]:
+        for stream in data.get('snapshot_streams', STREAMS.get(source)):
             for month in sorted(set(months)):
                 key = f'{asset}/{stream}/{month}'
                 if key in data['parts']:
@@ -125,13 +125,28 @@ def _binding(batch, response):
                 facts_sha256=sha256(_encode(replay['facts'])).hexdigest())
 
 
-def verify_responses(root, source, version):
+def _snapshot_binding(response, batches):
+    return dict(raw_sha256=sha256(response.encode()).hexdigest(),
+                facts_sha256=sha256(_encode([b['facts'] for b in batches])).hexdigest())
+
+
+def verify_responses(root, source, version, *, replay=None):
     """Check bound pages through the parent chain; legacy pages remain explicitly unbound."""
     root = Path(root)
     editions = []
     while True:
         manifest = _manifest(root, source, version)
         pages = []
+        if 'snapshot_streams' in manifest:
+            if replay is None:
+                raise ValueError('snapshot replay function required')
+            binding = manifest['snapshot_binding']
+            content = (root / 'objects' / (binding['raw_sha256'] + '.response')).read_bytes()
+            if sha256(content).hexdigest() != binding['raw_sha256']:
+                raise ValueError('response digest mismatch')
+            batches = replay(root, manifest['parent'], content.decode(), manifest['receipts'][0]['received_at'])
+            if _snapshot_binding(content.decode(), batches) != binding:
+                raise ValueError('snapshot facts mismatch')
         for receipt in manifest['receipts']:
             binding = receipt.get('binding')
             if binding:
@@ -140,7 +155,10 @@ def verify_responses(root, source, version):
                     raise ValueError('response digest mismatch')
                 if _binding(receipt, content.decode()) != binding:
                     raise ValueError('response facts mismatch')
-            pages.append(dict(receipt, verified=bool(binding)))
+            if 'snapshot_streams' in manifest:
+                pages.append(dict(receipt, binding=manifest['snapshot_binding'], verified=True))
+            else:
+                pages.append(dict(receipt, verified=bool(binding)))
         editions.append(dict(version=version, pages=pages))
         version = manifest['parent']
         if version is None:
@@ -222,9 +240,17 @@ def _write(root, old, incoming, counts):
                 last=max((t for t, field in revisions if field != 'session'), default=None))
 
 
-def update(root, source, parent, batches):
+def update_snapshot(root, source, parent, *, stream, units, response, acquired_at, replay):
+    """Publish one local UTF-8 response spanning multiple assets and UTC partitions."""
+    if source in STREAMS or not re.fullmatch('[a-z][a-z0-9_]*', source) or not re.fullmatch('[a-z][a-z0-9_]*', stream):
+        raise ValueError('expected separate snapshot source and stream')
+    batches = replay(Path(root), parent, response, acquired_at)
+    return update(root, source, parent, batches, snapshot=(stream, units, response))
+
+
+def update(root, source, parent, batches, *, snapshot=None):
     """Publish batches against an explicit parent (None for an empty store). Counts are field facts."""
-    if not root or not batches or source not in STREAMS:
+    if not root or not batches or (snapshot is None and source not in STREAMS):
         raise ValueError('expected root, source and batches')
     root = Path(root)
     for directory in ('editions', 'objects'):
@@ -236,23 +262,29 @@ def update(root, source, parent, batches):
         else:
             import fcntl
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        return _publish(root, source, parent, batches)
+        return _publish(root, source, parent, batches, snapshot)
 
 
-def _publish(root, source, parent, batches):
+def _publish(root, source, parent, batches, snapshot=None):
     pointer = root / 'current.json'
     current = json.loads(pointer.read_bytes()) if pointer.exists() else None
-    request = sha256(_encode([source, parent, batches])).hexdigest()
+    request = sha256(_encode([source, parent, batches] + ([snapshot] if snapshot else []))).hexdigest()
     if current and current['request'] == request:
         return current['receipt']
     if parent != (current and current['receipt']['version']):
         raise ValueError('stale parent')
-    streams = STREAMS[source]
+    streams = {snapshot[0]: list(snapshot[1])} if snapshot else STREAMS[source]
     fields = [f for stream, group in streams.items() if stream != 'open_interest' for f in group]
     if source == 'usdm':
         fields.append('session')
     data = _manifest(root, source, parent) if parent else dict(source=source, assets=[], parts={},
-        coverage={}, gaps={}, receipts=[], meta=dict(fields=fields, zone='UTC' if source == 'usdm' else 'Asia/Shanghai'))
+        coverage={}, gaps={}, receipts=[], meta=dict(fields=fields, zone='Asia/Shanghai' if source == 'csmar' else 'UTC'))
+    if snapshot:
+        if data.setdefault('snapshot_streams', streams) != streams or data['meta'].setdefault('units', snapshot[1]) != snapshot[1]:
+            raise ValueError('changed snapshot schema')
+        binding = _snapshot_binding(snapshot[2], batches)
+        new_snapshot = data.get('snapshot_binding') != binding
+        data['snapshot_binding'] = binding
     expected = defaultdict(set)
     pending = defaultdict(list)
     assets = set(data['assets'])
@@ -330,6 +362,8 @@ def _publish(root, source, parent, batches):
     pages = [{k: b[k] for k in ('asset', 'stream', 'start', 'end', 'received_at', 'next_request') if k in b} for b in batches]
     new_bindings = set()
     objects = {}
+    if snapshot:
+        objects[root / 'objects' / (binding['raw_sha256'] + '.response')] = snapshot[2]
     known = set(data.get('response_ids', []))
     for batch, receipt_page in zip(batches, pages):
         if 'response' not in batch:
@@ -372,7 +406,7 @@ def _publish(root, source, parent, batches):
         reads += int(part in data['parts'])
         data['gaps'][part] = sorted(set(slots).difference(r['time'] for r in facts if r['field'] == 'open_interest'))
     version = parent
-    if changed or calendar_changed or new_bindings or before != _encode(data['coverage']):
+    if changed or calendar_changed or new_bindings or (snapshot and new_snapshot) or before != _encode(data['coverage']):
         for name, inherited in data['parts'].items():
             if name not in pending:
                 path = root / 'objects' / (inherited['sha256'] + '.parquet')
