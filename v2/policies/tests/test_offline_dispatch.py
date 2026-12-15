@@ -100,7 +100,7 @@ class DualMarket(unittest.TestCase):
         stock.venue.online = False
         report = run(hosts, 120, 420, [120, 180, 240])
         self.assertEqual([e['markets'].get('stock') for e in report['events']],
-                         ['disconnected']*3 + [None, None])
+                         ['already_committed', 'disconnected', 'disconnected', None, None])
         self.assertEqual(stock.venue.time, 240)
         self.assertEqual(stock.account.pending['X-120']['status'], 'UNKNOWN')
         self.assertEqual(perp.account.position('X'), 10)
@@ -112,7 +112,7 @@ class DualMarket(unittest.TestCase):
         stack.close()
         _, hosts = self.hosts()
         report = run(hosts, 420, 600, [420, 480])
-        self.assertEqual(report['events'][0]['markets'], dict(stock='no_decision', perp='no_decision'))
+        self.assertEqual(report['events'][0]['markets'], dict(stock='already_committed', perp='already_committed'))
         self.assertEqual(self.calls, dict(stock=[120, 420, 480], perp=list(range(60, 541, 60))))
         for asset, host in hosts.items():
             p = host.portfolio

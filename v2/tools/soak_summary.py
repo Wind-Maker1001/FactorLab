@@ -166,6 +166,8 @@ def _host_summary(root, env, complete, *, legacy=False):
     latest = dict.fromkeys(MARKETS, -1)
     pending = dict.fromkeys(MARKETS, 0)
     reasons = {asset: {} for asset in MARKETS}
+    incomplete = dict.fromkeys(MARKETS, 0)
+    outstanding = []
     timed = 0
     with (root/'samples.jsonl').open('rb') as stream:
         for line in stream:
@@ -192,8 +194,12 @@ def _host_summary(root, env, complete, *, legacy=False):
             if row['kind'] == 'recovery':
                 checks += 1
                 verified = row['count']
+                outstanding = row.get('report_gaps', [])
                 for asset in MARKETS:
-                    failures[asset] += row['consistent'][asset] is not True
+                    if asset in outstanding and row['consistent'][asset] is None:
+                        incomplete[asset] += 1
+                    else:
+                        failures[asset] += row['consistent'][asset] is not True
                 continue
             index = row['index']
             if (row['kind'] != 'sample' or not last < index < slots or row['missed'] != index-last-1
@@ -215,6 +221,13 @@ def _host_summary(root, env, complete, *, legacy=False):
                 if decided and info['decision_time'] != row['time']:
                     raise ValueError('missing durable Host decision')
                 m = markets[asset]
+                if info.get('report_gap') or status == 'report_gap':
+                    m['report_gaps'] = m.get('report_gaps', 0) + 1
+                    if status == 'report_gap' and info['decision_time'] == row['time']:
+                        decided = True
+                    # Periodic verification precedes the matching sample in the log.
+                    if verified != n + 1 and asset not in outstanding:
+                        outstanding.append(asset)
                 if not legacy and status == 'unknown' and info['decision_time'] == row['time']:
                     # This is an attribute of a decision, including a recovered one.
                     m['unknown_committed'] = m.get('unknown_committed', 0) + 1
@@ -245,7 +258,7 @@ def _host_summary(root, env, complete, *, legacy=False):
             elapsed = row['lateness']+row['seconds']
             overruns += elapsed > env['interval']
             _retain(tail, slots, elapsed)
-    if complete and (truncated or any(failures.values()) or verified != n or not segments):
+    if complete and (truncated or outstanding or any(failures.values()) or verified != n or not segments):
         raise ValueError('incomplete Host verification')
     covered = slots if complete else last+1
     for asset,m in markets.items():
@@ -261,12 +274,17 @@ def _host_summary(root, env, complete, *, legacy=False):
             m.setdefault('halted', 0)
             m.setdefault('unknown_committed', 0)
             m['missed_by_reason'] = dict(reasons[asset], schedule_skipped=missed-sum(reasons[asset].values()))
-    return dict(scope='offline synthetic Host/Portfolio/dispatch',environment=env,segments=segments,
+    result = dict(scope='offline synthetic Host/Portfolio/dispatch',environment=env,segments=segments,
                 status='complete' if complete else 'fragment',executed=n,scheduled=slots,
                 missed=covered-n,unobserved=slots-covered,markets=markets,truncated=truncated,
                 overruns=overruns,recoveries=checks,recovery_failures=failures,
                 recovery_consistent=not any(failures.values()) if checks else None,
                 timed_samples=timed, scheduled_to_completion_p99_seconds=_p99(tail, timed))
+    if outstanding or any(incomplete.values()):
+        result.update(recovery_incomplete=incomplete, pending_report_gaps=outstanding)
+        if outstanding and not any(failures.values()):
+            result['recovery_consistent'] = None
+    return result
 
 
 if __name__ == '__main__':

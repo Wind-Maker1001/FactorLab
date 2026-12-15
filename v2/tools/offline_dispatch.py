@@ -43,10 +43,19 @@ async def dispatch(hosts, *, start, slots, interval, due, quotes, clock, until,
         now = start + index * interval
         status = {}
         unavailable = {}
+        gaps = []
         for asset in schedule.get(now, ()):
             host = hosts[asset]
             portfolio = host.portfolio
             control = portfolio.account.control
+            if portfolio.account.decision_time == now:
+                # A replay still owes reconciliation, but not quotes or a callback.
+                if control == 'RUNNING':
+                    if (not portfolio.resume(now) and portfolio.venue.online
+                            and portfolio.account.remote_cursor < portfolio.venue.report_tail):
+                        gaps.append(asset)
+                status[asset] = 'already_committed'
+                continue
             if control != 'RUNNING':
                 status[asset] = control.lower()
                 continue
@@ -70,15 +79,22 @@ async def dispatch(hosts, *, start, slots, interval, due, quotes, clock, until,
                     raise
                 status[asset] = 'unknown'
             else:
+                gap = portfolio.venue.online and portfolio.account.remote_cursor < portfolio.venue.report_tail
+                if gap:
+                    gaps.append(asset)
                 if decided:
                     status[asset] = 'decided'
                 elif not portfolio.venue.online:
                     status[asset] = 'disconnected'
+                elif gap:
+                    status[asset] = 'report_gap'
                 else:
                     status[asset] = 'no_decision'
             if forecasts is not None and host.unavailable:
                 unavailable[asset] = host.unavailable.copy()
         event = dict(time=now, skipped=skipped, lag=lag, markets=status)
+        if gaps:
+            event['report_gaps'] = gaps
         if unavailable:
             event['unavailable'] = unavailable
         if observe is None:

@@ -140,9 +140,12 @@ async def run(root, slots, interval=60., recover_every=60, stock_every=2, pause_
             sample_resources = _sampler(root, stream, segment)
             sample_resources('start', None)
 
+        pending = []
+
         def verify():
             begin = clock()
             consistent = {}
+            pending.clear()
             for asset in ASSETS:
                 p = hosts[asset].portfolio
                 before = json.loads(p.dump())
@@ -151,17 +154,22 @@ async def run(root, slots, interval=60., recover_every=60, stock_every=2, pause_
                 p.close()
                 hosts[asset] = open_host(asset)
                 p = hosts[asset].portfolio
-                if control == 'RUNNING':
-                    restored = p.resume(stamp) and before == json.loads(p.dump())
-                else:
-                    # Reconciliation may legitimately import outstanding venue facts.
-                    restored = before == json.loads(p.dump()) and p.reconcile(stamp)
-                consistent[asset] = (restored and p.account.control == control
+                # Receipt of previously missing facts may legitimately change the pool.
+                if before != json.loads(p.dump()):
+                    consistent[asset] = False
+                    continue
+                synced = p.resume(stamp) if control == 'RUNNING' else p.reconcile(stamp)
+                if not synced and p.account.remote_cursor < p.venue.report_tail:
+                    pending.append(asset)
+                    consistent[asset] = None
+                    continue
+                consistent[asset] = (synced and p.account.control == control
                                      and p.account.position('X') == p.venue.position('X'))
                 if consistent[asset]:
                     p.checkpoint()
-            emit(kind='recovery',count=count,seconds=clock()-begin,consistent=consistent)
-            if not all(consistent.values()):
+            emit(kind='recovery',count=count,seconds=clock()-begin,consistent=consistent,
+                 **({'report_gaps': pending} if pending else {}))
+            if False in consistent.values():
                 raise ValueError('host recovery mismatch')
 
         def quotes(asset, stamp):
@@ -188,6 +196,8 @@ async def run(root, slots, interval=60., recover_every=60, stock_every=2, pause_
                 markets[asset] = dict(status=status, paused=account.state['A'].get('paused',False),
                                       nav=account.snapshot()['nav'],decision_time=account.decision_time,
                                       steps={k:v['state'].get('step',0) for k,v in account.state.items()})
+                if asset in event.get('report_gaps', ()):
+                    markets[asset]['report_gap'] = True
             if count % recover_every == 0:
                 verify()
             emit(kind='sample',index=index,time=event['time'],utc=time.time(),markets=markets,
@@ -201,10 +211,12 @@ async def run(root, slots, interval=60., recover_every=60, stock_every=2, pause_
                    for a,s in config['stride'].items()}
             await dispatch(hosts,start=EPOCH+first*60,slots=slots-first,interval=60,due=due,
                            quotes=quotes,clock=clock,until=until,wall_interval=interval,observe=observe)
-        if count % recover_every or not count:
+        if count % recover_every or not count or first >= slots:
             verify()
         if resource_every:
             sample_resources('end', previous if previous >= offset else None)
+        if pending:
+            return summarize(root)
         final = _host_summary(root, config, True)
         stage = root/'summary.tmp'
         stage.write_text(json.dumps(final,indent=2),encoding='utf8')
