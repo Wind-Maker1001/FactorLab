@@ -61,13 +61,8 @@ def collect(root, *, asset, start, end, cutoff, onboard, fetch, overlap=False):
         while a < b:
             stop = min(b,a+1500*H)
             response, received = fetch(asset,a,stop)
-            records = json.loads(response,object_pairs_hook=updates._record)
-            if not isinstance(records,list):
-                raise ValueError('expected recorded market array')
-            complete = not records or records[-1]['open_time']+H == stop
-            batch = updates.recorded_page(asset,STREAM,a,stop,response,complete=complete,received_at=received)
-            if any(r['close_time'] >= received for r in records):
-                raise ValueError('bar not closed at receipt')
+            batch = updates.recorded_page(asset, STREAM, a, stop, response,
+                                          complete=None, received_at=received)
             state = updates.update(root,'usdm',version,[batch])
             version = state['version']
             pages += 1

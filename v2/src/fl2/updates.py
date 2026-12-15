@@ -1,6 +1,7 @@
 """Local immutable editions. Ranges are half-open, in event milliseconds."""
 from collections import defaultdict
 from datetime import datetime, timezone, timedelta
+from decimal import Decimal
 from hashlib import sha256
 import json
 import os
@@ -99,18 +100,44 @@ def _record(pairs):
     return row
 
 
-def recorded_page(asset, stream, start, end, response, *, complete, received_at, calendar=None):
-    """Bind the exact UTF-8 text of a recorded JSON market array, never an HTTP envelope."""
+def _kline(row):
+    if (not isinstance(row, list) or len(row) != 12
+            or any(type(row[i]) is not int for i in (0, 6, 8)) or row[8] < 0
+            or any(not isinstance(row[i], str) or not re.fullmatch(r'[0-9]+(?:\.[0-9]+)?', row[i])
+                   for i in (1, 2, 3, 4, 5, 7, 9, 10, 11))):
+        raise ValueError('invalid USD-M kline')
+    opening, high, low, close = map(Decimal, row[1:5])
+    if not 0 < low <= min(opening, close) <= max(opening, close) <= high:
+        raise ValueError('invalid USD-M OHLC')
+    return dict(open_time=row[0], close_time=row[6], open=row[1], high=row[2], low=row[3],
+                close=row[4], volume=row[5], quote_volume=row[7])
+
+
+def _decode_market(stream, response):
     if not isinstance(response, str):
         raise ValueError('expected JSON response text')
     records = json.loads(response, object_pairs_hook=_record)
+    if stream == 'bars_1h' and isinstance(records, list) and records and isinstance(records[0], list):
+        return [_kline(row) for row in records], True
     times = {'bars_1h':{'open_time','close_time'}, 'funding':{'funding_time'},
              'open_interest':{'observation_time'}}[stream]
     allowed = times | set(STREAMS['usdm'][stream]) | {'symbol', 'available_at', 'disclosed_at', 'revision'}
     if not isinstance(records, list) or any(not isinstance(r, dict) or r.keys() - allowed or
             any(isinstance(v, (list, dict)) for v in r.values()) for r in records):
         raise ValueError('expected market fields only')
+    return records, False
+
+
+def recorded_page(asset, stream, start, end, response, *, complete, received_at, calendar=None):
+    """Bind the exact UTF-8 text of a recorded JSON market array, never an HTTP envelope."""
+    records, native = _decode_market(stream, response)
+    check_close = native or (stream == 'bars_1h' and complete is None)
+    if stream == 'bars_1h' and complete is None:
+        # A short page does not prove exhaustion of an hourly range.
+        complete = not records or records[-1]['open_time'] + HOUR == end
     batch = page(asset, stream, start, end, records, complete=complete, received_at=received_at, calendar=calendar)
+    if check_close and records and (type(received_at) is not int or records[-1]['close_time'] >= received_at):
+        raise ValueError('bar not closed at receipt')
     return dict(batch, response=response)
 
 
