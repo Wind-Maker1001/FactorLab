@@ -70,9 +70,12 @@ def summarize(root):
     env = json.loads((root/'environment.json').read_text(encoding='utf8'))
     if env['workload'] == 2:
         final = root/'summary.json'
-        result = _host_summary(root, env, final.exists())
-        if final.exists() and json.loads(final.read_text(encoding='utf8')) != result:
-            raise ValueError('completion summary contradicts Host evidence')
+        complete = final.exists()
+        result = _host_summary(root, env, complete)
+        if complete and (saved := json.loads(final.read_text(encoding='utf8'))) != result:
+            # Only an exact reconstruction of the pre-control schema is compatible.
+            if saved != _host_summary(root, env, True, legacy=True):
+                raise ValueError('completion summary contradicts Host evidence')
         if env.get('resource_every'):
             result['resource_segments'] = [_resources(root, i) for i in range(len(result['segments']))]
         return result
@@ -150,7 +153,7 @@ def summarize(root):
                 recovery_consistent=not any(failures.values()) if checks else None)
 
 
-def _host_summary(root, env, complete):
+def _host_summary(root, env, complete, *, legacy=False):
     slots = env['slots']
     last = -1
     n = checks = overruns = 0
@@ -162,6 +165,7 @@ def _host_summary(root, env, complete):
     verified = None
     latest = dict.fromkeys(MARKETS, -1)
     pending = dict.fromkeys(MARKETS, 0)
+    reasons = {asset: {} for asset in MARKETS}
     timed = 0
     with (root/'samples.jsonl').open('rb') as stream:
         for line in stream:
@@ -204,17 +208,32 @@ def _host_summary(root, env, complete):
                     raise ValueError('dispatch before recovered cursor')
                 pending[asset] = 0
             for asset, info in row['markets'].items():
-                decided = info['status'] in ('decided','already_committed')
+                status = info['status']
+                if legacy and status in ('stopped', 'halted'):
+                    raise ValueError('legacy summary cannot represent account controls')
+                decided = status in ('decided', 'already_committed')
                 if decided and info['decision_time'] != row['time']:
                     raise ValueError('missing durable Host decision')
                 m = markets[asset]
-                replayed |= info['status'] == 'already_committed'
+                if not legacy and status == 'unknown' and info['decision_time'] == row['time']:
+                    # This is an attribute of a decision, including a recovered one.
+                    m['unknown_committed'] = m.get('unknown_committed', 0) + 1
+                    decided = True
+                replayed |= status == 'already_committed'
                 if latest[asset] == index:
-                    if info['status'] != 'already_committed':
-                        raise ValueError('recovered decision was dispatched again')
+                    if status != 'already_committed':
+                        if legacy or status == 'decided' or info['decision_time'] != row['time']:
+                            raise ValueError('recovered decision was dispatched again')
+                        replayed = True
                     continue
+                if not legacy and not decided:
+                    if status in ('stopped', 'halted'):
+                        m[status] = m.get(status, 0) + 1
+                        continue
+                    counts = reasons[asset]
+                    counts[status] = counts.get(status, 0) + 1
                 m['actual'] += decided
-                m['already_committed'] += info['status'] == 'already_committed'
+                m['already_committed'] += status == 'already_committed'
                 m['paused'] += bool(info['paused']) and decided
             last = index
             n += 1
@@ -235,7 +254,13 @@ def _host_summary(root, env, complete):
         # but the remaining due slots are not yet established misses.
         if not complete:
             seen += pending[asset]
-        m.update(missed=seen-m['actual'], unobserved=m['scheduled']-seen)
+        missed = seen - m['actual'] - m.get('stopped', 0) - m.get('halted', 0)
+        m.update(missed=missed, unobserved=m['scheduled']-seen)
+        if reasons[asset] or 'stopped' in m or 'halted' in m or 'unknown_committed' in m:
+            m.setdefault('stopped', 0)
+            m.setdefault('halted', 0)
+            m.setdefault('unknown_committed', 0)
+            m['missed_by_reason'] = dict(reasons[asset], schedule_skipped=missed-sum(reasons[asset].values()))
     return dict(scope='offline synthetic Host/Portfolio/dispatch',environment=env,segments=segments,
                 status='complete' if complete else 'fragment',executed=n,scheduled=slots,
                 missed=covered-n,unobserved=slots-covered,markets=markets,truncated=truncated,

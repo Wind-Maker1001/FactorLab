@@ -40,6 +40,11 @@ async def dispatch(hosts, *, start, slots, interval, due, quotes, clock, until,
         status = {}
         for asset in schedule.get(now, ()):
             host = hosts[asset]
+            portfolio = host.portfolio
+            control = portfolio.account.control
+            if control != 'RUNNING':
+                status[asset] = control.lower()
+                continue
             try:
                 ticks = quotes(asset, now)
             except ConnectionError:
@@ -47,7 +52,6 @@ async def dispatch(hosts, *, start, slots, interval, due, quotes, clock, until,
                 continue
             if not ticks:
                 raise ValueError(f'{asset} at {now}: missing due quotes')
-            portfolio = host.portfolio
             try:
                 selected = selections.get((asset, now))
                 decided = host.tick(now, ticks) if selected is None else host.tick(now, ticks, due=selected)

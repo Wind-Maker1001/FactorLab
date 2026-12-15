@@ -146,11 +146,17 @@ async def run(root, slots, interval=60., recover_every=60, stock_every=2, pause_
             for asset in ASSETS:
                 p = hosts[asset].portfolio
                 before = json.loads(p.dump())
+                control = p.account.control
                 stamp = p.venue.time
                 p.close()
                 hosts[asset] = open_host(asset)
                 p = hosts[asset].portfolio
-                consistent[asset] = (p.resume(stamp) and before == json.loads(p.dump())
+                if control == 'RUNNING':
+                    restored = p.resume(stamp) and before == json.loads(p.dump())
+                else:
+                    # Reconciliation may legitimately import outstanding venue facts.
+                    restored = before == json.loads(p.dump()) and p.reconcile(stamp)
+                consistent[asset] = (restored and p.account.control == control
                                      and p.account.position('X') == p.venue.position('X'))
                 if consistent[asset]:
                     p.checkpoint()
@@ -177,7 +183,7 @@ async def run(root, slots, interval=60., recover_every=60, stock_every=2, pause_
             markets = {}
             for asset, status in event['markets'].items():
                 account = hosts[asset].portfolio.account
-                if status == 'no_decision' and account.decision_time == event['time']:
+                if asset in committed and committed[asset]['time'] == event['time']:
                     status = 'already_committed'
                 markets[asset] = dict(status=status, paused=account.state['A'].get('paused',False),
                                       nav=account.snapshot()['nav'],decision_time=account.decision_time,

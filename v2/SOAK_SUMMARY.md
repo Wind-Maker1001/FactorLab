@@ -13,3 +13,9 @@ Scheduled-to-completion seconds = logged `lateness + seconds` for each executed 
 ## Workload 2 resource segments
 
 With `resource_every` enabled, `summarize` adds `resource_segments` after checking the Host result against `summary.json`. Each segment reports changes from first to last complete record, sampled RSS maximum and process lifetime peak RSS separately. Average CPU is the process CPU delta divided by elapsed time (100% = one core, null for zero duration). Missing files, incomplete tails and missing end records yield fragments. Do not join restarted segments into an uninterrupted observation.
+
+## Workload 2 account controls
+
+Per market, `scheduled = actual + stopped + halted + missed + unobserved`. A same-slot `unknown` with a committed decision contributes to `actual` and `unknown_committed` once, including after recovery. Other `unknown` outcomes count as misses. `missed_by_reason` separates observed failures from `schedule_skipped`. Ordinary runs retain the compact schema; absent control counts are zero. The shared dispatch grid is unchanged.
+
+A legacy completion must match the reconstructed old counts exactly. Logs containing `stopped` or `halted` cannot use that schema: an intentional block is not a missed slot.
