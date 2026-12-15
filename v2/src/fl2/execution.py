@@ -17,6 +17,18 @@ from .quotes import quote
 from .venues import Venue
 
 
+class FillConflict(ValueError):
+    """A previously observed execution identity has contradictory economics."""
+
+
+def _same_fill(first, event):
+    # Receipt timestamps and report sequences belong to deliveries, not trades.
+    for key in ('oid', 'symbol', 'qty', 'executed_at', 'settle_at'):
+        if type(first.get(key)) is not type(event.get(key)) or first.get(key) != event.get(key):
+            return False
+    return all(Decimal(str(first[key])) == Decimal(str(event[key])) for key in ('price', 'fee'))
+
+
 class Journal(ExitStack):
     def __init__(self, path, account):
         super().__init__()
@@ -123,21 +135,35 @@ class Journal(ExitStack):
             data[name] = {k: Decimal(v) for k, v in data.get(name, {}).items()}
         vars(a).update(data)
 
+    def _reports(self, venue):
+        return venue.facts(self.account.remote_cursor)
+
     def facts(self, venue, now=None):
-        rows = venue.facts(self.account.remote_cursor)
-        fresh = set()
-        for event in rows:
+        cursor = self.account.remote_cursor
+        fresh = {}
+        for event in self._reports(venue):
             if now is not None and venue.records_receipt:
                 event['received_at'] = now
             if event['kind'] == 'fill':
+                # Once a page commits, the existing fills index covers it.
+                if cursor != self.account.remote_cursor:
+                    fresh.clear()
+                    cursor = self.account.remote_cursor
                 fid = event['fid']
-                if fid in fresh or self.db.execute(
-                    "SELECT 1 FROM events WHERE json_extract(body,'$.kind')='fill' "
-                    "AND json_extract(body,'$.fid')=?", (fid,)
-                ).fetchone():
-                    event = dict(kind='duplicate', seq=event['seq'])
-                else:
-                    fresh.add(fid)
+                first = fresh.get(fid)
+                if first is None:
+                    saved = self.db.execute(
+                        "SELECT body FROM events WHERE json_extract(body,'$.kind')='fill' "
+                        "AND json_extract(body,'$.fid')=?", (fid,)
+                    ).fetchone()
+                    if saved is None:
+                        fresh[fid] = event
+                        yield event
+                        continue
+                    first = json.loads(saved[0])
+                if not _same_fill(first, event):
+                    raise FillConflict(f"conflicting fill {fid} at report {event['seq']}")
+                event = dict(kind='duplicate', seq=event['seq'])
             yield event
 
     def receive(self, venue, now=None, *, collect=False):

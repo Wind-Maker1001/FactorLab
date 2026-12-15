@@ -46,10 +46,10 @@ class Portfolio(Journal):
     def clear_halt(self, now):
         self._control(now, 'RUNNING', ('HALTED',))
 
-    def facts(self, venue, now=None):
+    def _reports(self, venue):
         # Only the local Exchange report sequence is dense, not execution IDs.
         expected = self.account.remote_cursor + 1
-        for event in super().facts(venue, now):
+        for event in super()._reports(venue):
             if event['seq'] != expected:
                 break
             yield event
