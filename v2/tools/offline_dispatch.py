@@ -2,7 +2,8 @@
 from offline_soak import _schedule
 
 
-async def dispatch(hosts, *, start, slots, interval, due, quotes, clock, until):
+async def dispatch(hosts, *, start, slots, interval, due, quotes, clock, until,
+                   wall_interval=None, observe=None):
     """Run one absolute-clock schedule; due maps market names to integer timestamps."""
     if type(start) is not int or any(type(v) is not int or v <= 0 for v in (slots, interval)):
         raise ValueError('integer start and positive integer slots and interval required')
@@ -23,6 +24,7 @@ async def dispatch(hosts, *, start, slots, interval, due, quotes, clock, until):
     events = []
 
     def sample(index, skipped, lag):
+        before = clock()
         now = start + index * interval
         status = {}
         for asset in schedule.get(now, ()):
@@ -50,7 +52,11 @@ async def dispatch(hosts, *, start, slots, interval, due, quotes, clock, until):
                     status[asset] = 'disconnected'
                 else:
                     status[asset] = 'no_decision'
-        events.append(dict(time=now, skipped=skipped, lag=lag, markets=status))
+        event = dict(time=now, skipped=skipped, lag=lag, markets=status)
+        if observe is None:
+            events.append(event)
+        else:
+            observe(event, before)
 
-    tail = await _schedule(slots, interval, clock, until, sample)
+    tail = await _schedule(slots, interval if wall_interval is None else wall_interval, clock, until, sample)
     return dict(events=events, skipped_tail=tail)

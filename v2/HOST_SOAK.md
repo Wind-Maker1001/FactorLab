@@ -1,0 +1,18 @@
+# Offline Host observation (workload 2)
+
+Place `host_soak.py`, `offline_dispatch.py` and `soak_summary.py` beside the existing `offline_soak.py` in the core tools directory. Use the matching core and policies packages. From that directory:
+
+```text
+python -B host_soak.py NEW_DIRECTORY --slots 8 --interval 0.2 --recover-every 4
+python -B soak_summary.py NEW_DIRECTORY
+```
+
+The first invocation creates a new isolated directory. To continue an interrupted run, repeat the original command with `--restart` and the **same total slots and configuration**. Completed directories, workload 1, missing databases, a torn JSONL tail or a recorded recovery discrepancy are not restart inputs. Before scheduling, each segment records per-market unlogged `decision_time`, pause state and strategy counters in its `start` record. The new monotonic schedule begins at the first unlogged slot or the latest such cursor, whichever is later; downtime is not simulated as missed wall deadlines. Repeated restart evidence for the same market and slot counts once as `already_committed`, even if the first wake skips that slot or the entire remaining horizon. Skipped markets without a commit remain missed. A replayed slot has no reliable end-to-end latency: exclude it from both P99 and overruns; `timed_samples` counts observations used. Top-level `executed` counts logged dispatch samples, not recovered market decisions. Never start two drivers on one directory.
+
+`environment.json` names the path `Host/Portfolio/dispatch`, workload version, core and policy versions, initial cash, instance versions and scenario settings. Each `start` record captures UTC, interpreter, platform and SQLite version. Workload 1 remains the separate Book/Venue path with its own reader; do not pool the timings. Neither workload measures production execution or broker availability.
+
+The two serial Hosts each own one Portfolio journal and one simulated Exchange. Synthetic time advances 60 seconds per grid slot from 2025-01-01 UTC; `--interval` is the wall cadence in seconds (default 60). Perpetual is due every slot; stock is due at multiples of `--stock-every` (default 2). These are synthetic schedules, not exchange calendars. A and B share X; their targets start at two and one lots and oscillate by one every two callbacks. On each market's first due observation within `[--pause-at, --resume-at)` (defaults 2 and 6), A is paused; it resumes at the next observed due slot outside the window. B continues. Each sample records decision status, A's pause state, both private counters, decision time and NAV.
+
+For each market `scheduled` counts due grid slots, `actual` counts committed decisions including `already_committed`, `paused` counts actual slots where A was paused, `missed` counts covered due slots without a decision, and `unobserved` counts the remaining due slots of a fragment. Top-level execution and misses refer to the shared dispatch grid. P99 uses the same exact nearest-rank calculation as workload 1 on logged start lag plus dispatch-to-completion time. Periodic reopen, comparison and checkpoint are timed inside their slot; final partial-interval verification is outside. The scheduler streams samples through the dispatch observer. Its explicit due calendar is materialized for the selected finite horizon.
+
+Every `--recover-every` observed samples and after a partial final interval, close and reopen each Host, reconcile, compare the full pool dump and venue position, then checkpoint. A discrepancy is logged and stops the run. `summary.json` is published only after the terminal verification. A successful segmented run is not uninterrupted observation evidence.
