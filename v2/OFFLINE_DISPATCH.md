@@ -19,3 +19,5 @@ result = await dispatch(
 重启使用原目录重新打开 Host，允许从上次时隙开始，依靠持久化决策时间去重。分派器不维护第二套账户或恢复游标。测试使用临时 SQLite、虚拟时钟和合成成交，运行 `python -B -m unittest -v test_offline_dispatch`。
 
 可选 `instance_due` 按市场和 UTC 秒指定实例，例如 `instance_due={'stock': {120: {'fast'}, 180: set()}}`（股票仅这两槽到期）。指定市场必须完整覆盖其 `due`，集合可用 `set` 或 `frozenset`。账户运行时，空集合或全部实例暂停仍推进撮合并消耗时隙，不调用策略；未指定的市场沿用全部未暂停实例。跳过的时隙不补调。
+
+可选 `forecasts(asset, now)` 在到期市场通过账户控制并取得报价后提供当前时隙的发布窗口或 `None`。Host 按实例绑定选择预测；当有实例缺少所需预测时，事件的 `unavailable` 按市场和实例记录本次原因。跳过的时隙不补取预测。

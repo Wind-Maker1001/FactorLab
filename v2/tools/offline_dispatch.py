@@ -3,8 +3,12 @@ from offline_soak import _schedule
 
 
 async def dispatch(hosts, *, start, slots, interval, due, quotes, clock, until,
-                   wall_interval=None, observe=None, instance_due=None):
-    """Run one absolute-clock schedule; due maps market names to integer timestamps."""
+                   wall_interval=None, observe=None, instance_due=None, forecasts=None):
+    """Run one absolute-clock schedule; due maps market names to integer timestamps.
+
+    forecasts(asset, now) supplies a publication window or None for the actual slot.
+    Optional event['unavailable'] maps markets to this tick's instance reasons.
+    """
     if type(start) is not int or any(type(v) is not int or v <= 0 for v in (slots, interval)):
         raise ValueError('integer start and positive integer slots and interval required')
     if hosts.keys() != due.keys():
@@ -38,6 +42,7 @@ async def dispatch(hosts, *, start, slots, interval, due, quotes, clock, until,
         before = clock()
         now = start + index * interval
         status = {}
+        unavailable = {}
         for asset in schedule.get(now, ()):
             host = hosts[asset]
             portfolio = host.portfolio
@@ -52,9 +57,12 @@ async def dispatch(hosts, *, start, slots, interval, due, quotes, clock, until,
                 continue
             if not ticks:
                 raise ValueError(f'{asset} at {now}: missing due quotes')
+            selected = selections.get((asset, now))
+            options = {} if selected is None else {'due': selected}
+            if forecasts is not None:
+                options['forecast'] = forecasts(asset, now)
             try:
-                selected = selections.get((asset, now))
-                decided = host.tick(now, ticks) if selected is None else host.tick(now, ticks, due=selected)
+                decided = host.tick(now, ticks, **options)
             except ConnectionError:
                 # A strategy may itself raise ConnectionError. Only a journalled
                 # unresolved submission is evidence of lost acknowledgement.
@@ -68,7 +76,11 @@ async def dispatch(hosts, *, start, slots, interval, due, quotes, clock, until,
                     status[asset] = 'disconnected'
                 else:
                     status[asset] = 'no_decision'
+            if forecasts is not None and host.unavailable:
+                unavailable[asset] = host.unavailable.copy()
         event = dict(time=now, skipped=skipped, lag=lag, markets=status)
+        if unavailable:
+            event['unavailable'] = unavailable
         if observe is None:
             events.append(event)
         else:
