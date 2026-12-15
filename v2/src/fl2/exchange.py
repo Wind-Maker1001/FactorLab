@@ -32,6 +32,10 @@ class Exchange:
         # Complete synchronous order tables exclude any deferred acceptance.
         return self.protocol.lookup(oid, order) is None
 
+    @property
+    def report_tail(self):
+        return self.db.execute('SELECT coalesce(max(seq),0) FROM reports').fetchone()[0]
+
     def facts(self, after):
         rows = self.db.execute('SELECT seq,body FROM reports WHERE seq>? ORDER BY seq', (after,))
         for seq, raw in rows:

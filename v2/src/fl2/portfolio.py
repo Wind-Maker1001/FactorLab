@@ -46,16 +46,28 @@ class Portfolio(Journal):
     def clear_halt(self, now):
         self._control(now, 'RUNNING', ('HALTED',))
 
+    def facts(self, venue, now=None):
+        # Only the local Exchange report sequence is dense, not execution IDs.
+        expected = self.account.remote_cursor + 1
+        for event in super().facts(venue, now):
+            if event['seq'] != expected:
+                break
+            yield event
+            expected += 1
+
+    def _sync(self, venue, now):
+        if not venue.online:
+            return False
+        self.receive(venue, now)
+        return self.account.remote_cursor == venue.report_tail
+
     def restart(self, venue, now, stop=None):
         if self.account.control != 'RUNNING':
             return False
         return super().restart(venue, self._clock(now), stop)
 
     def reconcile(self, now):
-        if not self.venue.online:
-            return False
-        self.receive(self.venue, self._clock(now))
-        return True
+        return self._sync(self.venue, self._clock(now))
 
     def resume(self, now):
         return self.venue.online and self.restart(self.venue, now)

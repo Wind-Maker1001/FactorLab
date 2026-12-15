@@ -150,8 +150,13 @@ class Journal(ExitStack):
                              for event in page if event['kind'] == 'fill')
         return fills
 
-    def restart(self, venue, now, stop=None):
+    def _sync(self, venue, now):
         self.receive(venue, now)
+        return True
+
+    def restart(self, venue, now, stop=None):
+        if not self._sync(venue, now):
+            return False
         sent = False
         for oid, order in list(self.account.pending.items()):
             if order['status'] == 'UNKNOWN' and venue.absent(oid, order):
@@ -169,9 +174,7 @@ class Journal(ExitStack):
             sent = True
             if stop == 'accepted':
                 raise InterruptedError(stop)
-        if sent:
-            self.receive(venue, now)
-        return True
+        return not sent or self._sync(venue, now)
 
 
 class Book(Journal):
