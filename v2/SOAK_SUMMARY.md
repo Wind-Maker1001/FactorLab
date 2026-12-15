@@ -1,0 +1,11 @@
+# Offline soak evidence
+
+Run `python -B soak_summary.py <stopped-run-directory>` or call `summarize(root)`. The standard-library reader emits JSON to stdout. It reads only workload-1 `environment.json`, `samples.jsonl` and the optional `summary.json`. Use a finished directory or a static copy of an interrupted run. No database access, account connections or workload execution are involved.
+
+`environment` preserves the producer's versions, Python and platform information, configuration, synthetic clock and policy rules. The result is evidence about this synthetic stock/perpetual workload on that environment, not live trading capacity, broker availability or a production readiness verdict.
+
+Each complete sample line represents one executed slot across both markets. The first slot index and subsequent gaps determine known misses, cross-checked with `missed`. A `complete` run requires the final summary to agree with observed counts, maxima, market fills, recovery cadence and final verification. Its remaining scheduled slots count as missed. Completion describes termination, not success against a latency target. A missing or incomplete summary yields `fragment`; remaining slots are `unobserved`, not assumed missed. A final unterminated JSONL record is excluded and flagged as truncated. Contradictory completion evidence or malformed interior samples raise errors.
+
+Scheduled-to-completion seconds = logged `lateness + seconds` for each executed slot. This includes periodic verification and checkpointing inside a sample, not sample-log writes or separate shutdown verification. `overruns` counts values strictly above the configured interval. Missed slots are not assigned artificial latencies. P99 is the exact nearest-rank observation at ascending one-based rank ceil(0.99 n), with no interpolation. Equivalently it is descending zero-based rank floor(n/100). One pass retains at most floor(planned slots/100)+1 largest timings in a min-heap, not all JSON rows. An empty sample has null P99.
+
+`recoveries` counts recorded checks, including a failed check written before its sample. `recovery_failures` counts discrepancies per market. `recovery_consistent` is null without checks, false on any observed discrepancy and true only for matching observed checks. A true value in a fragment does not establish final recovery.
