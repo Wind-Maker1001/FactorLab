@@ -20,15 +20,18 @@ def _p99(tail, count):
     return sorted(tail, reverse=True)[count//100] if count else None
 
 
-def _resources(root, segment):
+def _resource_rows(root, segment, result):
     """One process segment; 100 percent denotes one fully occupied CPU core."""
-    result = dict(segment=segment, status='fragment', records=0, truncated=False)
+    result.update(segment=segment, status='fragment', records=0, truncated=False)
     try:
         stream = (root/f'resources-{segment}.jsonl').open('rb')
     except FileNotFoundError:
-        return dict(result, missing=True)
+        result['missing'] = True
+        return
     first = last = None
     peak = high = 0
+    storage_peak = {}
+    recoveries = 0
     with stream:
         for line in stream:
             if not line.endswith(b'\n'):
@@ -42,14 +45,26 @@ def _resources(root, segment):
                     raise ValueError('missing resource start')
                 first = row
             elif (row['pid'] != first['pid'] or last['phase'] == 'end'
-                  or row['phase'] not in ('sample', 'end')
+                  or row['phase'] not in ('sample', 'before_recovery', 'end')
                   or row['elapsed_seconds'] < last['elapsed_seconds']
                   or row['process_cpu_seconds'] < last['process_cpu_seconds']):
                 raise ValueError('inconsistent resource segment')
             peak = max(peak, row['rss_bytes'])
             high = max(high, row['process_peak_rss_bytes'])
-            result['records'] += 1
+            if 'resources_log_bytes' in first:
+                for key in ('sqlite_main_bytes', 'sqlite_wal_bytes', 'sqlite_shm_bytes', 'sqlite_bytes',
+                            'samples_log_bytes', 'resources_log_bytes', 'observed_storage_bytes'):
+                    storage_peak[key] = max(storage_peak.get(key, 0), row[key])
+            if row['phase'] == 'before_recovery':
+                recoveries += 1
+            else:
+                result['records'] += 1
             last = row
+            last_bytes = len(line)
+            if row['phase'] == 'start':
+                yield 'start', 'resources_log_bytes' in row
+            elif row['phase'] != 'end':
+                yield row['phase'], row['index']
     if not first:
         return result
     span = last['elapsed_seconds'] - first['elapsed_seconds']
@@ -62,7 +77,79 @@ def _resources(root, segment):
     for key in ('rss_bytes', 'sqlite_main_bytes', 'sqlite_wal_bytes', 'sqlite_shm_bytes',
                 'sqlite_bytes', 'samples_log_bytes'):
         result[key] = dict(first=first[key], last=last[key], change=last[key]-first[key])
+    if storage_peak:
+        result.update(before_recovery_records=recoveries, observed_peak_bytes=storage_peak)
+        for key in ('resources_log_bytes', 'observed_storage_bytes'):
+            result[key] = dict(first=first[key], last=last[key], change=last[key]-first[key])
+        if 'after_close' in last and result['status'] == 'complete':
+            closed = last['after_close'].copy()
+            # The line length includes the platform-specific newline, and no later segment.
+            closed['resources_log_bytes'] += last_bytes
+            closed['observed_storage_bytes'] += last_bytes
+            result['after_close'] = closed
     return result
+
+
+class _Coverage:
+    """Compare both streams in lockstep, keeping only the current resource segment."""
+    def __init__(self, root, cadence):
+        self.root = root
+        self.cadence = cadence
+        self.results = []
+        self.rows = None
+
+    def start(self):
+        self.finish()
+        result = {}
+        self.rows = _resource_rows(self.root, len(self.results), result)
+        self.results.append(result)
+        _, self.modern = next(self.rows, (None, False))
+        self.samples = self.checks = 0
+        self.mismatch = False
+        self.last = None
+        self.pending = False
+
+    def expect(self, phase, index):
+        if phase == 'before_recovery':
+            if not self.modern:
+                return
+            self.checks += 1
+        else:
+            self.samples += 1
+        if next(self.rows, None) != (phase, index):
+            self.mismatch = True
+
+    def recovery(self, count, observed):
+        # Periodic verification is logged before its sample, final verification after.
+        if count == observed:
+            self.expect('before_recovery', self.last)
+        else:
+            self.pending = True
+
+    def sample(self, count, index):
+        if self.pending:
+            self.expect('before_recovery', index)
+            self.pending = False
+        if count % self.cadence == 0:
+            self.expect('sample', index)
+        self.last = index
+
+    def finish(self):
+        if self.rows is None:
+            return
+        for _ in self.rows:
+            self.mismatch = True
+        result = self.results[-1]
+        if not result['records']:
+            return
+        actual = result['records'] - 1 - int(result['status'] == 'complete')
+        if self.samples > actual:
+            result['missing_samples'] = self.samples - actual
+        if self.checks > result.get('before_recovery_records', 0):
+            result['missing_before_recovery'] = self.checks - result.get('before_recovery_records', 0)
+        if self.pending or self.mismatch:
+            result.update(status='fragment', coverage_mismatch=True)
+            result.pop('after_close', None)
 
 
 def summarize(root):
@@ -71,13 +158,20 @@ def summarize(root):
     if env['workload'] == 2:
         final = root/'summary.json'
         complete = final.exists()
-        result = _host_summary(root, env, complete)
+        coverage = _Coverage(root, env['resource_every']) if env.get('resource_every') else None
+        try:
+            result = _host_summary(root, env, complete, coverage=coverage)
+            if coverage:
+                coverage.finish()
+        finally:
+            if coverage and coverage.rows is not None:
+                coverage.rows.close()
         if complete and (saved := json.loads(final.read_text(encoding='utf8'))) != result:
             # Only an exact reconstruction of the pre-control schema is compatible.
             if saved != _host_summary(root, env, True, legacy=True):
                 raise ValueError('completion summary contradicts Host evidence')
-        if env.get('resource_every'):
-            result['resource_segments'] = [_resources(root, i) for i in range(len(result['segments']))]
+        if coverage:
+            result['resource_segments'] = coverage.results
         return result
     slots, every = env['slots'], env['recover_every']
     if env['workload'] != 1 or slots < 1 or every < 1 or env['interval'] <= 0:
@@ -153,7 +247,7 @@ def summarize(root):
                 recovery_consistent=not any(failures.values()) if checks else None)
 
 
-def _host_summary(root, env, complete, *, legacy=False):
+def _host_summary(root, env, complete, *, legacy=False, coverage=None):
     slots = env['slots']
     last = -1
     n = checks = overruns = 0
@@ -189,11 +283,15 @@ def _host_summary(root, env, complete, *, legacy=False):
                         markets[asset]['actual'] += 1
                         markets[asset]['already_committed'] += 1
                         markets[asset]['paused'] += int(fact['paused'])
+                if coverage:
+                    coverage.start()
                 segments.append(row)
                 continue
             if row['kind'] == 'recovery':
                 checks += 1
                 verified = row['count']
+                if coverage:
+                    coverage.recovery(verified, n)
                 outstanding = row.get('report_gaps', [])
                 for asset in MARKETS:
                     if asset in outstanding and row['consistent'][asset] is None:
@@ -250,6 +348,8 @@ def _host_summary(root, env, complete, *, legacy=False):
                 m['paused'] += bool(info['paused']) and decided
             last = index
             n += 1
+            if coverage:
+                coverage.sample(n, index)
             if n%env['recover_every'] == 0 and verified != n:
                 raise ValueError('missing periodic Host recovery')
             if replayed:

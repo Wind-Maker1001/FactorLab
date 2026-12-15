@@ -19,8 +19,8 @@ class ResourceSummary(unittest.TestCase):
         (self.root/'environment.json').write_text(json.dumps(self.env))
         return summarize(self.root)
 
-    def emit(self, i, phase, elapsed, cpu, rss, wal, pid=12):
-        row = dict(segment=i, phase=phase, pid=pid, elapsed_seconds=elapsed,
+    def emit(self, i, phase, elapsed, cpu, rss, wal, pid=12, index=None):
+        row = dict(index=index, segment=i, phase=phase, pid=pid, elapsed_seconds=elapsed,
                    process_cpu_seconds=cpu, rss_bytes=rss, process_peak_rss_bytes=500,
                    sqlite_main_bytes=20, sqlite_wal_bytes=wal, sqlite_shm_bytes=4,
                    sqlite_bytes=24+wal, samples_log_bytes=100+elapsed)
@@ -29,8 +29,8 @@ class ResourceSummary(unittest.TestCase):
 
     def test_segments(self):
         self.emit(0,'start',10,2,100,90)
-        self.emit(0,'sample',12,5,300,40)
-        self.emit(0,'sample',14,8,120,0)
+        self.emit(0,'sample',12,5,300,40,index=1)
+        self.emit(0,'sample',14,8,120,0,index=3)
         self.emit(1,'start',0,0,20,30)
         self.emit(1,'end',8,1,40,45)
         a,b = self.report()['resource_segments']

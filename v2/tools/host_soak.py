@@ -38,6 +38,8 @@ def _storage(root):
                     pass  # SQLite removes sidecars on close/checkpoint.
     sizes['sqlite_bytes'] = sum(sizes.values())
     sizes['samples_log_bytes'] = (root/'samples.jsonl').stat().st_size
+    sizes['resources_log_bytes'] = sum(f.stat().st_size for f in root.glob('resources-*.jsonl'))
+    sizes['observed_storage_bytes'] = sizes['sqlite_bytes'] + sizes['samples_log_bytes'] + sizes['resources_log_bytes']
     return sizes
 
 
@@ -47,13 +49,16 @@ def _sampler(root, stream, segment):
     cpu = time.process_time()
     start = time.monotonic()
 
-    def sample(phase, index):
+    def sample(phase, index, *, after_close=None):
         usage = memory()
         row = dict(segment=segment, pid=os.getpid(), phase=phase, index=index,
                    utc=time.time(), elapsed_seconds=time.monotonic()-start,
                    process_cpu_seconds=time.process_time()-cpu,
                    rss_bytes=usage['rss'], process_peak_rss_bytes=usage['peak'],
                    **_storage(root))
+        if after_close is not None:
+            after_close()
+            row['after_close'] = _storage(root)
         print(json.dumps(row,allow_nan=False),file=stream)
     return sample
 
@@ -105,10 +110,11 @@ async def run(root, slots, interval=60., recover_every=60, stock_every=2, pause_
             h = Host(root,asset,installed,cash=config['cash'])
             return h
 
+        host_stack = stack.enter_context(ExitStack())
         hosts = {}
         for a in ASSETS:
             hosts[a] = open_host(a)
-            stack.callback(lambda asset=a: hosts[asset].close())
+            host_stack.callback(lambda asset=a: hosts[asset].close())
         prior = summarize(root) if restart else None
         if prior and (prior['truncated'] or prior['recovery_consistent'] is False):
             raise ValueError('resolve incomplete record or recovery discrepancy before restart')
@@ -142,7 +148,9 @@ async def run(root, slots, interval=60., recover_every=60, stock_every=2, pause_
 
         pending = []
 
-        def verify():
+        def verify(index):
+            if resource_every:
+                sample_resources('before_recovery', index)
             begin = clock()
             consistent = {}
             pending.clear()
@@ -199,7 +207,7 @@ async def run(root, slots, interval=60., recover_every=60, stock_every=2, pause_
                 if asset in event.get('report_gaps', ()):
                     markets[asset]['report_gap'] = True
             if count % recover_every == 0:
-                verify()
+                verify(index)
             emit(kind='sample',index=index,time=event['time'],utc=time.time(),markets=markets,
                  seconds=clock()-before,lateness=event['lag'],missed=index-previous-1)
             previous = index
@@ -212,9 +220,9 @@ async def run(root, slots, interval=60., recover_every=60, stock_every=2, pause_
             await dispatch(hosts,start=EPOCH+first*60,slots=slots-first,interval=60,due=due,
                            quotes=quotes,clock=clock,until=until,wall_interval=interval,observe=observe)
         if count % recover_every or not count or first >= slots:
-            verify()
+            verify(previous if previous >= offset else None)
         if resource_every:
-            sample_resources('end', previous if previous >= offset else None)
+            sample_resources('end', previous if previous >= offset else None, after_close=host_stack.close)
         if pending:
             return summarize(root)
         final = _host_summary(root, config, True)

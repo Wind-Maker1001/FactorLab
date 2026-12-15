@@ -25,11 +25,12 @@ class Funding(TestCase):
 
     def receive(self, transform, stamp=180):
         p = self.p
-        original = p.venue.facts
-        def changed(after):
-            for event in original(after):
+        # Reproduce legacy journal discrepancies after source verification.
+        original = p._reports
+        def changed(venue):
+            for event in original(venue):
                 yield transform(event)
-        with patch.object(p.venue,'facts',changed):
+        with patch.object(p,'_reports',changed):
             self.assertTrue(p.reconcile(stamp))
 
     def inspect(self,p):

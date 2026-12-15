@@ -9,6 +9,10 @@ from .execution import Journal
 from .ledger import Pool
 
 
+class ReportConflict(ValueError):
+    """A delivered local Exchange report differs from its durable source."""
+
+
 class Portfolio(Journal):
     def __init__(self, directory, asset, cash=10000):
         root = Path(directory)
@@ -49,10 +53,24 @@ class Portfolio(Journal):
     def _reports(self, venue):
         # Only the local Exchange report sequence is dense, not execution IDs.
         expected = self.account.remote_cursor + 1
+        source = None
         for event in super()._reports(venue):
-            if event['seq'] != expected:
+            if type(event['seq']) is not int or event['seq'] != expected:
                 break
-            yield event
+            if source is None:
+                source = venue.db.execute('SELECT seq,body FROM reports WHERE seq>=? ORDER BY seq',
+                                          (expected,))
+            original = next(source, None)
+            if original is None or original[0] != expected:
+                raise ReportConflict(f'missing original Exchange report {expected}')
+            body = json.loads(original[1])
+            body.pop('received_at', None)
+            body['seq'] = expected
+            if 'received_at' in event:
+                body['received_at'] = event['received_at']
+            if event != body or any(type(event[k]) is not type(v) for k,v in body.items()):
+                raise ReportConflict(f'conflicting Exchange report {expected}')
+            yield body
             expected += 1
 
     def _sync(self, venue, now):

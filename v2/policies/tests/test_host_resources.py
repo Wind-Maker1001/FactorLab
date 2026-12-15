@@ -36,7 +36,7 @@ class Resources(unittest.TestCase):
 
     def test_segment(self):
         with patch('perf_execution.memory',return_value=dict(rss=123,peak=456)), \
-             patch('host_soak.time.process_time',side_effect=[10,10,11,50,50,52,53]):
+             patch('host_soak.time.process_time',side_effect=[10,10,11,50,50,51,52,53,54]):
             with self.assertRaises(InterruptedError):
                 self.drive(stop=True)
             result = self.drive(restart=True)
@@ -49,7 +49,8 @@ class Resources(unittest.TestCase):
         self.assertEqual([(r['phase'],r['index'],r['process_cpu_seconds']) for r in first],
                          [('start',None,0),('sample',1,1)])
         self.assertEqual([(r['phase'],r['index'],r['process_cpu_seconds']) for r in second],
-                         [('start',None,0),('sample',3,2),('end',4,3)])
+                         [('start',None,0),('before_recovery',2,1),('sample',3,2),
+                          ('before_recovery',4,3),('end',4,4)])
         for row in second:
             self.assertEqual((row['segment'],row['rss_bytes'],row['process_peak_rss_bytes']),(1,123,456))
         self.assertEqual(second[-1]['samples_log_bytes'],(self.root/'samples.jsonl').stat().st_size)
@@ -64,7 +65,8 @@ class Resources(unittest.TestCase):
                        ('stock-market.sqlite-shm',5),('samples.jsonl',31),('unrelated.sqlite',100)]:
             (self.root/name).write_bytes(bytes(n))
         self.assertEqual(h._storage(self.root),dict(sqlite_main_bytes=12,sqlite_wal_bytes=18,
-                         sqlite_shm_bytes=5,sqlite_bytes=35,samples_log_bytes=31))
+                         sqlite_shm_bytes=5,sqlite_bytes=35,samples_log_bytes=31,
+                         resources_log_bytes=0,observed_storage_bytes=66))
 
     def test_linux_rss(self):
         import perf_execution as perf
