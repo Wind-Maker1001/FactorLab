@@ -99,7 +99,7 @@ def _trades(known, history, limit, max_pages, result):
         if rows and last < lower:
             raise _Mismatch('trade page did not advance')
         if len(rows) < limit:
-            return qty, quote, fee
+            return qty, quote, fee, seen
         lower = last + 1
     raise _Mismatch('trade page limit reached')
 
@@ -113,6 +113,10 @@ def audit(known, snapshot, history, *, limit=100, max_pages=1000):
     matched describes only this snapshot, never order finality or permission to send.
     Transport exceptions propagate; an incomplete comparison never quotes a fee.
     """
+    return _audit(known, snapshot, history, limit, max_pages)[0]
+
+
+def _audit(known, snapshot, history, limit, max_pages):
     if type(limit) is not int or not 1 <= limit <= 1000 or type(max_pages) is not int or max_pages < 1:
         raise ValueError('invalid pagination bounds')
     result = dict(matched=False, pages=0, trades=0, commission_usdt=None)
@@ -121,13 +125,93 @@ def audit(known, snapshot, history, *, limit=100, max_pages=1000):
             ctx.prec = 64
             ctx.traps[Inexact] = True
             expected, notional = _order(known, snapshot)
-            qty, quote, fee = _trades(known, history, limit, max_pages, result)
+            qty, quote, fee, seen = _trades(known, history, limit, max_pages, result)
             if qty != expected:
                 raise _Mismatch('executedQty mismatch')
             if quote != notional:
                 raise _Mismatch('cumQuote mismatch')
     except DecimalException:
-        return dict(result, reason='trade arithmetic exceeds exact decimal range')
+        return dict(result, reason='trade arithmetic exceeds exact decimal range'), None
     except _Mismatch as error:
-        return dict(result, reason=str(error))
-    return dict(result, matched=True, executed_qty=str(qty), quote_qty=str(quote), commission_usdt=str(fee))
+        return dict(result, reason=str(error)), None
+    return dict(result, matched=True, executed_qty=str(qty), quote_qty=str(quote), commission_usdt=str(fee)), seen
+
+
+def compare(known, snapshot, history, events, *, lot_size=None, fee_asset=None,
+            local_time_unit=None, trade_time_unit=None, limit=100, max_pages=1000):
+    """Compare one fixed venue snapshot with decoded, ordered Pool journal events.
+
+    Supply a complete same-account event snapshot (decision, accept and fill),
+    not a pending-order projection. Local oid must be the clientOrderId; fid must
+    be the literal symbol:tradeId. Supply venue quantity per lot, fee currency and
+    both timestamp units explicitly. No inferred mapping or state transition.
+    """
+    venue, seen = _audit(known, snapshot, history, limit, max_pages)
+    result = dict(matched=False, venue=venue)
+    if seen is None:
+        return dict(result, reason='venue snapshot not reconciled')
+    scales = {'s': 1000, 'ms': 1}
+    if fee_asset != 'USDT' or local_time_unit not in scales or trade_time_unit not in scales:
+        return dict(result, reason='explicit USDT and timestamp units required')
+    try:
+        with localcontext() as ctx:
+            ctx.prec = 64
+            ctx.traps[Inexact] = True
+            unit = _amount({'lot_size': lot_size}, 'lot_size')
+            if not unit:
+                raise _Mismatch('positive lot_size required')
+            return _compare(known, events, seen, unit, scales[local_time_unit],
+                            scales[trade_time_unit], result)
+    except _Mismatch as exc:
+        return dict(result, reason=str(exc))
+    except DecimalException:
+        return dict(result, reason='local arithmetic exceeds exact decimal range')
+
+
+def _compare(known, events, seen, unit, local_scale, trade_scale, result):
+    symbol, client = known['symbol'], known['clientOrderId']
+    trades = {f'{symbol}:{key}': fact for key, fact in seen.items() if isinstance(fact, tuple)}
+    accepted = planned = False
+    local = set()
+    differences = {}
+    for event in events:
+        kind = event['kind']
+        if kind == 'decision' and client in event['orders']:
+            order = event['orders'][client]
+            qty = order.get('qty')
+            if (planned or order.get('symbol') != symbol or type(qty) is not int
+                    or ('BUY' if qty > 0 else 'SELL') != known['side']
+                    or abs(qty)*unit != _amount(known, 'origQty')):
+                raise _Mismatch('local order identity or quantity mismatch')
+            planned = True
+        elif kind == 'accept' and event.get('oid') == client:
+            if _integer(event, 'remote') != known['orderId']:
+                raise _Mismatch('remote order identity mismatch')
+            accepted = True
+        elif kind == 'fill':
+            fid = event.get('fid')
+            if event.get('oid') != client and fid not in trades:
+                continue
+            if not isinstance(fid, str) or not fid:
+                raise _Mismatch('missing local fill identity')
+            if fid in local:
+                raise _Mismatch(f'duplicate journal fill {fid}')
+            local.add(fid)
+            if fid not in trades:
+                continue
+            _, stamp, qty, price, _, commission = trades[fid]
+            lots = event.get('qty')
+            signed = qty if known['side'] == 'BUY' else -qty
+            checks = dict(oid=event.get('oid') == client, symbol=event.get('symbol') == symbol,
+                          qty=type(lots) is int and lots*unit == signed,
+                          price=_amount(event,'price') == price,
+                          fee=_amount(event,'fee') == commission and event.get('fee_asset','USDT') == 'USDT',
+                          executed_at=_integer(event,'executed_at')*local_scale == stamp*trade_scale)
+            if not all(checks.values()):
+                differences[fid] = [key for key, ok in checks.items() if not ok]
+    if not planned or not accepted:
+        raise _Mismatch('missing local decision or accepted order identity')
+    missing = sorted(trades.keys() - local)
+    extra = sorted(local - trades.keys())
+    return dict(result, matched=not (missing or extra or differences), missing_local=missing,
+                extra_local=extra, differences=differences)
