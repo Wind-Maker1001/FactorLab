@@ -57,12 +57,31 @@ class Host:
     def __exit__(self, *args):
         self.close()
 
+    def pause(self, owner, now):
+        self._set_paused(owner, now, True)
+
+    def resume(self, owner, now):
+        self._set_paused(owner, now, False)
+
+    def _set_paused(self, owner, now, paused):
+        p = self.portfolio
+        if owner not in self._installed or type(now) is not int or now < p._clock(now):
+            raise ValueError('existing instance and nondecreasing integer control time required')
+        binding = p.account.state[owner].copy()
+        if paused:
+            binding['paused'] = True
+        else:
+            binding.pop('paused', None)
+        p.append(dict(kind='binding', time=now, states={owner: binding}))
+
     def switch(self, owner, version, function, now, *, state):
         p = self.portfolio
         if type(now) is not int:
             raise ValueError('integer switch time required')
         if owner not in self._installed or self._installed[owner][0] == version:
             raise ValueError('switch requires an existing owner and different version')
+        if p.account.state[owner].get('paused'):
+            raise ValueError(f'{owner}: resume before switching a paused instance')
         binding = _binding(version, function, state)
         if now < p._clock(now) or not p.resume(now):
             raise ValueError('reconciliation required before switch')
@@ -85,9 +104,11 @@ class Host:
         p.venue.trade(now, ticks)
         if not p.resume(now):
             return False
-        package = dict(instances={k: dict(version=v) for k,(v,_) in self._installed.items()},
+        # Omit paused owners entirely: zero targets would liquidate their holdings.
+        active = {k: account.state[k] for k in self._installed if not account.state[k].get('paused')}
+        package = dict(instances={k: dict(version=b['version']) for k,b in active.items()},
                        market=_readonly(ticks), account=_readonly(account.snapshot()))
-        decisions, states = self._decide(account.asset, now, None, deepcopy(account.state), package)
+        decisions, states = self._decide(account.asset, now, None, deepcopy(active), package)
         targets = {}
         for owner, target in decisions.items():
             symbol = target['symbol']
