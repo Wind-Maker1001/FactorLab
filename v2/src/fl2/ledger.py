@@ -19,6 +19,9 @@ def _deltas(held, targets, orders):
 
 
 class Pool:
+    control = 'RUNNING'
+    control_time = -1
+
     def __init__(self, asset, cash):
         self.asset = asset
         self.cash = D(cash)
@@ -143,6 +146,9 @@ class Pool:
         oid = e.get('oid')
         if kind == 'opening':
             a.cash = D(e['cash'])
+        elif kind == 'account_control':
+            a.control = e['state']
+            a.control_time = e['time']
         elif kind == 'mark':
             a.time = e['time']
             a.marks[e['symbol']] = D(e['price'])

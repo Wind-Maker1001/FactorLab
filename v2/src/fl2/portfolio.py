@@ -19,9 +19,36 @@ class Portfolio(Journal):
             self.append(dict(kind='opening', cash=str(cash)))
 
     def _clock(self, now):
-        return max(now, self.venue.time, self.account.time, self.account.decision_time)
+        return max(now, self.venue.time, self.account.time, self.account.decision_time, self.account.control_time)
+
+    def _control(self, now, state, allowed):
+        if type(now) is not int or now < self._clock(now):
+            raise ValueError('nondecreasing integer control time required')
+        if self.account.control not in allowed:
+            raise ValueError('incompatible account control state')
+        events = [dict(kind='account_control', time=now, state=state)]
+        if state != 'RUNNING':
+            # Only READY precedes the durable sending record. Retire it in
+            # the same transaction so a later restart cannot send old intent.
+            events.extend(dict(kind='terminal', oid=oid, cumulative=0, reason='unsent', ended_at=now)
+                          for oid, order in self.account.pending.items() if order['status'] == 'READY')
+        self.append_many(events)
+
+    def stop(self, now):
+        self._control(now, 'STOPPED', ('RUNNING', 'STOPPED'))
+
+    def halt(self, now):
+        self._control(now, 'HALTED', ('RUNNING', 'STOPPED', 'HALTED'))
+
+    def clear_stop(self, now):
+        self._control(now, 'RUNNING', ('STOPPED',))
+
+    def clear_halt(self, now):
+        self._control(now, 'RUNNING', ('HALTED',))
 
     def restart(self, venue, now, stop=None):
+        if self.account.control != 'RUNNING':
+            return False
         return super().restart(venue, self._clock(now), stop)
 
     def reconcile(self, now):
@@ -34,13 +61,15 @@ class Portfolio(Journal):
         return self.venue.online and self.restart(self.venue, now)
 
     def cancel(self, oid, now):
-        if self.venue.online:
+        if self.account.control == 'RUNNING' and self.venue.online:
             self.venue.cancel(oid, self._clock(now))
             self.reconcile(now)
 
     def minute(self, now, ticks, targets, *, tif='GTC', end=None, send_before=None, states=None, actions=()):
         if tif not in ('DAY', 'IOC', 'GTC') or tif == 'DAY' and (end is None or self.account.market != Alpaca):
             raise ValueError('DAY requires an equity session close')
+        if self.account.control != 'RUNNING':
+            return False
         if now <= self.account.decision_time:
             return self.resume(now)
         if now < self._clock(now):

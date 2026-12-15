@@ -99,6 +99,8 @@ class Host:
         account = p.account
         if type(now) is not int:
             raise ValueError('integer slot required')
+        if account.control != 'RUNNING':
+            return False
         if now <= account.decision_time or now < p._clock(now):
             p.resume(now)
             return False
