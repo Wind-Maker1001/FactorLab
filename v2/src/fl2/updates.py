@@ -9,13 +9,13 @@ import re
 from tempfile import NamedTemporaryFile
 
 from .history import fact, _select
-from .partitions import _table, read
+from .partitions import OI, OI_UNITS, check_interest, _table, read
 
 HOUR = 3600000
 BARS = ('open', 'high', 'low', 'close', 'volume', 'quote_volume')
 RATES = ('funding_rate', 'mark_price', 'rate_type')
 STOCK = ('open', 'high', 'low', 'close', 'volume', 'amount', 'adj_close', 'status', 'is_st')
-STREAMS = {'usdm': {'bars_1h': BARS, 'funding': RATES}, 'csmar': {'daily': STOCK}}
+STREAMS = {'usdm': {'bars_1h': BARS, 'funding': RATES, 'open_interest': OI}, 'csmar': {'daily': STOCK}}
 
 
 def _encode(value):
@@ -47,6 +47,7 @@ def _rows(root, part):
 
 
 def published(root, source, version, assets, months):
+    root = Path(root)
     data = _manifest(root, source, version)
     if not set(assets) <= set(data['assets']):
         raise ValueError('unknown security')
@@ -64,7 +65,8 @@ def page(asset, stream, start, end, records, *, complete, received_at, calendar=
     """Normalize a recorded USD-M response; incomplete pages resume after the last business key."""
     fields = STREAMS['usdm'][stream]
     bars = stream == 'bars_1h'
-    times = [r['open_time' if bars else 'funding_time'] for r in records]
+    stamp = {'bars_1h':'open_time', 'funding':'funding_time', 'open_interest':'observation_time'}[stream]
+    times = [r[stamp] for r in records]
     if (type(complete) is not bool or type(start) is not int or type(end) is not int or start >= end
             or (bars and (start % HOUR or end % HOUR)) or not (complete or times)
             or any(type(t) is not int or not start <= t < end for t in times) or times != sorted(times)):
@@ -82,8 +84,67 @@ def page(asset, stream, start, end, records, *, complete, received_at, calendar=
     batch = dict(asset=asset, stream=stream, start=start, end=stop, facts=rows, received_at=received_at,
                 next_request=None if complete else dict(asset=asset, stream=stream, start=stop, end=end))
     if calendar is not None:
+        if stream == 'open_interest':
+            if not isinstance(calendar,list) or any(type(t) is not int or not start <= t < end for t in calendar) or calendar != sorted(set(calendar)):
+                raise ValueError('invalid OI sampling calendar')
+            calendar = [t for t in calendar if t < stop]
         batch['calendar'] = calendar
     return batch
+
+
+def _record(pairs):
+    row = dict(pairs)
+    if len(row) != len(pairs):
+        raise ValueError('duplicate response field')
+    return row
+
+
+def recorded_page(asset, stream, start, end, response, *, complete, received_at, calendar=None):
+    """Bind the exact UTF-8 text of a recorded JSON market array, never an HTTP envelope."""
+    if not isinstance(response, str):
+        raise ValueError('expected JSON response text')
+    records = json.loads(response, object_pairs_hook=_record)
+    times = {'bars_1h':{'open_time','close_time'}, 'funding':{'funding_time'},
+             'open_interest':{'observation_time'}}[stream]
+    allowed = times | set(STREAMS['usdm'][stream]) | {'symbol', 'available_at', 'disclosed_at', 'revision'}
+    if not isinstance(records, list) or any(not isinstance(r, dict) or r.keys() - allowed or
+            any(isinstance(v, (list, dict)) for v in r.values()) for r in records):
+        raise ValueError('expected market fields only')
+    batch = page(asset, stream, start, end, records, complete=complete, received_at=received_at, calendar=calendar)
+    return dict(batch, response=response)
+
+
+def _binding(batch, response):
+    cursor = batch['next_request']
+    replay = recorded_page(batch['asset'], batch['stream'], batch['start'],
+                           cursor['end'] if cursor else batch['end'], response,
+                           complete=cursor is None, received_at=batch['received_at'])
+    if replay['end'] != batch['end'] or replay['next_request'] != cursor:
+        raise ValueError('response range mismatch')
+    return dict(raw_sha256=sha256(response.encode()).hexdigest(),
+                facts_sha256=sha256(_encode(replay['facts'])).hexdigest())
+
+
+def verify_responses(root, source, version):
+    """Check bound pages through the parent chain; legacy pages remain explicitly unbound."""
+    root = Path(root)
+    editions = []
+    while True:
+        manifest = _manifest(root, source, version)
+        pages = []
+        for receipt in manifest['receipts']:
+            binding = receipt.get('binding')
+            if binding:
+                content = (root / 'objects' / (binding['raw_sha256'] + '.response')).read_bytes()
+                if sha256(content).hexdigest() != binding['raw_sha256']:
+                    raise ValueError('response digest mismatch')
+                if _binding(receipt, content.decode()) != binding:
+                    raise ValueError('response facts mismatch')
+            pages.append(dict(receipt, verified=bool(binding)))
+        editions.append(dict(version=version, pages=pages))
+        version = manifest['parent']
+        if version is None:
+            return editions
 
 
 def local(root, source, version, asset, month, received_at):
@@ -95,7 +156,8 @@ def local(root, source, version, asset, month, received_at):
     return [dict(asset=asset, stream=stream, start=int(first.timestamp()) * 1000,
                  end=int(last.timestamp()) * 1000, received_at=received_at, meta=snap['meta'],
                  facts=[r for r in snap['facts'] if r['field'] in fields])
-            for stream, fields in STREAMS[source].items()]
+            for stream, fields in STREAMS[source].items()
+            if stream == 'daily' or any(r['field'] in fields for r in snap['facts'])]
 
 
 def _calendar(batch):
@@ -186,11 +248,12 @@ def _publish(root, source, parent, batches):
     if parent != (current and current['receipt']['version']):
         raise ValueError('stale parent')
     streams = STREAMS[source]
-    fields = [f for group in streams.values() for f in group]
+    fields = [f for stream, group in streams.items() if stream != 'open_interest' for f in group]
     if source == 'usdm':
         fields.append('session')
     data = _manifest(root, source, parent) if parent else dict(source=source, assets=[], parts={},
         coverage={}, gaps={}, receipts=[], meta=dict(fields=fields, zone='UTC' if source == 'usdm' else 'Asia/Shanghai'))
+    expected = defaultdict(set)
     pending = defaultdict(list)
     assets = set(data['assets'])
     before = _encode(data['coverage'])
@@ -210,7 +273,7 @@ def _publish(root, source, parent, batches):
             for name, value in meta.items():
                 if name == 'contracts':
                     contracts = data['meta'].setdefault(name, {})
-                    if contracts.setdefault(asset, value[asset]) != value[asset]:
+                    if asset in value and contracts.setdefault(asset, value[asset]) != value[asset]:
                         raise ValueError('changed contract')
                 elif name not in ('source', 'version', 'fields') and data['meta'].setdefault(name, value) != value:
                     raise ValueError('changed source semantics')
@@ -226,12 +289,24 @@ def _publish(root, source, parent, batches):
                 or cursor['start'] != end or type(cursor.get('end')) is not int or cursor['end'] <= end
                 or (bars and cursor['end'] % HOUR)):
             raise ValueError('invalid continuation')
-        calendar = _calendar(batch) if 'calendar' in batch else None
+        interest = stream == 'open_interest'
+        if interest:
+            data['meta'].setdefault('units', {}).update(OI_UNITS)
+            for field in OI:
+                if field not in data['meta']['fields']:
+                    data['meta']['fields'].append(field)
+        calendar = _calendar(batch) if not interest and 'calendar' in batch else None
         coverage = data['coverage']
         coverage[prefix] = _union(coverage.get(prefix, []) + [[start, end]])
         zone = timezone(timedelta(hours=8)) if source == 'csmar' else timezone.utc
         def key(t):
             return prefix + '/' + datetime.fromtimestamp(t // 1000, zone).strftime('%Y-%m')
+        if interest and 'calendar' in batch:
+            slots = batch['calendar']
+            if not isinstance(slots, list) or any(type(t) is not int or not start <= t < end for t in slots) or slots != sorted(set(slots)):
+                raise ValueError('expected increasing sample times within OI page')
+            for t in slots:
+                expected[key(t)].add(t)
         if bars:
             for opening in range(start, end, HOUR):
                 t = opening + HOUR - 1
@@ -244,10 +319,36 @@ def _publish(root, source, parent, batches):
             if (row['asset'] != asset or field not in allowed or type(t) is not int or not start <= t < end
                     or (bars and (t + 1) % HOUR) or _select([row], None)[1] not in (None, 'missing')):
                 raise ValueError('invalid market fact')
+            if interest:
+                check_interest(row['value'], t, row.get('available_at'))
             events[t, row['revision']].add(field)
             pending[key(t)].append(dict(row, partition=key(t)))
+        if interest and any(fields != set(OI) for fields in events.values()):
+            raise ValueError('incomplete OI observation')
         if stream == 'funding' and any(fields != set(RATES) for fields in events.values()):
             raise ValueError('incomplete settlement')
+    pages = [{k: b[k] for k in ('asset', 'stream', 'start', 'end', 'received_at', 'next_request') if k in b} for b in batches]
+    new_bindings = set()
+    objects = {}
+    known = set(data.get('response_ids', []))
+    for batch, receipt_page in zip(batches, pages):
+        if 'response' not in batch:
+            continue
+        if source != 'usdm':
+            raise ValueError('recorded responses require usdm')
+        response = batch['response']
+        binding = _binding(batch, response)
+        if sha256(_encode(batch['facts'])).hexdigest() != binding['facts_sha256']:
+            raise ValueError('response facts mismatch')
+        receipt_page['binding'] = binding
+        identity = sha256(_encode({k:v for k,v in receipt_page.items() if k != 'received_at'})).hexdigest()
+        if identity not in known:
+            new_bindings.add(identity)
+            known.add(identity)
+            path = root / 'objects' / (binding['raw_sha256'] + '.response')
+            objects[path] = response
+    if new_bindings:
+        data['response_ids'] = sorted(known)
     data['assets'] = sorted(assets)
     counts = dict(added=0, corrected=0, duplicate=0)
     changed = []
@@ -261,14 +362,27 @@ def _publish(root, source, parent, batches):
             data['parts'][key] = part
             if '/bars_1h/' in key:
                 data['gaps'][key] = part['gaps']
+    calendar_changed = False
+    for part in expected.keys() | {k for k in changed if k in data.get('oi_calendar', {})}:
+        schedules = data.setdefault('oi_calendar', {})
+        slots = sorted(expected[part].union(schedules.get(part, [])))
+        calendar_changed |= slots != schedules.get(part)
+        schedules[part] = slots
+        facts = _rows(root, data['parts'][part]) if part in data['parts'] else []
+        reads += int(part in data['parts'])
+        data['gaps'][part] = sorted(set(slots).difference(r['time'] for r in facts if r['field'] == 'open_interest'))
     version = parent
-    pages = [{k: b[k] for k in ('asset', 'stream', 'start', 'end', 'received_at', 'next_request') if k in b} for b in batches]
-    if changed or before != _encode(data['coverage']):
+    if changed or calendar_changed or new_bindings or before != _encode(data['coverage']):
         for name, inherited in data['parts'].items():
             if name not in pending:
                 path = root / 'objects' / (inherited['sha256'] + '.parquet')
                 if not path.is_file():
                     raise FileNotFoundError(path)
+        for path, response in objects.items():
+            if not path.exists():
+                _put(path, response.encode())
+            elif path.read_bytes() != response.encode():
+                raise ValueError('response digest mismatch')
         data['parent'] = parent
         data['receipts'] = pages
         raw = _encode(data)

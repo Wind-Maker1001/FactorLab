@@ -45,6 +45,35 @@ def _stock(root, version, assets, months):
     return dict(meta=meta, facts=facts)
 
 
+OI = ('open_interest', 'open_interest_notional')
+OI_UNITS = dict(zip(OI, ('BASE_ASSET', 'USDT')))
+
+
+def _interest(root, part, key, asset, start, end):
+    columns = ['symbol', 'observation_time', 'available_at', *OI, 'unit', 'notional_unit', 'source']
+    table = _table(root / part['path'], part['sha256'], columns)
+    seen = set()
+    for row in table.to_pylist():
+        t = _ms(row['observation_time'])
+        at = _ms(row['available_at']) if row['available_at'] is not None else None
+        if (row['symbol'] != asset or row['source'] != 'BINANCE_VISION_USDM_METRICS'
+                or (row['unit'], row['notional_unit']) != tuple(OI_UNITS.values())
+                or not start <= row['observation_time'] < end or t in seen or (at is not None and at < t)):
+            raise ValueError('invalid OI observation identity or time')
+        seen.add(t)
+        for field in OI:
+            check_interest(row[field], t, at)
+            yield fact(asset, t, field, row[field], at, partition=key)
+
+
+def check_interest(value, time, available_at):
+    from math import isfinite
+    if available_at is not None and (type(available_at) is not int or available_at < time):
+        raise ValueError('invalid OI availability')
+    if value is not None and (isinstance(value, bool) or not isfinite(float(value)) or float(value) < 0):
+        raise ValueError('invalid OI value')
+
+
 def _linear(root, version, assets, months):
     manifest = json.loads((root / 'versions' / (version + '.json')).read_text(encoding='utf8'))
     identity = manifest['source_identity']
@@ -54,13 +83,25 @@ def _linear(root, version, assets, months):
                'funding': ['funding_rate', 'mark_price', 'rate_type']}
     meta = dict(source='usdm', version=version, fields=sum(streams.values(), []) + ['session'],
                 zone='UTC', basis=identity, contracts={}, availability='receipt only; historical unknown')
+    if any('/open_interest/' in k for k in manifest['partitions']):
+        meta['fields'].extend(OI)
+        meta['units'] = OI_UNITS
+        meta['availability'] = 'OI: recorded available_at only; other historical unknown'
     facts = []
     for asset in assets:
         contract = manifest['symbols'][asset]['contract']
-        meta['contracts'][asset] = {k: contract[k] for k in ('baseAsset', 'quoteAsset', 'contractType')}
+        if contract is not None:
+            meta['contracts'][asset] = {k: contract[k] for k in ('baseAsset', 'quoteAsset', 'contractType')}
         for month in sorted(set(months)):
             start = datetime.fromisoformat(month + '-01T00:00:00+00:00')
             end = (start + timedelta(days=32)).replace(day=1)
+            oi = f'{asset}/open_interest/{month}'
+            if oi in manifest['partitions']:
+                facts.extend(_interest(root, manifest['partitions'][oi], oi, asset, start, end))
+                if not any(f'{asset}/{s}/{month}' in manifest['partitions'] for s in streams):
+                    continue
+            if contract is None:
+                raise ValueError('missing contract for bars or funding')
             for stream, fields in streams.items():
                 key = f'{asset}/{stream}/{month}'
                 part = manifest['partitions'][key]
