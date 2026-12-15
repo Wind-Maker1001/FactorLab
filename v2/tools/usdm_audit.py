@@ -147,6 +147,55 @@ def compare(known, snapshot, history, events, *, lot_size=None, fee_asset=None,
     both timestamp units explicitly. No inferred mapping or state transition.
     """
     venue, seen = _audit(known, snapshot, history, limit, max_pages)
+    return _local(known, events, venue, seen, lot_size=lot_size, fee_asset=fee_asset,
+                  local_time_unit=local_time_unit, trade_time_unit=trade_time_unit)
+
+
+def compare_many(items, events):
+    """Compare same-account requests in input order, consuming the complete journal once.
+
+    Each item supplies compare's keyword arguments except events. History is still
+    requested per item. Transport and journal read exceptions propagate as in compare.
+    """
+    by_oid, by_fid = {}, {}
+    prepared = []
+    for i, item in enumerate(items):
+        options = dict(item)
+        known = options.pop('known')
+        venue, seen = _audit(known, options.pop('snapshot'), options.pop('history'),
+                             options.pop('limit', 100), options.pop('max_pages', 1000))
+        bucket = []
+        if seen is not None:
+            by_oid.setdefault(known['clientOrderId'], []).append(i)
+            # Only this order's tuple facts own a trade; other page entries are order IDs.
+            seen = {key: fact for key, fact in seen.items() if isinstance(fact, tuple)}
+            for key in seen:
+                by_fid.setdefault(f"{known['symbol']}:{key}", []).append(i)
+        prepared.append((known, bucket, venue, seen, options))
+
+    if by_oid:
+        for event in events:
+            kind = event['kind']
+            if kind == 'decision':
+                for client in event['orders']:
+                    for i in by_oid.get(client, ()):
+                        prepared[i][1].append(event)
+            elif kind in ('accept', 'fill'):
+                owner = event.get('oid')
+                for i in by_oid.get(owner, ()):
+                    prepared[i][1].append(event)
+                if kind == 'fill':
+                    # Preserve misattributed and duplicate fills even for owners outside the batch.
+                    for i in by_fid.get(event.get('fid'), ()):
+                        if prepared[i][0]['clientOrderId'] != owner:
+                            prepared[i][1].append(event)
+
+    return [_local(known, bucket, venue, seen, **options)
+            for known, bucket, venue, seen, options in prepared]
+
+
+def _local(known, events, venue, seen, *, lot_size=None, fee_asset=None,
+           local_time_unit=None, trade_time_unit=None):
     result = dict(matched=False, venue=venue)
     if seen is None:
         return dict(result, reason='venue snapshot not reconciled')
