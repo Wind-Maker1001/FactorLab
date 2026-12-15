@@ -133,6 +133,7 @@ class Host:
             return False
         # Exchange.trade is idempotent at a given timestamp. Match old orders
         # first so callbacks observe the same balances used by minute().
+        p._check_tail(p.venue)
         p.venue.trade(now, ticks)
         if not p.resume(now):
             return False

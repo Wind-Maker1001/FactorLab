@@ -73,11 +73,18 @@ class Portfolio(Journal):
             yield body
             expected += 1
 
+    def _check_tail(self, venue):
+        # A new report can reuse a missing sequence before the next sync.
+        tail = venue.report_tail
+        if tail < self.account.remote_cursor:
+            raise ReportConflict(f'Exchange report tail {tail} behind cursor {self.account.remote_cursor}')
+        return tail
+
     def _sync(self, venue, now):
         if not venue.online:
             return False
         self.receive(venue, now)
-        return self.account.remote_cursor == venue.report_tail
+        return self.account.remote_cursor == self._check_tail(venue)
 
     def restart(self, venue, now, stop=None):
         if self.account.control != 'RUNNING':
@@ -92,6 +99,7 @@ class Portfolio(Journal):
 
     def cancel(self, oid, now):
         if self.account.control == 'RUNNING' and self.venue.online:
+            self._check_tail(self.venue)
             self.venue.cancel(oid, self._clock(now))
             self.reconcile(now)
 
@@ -112,6 +120,7 @@ class Portfolio(Journal):
                 if not self.reconcile(now):
                     return False
                 reports = prepare(self, ticks, now, actions)
+        self._check_tail(self.venue)
         tradable = self.venue.trade(now, ticks, reports)
         if not self.resume(now):
             return False
