@@ -20,33 +20,57 @@ class _BoundPortfolio(Portfolio):
             super().apply(event)
 
 
-def _unavailable(owner, reason):
-    raise ValueError(f'{owner}: {reason}')
+_NAMES = {'model', 'sample', 'unit', 'horizon', 'measure', 'quantity'}
 
 
-def _binding(version, function, state):
+def _binding(version, function, state, inputs):
     if type(version) is not int or version < 1 or not callable(function):
         raise ValueError('positive integer version and strategy callback required')
-    return dict(version=version, state=json.loads(json.dumps(state, allow_nan=False)))
+    binding = dict(version=version, state=json.loads(json.dumps(state, allow_nan=False)))
+    if not isinstance(inputs, dict) or inputs.keys() - _NAMES - {'model_version', 'revision', 'requires_forecast'}:
+        raise ValueError('invalid forecast selectors')
+    if any(not isinstance(inputs[k], str) or not inputs[k] for k in inputs.keys() & _NAMES):
+        raise ValueError('nonempty forecast selector required')
+    for key, minimum in (('model_version', 1), ('revision', 0)):
+        if key in inputs and (type(inputs[key]) is not int or inputs[key] < minimum):
+            raise ValueError(f'invalid {key}')
+    if type(inputs.get('requires_forecast', False)) is not bool:
+        raise ValueError('boolean requires_forecast required')
+    if inputs:
+        if not inputs.get('requires_forecast', 'model_version' in inputs):
+            raise ValueError('declare requires_forecast or model_version; use {} for no forecast')
+        binding['inputs'] = inputs.copy()
+    return binding
 
 
 class Host:
-    def __init__(self, root, asset, strategies, cash=10000):
+    def __init__(self, root, asset, strategies, cash=10000, *, inputs=None):
         self._installed = dict(strategies)
         if not strategies or any(not isinstance(k, str) or not k for k in strategies):
             raise ValueError('named strategy instances required')
-        bindings = {k: _binding(v, f, {}) for k, (v, f) in self._installed.items()}
+        inputs = {} if inputs is None else inputs
+        if not isinstance(inputs, dict) or inputs.keys() - self._installed.keys():
+            raise ValueError('inputs must be keyed by installed instance')
+        self.unavailable = {}
+        bindings = {k: _binding(v, f, {}, inputs.get(k, {})) for k, (v, f) in self._installed.items()}
         self.portfolio = p = _BoundPortfolio(root, asset, cash)
         try:
             saved = p.account.state
             if not saved and p.account.decision_time == -1:
                 p.append(dict(kind='binding', states=bindings))
-            elif {k: v['version'] for k,v in saved.items()} != {k: v['version'] for k,v in bindings.items()}:
+            elif saved.keys() != bindings.keys() or any(
+                    saved[k]['version'] != b['version'] or saved[k].get('inputs') != b.get('inputs')
+                    for k, b in bindings.items()):
                 raise ValueError('installed instances differ from durable bindings')
-            self._decide = instances(self._installed, _unavailable)
+            self._decide = instances(self._installed, self._unavailable)
         except BaseException:
             p.close()
             raise
+
+    def _unavailable(self, owner, reason):
+        if reason in ('missing', 'incompatible version'):
+            raise ValueError(f'{owner}: {reason}')
+        self.unavailable[owner] = reason
 
     def __enter__(self):
         return self
@@ -74,7 +98,7 @@ class Host:
             binding.pop('paused', None)
         p.append(dict(kind='binding', time=now, states={owner: binding}))
 
-    def switch(self, owner, version, function, now, *, state):
+    def switch(self, owner, version, function, now, *, state, inputs=None):
         p = self.portfolio
         if type(now) is not int:
             raise ValueError('integer switch time required')
@@ -82,17 +106,20 @@ class Host:
             raise ValueError('switch requires an existing owner and different version')
         if p.account.state[owner].get('paused'):
             raise ValueError(f'{owner}: resume before switching a paused instance')
-        binding = _binding(version, function, state)
+        if inputs is None:
+            inputs = p.account.state[owner].get('inputs', {})
+        binding = _binding(version, function, state, inputs)
         if now < p._clock(now) or not p.resume(now):
             raise ValueError('reconciliation required before switch')
         if any(o['owners'].get(owner, 0) for o in p.account.pending.values()):
             raise ValueError(f'{owner}: pending order blocks switch')
         p.append(dict(kind='binding', time=now, states={owner: binding}))
         self._installed[owner] = version, function
-        self._decide = instances(self._installed, _unavailable)
+        self._decide = instances(self._installed, self._unavailable)
 
-    def tick(self, now, ticks, *, due=None):
+    def tick(self, now, ticks, *, due=None, forecast=None):
         """Consume one UTC-second slot; due selects instances, not market processing."""
+        self.unavailable.clear()
         if due is not None and (not isinstance(due, (set, frozenset)) or not due.issubset(self._installed)):
             raise ValueError('due must be a set of installed instances')
         p = self.portfolio
@@ -112,9 +139,13 @@ class Host:
         # Omit inactive owners entirely: zero targets would liquidate their holdings.
         active = {k: account.state[k] for k in self._installed
                   if (due is None or k in due) and not account.state[k].get('paused')}
-        package = dict(instances={k: dict(version=b['version']) for k,b in active.items()},
+        package = dict(instances={k: dict(version=b['version'], **b.get('inputs', {})) for k,b in active.items()},
                        market=_readonly(ticks), account=_readonly(account.snapshot()))
-        decisions, states = self._decide(account.asset, now, None, deepcopy(active), package)
+        decisions, states = self._decide(account.asset, now, forecast, deepcopy(active), package)
+        # instances returns fresh version/state pairs for successful callbacks.
+        for owner, binding in active.items():
+            if 'inputs' in binding:
+                states[owner]['inputs'] = binding['inputs']
         targets = {}
         for owner, target in decisions.items():
             symbol = target['symbol']
