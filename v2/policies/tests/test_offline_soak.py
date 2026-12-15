@@ -29,10 +29,19 @@ class Offline(unittest.TestCase):
         self.assertEqual(tail, 2)
 
     def test_accounts(self):
-        with TemporaryDirectory() as tmp:
+        async def on_time(slots, interval, clock, until, sample):
+            now = 0.
+
+            async def advance(deadline):
+                nonlocal now
+                now = deadline
+
+            return await _schedule(slots, interval, lambda: now, advance, sample)
+
+        with TemporaryDirectory() as tmp, patch.object(soak, '_schedule', on_time):
             root = Path(tmp)/'trial'
             summary = asyncio.run(run(root, 5, .1, 3))
-            self.assertEqual(summary['executed']+summary['missed'], 5)
+            self.assertEqual((summary['executed'], summary['missed']), (5, 0))
             self.assertTrue(all(summary['fills'].values()))
             samples = [json.loads(line) for line in (root/'samples.jsonl').read_text().splitlines()]
             checks = [r for r in samples if r['kind']=='recovery']
