@@ -81,13 +81,16 @@ class Continuous(unittest.TestCase):
             for now in (60,120,180):
                 h.tick(now,ticks(5))
             expected=comparable(h.portfolio)
+            baseline_id = expected[0].pop('simulation_id')
         for point in ('decision','fill'):
             with self.subTest(point=point):
                 root=self.directory()
                 result=subprocess.run([sys.executable,'-IB',str(Path(__file__).resolve()),'--crash',point],
                                       cwd=root,timeout=20)
                 self.assertEqual(result.returncode,37)
-                self.assertEqual(self.finish(root),expected)
+                actual = self.finish(root)
+                self.assertNotEqual(actual[0].pop('simulation_id'), baseline_id)
+                self.assertEqual(actual, expected)
 
     def test_binding_clock(self):
         for asset in ('stock', 'perp'):
