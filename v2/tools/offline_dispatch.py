@@ -3,7 +3,7 @@ from offline_soak import _schedule
 
 
 async def dispatch(hosts, *, start, slots, interval, due, quotes, clock, until,
-                   wall_interval=None, observe=None, instance_due=None, forecasts=None):
+                   wall_interval=None, observe=None, instance_due=None, forecasts=None, wall_start=None):
     """Run one absolute-clock schedule; due maps market names to integer timestamps.
 
     forecasts(asset, now) supplies a publication window or None for the actual slot.
@@ -102,5 +102,5 @@ async def dispatch(hosts, *, start, slots, interval, due, quotes, clock, until,
         else:
             observe(event, before)
 
-    tail = await _schedule(slots, interval if wall_interval is None else wall_interval, clock, until, sample)
+    tail = await _schedule(slots, interval if wall_interval is None else wall_interval, clock, until, sample, start=wall_start)
     return dict(events=events, skipped_tail=tail)

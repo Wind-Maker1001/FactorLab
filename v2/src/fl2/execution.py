@@ -30,7 +30,7 @@ def _same_fill(first, event):
 
 
 class Journal(ExitStack):
-    def __init__(self, path, account):
+    def __init__(self, path, account, *, before_open=None):
         super().__init__()
         try:
             lock = self.enter_context(open(str(path) + '.lock', 'a+b'))
@@ -40,6 +40,8 @@ class Journal(ExitStack):
             else:
                 import fcntl
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            if before_open is not None:
+                before_open()
             self.db = sqlite3.connect(path)
             self.callback(self.db.close)
             self.db.executescript("""
@@ -72,6 +74,16 @@ class Journal(ExitStack):
     def append(self, event):
         self.append_many([event])
 
+    def _closed_quantity(self, oid):
+        # Only a terminal replay for an already retired order needs history.
+        row = self.db.execute("""
+            SELECT sum(CASE json_extract(body,'$.kind')
+                       WHEN 'fill' THEN abs(json_extract(body,'$.qty'))
+                       WHEN 'terminal' THEN 0 END)
+            FROM events WHERE json_extract(body,'$.oid')=?
+        """, (oid,)).fetchone()
+        return row[0]
+
     def append_many(self, events, *, preview=None):
         batch = list(events)
         if preview is not None:
@@ -94,8 +106,18 @@ class Journal(ExitStack):
             if self.account is not pool:
                 projection = copy(self.account)
                 projection.pool = projected
+            closed = {}
             for event in batch:
+                oid = event.get('oid')
+                order = projected.pending.get(oid)
+                if event['kind'] == 'terminal' and order is None:
+                    if oid not in closed:
+                        closed[oid] = self._closed_quantity(oid)
+                    if type(event['cumulative']) is not int or event['cumulative'] != closed[oid]:
+                        raise ValueError('conflicting closed order cumulative quantity')
                 projection.apply(event)
+                if order is not None and oid not in projected.pending:
+                    closed[oid] = order['filled']
         with self.db:
             self.db.executemany('INSERT INTO events(body) VALUES(?)',
                                 ((json.dumps(e),) for e in batch))

@@ -55,6 +55,8 @@ def _resource_rows(root, segment, result):
                 for key in ('sqlite_main_bytes', 'sqlite_wal_bytes', 'sqlite_shm_bytes', 'sqlite_bytes',
                             'samples_log_bytes', 'resources_log_bytes', 'observed_storage_bytes'):
                     storage_peak[key] = max(storage_peak.get(key, 0), row[key])
+            if 'backup_bytes' in row:
+                storage_peak['backup_bytes'] = max(storage_peak.get('backup_bytes', 0), row['backup_bytes'])
             if row['phase'] == 'before_recovery':
                 recoveries += 1
             else:
@@ -152,7 +154,7 @@ class _Coverage:
             result.pop('after_close', None)
 
 
-def summarize(root):
+def summarize(root, *, cursors=None):
     root = Path(root)
     env = json.loads((root/'environment.json').read_text(encoding='utf8'))
     if env['workload'] == 2:
@@ -160,7 +162,7 @@ def summarize(root):
         complete = final.exists()
         coverage = _Coverage(root, env['resource_every']) if env.get('resource_every') else None
         try:
-            result = _host_summary(root, env, complete, coverage=coverage)
+            result = _host_summary(root, env, complete, coverage=coverage, cursors=cursors)
             if coverage:
                 coverage.finish()
         finally:
@@ -247,12 +249,17 @@ def summarize(root):
                 recovery_consistent=not any(failures.values()) if checks else None)
 
 
-def _host_summary(root, env, complete, *, legacy=False, coverage=None):
+def _host_summary(root, env, complete, *, legacy=False, coverage=None, cursors=None):
     slots = env['slots']
-    last = -1
+    base = env.get('observation_start', 0)
+    last = base-1
+
+    def check_cursor(asset, stamp):
+        if cursors is not None and stamp > cursors[asset]:
+            raise ValueError(f'{asset} observation ahead of durable decision')
     n = checks = overruns = 0
     failures = dict.fromkeys(MARKETS,0)
-    markets = {a:dict(scheduled=len(range(0,slots,s)),actual=0,already_committed=0,paused=0)
+    markets = {a:dict(scheduled=len(range(0,slots,s))-len(range(0,base,s)),actual=0,already_committed=0,paused=0)
                for a,s in env['stride'].items()}
     tail, segments = [], []
     truncated = False
@@ -262,6 +269,7 @@ def _host_summary(root, env, complete, *, legacy=False, coverage=None):
     reasons = {asset: {} for asset in MARKETS}
     incomplete = dict.fromkeys(MARKETS, 0)
     outstanding = []
+    backups = dict(saved=0, failed=0, uncommitted=0, seconds=0, bytes=0)
     timed = 0
     with (root/'samples.jsonl').open('rb') as stream:
         for line in stream:
@@ -273,6 +281,7 @@ def _host_summary(root, env, complete, *, legacy=False, coverage=None):
                 if row['offset'] != last+1:
                     raise ValueError('inconsistent Host restart offset')
                 for asset, fact in row.get('committed', {}).items():
+                    check_cursor(asset, fact['time'])
                     index, remainder = divmod(fact['time']-env['synthetic_start'], env['synthetic_step'])
                     if (remainder or not last < index < slots or index % env['stride'][asset]
                             or index < latest[asset]):
@@ -306,12 +315,23 @@ def _host_summary(root, env, complete, *, legacy=False, coverage=None):
             due = {a for a,s in env['stride'].items() if index%s == 0}
             if row['markets'].keys() != due:
                 raise ValueError('inconsistent market schedule')
+            if 'backup' in row:
+                backup = row['backup']
+                backups[backup['status']] += 1
+                if 'verification_seconds' in backup:
+                    backups['verification_seconds'] = backups.get('verification_seconds', 0) + backup['verification_seconds']
+                    if backup['status'] == 'saved':
+                        backups['reused'] = backups.get('reused', 0) + 1
+                else:
+                    backups['seconds'] += backup['seconds']
+                backups['bytes'] += backup.get('bytes', 0)
             replayed = False
             for asset in MARKETS:
                 if latest[asset] > index:
                     raise ValueError('dispatch before recovered cursor')
                 pending[asset] = 0
             for asset, info in row['markets'].items():
+                check_cursor(asset, info['decision_time'])
                 status = info['status']
                 if legacy and status in ('stopped', 'halted'):
                     raise ValueError('legacy summary cannot represent account controls')
@@ -362,7 +382,7 @@ def _host_summary(root, env, complete, *, legacy=False, coverage=None):
         raise ValueError('incomplete Host verification')
     covered = slots if complete else last+1
     for asset,m in markets.items():
-        seen = len(range(0,covered,env['stride'][asset]))
+        seen = len(range(0,covered,env['stride'][asset])) - len(range(0,base,env['stride'][asset]))
         # In a fragment, observed commits beyond the last sample are known,
         # but the remaining due slots are not yet established misses.
         if not complete:
@@ -375,11 +395,15 @@ def _host_summary(root, env, complete, *, legacy=False, coverage=None):
             m.setdefault('unknown_committed', 0)
             m['missed_by_reason'] = dict(reasons[asset], schedule_skipped=missed-sum(reasons[asset].values()))
     result = dict(scope='offline synthetic Host/Portfolio/dispatch',environment=env,segments=segments,
-                status='complete' if complete else 'fragment',executed=n,scheduled=slots,
-                missed=covered-n,unobserved=slots-covered,markets=markets,truncated=truncated,
+                status='complete' if complete else 'fragment',executed=n,scheduled=slots-base,
+                missed=covered-base-n,unobserved=slots-covered,markets=markets,truncated=truncated,
                 overruns=overruns,recoveries=checks,recovery_failures=failures,
                 recovery_consistent=not any(failures.values()) if checks else None,
                 timed_samples=timed, scheduled_to_completion_p99_seconds=_p99(tail, timed))
+    if any('backup_every' in segment for segment in segments):
+        result['backups'] = backups
+    if 'observation_start' in env:
+        result['excluded_before_slot'] = base
     if outstanding or any(incomplete.values()):
         result.update(recovery_incomplete=incomplete, pending_report_gaps=outstanding)
         if outstanding and not any(failures.values()):

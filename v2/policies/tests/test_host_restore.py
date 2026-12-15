@@ -1,0 +1,146 @@
+import json
+import shutil
+import sqlite3
+import sys
+from contextlib import closing
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest import IsolatedAsyncioTestCase
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'tools'))
+import host_soak as soak
+from offline_dispatch import dispatch
+from simulation_backup import backup_dual, backup_observation, restore_dual
+
+
+class HostRestore(IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(TemporaryDirectory()))
+        self.calls = []
+        strategy = soak.strategy
+
+        def tracked(asset, now, forecast, state, config):
+            self.calls.append((asset, (now-soak.EPOCH)//60, config['instance']))
+            return strategy(asset, now, forecast, state, config)
+
+        self.enterContext(patch.object(soak, 'strategy', tracked))
+
+    async def observe(self, path, *, restart=False, stop=None, stride=1, backup=None, elapsed=0):
+        clock = [0.0]
+        self.calls.clear()
+
+        async def until(deadline):
+            clock[0] = max(clock[0], deadline)
+
+        async def interrupted(*args, **kwargs):
+            observe = kwargs['observe']
+
+            def sample(event, before):
+                observe(event, before)
+                if (event['time']-soak.EPOCH)//60 == stop:
+                    raise InterruptedError
+
+            kwargs['observe'] = sample
+            return await dispatch(*args, **kwargs)
+
+        with patch.object(soak, 'dispatch', interrupted), patch.object(soak.time, 'time', return_value=1000+elapsed):
+            return await soak.run(path, 5, interval=1, stock_every=stride, pause_at=2, resume_at=4,
+                                  restart=restart, backup=backup, origin_utc=1000 if backup else None,
+                                  clock=lambda: clock[0], until=until)
+
+    async def test_repeated_backup_keeps_initial_clock(self):
+        source, middle, final = (self.root / n for n in ('source', 'middle', 'final'))
+        with self.assertRaises(InterruptedError):
+            await self.observe(source, stop=0, stride=2)
+        with self.assertRaises(InterruptedError):
+            await self.observe(source, restart=True, stop=1, stride=2, elapsed=1)
+        self.assertEqual(self.calls, [('perp', 1, 'A'), ('perp', 1, 'B')])
+        first, second = self.root/'first', self.root/'second'
+        backup_observation(source, first)
+        with self.assertRaises(InterruptedError):
+            await self.observe(middle, backup=first, stop=2, stride=2, elapsed=2)
+        backup_observation(middle, second)
+        for snap in (first, second):
+            self.assertEqual(json.loads((snap/'manifest.json').read_text())['schedule']['origin_utc'], 1000)
+        result = await self.observe(final, backup=second, stride=2, elapsed=4)
+        self.assertEqual(result['environment']['origin_utc'], 1000)
+        self.assertEqual((result['excluded_before_slot'], result['scheduled'], result['missed'], result['timed_samples']), (3, 2, 1, 1))
+        self.assertEqual([s['utc'] for s in result['segments']], [1004])
+        self.assertEqual(self.decisions(final, 'stock'), [0, 2, 4])
+        self.assertEqual(self.decisions(final, 'perp'), [0, 1, 2, 4])
+        self.assertEqual(len(self.calls), 4)
+        self.assertTrue(all(t == 4 for _, t, _ in self.calls))
+
+    def decisions(self, path, asset):
+        with closing(sqlite3.connect(path / f'{asset}-pool.sqlite')) as db:
+            rows = db.execute("SELECT body FROM events WHERE json_extract(body,'$.kind')='decision' ORDER BY seq")
+            return [(json.loads(body)['time']-soak.EPOCH)//60 for body, in rows]
+
+    async def test_observation_and_business_cursors(self):
+        source = self.root / 'source'
+        for index in (0, 2):
+            with self.assertRaises(InterruptedError):
+                await self.observe(source, restart=index != 0, stop=index)
+            backup_dual(source, self.root / f'cut{index}')
+            shutil.copyfile(source / 'samples.jsonl', self.root / f'log{index}')
+        expected = {a: dict(cash='10000', instances={k: dict(version=1, inputs={}) for k in 'AB'})
+                    for a in soak.ASSETS}
+        for case, cut, log in [('missing', 0, None), ('metadata_only', 0, None), ('ahead', 0, 2),
+                               ('behind', 2, 0), ('aligned', 0, 0)]:
+            with self.subTest(case=case):
+                path = self.root / case
+                restore_dual(self.root / f'cut{cut}', path, expected)
+                if case != 'missing':
+                    shutil.copyfile(source / 'environment.json', path / 'environment.json')
+                if log is None:
+                    with self.assertRaises(FileNotFoundError):
+                        await self.observe(path, restart=True)
+                    self.assertFalse(self.calls)
+                    continue
+                samples = path / 'samples.jsonl'
+                shutil.copyfile(self.root / f'log{log}', samples)
+                if case == 'ahead':
+                    before = samples.read_bytes()
+                    with self.assertRaisesRegex(ValueError, 'ahead of durable'):
+                        await self.observe(path, restart=True)
+                    self.assertFalse(self.calls)
+                    self.assertEqual(before, samples.read_bytes())
+                    for asset in soak.ASSETS:
+                        self.assertEqual(self.decisions(path, asset), [0])
+                    continue
+                result = await self.observe(path, restart=True)
+                self.assertEqual(result['executed'], 4 if case == 'behind' else 5)
+                self.assertTrue(all(t > cut for _, t, _ in self.calls))
+                for asset in soak.ASSETS:
+                    self.assertEqual(self.decisions(path, asset), list(range(5)))
+
+    async def test_partial_commit_and_expiry(self):
+        source = self.root / 'partial'
+        tick = soak.Host.tick
+
+        def interrupt(host, now, *args, **kwargs):
+            if host.portfolio.account.asset == 'perp' and now == soak.EPOCH + 120:
+                raise InterruptedError
+            return tick(host, now, *args, **kwargs)
+
+        with patch.object(soak.Host, 'tick', interrupt), self.assertRaises(InterruptedError):
+            await self.observe(source, stride=2)
+        snap = self.root / 'backup'
+        backup_dual(source, self.root / 'ordinary')
+        with self.assertRaisesRegex(ValueError, 'observation snapshot required'):
+            await self.observe(self.root / 'reject', stride=2, backup=self.root / 'ordinary')
+        self.assertFalse((self.root / 'reject').exists())
+        backup_observation(source, snap)
+        with self.assertRaisesRegex(ValueError, 'schedule mismatch'):
+            await self.observe(self.root / 'reject', stride=1, backup=snap)
+        self.assertFalse((self.root / 'reject').exists())
+        await self.observe(source, restart=True, stride=2)
+        self.assertEqual([c for c in self.calls if c[1] == 2], [('perp', 2, 'B')])
+        for elapsed, executed, timed in [(2, 3, 2), (3, 2, 2), (6, 0, 0)]:
+            path = self.root / str(elapsed)
+            result = await self.observe(path, stride=2, backup=snap, elapsed=elapsed)
+            self.assertEqual((result['scheduled'], result['executed'], result['timed_samples']), (3, executed, timed))
+            self.assertEqual([c for c in self.calls if c[1] == 2], [('perp', 2, 'B')] if elapsed == 2 else [])
+            self.assertTrue(all(t >= elapsed for _, t, _ in self.calls))
+            self.assertEqual(result, soak.summarize(path))

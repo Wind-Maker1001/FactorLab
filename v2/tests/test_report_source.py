@@ -1,4 +1,7 @@
 import json
+import sqlite3
+from contextlib import closing
+from pathlib import Path
 from decimal import Decimal
 from tempfile import TemporaryDirectory
 from unittest import TestCase
@@ -83,8 +86,9 @@ class ReportSource(TestCase):
                         e['amount']='0.03'
                     p.append(e)
                 p.checkpoint()
-            with Portfolio(root,'perp') as p:
-                before=p.db.total_changes
-                p.reconcile(180)
-                self.assertEqual(p.db.total_changes,before)
-                self.assertEqual(p.account.funding,Decimal('.03'))
+                self.assertEqual(p.account.funding, Decimal('.03'))
+                checkpoint = p.db.execute('SELECT seq,body FROM checkpoint').fetchone()
+            with self.assertRaisesRegex(ReportConflict, 'conflicting Exchange report'):
+                Portfolio(root, 'perp')
+            with closing(sqlite3.connect(Path(root)/'perp-pool.sqlite')) as db:
+                self.assertEqual(db.execute('SELECT seq,body FROM checkpoint').fetchone(), checkpoint)

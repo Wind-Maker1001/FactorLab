@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 
-from fl2.portfolio import Portfolio
+from fl2.portfolio import Portfolio, ReportConflict
 
 inspect_portfolio = run_path(str(Path(__file__).parents[1] / 'tools' / 'funding_audit.py'))['inspect_portfolio']
 
@@ -50,17 +50,15 @@ class Funding(TestCase):
         self.receive(lambda e:dict(e,amount='0.03') if e['kind']=='funding' else e)
         p.minute(180,tick(110000),{'X':{'A':4}})
         p.checkpoint()
-        before = p.dump()
+        self.assertEqual(p.account.position('X'),p.venue.position('X'))
+        r = self.inspect(p)
+        self.assertFalse(r['matched'])
+        self.assertEqual((r['venue_amount'],r['local_amount'],r['delta']),('0.33','0.03','-0.30'))
+        self.assertEqual([(e['seq'],e['kind']) for e in r['differences']],[(6,'conflict')])
         p.close()
-        with Portfolio(self.root,'perp') as reopened:
-            self.assertEqual(before,reopened.dump())
-            self.assertTrue(reopened.resume(180))
-            self.assertTrue(reopened.reconcile(180))
-            self.assertEqual(reopened.account.position('X'),reopened.venue.position('X'))
-            r = self.inspect(reopened)
-            self.assertFalse(r['matched'])
-            self.assertEqual((r['venue_amount'],r['local_amount'],r['delta']),('0.33','0.03','-0.30'))
-            self.assertEqual([(e['seq'],e['kind']) for e in r['differences']],[(6,'conflict')])
+        with self.assertRaisesRegex(ReportConflict, 'conflicting Exchange report 6'):
+            with Portfolio(self.root,'perp'):
+                pass
 
     def test_offsetting(self):
         v = self.p.venue

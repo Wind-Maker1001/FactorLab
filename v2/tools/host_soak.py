@@ -43,11 +43,19 @@ def _storage(root):
     return sizes
 
 
-def _sampler(root, stream, segment):
+def _sampler(root, stream, segment, backup_size=lambda: None):
     from perf_execution import memory
 
     cpu = time.process_time()
     start = time.monotonic()
+
+    def storage():
+        sizes = _storage(root)
+        size = backup_size()
+        if size is not None:
+            sizes['backup_bytes'] = size
+            sizes['observed_storage_bytes'] += size
+        return sizes
 
     def sample(phase, index, *, after_close=None):
         usage = memory()
@@ -55,22 +63,27 @@ def _sampler(root, stream, segment):
                    utc=time.time(), elapsed_seconds=time.monotonic()-start,
                    process_cpu_seconds=time.process_time()-cpu,
                    rss_bytes=usage['rss'], process_peak_rss_bytes=usage['peak'],
-                   **_storage(root))
+                   **storage())
         if after_close is not None:
             after_close()
-            row['after_close'] = _storage(root)
+            row['after_close'] = storage()
         print(json.dumps(row,allow_nan=False),file=stream)
     return sample
 
 
 async def run(root, slots, interval=60., recover_every=60, stock_every=2, pause_at=2,
-              resume_at=6, restart=False, *, resource_every=0, clock=None, until=None):
+              resume_at=6, restart=False, *, resource_every=0, clock=None, until=None,
+              backup=None, origin_utc=None, backup_every=0):
     if (min(slots, recover_every, stock_every) < 1 or not math.isfinite(interval)
             or interval <= 0 or not 0 <= pause_at < resume_at):
         raise ValueError('invalid schedule')
     if type(resource_every) is not int or resource_every < 0:
         raise ValueError('resource cadence must be a nonnegative integer')
+    if type(backup_every) is not int or backup_every < 0:
+        raise ValueError('invalid backup cadence')
     root = Path(root)
+    snapshots = root/'backups'
+    backup_bytes = None
     config = dict(workload=2, path='Host/Portfolio/dispatch', slots=slots, interval=interval,
                   synthetic_start=EPOCH, synthetic_step=60, recover_every=recover_every,
                   stride=dict(stock=stock_every, perp=1), pause_at=pause_at, resume_at=resume_at,
@@ -80,8 +93,44 @@ async def run(root, slots, interval=60., recover_every=60, stock_every=2, pause_
     if resource_every:
         config['resource_every'] = resource_every
     metadata = root/'environment.json'
-    if restart:
+    if backup is not None:
+        if restart:
+            raise ValueError('restore requires a fresh directory')
+        from simulation_backup import restore_dual
+        expected = {a: dict(cash=str(config['cash']), instances={
+            k: dict(version=v, inputs={}) for k,v in config['versions'].items()}) for a in ASSETS}
+
+        def initialize(stage, points, schedule):
+            if schedule['environment'] != config:
+                raise ValueError('snapshot schedule mismatch')
+            origin = schedule['origin_utc']
+            if not math.isfinite(origin) or (origin_utc is not None and origin_utc != origin):
+                raise ValueError('snapshot origin mismatch')
+            indices = {}
+            for a, point in points.items():
+                if point['decision'] == -1:
+                    indices[a] = -1
+                    continue
+                index, rem = divmod(point['decision']-EPOCH, 60)
+                if rem or not 0 <= index < slots or index % config['stride'][a]:
+                    raise ValueError('restored decision outside schedule')
+                indices[a] = index
+            last = max(indices.values())
+            # A partially committed slot still owes dispatch to the other due market.
+            base = last + int(all(indices[a] == last for a,s in config['stride'].items() if last%s == 0))
+            config.update(observation_start=base, origin_utc=origin,
+                          restored_decisions={a:p['decision'] for a,p in points.items()})
+            (stage/'environment.json').write_text(json.dumps(config,indent=2),encoding='utf8')
+            (stage/'samples.jsonl').touch(exist_ok=False)
+
+        restore_dual(backup, root, expected, initialize=initialize)
+    elif origin_utc is not None:
+        raise ValueError('origin is only for a fresh restore')
+    elif restart:
         env = json.loads(metadata.read_text(encoding='utf8'))
+        if 'observation_start' in env:
+            config.update(observation_start=env['observation_start'], origin_utc=env['origin_utc'],
+                          restored_decisions=env['restored_decisions'])
         if env != config or (root/'summary.json').exists():
             raise ValueError('restart requires the same incomplete workload 2 configuration')
         for asset in ASSETS:
@@ -91,6 +140,11 @@ async def run(root, slots, interval=60., recover_every=60, stock_every=2, pause_
     else:
         root.mkdir(parents=True)
         metadata.write_text(json.dumps(config,indent=2),encoding='utf8')
+    if backup_every:
+        from simulation_backup import backup_open_observation, verify_open_observation
+        snapshots.mkdir(exist_ok=True)
+    if backup_every or (restart and snapshots.is_dir()):
+        backup_bytes = sum(f.stat().st_size for f in snapshots.glob('*/*') if f.is_file())
     loop = asyncio.get_running_loop()
     if clock is None:
         clock = loop.time
@@ -115,12 +169,16 @@ async def run(root, slots, interval=60., recover_every=60, stock_every=2, pause_
         for a in ASSETS:
             hosts[a] = open_host(a)
             host_stack.callback(lambda asset=a: hosts[asset].close())
-        prior = summarize(root) if restart else None
+        cursors = {a:h.portfolio.account.decision_time for a,h in hosts.items()}
+        for a, stamp in config.get('restored_decisions', {}).items():
+            if stamp > cursors[a]:
+                raise ValueError(f'{a} restored baseline ahead of durable decision')
+        prior = summarize(root, cursors=cursors) if restart else None
         if prior and (prior['truncated'] or prior['recovery_consistent'] is False):
             raise ValueError('resolve incomplete record or recovery discrepancy before restart')
-        offset = slots-prior['unobserved'] if prior else 0
+        offset = slots-prior['unobserved'] if prior else config.get('observation_start', 0)
         count = prior['executed'] if prior else 0
-        log = stack.enter_context((root/'samples.jsonl').open('a' if restart else 'x',encoding='utf8',buffering=1))
+        log = stack.enter_context((root/'samples.jsonl').open('a' if restart or backup is not None else 'x',encoding='utf8',buffering=1))
 
         def emit(**record):
             print(json.dumps(record,allow_nan=False),file=log)
@@ -137,13 +195,14 @@ async def run(root, slots, interval=60., recover_every=60, stock_every=2, pause_
         first = max([offset]+[(v['time']-EPOCH)//60 for v in committed.values()])
         emit(kind='start',offset=offset,first=first,committed=committed,
              utc=time.time(),python=sys.version,platform=platform.platform(),
-             executable=sys.executable,sqlite=sqlite3.sqlite_version,restart=restart)
+             executable=sys.executable,sqlite=sqlite3.sqlite_version,restart=restart,
+             **({'backup_every': backup_every} if backup_every else {}))
 
         if resource_every:
             segment = len(prior['segments']) if prior else 0
             path = root/f'resources-{segment}.jsonl'
             stream = stack.enter_context(path.open('x', encoding='utf8', buffering=1))
-            sample_resources = _sampler(root, stream, segment)
+            sample_resources = _sampler(root, stream, segment, lambda: backup_bytes)
             sample_resources('start', None)
 
         pending = []
@@ -193,7 +252,7 @@ async def run(root, slots, interval=60., recover_every=60, stock_every=2, pause_
         previous = offset-1
 
         def observe(event, before):
-            nonlocal count, previous
+            nonlocal count, previous, backup_bytes
             count += 1
             index = (event['time']-EPOCH)//60
             markets = {}
@@ -206,10 +265,37 @@ async def run(root, slots, interval=60., recover_every=60, stock_every=2, pause_
                                       steps={k:v['state'].get('step',0) for k,v in account.state.items()})
                 if asset in event.get('report_gaps', ()):
                     markets[asset]['report_gap'] = True
+            extra = {}
+            if backup_every and count % backup_every == 0:
+                target = snapshots/str(index)
+                if all(m['decision_time'] == event['time'] for m in markets.values()):
+                    portfolios = {a: h.portfolio for a,h in hosts.items()}
+                    replay = all(m['status'] == 'already_committed' for m in markets.values())
+                    existing = replay and target.exists()
+                    begin = clock()
+                    try:
+                        if existing:
+                            verify_open_observation(root, target, portfolios)
+                        else:
+                            backup_open_observation(root, target, portfolios)
+                        size = sum(f.stat().st_size for f in target.iterdir())
+                    except (OSError, sqlite3.Error, ValueError) as error:
+                        result = dict(status='failed', error=str(error))
+                    else:
+                        result = dict(status='saved', bytes=size)
+                        if not existing:
+                            backup_bytes += size
+                    if existing:
+                        result['verification_seconds'] = clock()-begin
+                    else:
+                        result['seconds'] = clock()-begin
+                else:
+                    result = dict(status='uncommitted', seconds=0)
+                extra['backup'] = result
             if count % recover_every == 0:
                 verify(index)
             emit(kind='sample',index=index,time=event['time'],utc=time.time(),markets=markets,
-                 seconds=clock()-before,lateness=event['lag'],missed=index-previous-1)
+                 seconds=clock()-before,lateness=event['lag'],missed=index-previous-1,**extra)
             previous = index
             if resource_every and count % resource_every == 0:
                 sample_resources('sample', index)
@@ -217,9 +303,12 @@ async def run(root, slots, interval=60., recover_every=60, stock_every=2, pause_
         if first < slots:
             due = {a:range(EPOCH+((first+s-1)//s)*s*60,EPOCH+slots*60,s*60)
                    for a,s in config['stride'].items()}
+            wall_start = None
+            if 'origin_utc' in config:
+                wall_start = clock() + (config['origin_utc'] - time.time()) + first*interval
             await dispatch(hosts,start=EPOCH+first*60,slots=slots-first,interval=60,due=due,
-                           quotes=quotes,clock=clock,until=until,wall_interval=interval,observe=observe)
-        if count % recover_every or not count or first >= slots:
+                           quotes=quotes,clock=clock,until=until,wall_interval=interval,observe=observe,wall_start=wall_start)
+        if count % recover_every or previous < offset:
             verify(previous if previous >= offset else None)
         if resource_every:
             sample_resources('end', previous if previous >= offset else None, after_close=host_stack.close)
@@ -242,5 +331,9 @@ if __name__ == '__main__':
     parser.add_argument('--pause-at',type=int,default=2)
     parser.add_argument('--resume-at',type=int,default=6)
     parser.add_argument('--resource-every',type=int,default=0)
+    parser.add_argument('--backup-every',type=int,default=0,
+                        help='save to ROOT/backups/<slot index> every N observed slots (0 disables)')
+    parser.add_argument('--backup',type=Path)
+    parser.add_argument('--origin-utc',type=float,help='optional assertion against backup slot-zero UTC seconds')
     parser.add_argument('--restart',action='store_true')
     print(json.dumps(asyncio.run(run(**vars(parser.parse_args())))))

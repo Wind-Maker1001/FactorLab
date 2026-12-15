@@ -34,3 +34,9 @@ The optional dispatch `report_gaps` list and sample market flag `report_gap` des
 Verification compares the reopened local pool against the pre-close snapshot **before** importing venue facts. Running accounts then recover normally; stopped or halted accounts only reconcile. A replay mismatch or position mismatch after synchronization is a failed recovery. An incomplete ordered prefix instead records `consistent: null` for the affected market and retains the sample. While verification is outstanding, `pending_report_gaps` identifies the markets and `recovery_consistent` is null unless an actual failure has occurred.
 
 A run ending with outstanding reports returns a fragment without publishing `summary.json`. Use `--restart` with the original workload configuration after delivery resumes. When all slots have already been sampled the restart only verifies the accounts. It never backfills decisions for missed slots. A subsequent successful verification clears the outstanding markets but retains the historical incomplete counts. A true recovery failure remains blocking.
+
+## Between-slot snapshots
+
+Keep `simulation_backup.py` alongside the observation tools. Add `--backup-every N` to snapshot the two pools and two markets after every N observed slots under `ROOT/backups/<slot index>` (default off). Keep backups with their trusted manifest. Digests detect mixed files, not replacement of an entire snapshot or rollback to an older valid one. Callbacks must tolerate replay.
+
+To restore a trusted observation snapshot, use `--backup ROOT/backups/INDEX` with a **new** destination and matching configuration, not `--restart`. The snapshot supplies the original UTC scheduling origin; `--origin-utc` asserts that value in seconds rather than changing it. Restored decisions are baseline state, not newly timed decisions. Treat the restored observation as a separate run.

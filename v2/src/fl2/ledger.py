@@ -22,6 +22,8 @@ class Pool:
     control = 'RUNNING'
     control_time = -1
 
+    simulation_id = None
+
     def __init__(self, asset, cash):
         self.asset = asset
         self.cash = D(cash)
@@ -83,6 +85,8 @@ class Pool:
                 raise ValueError('invalid forced reduction')
         elif not order or order['symbol'] != symbol or qty * order['qty'] <= 0 or abs(qty) > abs(order['qty']):
             raise ValueError('invalid fill quantity or order')
+        elif 'terminal' in order and order['filled'] + abs(qty) > order['terminal']:
+            raise ValueError('fill exceeds terminal cumulative quantity')
         valid_price(event['price'], self.market.tick)
         number(event['fee'], 'fee')
         settlement(event.get('settle_at'))
@@ -140,12 +144,12 @@ class Pool:
 
     def apply(self, e):
         a = self
-        if 'seq' in e:
-            a.remote_cursor = e['seq']
         kind = e['kind']
         oid = e.get('oid')
         if kind == 'opening':
             a.cash = D(e['cash'])
+            if 'simulation_id' in e:
+                a.simulation_id = e['simulation_id']
         elif kind == 'account_control':
             a.control = e['state']
             a.control_time = e['time']
@@ -171,10 +175,16 @@ class Pool:
         elif kind == 'terminal':
             if oid in a.pending:
                 order = a.pending[oid]
-                if order['filled'] >= e['cumulative']:
+                cumulative = e['cumulative']
+                filled = order['filled']
+                if not _integer(cumulative) or not filled <= cumulative <= filled + abs(order['qty']):
+                    raise ValueError('invalid terminal cumulative quantity')
+                if cumulative < order.get('terminal', filled):
+                    raise ValueError('terminal cumulative regression')
+                if filled == cumulative:
                     del a.pending[oid]
                 else:
-                    order.update(terminal=e['cumulative'], status='AWAITING_FILLS')
+                    order.update(terminal=cumulative, status='AWAITING_FILLS')
         elif kind == 'fill':
             a.post(e)
         elif kind == 'action':
@@ -194,6 +204,9 @@ class Pool:
             if cents:
                 for owner, share in split(cents, a.positions[e['symbol']]).items():
                     a.flows[owner] = a.flows.get(owner, D(0)) + share * CENT
+        if 'seq' in e:
+            a.remote_cursor = e['seq']
+
 
 class SinglePool(Pool):
     @property
@@ -279,7 +292,7 @@ class Account:
             self.seen.add(fid)
 
     def cancel(self, oid):
-        self.pool.apply(dict(kind='terminal', oid=oid, cumulative=0))
+        self.apply(dict(kind='cancel', oid=oid))
 
     def mark(self, price, time, funding=0):
         self.pool.apply(dict(kind='mark', symbol=self.asset, time=time, price=str(price)))
@@ -300,7 +313,7 @@ class Account:
             self.mark(event['price'], event['time'], event.get('funding', 0))
         else:
             if kind == 'cancel':
-                event = dict(event, kind='terminal', cumulative=0)
+                event = dict(event, kind='terminal', cumulative=self.pending.get(event['oid'], {}).get('filled', 0))
             elif kind == 'fill':
                 event = dict(event, symbol=self.asset)
             self.pool.apply(event)

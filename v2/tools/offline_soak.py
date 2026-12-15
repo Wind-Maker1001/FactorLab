@@ -49,8 +49,9 @@ def _tick(asset, index, stamp):
     return dict(price=str(price), volume=5, tradable=True, time=stamp), forecast
 
 
-async def _schedule(slots, interval, clock, until, sample):
-    start = clock()
+async def _schedule(slots, interval, clock, until, sample, *, start=None):
+    if start is None:
+        start = clock()
     previous = -1
     while previous+1 < slots:
         deadline = start+(previous+1)*interval

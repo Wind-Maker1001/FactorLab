@@ -1,11 +1,14 @@
 """One cash or cross-margin pool. Targets are long integer lots per strategy instance."""
 import json
+import sqlite3
+from contextlib import closing
+from uuid import uuid4
 from decimal import Decimal as D
 from pathlib import Path
 
 from .alpaca import Alpaca
 from .exchange import Exchange
-from .execution import Journal
+from .execution import Journal, _same_fill
 from .ledger import Pool
 
 
@@ -15,12 +18,54 @@ class ReportConflict(ValueError):
 
 class Portfolio(Journal):
     def __init__(self, directory, asset, cash=10000):
-        root = Path(directory)
-        super().__init__(root / f'{asset}-pool.sqlite', Pool(asset, cash))
-        self.venue = Exchange(root / f'{asset}-market.sqlite', self.account.market)
-        self.callback(self.venue.db.close)
-        if not self.db.execute('SELECT 1 FROM events LIMIT 1').fetchone():
-            self.append(dict(kind='opening', cash=str(cash)))
+        root = Path(directory).absolute()
+        pool = root / f'{asset}-pool.sqlite'
+        market = root / f'{asset}-market.sqlite'
+        account = Pool(asset, cash)
+        protocol = account.market
+
+        def check_pair():
+            # Run under the journal writer lock, before either schema can be created.
+            if not pool.exists() and not market.exists():
+                return
+            if not pool.is_file() or not market.is_file():
+                raise ValueError('missing simulation database')
+            with closing(sqlite3.connect(pool.as_uri()+'?mode=ro', uri=True)) as db:
+                first = db.execute('SELECT body FROM events ORDER BY seq LIMIT 1').fetchone()
+                if not first or (opening := json.loads(first[0])).get('kind') != 'opening':
+                    raise ValueError('incomplete simulation opening')
+                identity = opening.get('simulation_id')
+                saved = db.execute("SELECT json_extract(body,'$.simulation_id') FROM checkpoint").fetchone()
+                if saved and saved[0] != identity:
+                    raise ValueError('checkpoint simulation mismatch')
+            with closing(sqlite3.connect(market.as_uri()+'?mode=ro', uri=True)) as db:
+                tables = {name for name, in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+                if not {'reports', 'clock', 'equities' if asset == 'stock' else 'futures'} <= tables:
+                    raise ValueError('incomplete or wrong simulation market')
+                if 'simulation' in tables:
+                    pair = db.execute('SELECT asset, id FROM simulation').fetchall()
+                    if not identity or opening.get('asset') != asset or pair != [(asset, identity)]:
+                        raise ValueError('simulation pair mismatch')
+                elif 'simulation_id' in opening:
+                    raise ValueError('missing simulation identity')
+
+        super().__init__(pool, account, before_open=check_pair)
+        try:
+            if account.remote_cursor:
+                with closing(sqlite3.connect(market.as_uri()+'?mode=ro', uri=True)) as db:
+                    self._check_prefix(db, account.remote_cursor)
+            self.venue = Exchange(market, protocol)
+            self.callback(self.venue.db.close)
+            if not self.db.execute('SELECT 1 FROM events LIMIT 1').fetchone():
+                identity = uuid4().hex
+                with self.venue.db as db:
+                    db.execute('CREATE TABLE simulation(asset TEXT NOT NULL, id TEXT NOT NULL)')
+                    db.execute('INSERT INTO simulation VALUES(?,?)', (asset, identity))
+                # Commit opening last: interrupted pairs never qualify as legacy accounts.
+                self.append(dict(kind='opening', cash=str(cash), asset=asset, simulation_id=identity))
+        except BaseException:
+            self.close()
+            raise
 
     def _clock(self, now):
         return max(now, self.venue.time, self.account.time, self.account.decision_time, self.account.control_time)
@@ -50,6 +95,40 @@ class Portfolio(Journal):
     def clear_halt(self, now):
         self._control(now, 'RUNNING', ('HALTED',))
 
+    def _check_prefix(self, db, cursor):
+        with closing(db.cursor()) as source, closing(self.db.cursor()) as receipts:
+            source.execute('SELECT seq,body FROM reports WHERE seq<=? ORDER BY seq', (cursor,))
+            receipts.execute("SELECT seq,body FROM events WHERE json_extract(body,'$.seq') IS NOT NULL ORDER BY seq")
+            for expected in range(1, cursor + 1):
+                row = next(receipts, None)
+                if row is None or (event := json.loads(row[1]))['seq'] != expected:
+                    raise ReportConflict(f'missing Pool receipt {expected}')
+                original = next(source, None)
+                if event['kind'] == 'duplicate' and original and original[0] == expected:
+                    # Older duplicate receipts retained only the sequence, not the fill ID.
+                    fill = json.loads(original[1])
+                    if fill['kind'] == 'fill':
+                        first = self.db.execute("SELECT body FROM events WHERE json_extract(body,'$.kind')='fill' "
+                                                "AND json_extract(body,'$.fid')=? AND seq<?", (fill['fid'], row[0])).fetchone()
+                        if first and _same_fill(json.loads(first[0]), fill):
+                            continue
+                self._checked_report(original, expected, event)
+            if next(receipts, None) is not None:
+                raise ReportConflict('Pool receipts exceed restored cursor')
+
+    @staticmethod
+    def _checked_report(original, expected, event):
+        if original is None or original[0] != expected:
+            raise ReportConflict(f'missing original Exchange report {expected}')
+        body = json.loads(original[1])
+        body.pop('received_at', None)
+        body['seq'] = expected
+        if 'received_at' in event:
+            body['received_at'] = event['received_at']
+        if event != body or any(type(event[k]) is not type(v) for k,v in body.items()):
+            raise ReportConflict(f'conflicting Exchange report {expected}')
+        return body
+
     def _reports(self, venue):
         # Only the local Exchange report sequence is dense, not execution IDs.
         expected = self.account.remote_cursor + 1
@@ -60,17 +139,7 @@ class Portfolio(Journal):
             if source is None:
                 source = venue.db.execute('SELECT seq,body FROM reports WHERE seq>=? ORDER BY seq',
                                           (expected,))
-            original = next(source, None)
-            if original is None or original[0] != expected:
-                raise ReportConflict(f'missing original Exchange report {expected}')
-            body = json.loads(original[1])
-            body.pop('received_at', None)
-            body['seq'] = expected
-            if 'received_at' in event:
-                body['received_at'] = event['received_at']
-            if event != body or any(type(event[k]) is not type(v) for k,v in body.items()):
-                raise ReportConflict(f'conflicting Exchange report {expected}')
-            yield body
+            yield self._checked_report(next(source, None), expected, event)
             expected += 1
 
     def _check_tail(self, venue):
