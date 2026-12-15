@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "factorlab-v2"
-version = "2.48.0"
+version = "2.49.0"
 requires-python = ">=3.11"
 
 [project.optional-dependencies]
