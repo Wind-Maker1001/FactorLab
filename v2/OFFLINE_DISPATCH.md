@@ -17,3 +17,5 @@ result = await dispatch(
 `events` 记录时间、跳过格数、迟到秒数和各到期市场状态；`skipped_tail` 为末尾错过的格数。行情源抛出的 `ConnectionError` 记为 `feed_disconnected`，不推进该市场。模拟交易所断连时 `Host.tick` 仍可在交易所侧处理旧单，离线账户暂停决策，记为 `disconnected`。丢失回执且账本有 `UNKNOWN` 时记为 `unknown`，由 Host 恢复时对账。其他市场继续分派。策略异常向调用方传播。正常决策为 `decided`，在线但未新决策为 `no_decision`。
 
 重启使用原目录重新打开 Host，允许从上次时隙开始，依靠持久化决策时间去重。分派器不维护第二套账户或恢复游标。测试使用临时 SQLite、虚拟时钟和合成成交，运行 `python -B -m unittest -v test_offline_dispatch`。
+
+可选 `instance_due` 按市场和 UTC 秒指定实例，例如 `instance_due={'stock': {120: {'fast'}, 180: set()}}`（股票仅这两槽到期）。指定市场必须完整覆盖其 `due`，集合可用 `set` 或 `frozenset`。空集合仍推进撮合并消耗时隙，不调用策略；未指定的市场沿用全部未暂停实例。跳过的时隙不补调。

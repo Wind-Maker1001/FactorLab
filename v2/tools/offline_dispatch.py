@@ -3,7 +3,7 @@ from offline_soak import _schedule
 
 
 async def dispatch(hosts, *, start, slots, interval, due, quotes, clock, until,
-                   wall_interval=None, observe=None):
+                   wall_interval=None, observe=None, instance_due=None):
     """Run one absolute-clock schedule; due maps market names to integer timestamps."""
     if type(start) is not int or any(type(v) is not int or v <= 0 for v in (slots, interval)):
         raise ValueError('integer start and positive integer slots and interval required')
@@ -20,6 +20,17 @@ async def dispatch(hosts, *, start, slots, interval, due, quotes, clock, until,
                 raise ValueError('expected strictly increasing due times on the dispatch grid')
             schedule.setdefault(t, []).append(asset)
             previous = t
+
+    # An opted-in market must specify all its slots, including trading-only slots.
+    selections = {}
+    if instance_due is not None:
+        for asset, by_time in instance_due.items():
+            if asset not in hosts or by_time.keys() != {t for t in schedule if asset in schedule[t]}:
+                raise ValueError("instance_due must cover the selected market schedule exactly")
+            for t, owners in by_time.items():
+                if type(t) is not int or not isinstance(owners, (set, frozenset)):
+                    raise ValueError("expected integer UTC slots and sets of instances")
+                selections[asset, t] = frozenset(owners)
 
     events = []
 
@@ -38,7 +49,8 @@ async def dispatch(hosts, *, start, slots, interval, due, quotes, clock, until,
                 raise ValueError(f'{asset} at {now}: missing due quotes')
             portfolio = host.portfolio
             try:
-                decided = host.tick(now, ticks)
+                selected = selections.get((asset, now))
+                decided = host.tick(now, ticks) if selected is None else host.tick(now, ticks, due=selected)
             except ConnectionError:
                 # A strategy may itself raise ConnectionError. Only a journalled
                 # unresolved submission is evidence of lost acknowledgement.

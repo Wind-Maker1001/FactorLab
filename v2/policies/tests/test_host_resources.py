@@ -40,7 +40,11 @@ class Resources(unittest.TestCase):
             with self.assertRaises(InterruptedError):
                 self.drive(stop=True)
             result = self.drive(restart=True)
-        self.assertEqual(result,summarize(self.root))
+        report = summarize(self.root)
+        segments = report.pop('resource_segments')
+        self.assertEqual([s['status'] for s in segments], ['fragment', 'complete'])
+        self.assertEqual(result, report)
+        self.assertEqual(result, json.loads((self.root/'summary.json').read_text(encoding='utf8')))
         first,second = self.rows(0),self.rows(1)
         self.assertEqual([(r['phase'],r['index'],r['process_cpu_seconds']) for r in first],
                          [('start',None,0),('sample',1,1)])
@@ -75,4 +79,7 @@ class Resources(unittest.TestCase):
         result = self.drive(every=0)
         self.assertNotIn('resource_every',result['environment'])
         self.assertFalse(list(self.root.glob('resources-*')))
-        self.assertEqual(result,summarize(self.root))
+        report = summarize(self.root)
+        self.assertNotIn('resource_segments', report)
+        self.assertEqual(result, report)
+        self.assertEqual(result, json.loads((self.root/'summary.json').read_text(encoding='utf8')))

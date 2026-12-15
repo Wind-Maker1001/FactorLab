@@ -9,3 +9,7 @@ Each complete sample line represents one executed slot across both markets. The 
 Scheduled-to-completion seconds = logged `lateness + seconds` for each executed slot. This includes periodic verification and checkpointing inside a sample, not sample-log writes or separate shutdown verification. `overruns` counts values strictly above the configured interval. Missed slots are not assigned artificial latencies. P99 is the exact nearest-rank observation at ascending one-based rank ceil(0.99 n), with no interpolation. Equivalently it is descending zero-based rank floor(n/100). One pass retains at most floor(planned slots/100)+1 largest timings in a min-heap, not all JSON rows. An empty sample has null P99.
 
 `recoveries` counts recorded checks, including a failed check written before its sample. `recovery_failures` counts discrepancies per market. `recovery_consistent` is null without checks, false on any observed discrepancy and true only for matching observed checks. A true value in a fragment does not establish final recovery.
+
+## Workload 2 resource segments
+
+With `resource_every` enabled, `summarize` adds `resource_segments` after checking the Host result against `summary.json`. Each segment reports changes from first to last complete record, sampled RSS maximum and process lifetime peak RSS separately. Average CPU is the process CPU delta divided by elapsed time (100% = one core, null for zero duration). Missing files, incomplete tails and missing end records yield fragments. Do not join restarted segments into an uninterrupted observation.

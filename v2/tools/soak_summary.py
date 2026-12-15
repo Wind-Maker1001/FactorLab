@@ -20,6 +20,51 @@ def _p99(tail, count):
     return sorted(tail, reverse=True)[count//100] if count else None
 
 
+def _resources(root, segment):
+    """One process segment; 100 percent denotes one fully occupied CPU core."""
+    result = dict(segment=segment, status='fragment', records=0, truncated=False)
+    try:
+        stream = (root/f'resources-{segment}.jsonl').open('rb')
+    except FileNotFoundError:
+        return dict(result, missing=True)
+    first = last = None
+    peak = high = 0
+    with stream:
+        for line in stream:
+            if not line.endswith(b'\n'):
+                result['truncated'] = True
+                break
+            row = json.loads(line)
+            if row['segment'] != segment:
+                raise ValueError('wrong resource segment')
+            if first is None:
+                if row['phase'] != 'start':
+                    raise ValueError('missing resource start')
+                first = row
+            elif (row['pid'] != first['pid'] or last['phase'] == 'end'
+                  or row['phase'] not in ('sample', 'end')
+                  or row['elapsed_seconds'] < last['elapsed_seconds']
+                  or row['process_cpu_seconds'] < last['process_cpu_seconds']):
+                raise ValueError('inconsistent resource segment')
+            peak = max(peak, row['rss_bytes'])
+            high = max(high, row['process_peak_rss_bytes'])
+            result['records'] += 1
+            last = row
+    if not first:
+        return result
+    span = last['elapsed_seconds'] - first['elapsed_seconds']
+    cpu = last['process_cpu_seconds'] - first['process_cpu_seconds']
+    if last['phase'] == 'end' and not result['truncated']:
+        result['status'] = 'complete'
+    result.update(pid=first['pid'], observed_seconds=span, process_cpu_seconds=cpu,
+                  average_cpu_percent_one_core=100*cpu/span if span else None,
+                  sampled_peak_rss_bytes=peak, process_peak_rss_bytes=high)
+    for key in ('rss_bytes', 'sqlite_main_bytes', 'sqlite_wal_bytes', 'sqlite_shm_bytes',
+                'sqlite_bytes', 'samples_log_bytes'):
+        result[key] = dict(first=first[key], last=last[key], change=last[key]-first[key])
+    return result
+
+
 def summarize(root):
     root = Path(root)
     env = json.loads((root/'environment.json').read_text(encoding='utf8'))
@@ -28,6 +73,8 @@ def summarize(root):
         result = _host_summary(root, env, final.exists())
         if final.exists() and json.loads(final.read_text(encoding='utf8')) != result:
             raise ValueError('completion summary contradicts Host evidence')
+        if env.get('resource_every'):
+            result['resource_segments'] = [_resources(root, i) for i in range(len(result['segments']))]
         return result
     slots, every = env['slots'], env['recover_every']
     if env['workload'] != 1 or slots < 1 or every < 1 or env['interval'] <= 0:
