@@ -4,7 +4,7 @@ Use Python 3.11+ with matching FactorLab V2 core and policies installed, or put 
 
 ```text
 python -B offline_soak.py T:/TEMP/dual-day-01 --slots 1440 --interval 60 --recover-every 60
-python -B -m unittest discover -s ../tests -p test_offline_soak.py
+python -B -m unittest discover -s ../policies/tests -p test_offline_soak.py
 ```
 
 The first slot runs immediately; 1440 slots span 1439 minutes between first and last scheduled starts. `--interval` is wall-clock seconds. Each slot advances synthetic UTC by one minute from 2025-01-01 regardless of acceleration. Stock and perpetual use different deterministic cycling prices, volume five and daily synthetic variance forecasts, not actual exchange calendars. This follows the asyncio absolute-deadline pattern in `tools/soak.py`. One event loop serializes both markets through `fl2.execution.execute`, `fl2policies.decide` and local SQLite `Venue`. The output directory isolates four databases; `Book` owns each journal's writer lock. Never reuse a live or prior run directory.

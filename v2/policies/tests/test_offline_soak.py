@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 from importlib.util import module_from_spec, spec_from_file_location
 
-spec = spec_from_file_location('offline_soak', Path(__file__).parents[1]/'tools'/'offline_soak.py')
+spec = spec_from_file_location('offline_soak', Path(__file__).parents[2]/'tools'/'offline_soak.py')
 soak = module_from_spec(spec)
 spec.loader.exec_module(soak)
 _schedule, execution, run = soak._schedule, soak.execution, soak.run
