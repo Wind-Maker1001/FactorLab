@@ -91,7 +91,10 @@ class Host:
         self._installed[owner] = version, function
         self._decide = instances(self._installed, _unavailable)
 
-    def tick(self, now, ticks):
+    def tick(self, now, ticks, *, due=None):
+        """Consume one UTC-second slot; due selects instances, not market processing."""
+        if due is not None and (not isinstance(due, (set, frozenset)) or not due.issubset(self._installed)):
+            raise ValueError('due must be a set of installed instances')
         p = self.portfolio
         account = p.account
         if type(now) is not int:
@@ -104,8 +107,9 @@ class Host:
         p.venue.trade(now, ticks)
         if not p.resume(now):
             return False
-        # Omit paused owners entirely: zero targets would liquidate their holdings.
-        active = {k: account.state[k] for k in self._installed if not account.state[k].get('paused')}
+        # Omit inactive owners entirely: zero targets would liquidate their holdings.
+        active = {k: account.state[k] for k in self._installed
+                  if (due is None or k in due) and not account.state[k].get('paused')}
         package = dict(instances={k: dict(version=b['version']) for k,b in active.items()},
                        market=_readonly(ticks), account=_readonly(account.snapshot()))
         decisions, states = self._decide(account.asset, now, None, deepcopy(active), package)

@@ -4,6 +4,7 @@ import asyncio
 from contextlib import ExitStack
 import json
 import math
+import os
 from pathlib import Path
 import platform
 import sqlite3
@@ -23,11 +24,47 @@ def strategy(asset, now, forecast, state, config):
     return {owner: dict(symbol='X', quantity=quantity, expires_at=now+60)}, {'step': step+1}
 
 
+def _storage(root):
+    sizes = dict(sqlite_main_bytes=0, sqlite_wal_bytes=0, sqlite_shm_bytes=0)
+    for asset in ASSETS:
+        for suffix in ('pool','market'):
+            name = f'{asset}-{suffix}.sqlite'
+            sizes['sqlite_main_bytes'] += (root/name).stat().st_size
+            for sidecar in ('wal','shm'):
+                path = root/(name+'-'+sidecar)
+                try:
+                    sizes[f'sqlite_{sidecar}_bytes'] += path.stat().st_size
+                except FileNotFoundError:
+                    pass  # SQLite removes sidecars on close/checkpoint.
+    sizes['sqlite_bytes'] = sum(sizes.values())
+    sizes['samples_log_bytes'] = (root/'samples.jsonl').stat().st_size
+    return sizes
+
+
+def _sampler(root, stream, segment):
+    from perf_execution import memory
+
+    cpu = time.process_time()
+    start = time.monotonic()
+
+    def sample(phase, index):
+        usage = memory()
+        row = dict(segment=segment, pid=os.getpid(), phase=phase, index=index,
+                   utc=time.time(), elapsed_seconds=time.monotonic()-start,
+                   process_cpu_seconds=time.process_time()-cpu,
+                   rss_bytes=usage['rss'], process_peak_rss_bytes=usage['peak'],
+                   **_storage(root))
+        print(json.dumps(row,allow_nan=False),file=stream)
+    return sample
+
+
 async def run(root, slots, interval=60., recover_every=60, stock_every=2, pause_at=2,
-              resume_at=6, restart=False, *, clock=None, until=None):
+              resume_at=6, restart=False, *, resource_every=0, clock=None, until=None):
     if (min(slots, recover_every, stock_every) < 1 or not math.isfinite(interval)
             or interval <= 0 or not 0 <= pause_at < resume_at):
         raise ValueError('invalid schedule')
+    if type(resource_every) is not int or resource_every < 0:
+        raise ValueError('resource cadence must be a nonnegative integer')
     root = Path(root)
     config = dict(workload=2, path='Host/Portfolio/dispatch', slots=slots, interval=interval,
                   synthetic_start=EPOCH, synthetic_step=60, recover_every=recover_every,
@@ -35,6 +72,8 @@ async def run(root, slots, interval=60., recover_every=60, stock_every=2, pause_
                   versions=dict(A=1,B=1), cash=10000, symbol='X', volume=5,
                   prices=dict(stock=100,perp=100000), core=_version(execution,'factorlab-v2',2),
                   policies=_version(fl2policies,'factorlab-policies-v2',1))
+    if resource_every:
+        config['resource_every'] = resource_every
     metadata = root/'environment.json'
     if restart:
         env = json.loads(metadata.read_text(encoding='utf8'))
@@ -94,6 +133,13 @@ async def run(root, slots, interval=60., recover_every=60, stock_every=2, pause_
              utc=time.time(),python=sys.version,platform=platform.platform(),
              executable=sys.executable,sqlite=sqlite3.sqlite_version,restart=restart)
 
+        if resource_every:
+            segment = len(prior['segments']) if prior else 0
+            path = root/f'resources-{segment}.jsonl'
+            stream = stack.enter_context(path.open('x', encoding='utf8', buffering=1))
+            sample_resources = _sampler(root, stream, segment)
+            sample_resources('start', None)
+
         def verify():
             begin = clock()
             consistent = {}
@@ -141,6 +187,8 @@ async def run(root, slots, interval=60., recover_every=60, stock_every=2, pause_
             emit(kind='sample',index=index,time=event['time'],utc=time.time(),markets=markets,
                  seconds=clock()-before,lateness=event['lag'],missed=index-previous-1)
             previous = index
+            if resource_every and count % resource_every == 0:
+                sample_resources('sample', index)
 
         if first < slots:
             due = {a:range(EPOCH+((first+s-1)//s)*s*60,EPOCH+slots*60,s*60)
@@ -149,6 +197,8 @@ async def run(root, slots, interval=60., recover_every=60, stock_every=2, pause_
                            quotes=quotes,clock=clock,until=until,wall_interval=interval,observe=observe)
         if count % recover_every or not count:
             verify()
+        if resource_every:
+            sample_resources('end', previous if previous >= offset else None)
         final = _host_summary(root, config, True)
         stage = root/'summary.tmp'
         stage.write_text(json.dumps(final,indent=2),encoding='utf8')
@@ -165,5 +215,6 @@ if __name__ == '__main__':
     parser.add_argument('--stock-every',type=int,default=2)
     parser.add_argument('--pause-at',type=int,default=2)
     parser.add_argument('--resume-at',type=int,default=6)
+    parser.add_argument('--resource-every',type=int,default=0)
     parser.add_argument('--restart',action='store_true')
     print(json.dumps(asyncio.run(run(**vars(parser.parse_args())))))
