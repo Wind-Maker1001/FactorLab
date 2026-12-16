@@ -329,7 +329,7 @@ class SyntheticOrders:
                 db.executemany('INSERT INTO outstanding_fills VALUES (?,?,?)', additions)
         return outstanding
 
-    def receive(self, venue, pending, cursor, journal, validate, direct=None):
+    def receive(self, venue, pending, cursor, journal, validate, direct=None, recover=None):
         """Keep disputed deliveries outside the committed report and delivery prefixes."""
         self._check()
         db = venue.db
@@ -343,6 +343,12 @@ class SyntheticOrders:
                    'witnessed INTEGER, PRIMARY KEY(delivery,body))')
         after = self._through(db)
         generation = self.generation
+        histories = {}
+        if recover is not None:
+            order = pending[recover]
+            target = dict(self.scope, oid=recover, symbol=order['symbol'], remote=order['remote'])
+            histories[recover] = self._history(target)
+        # Include deliveries arriving during the challenge in the same projection.
         rows = [] if direct else [dict(row) for row in self._transport.reports(after)]
         for index, row in enumerate(rows, after + 1):
             if type(row['delivery']) is not int or row['delivery'] != index:
@@ -381,7 +387,7 @@ class SyntheticOrders:
                     witnessed.add(row['fid'])
             disputes.setdefault(row['oid'], []).append((key, raw))
         pins = self._pins(db)
-        if not rows and tail == cursor and not disputes and not pins:
+        if not rows and tail == cursor and not disputes and not pins and recover is None:
             return {}, True
         projected = {}
         accepted = {}
@@ -393,10 +399,16 @@ class SyntheticOrders:
                 if row['kind'] == 'accept':
                     projected[oid] = dict(order, remote=row['remote'])
             identify(row)
+        committed = set()
         for raw, in db.execute('SELECT body FROM reports WHERE seq>? ORDER BY seq', (cursor,)):
-            project(json.loads(raw))
+            event = json.loads(raw)
+            project(event)
+            if recover is not None and event['kind'] == 'fill' and event['oid'] == recover:
+                committed.add(event['fid'])
         for row in rows:
             project(row)
+        if recover is not None:
+            identities[recover] = target
         touched = set(identities)
         for oid, _, fact in pins:
             if oid in projected and projected[oid]['remote'] != fact['remote']:
@@ -415,7 +427,7 @@ class SyntheticOrders:
             if owner:
                 identify(owner)
                 related.add(owner['oid'])
-        histories = {oid: self._history(identity) for oid, identity in identities.items()}
+        histories.update((oid, self._history(identity)) for oid, identity in identities.items() if oid != recover)
         through = after if direct else after + len(rows)
         if (generation != self.generation or tail != venue.report_tail
                 or direct and expected_generation != generation):
@@ -496,9 +508,38 @@ class SyntheticOrders:
             pass
         class Unproven(Exception):
             pass
+        def stage():
+            if recover is None or disputes:
+                yield from rows
+                return
+            if recover not in verified:
+                raise Unproven
+            history = histories[recover]
+            prefix = posted.get(recover, 0)
+            suffix = (fact for fid, fact in history.items()
+                      if fact['allocation_seq'] > prefix and fid not in committed)
+            # Only real deliveries and previously committed facts prove repeats.
+            # Never classify a later reversed push as a duplicate of our own gap.
+            for row in rows:
+                if row['oid'] == recover and row['kind'] == 'fill':
+                    fid = row['fid']
+                    fact = history.get(fid)
+                    if not fact or not _same_fill(row, fact):
+                        raise Unproven
+                    if fact['allocation_seq'] > prefix and fid not in committed:
+                        for missing in suffix:
+                            if missing['fid'] == fid:
+                                break
+                            self._record(venue, missing, target, ('fill',))
+                        else:
+                            raise Unproven
+                        committed.add(fid)
+                yield row
+            for missing in suffix:
+                self._record(venue, missing, target, ('fill',))
         try:
             with db:
-                for row in rows:
+                for row in stage():
                     attempt = pending.get(row['oid'], {}).get('attempt')
                     if row.get('kind') == 'terminal' and not self._final(row):
                         raise ValueError('unverified external terminal')
@@ -531,15 +572,14 @@ class SyntheticOrders:
                 for oid in outstanding & verified:
                     if posted.get(oid, 0) == len(histories[oid]):
                         resolved.setdefault(oid, [])
-        except FillConflict:
-            conflicts = self._collisions(journal, rows)
+        except (FillConflict, Unproven) as error:
+            conflicts = self._collisions(journal, rows) if recover is not None or isinstance(error, FillConflict) else set()
             observed = {fid for history in histories.values() for fid in history or () if fid in conflicts}
             self._retain(db, rows, cursor, collisions=conflicts, witnessed=observed)
-            raise
-        except Replacement:
+            if recover is None and isinstance(error, FillConflict):
+                raise
             return False
-        except Unproven:
-            self._retain(db, rows, cursor)
+        except Replacement:
             return False
         return resolved, complete
 

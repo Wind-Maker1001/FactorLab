@@ -166,7 +166,7 @@ class Portfolio(Journal):
             raise ReportConflict(f'Exchange report tail {tail} behind cursor {self.account.remote_cursor}')
         return tail
 
-    def receive(self, venue, now=None, *, collect=False, direct=None):
+    def receive(self, venue, now=None, *, collect=False, direct=None, recover=None):
         if self._adapter is not None:
             def validate(proven, on_duplicate):
                 verified = True
@@ -180,7 +180,7 @@ class Portfolio(Journal):
                 if self._project_reports(checked(), final=True) != venue.report_tail:
                     raise ReportConflict('incomplete external report prefix')
                 return verified
-            result = self._adapter.receive(venue, self.account.pending, self.account.remote_cursor, self.db, validate, direct)
+            result = self._adapter.receive(venue, self.account.pending, self.account.remote_cursor, self.db, validate, direct, recover)
             if not result:
                 return None
             evidence, complete = result
@@ -191,13 +191,13 @@ class Portfolio(Journal):
                 return None
         return fills
 
-    def _sync(self, venue, now):
+    def _sync(self, venue, now, *, recover=None):
         if not venue.online:
             return False
         if self._adapter is not None:
             self._check_tail(venue)
             generation = self._adapter.generation
-        if self.receive(venue, now) is None:
+        if self.receive(venue, now, recover=recover) is None:
             return False
         if self.account.remote_cursor != self._check_tail(venue):
             return False
@@ -226,6 +226,18 @@ class Portfolio(Journal):
 
     def reconcile(self, now):
         return self._sync(self.venue, self._clock(now))
+
+    def recover_fills(self, oid, now):
+        """Report completion of an eligible order, not account admission. Never send or cancel."""
+        if self._adapter is None:
+            return 'unavailable'
+        order = self.account.pending.get(oid)
+        if not order or order['status'] != 'AWAITING_FILLS':
+            self.reconcile(now)
+            return 'inactive'
+        # Synchronization can fail after this order's fills have committed.
+        self._sync(self.venue, self._clock(now), recover=oid)
+        return 'recovered' if oid not in self.account.pending else 'unavailable'
 
     def resume(self, now):
         return self.restart(self.venue, now)
