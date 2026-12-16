@@ -24,7 +24,7 @@ def image(root, asset, wire):
     attempt = json.loads((root/'X-60').read_text())
     order = {k:attempt[k] for k in ('symbol','qty','limit','tif','reduce_only')}
     order.update(remote=wire.ack['remote'], filled=0)
-    return dict(wire.scope, complete=True, through=0, account_cut='venue', account_lifetime=True,
+    return dict(wire.scope, complete=True, through=0, funding_income=[], account_cut='venue', account_lifetime=True,
                 acceptances={'X-60':dict(symbol='X',remote=wire.ack['remote'])}, cash='10000.00',
                 cash_basis='stock_cash' if asset=='stock' else 'usdm_wallet',
                 positions={}, open_orders={'X-60':order}, executions={})

@@ -27,7 +27,7 @@ def _text(units, exponent):
     return format(Decimal((int(units < 0), tuple(map(int, str(abs(units)))), exponent)), 'f')
 
 
-def attribute(account, symbol, opening, fills, payments):
+def attribute(account, symbol, opening, fills, payments, *, verify_position=False):
     """One account/symbol, complete confirmed native inventory before the input window.
 
     opening maps owner to signed quantity; fills carry owner, signed qty and unique
@@ -58,7 +58,7 @@ def attribute(account, symbol, opening, fills, payments):
     for f in fills:
         totals[f['owner']] = 0
     scale = min([-8] + [_parts(p['amount'])[1] for p in payments])
-    results, missing = {}, {}
+    results, missing, positions = {}, {}, {}
     i = 0
     for stamp, group in groupby(payments, key=lambda p: p['time']):
         while i < len(fills) and fills[i]['time'] < stamp:
@@ -84,15 +84,20 @@ def attribute(account, symbol, opening, fills, payments):
                     held[f['owner']] += lots(f['qty'])
             if key in missing:
                 continue
+            if verify_position and sum(held.values()) != lots(p['position']):
+                missing[key] = 'settlement position mismatch'
+                continue
             weights = {k: abs(q) for k, q in held.items() if q}
             if not weights or min(held.values()) < 0 < max(held.values()):
                 missing[key] = 'no same-direction inventory'
                 continue
+            if verify_position:
+                positions[key] = {k: _text(q, precision) for k, q in held.items() if q}
             n, exponent = _parts(p['amount'])
             unit = min(-8, exponent)
             shares = split(n * 10**(exponent-unit), weights)
             results[key] = {k: _text(shares.get(k, 0), unit) for k in sorted(weights)}
             for k, amount in shares.items():
                 totals[k] += amount * 10**(unit-scale)
-    return dict(all_attributed=bool(payments) and not missing, allocations=results,
+    return dict(**(dict(positions=positions) if verify_position else {}), all_attributed=bool(payments) and not missing, allocations=results,
                 unattributed=missing, totals={k: _text(v, scale) for k, v in totals.items()})

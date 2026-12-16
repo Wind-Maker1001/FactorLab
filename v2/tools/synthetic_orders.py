@@ -475,7 +475,7 @@ class SyntheticOrders:
                 (terminals if original['kind'] == 'terminal' else fills).add(oid)
                 if after < delivery <= through:
                     replacement = rows[delivery - after - 1]
-                    if replacement['oid'] != oid or replacement['kind'] not in ('fill', 'terminal'):
+                    if replacement.get('oid') != oid or replacement['kind'] not in ('fill', 'terminal'):
                         return False
                     required.setdefault(delivery, []).append(original)
         cuts = dict(db.execute('SELECT delivery,cursor FROM rejection_cut WHERE delivery>? AND delivery<=?',
@@ -521,7 +521,7 @@ class SyntheticOrders:
             # Only real deliveries and previously committed facts prove repeats.
             # Never classify a later reversed push as a duplicate of our own gap.
             for row in rows:
-                if row['oid'] == recover and row['kind'] == 'fill':
+                if row['kind'] == 'fill' and row['oid'] == recover:
                     fid = row['fid']
                     fact = history.get(fid)
                     if not fact or not _same_fill(row, fact):
@@ -540,6 +540,12 @@ class SyntheticOrders:
         try:
             with db:
                 for row in stage():
+                    if self.asset == 'perp' and row['kind'] == 'funding':
+                        if _scope(row) != _scope(self.scope):
+                            raise ValueError('invalid funding scope')
+                        income = {k: v for k,v in row.items() if k not in ('kind','delivery')}
+                        venue.report(kind='funding_notice', income=income, delivery=row['delivery'])
+                        continue
                     attempt = pending.get(row['oid'], {}).get('attempt')
                     if row.get('kind') == 'terminal' and not self._final(row):
                         raise ValueError('unverified external terminal')
@@ -625,7 +631,7 @@ class SyntheticOrders:
         self.history_results[request['oid']] = status
         return status == 'unused'
 
-    def recovered(self, venue, account, journal, oid=None):
+    def recovered(self, venue, account, journal, oid=None, *, post=None, generation=None):
         """Require one independently captured, complete account image at the feed cut.
 
         The transport captures after receiving the challenge. It supplies the cut,
@@ -675,7 +681,7 @@ class SyntheticOrders:
             cash = Decimal(image['cash'])
         except InvalidOperation:
             return False
-        if (image.get('cash_basis') != basis or not cash.is_finite() or cash != account.cash
+        if (image.get('cash_basis') != basis or not cash.is_finite() or (self.asset != 'perp' and cash != account.cash)
                 or not same('positions', positions) or not same('open_orders', orders)):
             return False
         cut = image.get('account_cut')
@@ -696,7 +702,12 @@ class SyntheticOrders:
             fills[event['fid']] = {k: event[k] for k in ('oid', 'remote', 'symbol', 'qty', 'price',
                                                          'fee', 'executed_at', 'settle_at')}
             fills[event['fid']]['allocation_seq'] = ranks[oid]
-        return same('acceptances', accepts) and same('executions', fills)
+        if not same('acceptances', accepts) or not same('executions', fills):
+            return False
+        if self.asset == 'perp':
+            from synthetic_income import reconcile
+            return reconcile(self, venue, account, journal, image, fills, cash, post, generation)
+        return True
 
     def _receipt_identity(self, venue, row, request, expected, projected=None):
         self._check()

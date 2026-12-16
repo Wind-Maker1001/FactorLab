@@ -25,10 +25,13 @@ class Wire:
         if not (root/'X-60').exists():
             self.account_snapshot = self.opening_snapshot
 
+    def query_funding(self, request):
+        return dict(request, complete=True, authoritative=True, account_lifetime=True, payments=[])
+
     def opening_snapshot(self, challenge):
         basis = 'stock_cash' if self.scope['venue']=='alpaca' else 'usdm_wallet'
         return dict(self.scope, challenge=challenge, complete=True, through=0,
-                    account_cut=uuid4().hex, account_lifetime=True, acceptances={},
+                    account_cut=uuid4().hex, account_lifetime=True, acceptances={}, funding_income=[],
                     cash_basis=basis, cash='10000.00', positions={}, open_orders={}, executions={})
 
     def admission_snapshot(self, request):

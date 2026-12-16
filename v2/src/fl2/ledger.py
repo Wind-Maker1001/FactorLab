@@ -205,7 +205,11 @@ class Pool:
             for owner, change in e.get('cash', {}).items():
                 a.cash += D(change)
                 a.flows[owner] = a.flows.get(owner, D(0)) + D(change)
-        elif kind != 'duplicate':
+        elif kind == 'funding' and 'income' in e:
+            a.market.activity(a, e)
+            for owner, credit in e['allocations'].items():
+                a.flows[owner] = a.flows.get(owner, D(0)) + D(credit)
+        elif kind not in ('duplicate', 'funding_notice'):
             if kind == 'dividend':
                 a.legacy_dividends[e['symbol']] = True
             before = a.cash

@@ -214,7 +214,8 @@ class Portfolio(Journal):
     def _admit_external(self, venue, now, cut, oid=None):
         if self._unresolved() or cut != self._adapter.cut(venue):
             return False
-        if not self._adapter.recovered(venue, self.account, self.db, oid):
+        options = dict(post=self.append_many, generation=cut[0]) if self.account.asset == 'perp' else {}
+        if not self._adapter.recovered(venue, self.account, self.db, oid, **options):
             return False
         # Detect reports arriving during capture. Only the venue can make submission atomic.
         return self._sync(venue, now) and cut == self._adapter.cut(venue) and not self._unresolved()
