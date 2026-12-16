@@ -1,5 +1,6 @@
 """Local immutable editions. Ranges are half-open, in event milliseconds."""
 from collections import defaultdict
+from copy import deepcopy
 from datetime import datetime, timezone, timedelta
 from decimal import Decimal
 from hashlib import sha256
@@ -10,7 +11,7 @@ import re
 from tempfile import NamedTemporaryFile
 
 from .history import fact, _select
-from .partitions import OI, OI_UNITS, check_interest, _table, read
+from .partitions import OI, OI_UNITS, check_interest, _table, _verified_bytes, read
 
 HOUR = 3600000
 BARS = ('open', 'high', 'low', 'close', 'volume', 'quote_volume')
@@ -47,7 +48,7 @@ def _rows(root, part):
     return [json.loads(raw) for raw in table['fact'].to_pylist()]
 
 
-def published(root, source, version, assets, months):
+def published(root, source, version, assets, months, *, _reuse=None):
     root = Path(root)
     data = _manifest(root, source, version)
     if not set(assets) <= set(data['assets']):
@@ -58,7 +59,22 @@ def published(root, source, version, assets, months):
             for month in sorted(set(months)):
                 key = f'{asset}/{stream}/{month}'
                 if key in data['parts']:
-                    facts.extend(_rows(root, data['parts'][key]))
+                    part = data['parts'][key]
+                    if _reuse is not None and key == _reuse[0]:
+                        cache = _reuse[1]
+                        digest = part['sha256']
+                        path = root/'objects'/(digest+'.parquet')
+                        if path in cache:
+                            _verified_bytes(path, digest)
+                        else:
+                            cache.clear()
+                            rows = _rows(root, part)
+                            nested = any(isinstance(v, (dict, list)) for row in rows for v in row.values())
+                            cache[path] = rows, nested
+                        rows, nested = cache[path]
+                        facts.extend(deepcopy(rows) if nested else map(dict.copy, rows))
+                    else:
+                        facts.extend(_rows(root, part))
     return dict(meta=dict(data['meta'], source=source, version=version), facts=facts)
 
 
@@ -113,12 +129,33 @@ def _kline(row):
                 close=row[4], volume=row[5], quote_volume=row[7])
 
 
+def _funding(row):
+    required = {'symbol', 'fundingTime', 'fundingRate'}
+    if (not isinstance(row, dict) or not required <= row.keys()
+            or row.keys() - required - {'markPrice','rateType'}
+            or type(row['fundingTime']) is not int or not isinstance(row['symbol'], str)
+            or row.get('rateType') not in (None, 'Regular', 'Special')):
+        raise ValueError('invalid USD-M funding record')
+    rate, mark = row['fundingRate'], row.get('markPrice')
+    if mark == '':
+        mark = None
+    if (not isinstance(rate, str) or not re.fullmatch(r'-?[0-9]+(?:\.[0-9]+)?', rate)
+            or mark is not None and (not isinstance(mark, str)
+                or not re.fullmatch(r'[0-9]+(?:\.[0-9]+)?', mark) or Decimal(mark) <= 0)):
+        raise ValueError('invalid funding rate or mark')
+    return dict(symbol=row['symbol'], funding_time=row['fundingTime'], funding_rate=rate,
+                mark_price=mark, rate_type=row.get('rateType'))
+
+
 def _decode_market(stream, response):
     if not isinstance(response, str):
         raise ValueError('expected JSON response text')
     records = json.loads(response, object_pairs_hook=_record)
     if stream == 'bars_1h' and isinstance(records, list) and records and isinstance(records[0], list):
         return [_kline(row) for row in records], True
+    if (stream == 'funding' and isinstance(records, list) and records
+            and isinstance(records[0], dict) and 'fundingTime' in records[0]):
+        return [_funding(row) for row in records], True
     times = {'bars_1h':{'open_time','close_time'}, 'funding':{'funding_time'},
              'open_interest':{'observation_time'}}[stream]
     allowed = times | set(STREAMS['usdm'][stream]) | {'symbol', 'available_at', 'disclosed_at', 'revision'}
@@ -131,7 +168,13 @@ def _decode_market(stream, response):
 def recorded_page(asset, stream, start, end, response, *, complete, received_at, calendar=None):
     """Bind the exact UTF-8 text of a recorded JSON market array, never an HTTP envelope."""
     records, native = _decode_market(stream, response)
-    check_close = native or (stream == 'bars_1h' and complete is None)
+    check_close = stream == 'bars_1h' and (native or complete is None)
+    if stream == 'funding' and complete is None:
+        if records and not native:
+            raise ValueError('expected public fundingRate response')
+        complete = not records or records[-1]['funding_time'] + 1 == end
+    if stream == 'funding' and native and records[-1]['funding_time'] > received_at:
+        raise ValueError('future settlement')
     if stream == 'bars_1h' and complete is None:
         # A short page does not prove exhaustion of an hourly range.
         complete = not records or records[-1]['open_time'] + HOUR == end
@@ -143,6 +186,16 @@ def recorded_page(asset, stream, start, end, response, *, complete, received_at,
 
 def _binding(batch, response):
     cursor = batch['next_request']
+    if isinstance(response, bytes):
+        from .vision_metrics import FORMAT, metrics_page
+        day = datetime.fromtimestamp(batch['start']//1000, timezone.utc).date().isoformat()
+        replay = metrics_page(batch['asset'], day, response, acquired_at=batch['received_at'])
+        if (batch['stream'] != replay['stream'] or batch['start'] != replay['start']
+                or batch['end'] != replay['end'] or cursor is not None
+                or ('facts' in batch and batch.get('calendar') != replay['calendar'])):
+            raise ValueError('metrics range or calendar mismatch')
+        return dict(format=FORMAT, raw_sha256=sha256(response).hexdigest(),
+                    facts_sha256=sha256(_encode(replay['facts'])).hexdigest())
     replay = recorded_page(batch['asset'], batch['stream'], batch['start'],
                            cursor['end'] if cursor else batch['end'], response,
                            complete=cursor is None, received_at=batch['received_at'])
@@ -180,7 +233,7 @@ def verify_responses(root, source, version, *, replay=None):
                 content = (root / 'objects' / (binding['raw_sha256'] + '.response')).read_bytes()
                 if sha256(content).hexdigest() != binding['raw_sha256']:
                     raise ValueError('response digest mismatch')
-                if _binding(receipt, content.decode()) != binding:
+                if _binding(receipt, content if 'format' in binding else content.decode()) != binding:
                     raise ValueError('response facts mismatch')
             if 'snapshot_streams' in manifest:
                 pages.append(dict(receipt, binding=manifest['snapshot_binding'], verified=True))
@@ -239,7 +292,7 @@ def _write(root, old, incoming, counts):
     rates = {}
     for r in existing + sorted(incoming, key=lambda r: r['revision']):
         t, f = r['time'], r['field']
-        if f == 'rate_type' and (not r['value'] or rates.setdefault(t, r['value']) != r['value']):
+        if f == 'rate_type' and ((r['value'] is not None and not r['value']) or rates.setdefault(t, r['value']) != r['value']):
             raise ValueError('ambiguous settlement type')
         revisions[t, f].add(r['revision'])
     prior = defaultdict(set)
@@ -295,7 +348,9 @@ def update(root, source, parent, batches, *, snapshot=None):
 def _publish(root, source, parent, batches, snapshot=None):
     pointer = root / 'current.json'
     current = json.loads(pointer.read_bytes()) if pointer.exists() else None
-    request = sha256(_encode([source, parent, batches] + ([snapshot] if snapshot else []))).hexdigest()
+    request_pages = [dict(b,response={'binary_sha256':sha256(b['response']).hexdigest()})
+                     if isinstance(b.get('response'),bytes) else b for b in batches]
+    request = sha256(_encode([source, parent, request_pages] + ([snapshot] if snapshot else []))).hexdigest()
     if current and current['request'] == request:
         return current['receipt']
     if parent != (current and current['receipt']['version']):
@@ -440,9 +495,10 @@ def _publish(root, source, parent, batches, snapshot=None):
                 if not path.is_file():
                     raise FileNotFoundError(path)
         for path, response in objects.items():
+            content = response if isinstance(response,bytes) else response.encode()
             if not path.exists():
-                _put(path, response.encode())
-            elif path.read_bytes() != response.encode():
+                _put(path, content)
+            elif path.read_bytes() != content:
                 raise ValueError('response digest mismatch')
         data['parent'] = parent
         data['receipts'] = pages

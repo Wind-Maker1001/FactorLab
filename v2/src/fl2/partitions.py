@@ -9,11 +9,16 @@ import re
 from .history import fact, merge, save
 
 
-def _table(path, digest, columns, filters=None):
-    import pyarrow.parquet as pq
+def _verified_bytes(path, digest):
     content = path.read_bytes()
     if sha256(content).hexdigest() != digest:
         raise ValueError(f'partition digest mismatch: {path.name}')
+    return content
+
+
+def _table(path, digest, columns, filters=None):
+    import pyarrow.parquet as pq
+    content = _verified_bytes(path, digest)
     return pq.read_table(BytesIO(content), columns=columns, filters=filters)
 
 
@@ -119,13 +124,13 @@ def _linear(root, version, assets, months):
     return dict(meta=meta, facts=facts)
 
 
-def read(root, source, version, assets, months):
+def read(root, source, version, assets, months, *, _reuse=None):
     if not re.fullmatch('[0-9a-f]{64}', version) or not assets or not months or not all(
             re.fullmatch(r'\d{4}-(0[1-9]|1[0-2])', m) for m in months):
         raise ValueError('expected fixed digest, assets and YYYY-MM partitions')
     if (Path(root) / 'editions' / (version + '.json')).is_file():
         from .updates import published
-        return merge(published(Path(root), source, version, assets, months))
+        return merge(published(Path(root), source, version, assets, months, _reuse=_reuse))
     reader = {'csmar': _stock, 'usdm': _linear}[source]
     return merge(reader(Path(root), version, assets, months))
 
