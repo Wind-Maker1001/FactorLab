@@ -142,10 +142,10 @@ class Host:
                         known[oid] = (order['intent'], order['symbol'])
                 continue
             oid = event.get('oid')
-            if oid not in known or kind not in ('fill', 'terminal', 'cancel_attempt', 'cancel_rejected', 'cancel_not_accepted'):
+            if oid not in known or kind not in ('fill', 'terminal', 'cancel_attempt', 'cancel_rejected', 'cancel_not_accepted', 'not_accepted'):
                 continue
             key, symbol = known[oid]
-            fields = ('fid', 'qty', 'price', 'fee', 'executed_at', 'reason', 'cumulative', 'ended_at', 'cancel_id')
+            fields = ('fid', 'qty', 'price', 'fee', 'executed_at', 'reason', 'cumulative', 'ended_at', 'cancel_id', 'observed_ns')
             changes.append(dict(seq=cursor, oid=oid, key=key, symbol=symbol, kind=kind,
                                 **{k: event[k] for k in fields if k in event}))
         pending = {}

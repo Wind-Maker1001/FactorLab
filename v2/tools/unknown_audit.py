@@ -21,7 +21,7 @@ def _scope(record):
         return scope
 
 
-def _native(asset, oid, order, row, lot_size):
+def _native(asset, oid, order, row, lot_size, *, short_write=False):
     qty = order['qty']
     if type(qty) is not int or not qty:
         raise ValueError('invalid signed lots')
@@ -45,7 +45,7 @@ def _native(asset, oid, order, row, lot_size):
             ctx.traps[Inexact] = True
             original = abs(qty) * lot
         futures._order(dict(symbol=symbol, clientOrderId=oid, side=sign.upper(),
-                            orderId=remote, origQty=original), row)
+                            orderId=remote, origQty=original), row, short_write=short_write)
         if (row.get('type') != 'LIMIT' or row.get('timeInForce') != order['tif']
                 or row.get('reduceOnly') is not order['reduce_only']):
             raise ValueError('USD-M order mismatch')
@@ -100,6 +100,10 @@ def inspect_unknown(asset, oid, order, query, *, issuance=None, observation=None
         return dict(result, status='time_conflict')
     if stamp < start or last > end:
         return dict(result, status='unverified_time')
+    # Legacy regular-session submissions omit this flag. A match is only a candidate.
+    if asset == 'stock' and any(source.get('extended_hours', False) is not False
+                                for source in (order, issuance, row)):
+        return dict(result, status='order_conflict', reason='equity session mismatch')
     if 'lot_size' not in issuance:
         return dict(result, status='unverified_unit')
     try:

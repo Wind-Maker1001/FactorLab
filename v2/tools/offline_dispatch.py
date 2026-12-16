@@ -1,5 +1,20 @@
 """Dispatch explicitly scheduled synthetic quotes to already-open offline Hosts."""
+from fl2.execution import SendDisconnected, SendTimeout
 from offline_soak import _schedule
+
+
+_UNKNOWN = object()
+
+
+def _run(portfolio, operation, *args, **kwargs):
+    try:
+        return operation(*args, **kwargs)
+    except (SendDisconnected, SendTimeout) as error:
+        submission = error.submission
+        order = portfolio.account.pending.get(error.oid)
+        if not order or order['status'] != 'UNKNOWN' or order.get('attempt', order) is not submission:
+            raise
+        return _UNKNOWN
 
 
 async def dispatch(hosts, *, start, slots, interval, due, quotes, clock, until,
@@ -51,7 +66,11 @@ async def dispatch(hosts, *, start, slots, interval, due, quotes, clock, until,
             if portfolio.account.decision_time == now:
                 # A replay still owes reconciliation, but not quotes or a callback.
                 if control == 'RUNNING':
-                    if (not portfolio.resume(now) and portfolio.venue.online
+                    resumed = _run(portfolio, portfolio.resume, now)
+                    if resumed is _UNKNOWN:
+                        status[asset] = 'unknown'
+                        continue
+                    if (not resumed and portfolio.venue.online
                             and portfolio.account.remote_cursor < portfolio.venue.report_tail):
                         gaps.append(asset)
                 status[asset] = 'already_committed'
@@ -70,13 +89,8 @@ async def dispatch(hosts, *, start, slots, interval, due, quotes, clock, until,
             options = {} if selected is None else {'due': selected}
             if forecasts is not None:
                 options['forecast'] = forecasts(asset, now)
-            try:
-                decided = host.tick(now, ticks, **options)
-            except ConnectionError:
-                # A strategy may itself raise ConnectionError. Only a journalled
-                # unresolved submission is evidence of lost acknowledgement.
-                if not any(o['status'] == 'UNKNOWN' for o in portfolio.account.pending.values()):
-                    raise
+            decided = _run(portfolio, host.tick, now, ticks, **options)
+            if decided is _UNKNOWN:
                 status[asset] = 'unknown'
             else:
                 gap = portfolio.venue.online and portfolio.account.remote_cursor < portfolio.venue.report_tail

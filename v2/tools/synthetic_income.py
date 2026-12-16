@@ -100,6 +100,19 @@ def reconcile(adapter, venue, account, journal, image, fills, wallet, post, gene
                 pinned[key] = event
             if event['kind'] == 'funding':
                 booked[key] = event
+        # Wallet arithmetic is independent of ownership. Never reconstruct an
+        # earlier cut from the balance available to a later audit reader.
+        def observe(outstanding):
+            net = sum((Decimal(income[key]['amount']) for key in outstanding), Decimal(0))
+            delta = wallet - (account.cash + net)
+            adapter._wallet = account, generation, dict(
+                status='difference' if delta else 'unposted' if outstanding else 'matched',
+                account_cut=image['account_cut'], through=image['through'], time=account.time,
+                cursor=account.remote_cursor, local=str(account.cash), wallet=str(wallet),
+                unposted_count=len(outstanding), unposted_net=str(net), delta=str(delta))
+
+        if isinstance(image['account_cut'], str) and image['account_cut'].strip():
+            observe(income.keys() - booked.keys())
         if not income:
             return wallet == account.cash
         by_symbol = defaultdict(list)
@@ -206,4 +219,6 @@ def reconcile(adapter, venue, account, journal, image, fills, wallet, post, gene
     batch = [e for e in notices if (e['symbol'], e['income']['id']) in booked] + pending
     if batch:
         post(sorted(batch, key=lambda e: (e['income']['time'], e['symbol'], e['income']['id'])))
+        if adapter._wallet is not None:
+            observe(())
     return True

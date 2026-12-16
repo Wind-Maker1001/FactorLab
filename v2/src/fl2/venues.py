@@ -1,20 +1,43 @@
 """Offline Alpaca Paper and USD-M fixtures: independent durable exchange logs."""
 import json
 import sqlite3
-from decimal import Decimal as D
+from decimal import Decimal as D, getcontext, localcontext
 
 from .quotes import quote
 from .amounts import RATE, money, settle
 
 
-def match(open_orders, tick):
-    yield from _match(open_orders, tick, quote(tick))
+LEGACY_MATCH_VERSION = 'offline-slippage-v0'
+EXACT_MATCH_VERSION = 'offline-exact-slippage-v1'
 
 
-def _match(open_orders, tick, volume):
+def match(open_orders, tick, *, version=LEGACY_MATCH_VERSION):
+    """Replay unversioned orders with the original decimal-context pricing."""
+    if version not in (LEGACY_MATCH_VERSION, EXACT_MATCH_VERSION):
+        raise ValueError('unknown match version')
+    yield from _match(open_orders, tick, quote(tick), version)
+
+
+_BUY = D('1.001')
+_SELL = D('0.999')
+
+
+def _slipped(price, sign):
+    factor = _BUY if sign > 0 else _SELL
+    # Keep all product digits until money rounds the half-cent boundary.
+    precision = max(len(price.as_tuple().digits) + 4, price.adjusted() + 5)
+    if precision <= getcontext().prec:
+        return money(price * factor)
+    with localcontext(prec=precision):
+        return money(price * factor)
+
+
+def _match(open_orders, tick, volume, version=LEGACY_MATCH_VERSION):
     for oid, order in open_orders.items():
         sign = 1 if order['qty'] > 0 else -1
-        price = money(D(str(tick['price'])) * (1 + sign * D('0.001')))
+        raw = D(str(tick['price']))
+        price = (_slipped(raw, sign) if version == EXACT_MATCH_VERSION
+                 else money(raw * (1 + sign * D('0.001'))))
         if (price - D(order['limit'])) * sign > 0:
             continue
         qty = min(abs(order['qty']), volume)

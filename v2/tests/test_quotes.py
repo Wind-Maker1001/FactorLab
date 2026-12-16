@@ -5,7 +5,7 @@ from unittest import TestCase
 
 from fl2.execution import Book, execute
 from fl2.portfolio import Portfolio
-from fl2.venues import Venue
+from fl2.venues import EXACT_MATCH_VERSION, match, Venue
 
 
 def tick(**changes):
@@ -17,6 +17,34 @@ def policy(asset, now, forecast, state, config):
 
 
 class Quotes(TestCase):
+    def test_slippage_half_cent(self):
+        prices = ['100004.'+'9'*23, '100005', '100005.'+'0'*22+'1']
+        for side, below, rounded in [(1,'100105.00','100105.01'), (-1,'99904.99','99905.00')]:
+            for raw, expected in zip(prices, (below,rounded,rounded)):
+                quote = tick(time=60, price=raw)
+                order = dict(qty=side,limit=expected,reduce_only=False)
+                self.assertEqual(list(match({'x':order},quote,version=EXACT_MATCH_VERSION))[0]['price'],expected)
+                limit = below if side > 0 else rounded
+                fills = list(match({'x':dict(order,limit=limit)},quote,version=EXACT_MATCH_VERSION))
+                self.assertEqual(bool(fills),expected==limit)
+
+    def test_match_replay(self):
+        order = {'x': dict(qty=4, limit='100105.00')}
+        q = tick(time=60, price='100004.'+'9'*23, volume=2)
+        self.assertEqual(list(match(order, q)), [])
+        self.assertEqual(list(match(order, q, version='offline-slippage-v0')), [])
+        with self.assertRaisesRegex(ValueError, 'version'):
+            list(match(order, q, version='unknown'))
+        for version in ('offline-slippage-v0', 'offline-exact-slippage-v1'):
+            def fills(**changes):
+                return list(match(order, dict(q, **changes), version=version))
+            self.assertEqual(fills(tradable=False), [])
+            first, = fills(price='100000')
+            order['x']['qty'] -= first['qty']
+            last, = fills(time=120, price='100000', volume=5)
+            self.assertEqual((first['qty'],last['qty'],last['fee']), (2,2,'100.10'))
+            order['x']['qty'] = 4
+
     def test_single(self):
         with TemporaryDirectory() as directory:
             path = Path(directory)

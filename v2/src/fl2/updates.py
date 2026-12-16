@@ -1,5 +1,6 @@
 """Local immutable editions. Ranges are half-open, in event milliseconds."""
 from collections import defaultdict
+from contextlib import contextmanager
 from copy import deepcopy
 from datetime import datetime, timezone, timedelta
 from decimal import Decimal
@@ -332,6 +333,12 @@ def update(root, source, parent, batches, *, snapshot=None):
     """Publish batches against an explicit parent (None for an empty store). Counts are field facts."""
     if not root or not batches or (snapshot is None and source not in STREAMS):
         raise ValueError('expected root, source and batches')
+    with _writer(root) as root:
+        return _publish(root, source, parent, batches, snapshot)
+
+
+@contextmanager
+def _writer(root):
     root = Path(root)
     for directory in ('editions', 'objects'):
         (root / directory).mkdir(parents=True, exist_ok=True)
@@ -342,7 +349,7 @@ def update(root, source, parent, batches, *, snapshot=None):
         else:
             import fcntl
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        return _publish(root, source, parent, batches, snapshot)
+        yield root
 
 
 def _publish(root, source, parent, batches, snapshot=None):

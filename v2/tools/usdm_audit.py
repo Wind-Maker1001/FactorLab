@@ -28,7 +28,7 @@ def _amount(row, key):
     return amount
 
 
-def _order(known, snapshot):
+def _order(known, snapshot, *, short_write=False):
     if not isinstance(known, dict) or not isinstance(snapshot, dict):
         raise _Mismatch('missing order identity or snapshot')
     for key in ('symbol', 'clientOrderId', 'side'):
@@ -44,9 +44,9 @@ def _order(known, snapshot):
     if not original or original != _amount(snapshot, 'origQty'):
         raise _Mismatch('origQty mismatch')
     filled = _amount(snapshot, 'executedQty')
-    quote = _amount(snapshot, 'cumQuote')
+    quote = None if short_write and 'cumQuote' not in snapshot else _amount(snapshot, 'cumQuote')
     status = snapshot.get('status')
-    if (filled > original or bool(filled) != bool(quote)
+    if (filled > original or quote is not None and bool(filled) != bool(quote)
             or status not in ('NEW', 'PARTIALLY_FILLED', 'FILLED', 'CANCELED', 'EXPIRED', 'EXPIRED_IN_MATCH')
             or (status == 'NEW' and filled) or (status == 'FILLED') != (filled == original)
             or (status == 'PARTIALLY_FILLED' and not filled)):

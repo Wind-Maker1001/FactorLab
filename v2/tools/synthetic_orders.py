@@ -5,7 +5,7 @@ from types import MappingProxyType
 from uuid import uuid4
 
 from fl2.usdm import Futures
-from fl2.execution import FillConflict, _same_fill
+from fl2.execution import FillConflict, _same_fill, send_order
 from unknown_audit import _scope, inspect_unknown
 
 
@@ -28,6 +28,23 @@ def _equal_scalar_fills(actual, expected):
     return True
 
 
+def _submissions(db, oid):
+    for body, in db.execute(
+            "SELECT json_extract(body,'$.submission') FROM reports WHERE json_extract(body,'$.kind')='accept' "
+            "AND json_extract(body,'$.oid')=? AND json_extract(body,'$.submission.attempt') IS NOT NULL", (oid,)):
+        yield json.loads(body)
+
+
+def _accepted_lots(proof):
+    # Verified exchanges are journalled even on older ledgers. The final
+    # response covers the POST and is monotone within the validated chain.
+    row = proof['exchanges'][-1]['body']
+    attempt = proof['attempt']
+    if attempt['venue'] == 'alpaca':
+        return int(Decimal(row['filled_qty']))
+    return int(Decimal(row['executedQty']) / Decimal(attempt['lot_size']))
+
+
 class SyntheticOrders:
     def __init__(self, asset, transport, clock_ns, *, shared_utc=False):
         """Enable shared_utc only for Unix UTC deadlines in whole seconds and a
@@ -45,6 +62,19 @@ class SyntheticOrders:
         self._clock = clock_ns
         self.results = {}
         self.history_results = {}
+        self._decoded_events = {}
+        self._wallet = None
+
+    def wallet_observation(self, portfolio):
+        if self._wallet is None:
+            return None
+        account, generation, data = self._wallet
+        venue = portfolio.venue
+        if (account is portfolio.account and generation == self.generation and venue.online
+                and data['time'] == account.time == venue.time
+                and data['cursor'] == account.remote_cursor == venue.report_tail
+                and data['through'] == self._through(venue.db) and account.cash == Decimal(data['local'])):
+            return data.copy()
 
     @property
     def generation(self):
@@ -76,10 +106,10 @@ class SyntheticOrders:
 
     def send(self, venue, attempt):
         self._check()
-        ack = self._transport.send(dict(attempt))
+        ack = send_order(attempt['oid'], attempt, self._transport.send, dict(attempt))
         if ack is not None:
             with venue.db:
-                self._record(venue, ack, attempt, ('accept',))
+                self._record(venue, ack, attempt, ('accept', 'not_accepted'))
 
     def cancel_request(self, oid, order):
         self._check()
@@ -339,6 +369,10 @@ class SyntheticOrders:
         db.execute("CREATE INDEX IF NOT EXISTS feed_cut ON reports(json_extract(body,'$.delivery'))")
         db.execute("CREATE INDEX IF NOT EXISTS accepted ON reports(json_extract(body,'$.oid')) "
                    "WHERE json_extract(body,'$.kind')='accept'")
+        db.execute("CREATE INDEX IF NOT EXISTS terminal_oid ON reports(json_extract(body,'$.oid')) "
+                   "WHERE json_extract(body,'$.kind')='terminal'")
+        db.execute("CREATE UNIQUE INDEX IF NOT EXISTS non_acceptance ON reports(json_extract(body,'$.oid')) "
+                   "WHERE json_extract(body,'$.kind')='not_accepted'")
         db.execute('CREATE TABLE IF NOT EXISTS disputed(delivery INTEGER, body TEXT, '
                    'done INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(delivery,body))')
         db.execute('CREATE TABLE IF NOT EXISTS rejection_cut(delivery INTEGER PRIMARY KEY, cursor INTEGER)')
@@ -394,13 +428,21 @@ class SyntheticOrders:
             return {}, True
         projected = {}
         accepted = {}
+        rejected = set()
         def project(row):
             oid = row.get('oid')
+            if row['kind'] == 'not_accepted':
+                rejected.add(oid)
+                return
+            if oid in rejected or (oid and row['kind'] != 'duplicate' and self._negative(db, oid)):
+                raise ValueError('receipt contradicts non-acceptance')
             order = pending.get(oid)
             if order and not order.get('remote'):
                 self._receipt_identity(venue, row, order.get('attempt'), None, accepted)
                 if row['kind'] == 'accept':
                     projected[oid] = dict(order, remote=row['remote'])
+            if row['kind'] == 'accept' and 'submission' in row and 'final' in row:
+                identify(dict(row, kind='terminal'))
             identify(row)
         committed = set()
         for raw, in db.execute('SELECT body FROM reports WHERE seq>? ORDER BY seq', (cursor,)):
@@ -550,17 +592,27 @@ class SyntheticOrders:
                         venue.report(kind='funding_notice', income=income, delivery=row['delivery'])
                         continue
                     attempt = pending.get(row['oid'], {}).get('attempt')
+                    if row['kind'] == 'accept' and 'submission' in row and row['oid'] not in pending:
+                        # A bare acceptance can retire before the first submission proof arrives.
+                        sent = journal.execute("SELECT body FROM events WHERE json_extract(body,'$.kind')='sending' "
+                                               "AND json_extract(body,'$.oid')=? ORDER BY seq DESC LIMIT 1",
+                                               (row['oid'],)).fetchone()
+                        if sent:
+                            attempt = json.loads(sent[0]).get('attempt')
                     if row.get('kind') == 'terminal' and not self._final(row):
                         raise ValueError('unverified external terminal')
-                    if row['kind'] == 'terminal':
+                    terminal = row if row['kind'] == 'terminal' else None
+                    if row['kind'] == 'accept' and 'submission' in row:
+                        terminal = row.get('final')
+                    if terminal:
                         self._terminal_identity(db, journal, row)
+                    if terminal and row['oid'] in verified:
                         for key, raw in disputes.get(row['oid'], ()):
                             if key:
                                 continue
                             original = json.loads(raw)
-                            if (original.get('verified_cancel') and row['oid'] in verified
-                                    and self._covers(histories[row['oid']], original['cumulative'])):
-                                self._match_terminal(original, row)
+                            if original.get('verified_cancel') and self._covers(histories[row['oid']], original['cumulative']):
+                                self._match_terminal(original, terminal)
                     if direct:
                         self._record(venue, row, request, ('terminal',))
                     else:
@@ -659,6 +711,7 @@ class SyntheticOrders:
         account_cut. The delivery cursor alone does not identify that state.
         Quantities are signed lots; cash excludes unrealized P&L and reservations.
         """
+        self._wallet = None
         self._check()
         if venue.db.execute('SELECT EXISTS(SELECT 1 FROM outstanding_fills)').fetchone()[0]:
             return False
@@ -708,10 +761,19 @@ class SyntheticOrders:
             return False
         fills = {}
         accepts = {}
+        minimum = {}
         ranks = {}
         for raw, in journal.execute("SELECT body FROM events WHERE json_extract(body,'$.kind') IN ('accept','fill') ORDER BY seq"):
-            event = json.loads(raw)
+            event = self._decoded_events.get(raw)
+            if event is None:
+                event = json.loads(raw)
+                # Keep a bounded prefix: a full scan would evict every entry in an LRU.
+                if len(self._decoded_events) < 256:
+                    self._decoded_events[raw] = event
             if event['kind'] == 'accept':
+                if 'submission' in event:
+                    oid = event['oid']
+                    minimum[oid] = max(minimum.get(oid, 0), _accepted_lots(event['submission']))
                 identity = {k: event[k] for k in ('symbol', 'remote')}
                 if accepts.setdefault(event['oid'], identity) != identity:
                     return False
@@ -723,6 +785,13 @@ class SyntheticOrders:
             fills[event['fid']]['allocation_seq'] = ranks[oid]
         if not same('acceptances', accepts) or not same('executions', fills):
             return False
+        if minimum:
+            for fill in fills.values():
+                oid = fill['oid']
+                if oid in minimum:
+                    minimum[oid] -= abs(fill['qty'])
+            if any(n > 0 for n in minimum.values()):
+                return False
         if self.asset == 'perp':
             from synthetic_income import reconcile
             return reconcile(self, venue, account, journal, image, fills, cash, post, generation)
@@ -754,6 +823,39 @@ class SyntheticOrders:
             projected[oid] = (symbol, remote, row['accepted_at'])
 
     @staticmethod
+    def _negative(db, oid):
+        return db.execute("SELECT body FROM reports WHERE json_extract(body,'$.kind')='not_accepted' "
+                          "AND json_extract(body,'$.oid')=?", (oid,)).fetchone()
+
+    def _non_acceptance(self, venue, row, request, delivery):
+        self._check()
+        proof = dict(row)
+        proof.pop('delivery', None)
+        oid = proof['oid']
+        prior = self._negative(venue.db, oid)
+        if prior:
+            original = json.loads(prior[0])['proof']
+            if json.dumps(original, sort_keys=True) != json.dumps(proof, sort_keys=True):
+                raise ValueError('conflicting non-acceptance')
+            venue.report(kind='duplicate', delivery=delivery)
+            return
+        observed = proof.get('observed_ns')
+        if (not request or _scope(proof) != _scope(self.scope) or oid != request['oid']
+                or proof.get('symbol') != request['symbol'] or 'remote' in proof or 'accepted_at' in proof
+                or json.dumps(proof.get('attempt'), sort_keys=True) != json.dumps(request, sort_keys=True)
+                or type(observed) is not int or observed < request['attempt_ns']
+                or proof.get('authoritative') is not True or proof.get('accepted') is not False
+                or proof.get('will_execute') is not False or not proof.get('evidence')
+                or venue.db.execute("SELECT 1 FROM reports WHERE json_extract(body,'$.kind')='accept' "
+                                    "AND json_extract(body,'$.oid')=?", (oid,)).fetchone()):
+            raise ValueError('unverified submission non-acceptance')
+        event = dict(self.scope, kind='not_accepted', oid=oid, symbol=request['symbol'],
+                     observed_ns=observed, proof=proof)
+        if delivery is not None:
+            event['delivery'] = delivery
+        venue.report(**event)
+
+    @staticmethod
     def _match_terminal(original, row):
         if any(type(original[k]) is not type(row[k]) or original[k] != row[k]
                for k in ('ended_at', 'reason', 'cumulative')):
@@ -773,6 +875,8 @@ class SyntheticOrders:
                 raise ValueError('wrong cancellation attempt')
 
     def _record(self, venue, row, request, expected=None, delivery=None, *, closed=False):
+        if row.get('kind') == 'not_accepted' and (not expected or 'not_accepted' in expected):
+            return self._non_acceptance(venue, row, request, delivery)
         self._receipt_identity(venue, row, request, expected)
         kind = row['kind']
         oid, symbol, remote = row['oid'], row['symbol'], row['remote']
@@ -789,7 +893,43 @@ class SyntheticOrders:
             raise ValueError('invalid receipt')
         event = dict(self.scope, kind=kind, oid=oid, symbol=symbol, remote=remote,
                      **{key: row[key] for key in fields[kind]})
+        if kind == 'accept' and 'submission' in row:
+            from submission_rejection import SubmissionCapture
+            proof = row['submission']
+            prior = list(_submissions(venue.db, oid))
+            attempt = request or (prior[0]['attempt'] if prior else None)
+            if not attempt or json.dumps(proof['attempt'], sort_keys=True) != json.dumps(attempt, sort_keys=True):
+                raise ValueError('wrong submission attempt')
+            capture = SubmissionCapture(attempt, self.scope, get_confirmed_writes=proof['get_confirmed_writes'])
+            for exchange in proof['exchanges']:
+                capture.response(**exchange)
+            verified = capture.finish()
+            if not verified or any(verified.get(k) != v for k, v in event.items()):
+                raise ValueError('unverified submission acceptance')
+            if verified.get('final') != row.get('final'):
+                raise ValueError('inconsistent final order snapshot')
+            event['submission'] = verified['submission']
+            minimum = _accepted_lots(event['submission'])
+            if minimum and venue.db.execute(
+                    "SELECT 1 FROM reports WHERE json_extract(body,'$.kind')='terminal' "
+                    "AND json_extract(body,'$.oid')=? AND json_extract(body,'$.cumulative')<?",
+                    (oid, minimum)).fetchone():
+                raise ValueError('acceptance exceeds final cumulative quantity')
+            repeated = verified['submission'] in prior
+            if 'final' in verified:
+                if not repeated:
+                    venue.report(**event)
+                terminal = dict(self.scope, kind='terminal', oid=oid, symbol=symbol, remote=remote,
+                                **verified['final'])
+                if 'cancel_id' in row:
+                    terminal['cancel_id'] = row['cancel_id']
+                return self._record(venue, terminal, attempt, ('terminal',), delivery, closed=closed)
+            if repeated:
+                return venue.report(kind='duplicate', delivery=delivery)
         if kind == 'terminal':
+            if type(event['cumulative']) is int and any(
+                    event['cumulative'] < _accepted_lots(proof) for proof in _submissions(venue.db, oid)):
+                raise ValueError('final cumulative quantity below accepted fills')
             if 'cancel_id' in row:
                 event['cancel_id'] = row['cancel_id']
             repeated = False

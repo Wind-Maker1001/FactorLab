@@ -5,7 +5,7 @@ from pathlib import Path
 import sqlite3
 from types import SimpleNamespace
 
-from funding_audit import inspect_portfolio
+from funding_audit import inspect_portfolio, wallet_at_cut
 
 
 def _reader(stack, writer):
@@ -34,4 +34,5 @@ def funding_snapshot(portfolio):
         stamp, tail = remote.execute(
             'SELECT time, (SELECT coalesce(max(seq),0) FROM reports) FROM clock').fetchone()
         venue = SimpleNamespace(db=remote, time=stamp, report_tail=tail)
-        yield partial(inspect_portfolio, SimpleNamespace(db=local, account=account, venue=venue))
+        yield partial(inspect_portfolio, SimpleNamespace(db=local, account=account, venue=venue,
+                                                         wallet=wallet_at_cut(portfolio)))

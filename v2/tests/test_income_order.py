@@ -193,11 +193,37 @@ class MultiIncome(TestCase):
                 if mode != 'separate':
                     self.assertEqual(calls, [])
                     self.assertEqual(h.portfolio.account.cash, D('9999.15'))
+                    if mode == 'directvalid':
+                        from funding_audit import inspect_portfolio
+                        from funding_snapshot import funding_snapshot
+
+                        p = h.portfolio
+                        prior = inspect_portfolio(p)['wallet']
+                        self.assertEqual(prior['status'], 'unposted')
+                        self.assertEqual((prior['unposted_count'], D(prior['unposted_net'])), (1, D('-1.70')))
+                        with funding_snapshot(p) as frozen:
+                            cash = str(D(cash) + D('7.25'))
+                            self.assertFalse(p.resume(180))
+                            current = inspect_portfolio(p)['wallet']
+                            self.assertEqual(current['status'], 'difference')
+                            self.assertEqual(D(current['delta']), D('7.25'))
+                            self.assertNotEqual(current['account_cut'], prior['account_cut'])
+                            self.assertEqual(frozen()['wallet'], prior)
+                            query = w.query_funding
+                            w.query_funding = lambda req: dict(query(req), account_cut=prior['account_cut'])
+                            self.assertFalse(p.resume(180))
+                            self.assertEqual(inspect_portfolio(p)['wallet'], {'status': 'unchecked'})
+                            self.assertEqual(frozen()['wallet'], prior)
+                            w.query_funding = query
+                            cash = str(D(cash) - D('7.25'))
                     self.assertFalse(h.portfolio.resume(181))
                     notices = h.portfolio.db.execute("SELECT body FROM events WHERE json_extract(body,'$.partial_ranks') IS NOT NULL").fetchall()
                     self.assertEqual([json.loads(body)['partial_ranks'] for body, in notices], [] if mode=='directduplicate' else [ranks])
                 calls.clear()
         with host() as h:
+            if mode == 'directvalid':
+                with funding_snapshot(h.portfolio) as read:
+                    self.assertEqual(read()['wallet'], {'status': 'unchecked'})
             if mode == 'single':
                 check(h, 240)
                 return

@@ -14,7 +14,6 @@ import tomllib
 
 from fl2 import execution
 from fl2.venues import Venue
-import fl2policies
 
 
 ASSETS = ('stock', 'perp')
@@ -66,6 +65,8 @@ async def _schedule(slots, interval, clock, until, sample, *, start=None):
 
 
 async def run(root, slots, interval=60., recover_every=60):
+    import fl2policies
+
     if slots < 1 or recover_every < 1 or not math.isfinite(interval) or interval <= 0:
         raise ValueError('positive slots, interval and recovery cadence required')
     loop = asyncio.get_running_loop()

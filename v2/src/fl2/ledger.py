@@ -204,6 +204,11 @@ class Pool:
             order = a.pending.get(oid)
             if order and order.get('cancel_id') == e['cancel_id']:
                 del order['cancel_id']
+        elif kind == 'not_accepted':
+            order = a.pending[oid]
+            if order['status'] != 'UNKNOWN' or order['attempt'] != e['proof']['attempt']:
+                raise ValueError('non-acceptance does not match pending submission')
+            del a.pending[oid]
         elif kind == 'accept':
             if oid in a.pending:
                 order = a.pending[oid]

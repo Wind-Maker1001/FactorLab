@@ -17,6 +17,25 @@ from .quotes import quote
 from .venues import Venue
 
 
+class SendTimeout(TimeoutError):
+    pass
+
+
+class SendDisconnected(ConnectionError):
+    pass
+
+
+def send_order(oid, submission, send, *args):
+    try:
+        return send(*args)
+    except (ConnectionError, TimeoutError) as cause:
+        error = SendTimeout if isinstance(cause, TimeoutError) else SendDisconnected
+        failure = error(*cause.args)
+        failure.oid = oid
+        failure.submission = submission
+        raise failure from cause
+
+
 class FillConflict(ValueError):
     """A previously observed execution identity has contradictory economics."""
 
@@ -258,7 +277,7 @@ class Journal(ExitStack):
             if stop == 'unknown':
                 raise InterruptedError(stop)
             if adapter is None:
-                venue.send(oid, order, now)
+                send_order(oid, order, venue.send, oid, order, now)
             else:
                 # Only this stack knows the committed attempt has not entered transport.
                 # The local deadline cannot constrain venue acceptance.

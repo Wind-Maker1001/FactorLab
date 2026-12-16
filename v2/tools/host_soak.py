@@ -13,7 +13,7 @@ import time
 
 from fl2.host import Host
 from offline_dispatch import dispatch
-from offline_soak import ASSETS, EPOCH, _version, execution, fl2policies
+from offline_soak import ASSETS, EPOCH, _version, execution
 from soak_summary import summarize, _host_summary
 
 
@@ -74,6 +74,8 @@ def _sampler(root, stream, segment, backup_size=lambda: None):
 async def run(root, slots, interval=60., recover_every=60, stock_every=2, pause_at=2,
               resume_at=6, restart=False, *, resource_every=0, clock=None, until=None,
               backup=None, origin_utc=None, backup_every=0):
+    import fl2policies
+
     if (min(slots, recover_every, stock_every) < 1 or not math.isfinite(interval)
             or interval <= 0 or not 0 <= pause_at < resume_at):
         raise ValueError('invalid schedule')

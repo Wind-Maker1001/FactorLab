@@ -104,6 +104,52 @@ def child(root,asset,mode):
 
 
 class Restart(TestCase):
+    def test_submission_non_acceptance(self):
+        for asset in ('stock', 'perp'):
+            with self.subTest(asset=asset), TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                _, ticks, wire, adapter, _ = setup(root, asset, 'failed')
+                sent, rows, seen = [], [], []
+                def decide(m, t, forecast, state, context):
+                    seen.append([dict(e) for e in context['order_view']['changes']])
+                    if t != 60:
+                        return {}, state
+                    order = dict(symbol='X', key='first', qty=2, limit=ticks['X']['price'])
+                    return {'A': dict(orders=[order], expires_at=120)}, state
+                decide.order_view = True
+                strategies = {'A': (1, decide)}
+                wire.send = sent.append
+                wire.reports = lambda after: rows[after:]
+                wire.account_snapshot = lambda ch: dict(wire.opening_snapshot(ch), through=len(rows))
+                with Host(root, asset, strategies, adapter=adapter) as h:
+                    h.tick(60, ticks)
+                    attempt, = sent
+                    reserved = h.portfolio.account.reserved
+                    self.assertGreater(reserved, 0)
+                    proof = dict(wire.scope, kind='not_accepted', symbol='X', oid=attempt['oid'],
+                                 attempt=attempt, observed_ns=60000000000, authoritative=True,
+                                 accepted=False, will_execute=False, evidence={'status': 422})
+                    for bad in (dict(account='other'), dict(attempt=dict(attempt, qty=1)),
+                                dict(authoritative=1), dict(will_execute=True), dict(accepted=True)):
+                        rows[:] = [dict(proof, delivery=1, **bad)]
+                        with self.assertRaisesRegex(ValueError, 'unverified submission'):
+                            h.portfolio.resume(90)
+                        self.assertEqual(h.portfolio.account.reserved, reserved)
+                rows[:] = [dict(proof, delivery=n) for n in (1, 2)]
+                with Host(root, asset, strategies, adapter=adapter) as h:
+                    self.assertTrue(h.tick(120, ticks))
+                    self.assertEqual(h.portfolio.account.reserved, 0)
+                    change, = seen[-1]
+                    self.assertEqual((change['kind'], change['key']), ('not_accepted', 'first'))
+                with Host(root, asset, strategies, adapter=adapter) as h:
+                    self.assertTrue(h.tick(180, ticks))
+                    self.assertEqual(seen[-1], [])
+                    rows.append(dict(wire.scope, delivery=3, kind='accept', oid=attempt['oid'],
+                                     symbol='X', remote='late' if asset=='stock' else 1, accepted_at=60))
+                    with self.assertRaisesRegex(ValueError, 'contradicts non-acceptance'):
+                        h.portfolio.resume(240)
+                    self.assertEqual(len(sent), 1)
+
     def test_transport(self):
         for asset in ('stock','perp'):
             for mode in ('before','lost'):

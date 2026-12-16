@@ -114,6 +114,11 @@ def _exact(units):
     return f"{'-' if units < 0 else ''}{whole}.{part:08d}"
 
 
+def wallet_at_cut(portfolio):
+    read = getattr(getattr(portfolio, '_adapter', None), 'wallet_observation', None)
+    return (read and read(portfolio)) or dict(status='unchecked')
+
+
 def inspect_portfolio(portfolio):
     """Compare raw reports and journal entries on the same single-writer Exchange.
 
@@ -125,10 +130,13 @@ def inspect_portfolio(portfolio):
         raise ValueError('USD-M portfolio required')
     result = dict(scope='funding reports only', matched=False, local_time=pool.time,
                   venue_time=venue.time, local_cursor=pool.remote_cursor, report_tail=venue.report_tail)
+    result['wallet'] = dict(status='unchecked')
     if pool.time < 0 or pool.time != result['venue_time'] or pool.remote_cursor != result['report_tail']:
         return dict(result, reason='incomparable observation cut')
     opening, = portfolio.db.execute('SELECT body FROM events ORDER BY seq LIMIT 1').fetchone()
     if 'adapter_scope' in json.loads(opening):
+        result['wallet'] = (portfolio.wallet.copy() if hasattr(portfolio, 'wallet')
+                            else wallet_at_cut(portfolio))
         return _external(portfolio, result)
     # Use the stored source, not the transport being audited. Both streams are
     # already ordered by journal insertion, including across checkpoints.

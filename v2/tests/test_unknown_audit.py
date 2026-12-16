@@ -71,6 +71,13 @@ class UnknownAudit(TestCase):
         check('unverified_scope', i={'simulation_id':'00000000-0000-0000-0000-000000000001'})
         check('unverified_scope', dict(query, account=None))
         check('candidate_only')
+        if stock:
+            check('candidate_only', dict(query, row=dict(row, extended_hours=False)),
+                  dict(issue, extended_hours=False))
+            for value in (True, 0, 1, None, 'false'):
+                check('order_conflict', dict(query, row=dict(row, extended_hours=value)))
+                check('order_conflict', i=dict(issue, extended_hours=value))
+                check('order_conflict', o=dict(order, extended_hours=value))
         check('candidate_only', dict(query, account='B'), dict(issue, account='B'))
         check('account_conflict', dict(query, account='B'))
         check('account_conflict', dict(query, environment='other'))
