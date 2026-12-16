@@ -17,7 +17,11 @@ class ReportConflict(ValueError):
 
 
 class Portfolio(Journal):
-    def __init__(self, directory, asset, cash=10000):
+    def __init__(self, directory, asset, cash=10000, *, adapter=None):
+        self._adapter = adapter
+        scope = None if adapter is None else dict(adapter.scope)
+        if adapter is not None and scope['venue'] != {'stock':'alpaca','perp':'usdm'}[asset]:
+            raise ValueError('wrong adapter market')
         root = Path(directory).absolute()
         pool = root / f'{asset}-pool.sqlite'
         market = root / f'{asset}-market.sqlite'
@@ -34,6 +38,10 @@ class Portfolio(Journal):
                 first = db.execute('SELECT body FROM events ORDER BY seq LIMIT 1').fetchone()
                 if not first or (opening := json.loads(first[0])).get('kind') != 'opening':
                     raise ValueError('incomplete simulation opening')
+                if opening.get('adapter_scope') != scope:
+                    raise ValueError('adapter scope mismatch')
+                if adapter is not None and opening.get('shared_utc', False) != adapter.shared_utc:
+                    raise ValueError('adapter clock basis mismatch')
                 identity = opening.get('simulation_id')
                 saved = db.execute("SELECT json_extract(body,'$.simulation_id') FROM checkpoint").fetchone()
                 if saved and saved[0] != identity:
@@ -51,18 +59,27 @@ class Portfolio(Journal):
 
         super().__init__(pool, account, before_open=check_pair)
         try:
-            if account.remote_cursor:
+            existing = self.db.execute('SELECT 1 FROM events LIMIT 1').fetchone()
+            if existing:
                 with closing(sqlite3.connect(market.as_uri()+'?mode=ro', uri=True)) as db:
                     self._check_prefix(db, account.remote_cursor)
+            if adapter is not None:
+                self.db.execute("""
+                    CREATE INDEX IF NOT EXISTS closed_oid ON events(json_extract(body,'$.oid'))
+                    WHERE json_extract(body,'$.kind') IN ('fill','terminal')
+                """)
             self.venue = Exchange(market, protocol)
             self.callback(self.venue.db.close)
-            if not self.db.execute('SELECT 1 FROM events LIMIT 1').fetchone():
+            if not existing:
                 identity = uuid4().hex
                 with self.venue.db as db:
                     db.execute('CREATE TABLE simulation(asset TEXT NOT NULL, id TEXT NOT NULL)')
                     db.execute('INSERT INTO simulation VALUES(?,?)', (asset, identity))
                 # Commit opening last: interrupted pairs never qualify as legacy accounts.
-                self.append(dict(kind='opening', cash=str(cash), asset=asset, simulation_id=identity))
+                opening = dict(kind='opening', cash=str(cash), asset=asset, simulation_id=identity)
+                if scope is not None:
+                    opening.update(adapter_scope=scope, shared_utc=adapter.shared_utc)
+                self.append(opening)
         except BaseException:
             self.close()
             raise
@@ -149,11 +166,58 @@ class Portfolio(Journal):
             raise ReportConflict(f'Exchange report tail {tail} behind cursor {self.account.remote_cursor}')
         return tail
 
+    def receive(self, venue, now=None, *, collect=False, direct=None):
+        if self._adapter is not None:
+            def validate(proven, on_duplicate):
+                verified = True
+                def checked():
+                    nonlocal verified
+                    for event in self.facts(venue, now, on_duplicate=on_duplicate):
+                        if event['kind'] in ('fill', 'terminal') and not proven(event):
+                            verified = False
+                        yield event
+                # Include committed but unapplied receipts before the staged deliveries.
+                if self._project_reports(checked(), final=True) != venue.report_tail:
+                    raise ReportConflict('incomplete external report prefix')
+                return verified
+            result = self._adapter.receive(venue, self.account.pending, self.account.remote_cursor, self.db, validate, direct)
+            if not result:
+                return None
+            evidence, complete = result
+        fills = super().receive(venue, now, collect=collect)
+        if self._adapter is not None:
+            self._adapter.resolve(venue, evidence)
+            if not complete:
+                return None
+        return fills
+
     def _sync(self, venue, now):
         if not venue.online:
             return False
-        self.receive(venue, now)
-        return self.account.remote_cursor == self._check_tail(venue)
+        if self._adapter is not None:
+            self._check_tail(venue)
+            generation = self._adapter.generation
+        if self.receive(venue, now) is None:
+            return False
+        if self.account.remote_cursor != self._check_tail(venue):
+            return False
+        if self._adapter is not None:
+            cut = self._adapter.cut(venue)
+            if generation != cut[0] or not venue.online:
+                return False
+        return True
+
+    def _unresolved(self):
+        return any(o['status'] not in ('READY', 'LIVE') or 'cancel_id' in o
+                   for o in self.account.pending.values())
+
+    def _admit_external(self, venue, now, cut, oid=None):
+        if self._unresolved() or cut != self._adapter.cut(venue):
+            return False
+        if not self._adapter.recovered(venue, self.account, self.db, oid):
+            return False
+        # Detect reports arriving during capture. Only the venue can make submission atomic.
+        return self._sync(venue, now) and cut == self._adapter.cut(venue) and not self._unresolved()
 
     def restart(self, venue, now, stop=None):
         if self.account.control != 'RUNNING':
@@ -164,12 +228,47 @@ class Portfolio(Journal):
         return self._sync(self.venue, self._clock(now))
 
     def resume(self, now):
-        return self.venue.online and self.restart(self.venue, now)
+        return self.restart(self.venue, now)
+
+    def _advance(self, now, ticks, reports=()):
+        if self._adapter is None:
+            return self.venue.trade(now, ticks, reports)
+        if reports:
+            raise ValueError('simulation actions on external venue')
+        return self.venue.quotes(now, ticks)
+
+    def _cancel_response(self, now, direct=None):
+        if direct is None:
+            return self.account.pending if self.reconcile(now) else None
+        return self.receive(self.venue, self._clock(now), direct=direct) is not None
+
+    def recover_cancel(self, oid, now):
+        """Return only the cancellation query status, never dispatch a retry.
+
+        Account-wide synchronization runs first. Even an unavailable query
+        can therefore follow posted fills or terminals for other orders.
+        """
+        if self._adapter is None or not self.reconcile(now):
+            return 'unavailable'
+        order = self.account.pending.get(oid)
+        if not order or order['status'] != 'LIVE' or 'cancel_id' not in order:
+            return 'inactive'
+        result = self._adapter.recover_cancel(self.venue, oid, order, lambda direct=None: self._cancel_response(now, direct), self.db)
+        self.receive(self.venue, self._clock(now))
+        return result
 
     def cancel(self, oid, now):
         if self.account.control == 'RUNNING' and self.venue.online:
             self._check_tail(self.venue)
-            self.venue.cancel(oid, self._clock(now))
+            if self._adapter is None:
+                self.venue.cancel(oid, self._clock(now))
+            elif self.reconcile(now):
+                order = self.account.pending.get(oid)
+                if order and order['status'] == 'LIVE' and 'cancel_id' not in order:
+                    request = self._adapter.cancel_request(oid, order)
+                    self.append(dict(request, kind='cancel_attempt', time=self._clock(now)))
+                    self._adapter.cancel(self.venue, request,
+                                         lambda direct=None: self._cancel_response(now, direct), self.db, order)
             self.reconcile(now)
 
     def minute(self, now, ticks, targets, *, tif='GTC', end=None, send_before=None, states=None, actions=()):
@@ -190,7 +289,7 @@ class Portfolio(Journal):
                     return False
                 reports = prepare(self, ticks, now, actions)
         self._check_tail(self.venue)
-        tradable = self.venue.trade(now, ticks, reports)
+        tradable = self._advance(now, ticks, reports)
         if not self.resume(now):
             return False
         if now < self.account.time:
@@ -222,5 +321,7 @@ class Portfolio(Journal):
             event['states'] = states
         self.append(event)
         if orders:
-            self.resume(now)
+            sent = self.resume(now)
+            if self._adapter is not None:
+                return sent
         return True

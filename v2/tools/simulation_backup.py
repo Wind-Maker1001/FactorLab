@@ -72,6 +72,8 @@ def _configuration(portfolios):
         opening = json.loads(p.db.execute('SELECT body FROM events ORDER BY seq LIMIT 1').fetchone()[0])
         instances = {owner: dict(version=b['version'], inputs=b.get('inputs', {}))
                      for owner, b in p.account.state.items()}
+        if 'adapter_scope' in opening:
+            raise ValueError('external venue is not part of a simulation snapshot')
         config[asset] = dict(cash=opening['cash'], instances=instances)
     return config
 

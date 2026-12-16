@@ -101,6 +101,8 @@ class Pool:
             if order:
                 order['owners'][key] -= abs(amount)
         if order:
+            if 'allocation_seq' in event:
+                order['allocation_seq'] = event['allocation_seq']
             order['filled'] += abs(qty)
             order['qty'] -= qty
             if not order['qty'] or order.get('terminal') == order['filled']:
@@ -164,6 +166,14 @@ class Pool:
                 a.pending[key] = dict(order, owners=order['owners'].copy())
         elif kind == 'sending':
             a.pending[oid]['status'] = 'UNKNOWN'
+            if 'attempt' in e:
+                a.pending[oid]['attempt'] = e['attempt']
+        elif kind == 'cancel_attempt':
+            a.pending[oid]['cancel_id'] = e['cancel_id']
+        elif kind in ('cancel_rejected', 'cancel_not_accepted'):
+            order = a.pending.get(oid)
+            if order and order.get('cancel_id') == e['cancel_id']:
+                del order['cancel_id']
         elif kind == 'accept':
             if oid in a.pending:
                 order = a.pending[oid]

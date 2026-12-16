@@ -91,6 +91,12 @@ class Exchange:
                     executed_at=now, settle_at=settle_at)
 
     def trade(self, now, ticks, actions=()):
+        return self._advance(now, ticks, actions, match=True)
+
+    def quotes(self, now, ticks):
+        return self._advance(now, ticks, (), match=False)
+
+    def _advance(self, now, ticks, actions, *, match):
         volume = {}
         for symbol, row in ticks.items():
             try:
@@ -114,12 +120,16 @@ class Exchange:
             for symbol, tick in ticks.items():
                 mark = D(str(tick.get('mark', tick['price'])))
                 self.report(kind='mark', symbol=symbol, price=str(mark), time=now)
+                if not match:
+                    continue
                 if tick.get('funding') and self.protocol.leverage > 1:
                     charge = money(self.position(symbol) * self.protocol.unit * mark * D(str(tick['funding'])))
                     if charge:
                         self.report(kind='funding', symbol=symbol, amount=str(charge), time=now)
                 if tick.get('dividend'):
                     self.report(kind='dividend', symbol=symbol, per_share=str(tick['dividend']), time=now)
+            if not match:
+                return tradable
             for oid, remote, o in list(self.protocol.live()):
                 symbol = o['symbol']
                 if o['end'] is not None and now >= o['end']:

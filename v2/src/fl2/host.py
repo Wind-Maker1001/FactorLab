@@ -44,7 +44,7 @@ def _binding(version, function, state, inputs):
 
 
 class Host:
-    def __init__(self, root, asset, strategies, cash=10000, *, inputs=None):
+    def __init__(self, root, asset, strategies, cash=10000, *, inputs=None, adapter=None):
         self._installed = dict(strategies)
         if not strategies or any(not isinstance(k, str) or not k for k in strategies):
             raise ValueError('named strategy instances required')
@@ -53,7 +53,7 @@ class Host:
             raise ValueError('inputs must be keyed by installed instance')
         self.unavailable = {}
         bindings = {k: _binding(v, f, {}, inputs.get(k, {})) for k, (v, f) in self._installed.items()}
-        self.portfolio = p = _BoundPortfolio(root, asset, cash)
+        self.portfolio = p = _BoundPortfolio(root, asset, cash, adapter=adapter)
         try:
             saved = p.account.state
             if not saved and p.account.decision_time == -1:
@@ -134,7 +134,7 @@ class Host:
         # Exchange.trade is idempotent at a given timestamp. Match old orders
         # first so callbacks observe the same balances used by minute().
         p._check_tail(p.venue)
-        p.venue.trade(now, ticks)
+        p._advance(now, ticks)
         if not p.resume(now):
             return False
         # Omit inactive owners entirely: zero targets would liquidate their holdings.

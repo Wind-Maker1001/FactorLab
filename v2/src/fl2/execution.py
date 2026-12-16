@@ -23,7 +23,7 @@ class FillConflict(ValueError):
 
 def _same_fill(first, event):
     # Receipt timestamps and report sequences belong to deliveries, not trades.
-    for key in ('oid', 'symbol', 'qty', 'executed_at', 'settle_at'):
+    for key in ('oid', 'symbol', 'qty', 'executed_at', 'settle_at', 'allocation_seq'):
         if type(first.get(key)) is not type(event.get(key)) or first.get(key) != event.get(key):
             return False
     return all(Decimal(str(first[key])) == Decimal(str(event[key])) for key in ('price', 'fee'))
@@ -74,50 +74,67 @@ class Journal(ExitStack):
     def append(self, event):
         self.append_many([event])
 
-    def _closed_quantity(self, oid):
-        # Only a terminal replay for an already retired order needs history.
-        row = self.db.execute("""
-            SELECT sum(CASE json_extract(body,'$.kind')
+    def _closed_quantities(self, oids):
+        return dict(self.db.execute("""
+            SELECT json_extract(body,'$.oid'), sum(CASE json_extract(body,'$.kind')
                        WHEN 'fill' THEN abs(json_extract(body,'$.qty'))
                        WHEN 'terminal' THEN 0 END)
-            FROM events WHERE json_extract(body,'$.oid')=?
-        """, (oid,)).fetchone()
-        return row[0]
+            FROM events WHERE json_extract(body,'$.oid') IN (SELECT value FROM json_each(?))
+              AND json_extract(body,'$.kind') IN ('fill','terminal')
+            GROUP BY 1
+        """, (json.dumps(list(oids)),)))
+
+    def _project_reports(self, batch, *, final=False):
+        pool = self.account.pool
+        # Project a receipt page, not the journal or policy history.
+        projected = copy(pool)
+        for name in ('state', 'flows', 'marks', 'cost', 'unsettled', 'positions', 'pending', 'actions', 'legacy_dividends'):
+            setattr(projected, name, getattr(pool, name).copy())
+        projection = projected
+        if self.account is not pool:
+            projection = copy(self.account)
+            projection.pool = projected
+
+        def reports():
+            events = iter(batch)
+            while page := list(islice(events, 256)):
+                retired = {e['oid'] for e in page if e['kind'] == 'terminal' and e['oid'] not in pool.pending}
+                history = self._closed_quantities(retired) if retired else {}
+                for event in page:
+                    yield event, history
+
+        closed = {}
+        for event, history in reports():
+            oid = event.get('oid')
+            order = projected.pending.get(oid)
+            if order is not None and order is pool.pending.get(oid):
+                order = projected.pending[oid] = deepcopy(order)
+            if event['kind'] == 'fill':
+                if order and getattr(self, '_adapter', None) is not None:
+                    rank = event.get('allocation_seq')
+                    previous = order.get('allocation_seq', 0 if not order['filled'] else None)
+                    if previous is None or type(rank) is not int or rank != previous + 1:
+                        raise FillConflict('unverified execution allocation order')
+                symbol = event.get('symbol', pool.asset)
+                if symbol in pool.positions and projected.positions.get(symbol) is pool.positions[symbol]:
+                    projected.positions[symbol] = pool.positions[symbol].copy()
+            if (final and event['kind'] == 'terminal' and order is not None
+                    and 'terminal' in order and event['cumulative'] != order['terminal']):
+                raise ValueError('conflicting final cumulative quantity')
+            if event['kind'] == 'terminal' and order is None:
+                if type(event['cumulative']) is not int or event['cumulative'] != closed.get(oid, history.get(oid)):
+                    raise ValueError('conflicting closed order cumulative quantity')
+            projection.apply(event)
+            if order is not None and oid not in projected.pending:
+                closed[oid] = order['filled']
+        return projected.remote_cursor
 
     def append_many(self, events, *, preview=None):
         batch = list(events)
         if preview is not None:
             preview.apply(batch[-1])
         elif any(e['kind'] == 'fill' or 'seq' in e and e['kind'] != 'accept' for e in batch):
-            pool = self.account.pool
-            # Project a receipt page, not the journal or policy history.
-            projected = copy(pool)
-            for name in ('state', 'flows', 'marks', 'cost', 'unsettled', 'positions', 'pending', 'actions', 'legacy_dividends'):
-                setattr(projected, name, getattr(pool, name).copy())
-            for e in batch:
-                oid = e.get('oid')
-                if oid in pool.pending:
-                    projected.pending[oid] = deepcopy(pool.pending[oid])
-                if e['kind'] == 'fill':
-                    symbol = e.get('symbol', pool.asset)
-                    if symbol in pool.positions:
-                        projected.positions[symbol] = pool.positions[symbol].copy()
-            projection = projected
-            if self.account is not pool:
-                projection = copy(self.account)
-                projection.pool = projected
-            closed = {}
-            for event in batch:
-                oid = event.get('oid')
-                order = projected.pending.get(oid)
-                if event['kind'] == 'terminal' and order is None:
-                    if oid not in closed:
-                        closed[oid] = self._closed_quantity(oid)
-                    if type(event['cumulative']) is not int or event['cumulative'] != closed[oid]:
-                        raise ValueError('conflicting closed order cumulative quantity')
-                projection.apply(event)
-                if order is not None and oid not in projected.pending:
-                    closed[oid] = order['filled']
+            self._project_reports(batch)
         with self.db:
             self.db.executemany('INSERT INTO events(body) VALUES(?)',
                                 ((json.dumps(e),) for e in batch))
@@ -160,7 +177,7 @@ class Journal(ExitStack):
     def _reports(self, venue):
         return venue.facts(self.account.remote_cursor)
 
-    def facts(self, venue, now=None):
+    def facts(self, venue, now=None, *, on_duplicate=None):
         cursor = self.account.remote_cursor
         fresh = {}
         for event in self._reports(venue):
@@ -185,6 +202,8 @@ class Journal(ExitStack):
                     first = json.loads(saved[0])
                 if not _same_fill(first, event):
                     raise FillConflict(f"conflicting fill {fid} at report {event['seq']}")
+                if on_duplicate is not None:
+                    on_duplicate(event, first)
                 event = dict(kind='duplicate', seq=event['seq'])
             yield event
 
@@ -202,27 +221,59 @@ class Journal(ExitStack):
         self.receive(venue, now)
         return True
 
+    def _expire_unsent(self, oid, order, now):
+        if now < order['send_before'] and (order.get('end') is None or now < order['end']):
+            return False
+        self.append(dict(kind='terminal', oid=oid, cumulative=0, reason='unsent', ended_at=now))
+        return True
+
     def restart(self, venue, now, stop=None):
         if not self._sync(venue, now):
             return False
         sent = False
+        adapter = getattr(self, '_adapter', None)
+        if adapter is not None:
+            for oid, order in self.account.pending.items():
+                if order['status'] == 'UNKNOWN':
+                    adapter.inspect(oid, order)
+            cut = adapter.cut(venue)
+            if not self._admit_external(venue, now, cut):
+                return False
         for oid, order in list(self.account.pending.items()):
-            if order['status'] == 'UNKNOWN' and venue.absent(oid, order):
+            if adapter is None and order['status'] == 'UNKNOWN' and venue.absent(oid, order):
                 self.append(dict(kind='terminal', oid=oid, cumulative=0,
                                  reason='confirmed_absent', ended_at=now))
             if order['status'] != 'READY':
                 continue
-            if now >= order['send_before'] or (order.get('end') is not None and now >= order['end']):
-                self.append(dict(kind='terminal', oid=oid, cumulative=0, reason='unsent', ended_at=now))
+            current = now if adapter is None else adapter.deadline_time(self._clock(now))
+            if self._expire_unsent(oid, order, current):
                 continue
-            self.append(dict(kind='sending', oid=oid))
+            sending = dict(kind='sending', oid=oid)
+            if adapter is not None:
+                if not self._sync(venue, now) or not self._admit_external(venue, now, cut, oid):
+                    return False
+                attempt = adapter.attempt(oid, order)
+                current = adapter.deadline_time(self._clock(now), attempt)
+                if self._expire_unsent(oid, order, current):
+                    continue
+                sending['attempt'] = attempt
+            self.append(sending)
             if stop == 'unknown':
                 raise InterruptedError(stop)
-            venue.send(oid, order, now)
+            if adapter is None:
+                venue.send(oid, order, now)
+            else:
+                # Only this stack knows the committed attempt has not entered transport.
+                # The local deadline cannot constrain venue acceptance.
+                if self._expire_unsent(oid, order, adapter.deadline_time(self._clock(now))):
+                    continue
+                adapter.send(venue, order['attempt'])
             sent = True
             if stop == 'accepted':
                 raise InterruptedError(stop)
-        return not sent or self._sync(venue, now)
+        if sent and not self._sync(venue, now):
+            return False
+        return adapter is None or not self._unresolved()
 
 
 class Book(Journal):

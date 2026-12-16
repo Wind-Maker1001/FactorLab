@@ -14,6 +14,35 @@ from fl2.portfolio import ReportConflict
 import shutil
 
 class Prefix(TestCase):
+    def test_checkpoint_receipts_and_unconsumed_tail(self):
+        for asset in ('stock', 'perp'):
+            with self.subTest(asset=asset), TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                pool = root/f'{asset}-pool.sqlite'
+                ticks = {'X':dict(price=100 if asset=='stock' else 100000, volume=2, tradable=True)}
+                with Portfolio(root, asset) as p:
+                    p.checkpoint()
+                    empty, = p.db.execute('SELECT body FROM checkpoint').fetchone()
+                    p.venue.trade(60, ticks)
+                with Portfolio(root, asset) as p:
+                    self.assertEqual(p.account.remote_cursor, 0)
+                    self.assertTrue(p.reconcile(60))
+                    self.assertEqual(p.account.remote_cursor, 1)
+                    p.checkpoint()
+                    first, = p.db.execute('SELECT body FROM checkpoint').fetchone()
+                    p.venue.trade(120, ticks)
+                    self.assertTrue(p.reconcile(120))
+                    with self.assertRaises(InterruptedError):
+                        p.checkpoint(interrupt=True)
+                with Portfolio(root, asset) as p:
+                    self.assertEqual(p.account.remote_cursor, 2)
+                    p.checkpoint()
+                for body in (empty, first):
+                    with closing(sqlite3.connect(pool)) as db, db:
+                        db.execute('UPDATE checkpoint SET body=?', (body,))
+                    with self.assertRaisesRegex(ReportConflict, 'Pool receipts exceed restored cursor'):
+                        Portfolio(root, asset)
+
     def test_legacy_duplicate(self):
         for asset in ('stock','perp'):
             root=Path(self.enterContext(TemporaryDirectory()))
