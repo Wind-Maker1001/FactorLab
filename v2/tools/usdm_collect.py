@@ -36,7 +36,7 @@ def _plan(state, key, lo, hi, overlap):
     return updates._union(ranges)
 
 
-def collect(root, *, asset, start, end, cutoff, onboard, fetch, overlap=False):
+def collect(root, *, asset, start, end, cutoff, onboard, fetch, overlap=False, _progress=None):
     """fetch(asset, start, end) returns (exact recorded JSON text, received_at_ms).
 
     Requests are half-open UTC ms. Empty arrays terminate the requested window;
@@ -60,6 +60,8 @@ def collect(root, *, asset, start, end, cutoff, onboard, fetch, overlap=False):
     for a,b in _plan(state,key,lo,hi,overlap):
         while a < b:
             stop = min(b,a+1500*H)
+            if _progress is not None:
+                _progress['version'] = version
             response, received = fetch(asset,a,stop)
             batch = updates.recorded_page(asset, STREAM, a, stop, response,
                                           complete=None, received_at=received)

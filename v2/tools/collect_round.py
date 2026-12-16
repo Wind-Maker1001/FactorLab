@@ -1,6 +1,4 @@
 """One serial, explicitly bounded USD-M collection round."""
-import json
-from pathlib import Path
 import re
 
 from usdm_collect import collect
@@ -22,19 +20,18 @@ def collect_round(root, *, assets, start, end, cutoff, transport, clock, overlap
         return fetch(asset, a, b)
     for asset, onboard in assets.items():
         before = calls
+        progress = {}
         try:
             result = collect(root, asset=asset, start=start, end=end, cutoff=cutoff,
-                             onboard=onboard, fetch=counted, overlap=overlap)
+                             onboard=onboard, fetch=counted, overlap=overlap, _progress=progress)
             result['status'] = 'pending' if result['pending'] else 'complete'
         except PageError as exc:
             stopped = exc.status in (418,429)
-            result = dict(asset=asset, status='rate_limited' if stopped else 'http_error', http_status=exc.status)
+            result = dict(progress, asset=asset, status='rate_limited' if stopped else 'http_error', http_status=exc.status)
         except (ConnectionError, TimeoutError):
-            result = dict(asset=asset, status='interrupted')
+            result = dict(progress, asset=asset, status='interrupted')
         result['requests'] = calls-before
         outcomes.append(result)
         if stopped:
             break
-    pointer = Path(root)/'current.json'
-    version = json.loads(pointer.read_bytes())['receipt']['version'] if pointer.exists() else None
-    return dict(version=version, requests=calls, outcomes=outcomes, unattempted=list(assets)[len(outcomes):])
+    return dict(version=outcomes[-1]['version'], requests=calls, outcomes=outcomes, unattempted=list(assets)[len(outcomes):])

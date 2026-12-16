@@ -32,7 +32,7 @@ def _pending(root, version, asset, days):
     return pending
 
 
-def backfill(root, *, asset, start, end, cutoff, transport, clock, overlap=False):
+def backfill(root, *, asset, start, end, cutoff, transport, clock, overlap=False, _progress=None):
     """ISO dates [start,end), UTC-ms cutoff. transport('GET', url) -> (status, bytes)."""
     if type(overlap) is not bool:
         raise ValueError('expected boolean overlap')
@@ -54,6 +54,8 @@ def backfill(root, *, asset, start, end, cutoff, transport, clock, overlap=False
     for n in sorted(pending):
         day = (epoch+timedelta(days=n)).isoformat()
         url = f'https://data.binance.vision/data/futures/um/daily/metrics/{asset}/{asset}-metrics-{day}.zip'
+        if _progress is not None:
+            _progress['version'] = version
         status,body = transport('GET',url)
         received = clock()
         if status==404:

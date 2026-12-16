@@ -8,7 +8,7 @@ from fl2 import updates
 from usdm_http import PageError
 
 
-def collect_funding(root, *, asset, start, end, cutoff, transport, clock, limit=1000, overlap_ms=None):
+def collect_funding(root, *, asset, start, end, cutoff, transport, clock, limit=1000, overlap_ms=None, _progress=None):
     """Reconcile [start,min(end,cutoff)). None revisits the full range.
 
     Positive overlap_ms (UTC ms) requests uncovered spans and each covered tail.
@@ -42,6 +42,8 @@ def collect_funding(root, *, asset, start, end, cutoff, transport, clock, limit=
     for cursor,stop in updates._union(ranges):
         while cursor < stop:
             params = urlencode(dict(symbol=asset,startTime=cursor,endTime=stop-1,limit=limit))
+            if _progress is not None:
+                _progress['version'] = version
             status, body = transport('GET','https://fapi.binance.com/fapi/v1/fundingRate?'+params)
             if status != 200:
                 raise PageError(status)

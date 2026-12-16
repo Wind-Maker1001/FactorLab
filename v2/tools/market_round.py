@@ -1,7 +1,5 @@
 """One ordered USD-M collection pass; restart from the published store."""
 from datetime import date, timedelta
-import json
-from pathlib import Path
 
 from collect_round import collect_round
 from usdm_funding import collect_funding
@@ -35,6 +33,7 @@ def run_round(root, *, tasks, cutoff, transport, clock):
     """Each task specifies stream, asset, start, end and the stream's explicit overlap policy.
 
     Bars also require onboard. Vision dates are ISO; other times are UTC ms.
+    Each version is the task's last published page or its starting edition, not a later store head.
     Task status describes collection scope only, not research usability or trading eligibility.
     Transport returns (status, body) or (status, body, headers) with a header mapping.
     Only 418/429 outcomes expose retry_after when supplied, verbatim and unscheduled.
@@ -46,9 +45,6 @@ def run_round(root, *, tasks, cutoff, transport, clock):
         stream = task['stream']
         if stream not in _FIELDS or set(task) != {'stream','asset','start','end'} | _FIELDS[stream]:
             raise ValueError('explicit task range and stream-specific options required')
-    pointer = Path(root)/'current.json'
-    def current():
-        return json.loads(pointer.read_bytes())['receipt']['version'] if pointer.exists() else None
     outcomes = []
     requests = 0
     def send(method,url):
@@ -65,6 +61,7 @@ def run_round(root, *, tasks, cutoff, transport, clock):
     for index,task in enumerate(tasks):
         retry_after = None
         before = requests
+        progress = {}
         args = task.copy()
         stream = args.pop('stream')
         try:
@@ -72,18 +69,18 @@ def run_round(root, *, tasks, cutoff, transport, clock):
                 assets = {args.pop('asset'):args.pop('onboard')}
                 result = collect_round(**common,assets=assets,**args)['outcomes'][0]
             elif stream == 'funding':
-                result = collect_funding(**common,**args)
+                result = collect_funding(**common,_progress=progress,**args)
                 result['status'] = 'reconciled_range' if args['overlap_ms'] is None else 'incremental_pass'
             else:
-                result = backfill(**common,**args)
+                result = backfill(**common,_progress=progress,**args)
                 result['status'] = 'pending' if any(d['status']!='complete' for d in result['days']) else 'complete'
             if result['status'] not in ('rate_limited','http_error','interrupted'):
                 _scope(result,task,cutoff)
         except PageError as exc:
-            result = dict(status='rate_limited' if exc.status in (418,429) else 'http_error',http_status=exc.status)
+            result = dict(progress,status='rate_limited' if exc.status in (418,429) else 'http_error',http_status=exc.status)
         except (ConnectionError,TimeoutError):
-            result = dict(status='interrupted')
-        result.update(index=index,task=task.copy(),requests=requests-before,version=current())
+            result = dict(progress,status='interrupted')
+        result.update(index=index,task=task.copy(),requests=requests-before)
         if retry_after is not None:
             result['retry_after'] = retry_after
         outcomes.append(result)
