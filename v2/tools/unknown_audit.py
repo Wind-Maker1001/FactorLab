@@ -56,7 +56,7 @@ def _native(asset, oid, order, row, lot_size):
     return remote
 
 
-def inspect_unknown(asset, oid, order, query, *, issuance=None):
+def inspect_unknown(asset, oid, order, query, *, issuance=None, observation=None):
     """Return a candidate identity, never a settlement or a trading permission.
 
     issuance: scope, oid, symbol, qty (signed lots), lot_size, limit, tif,
@@ -114,5 +114,15 @@ def inspect_unknown(asset, oid, order, query, *, issuance=None):
         prior = source.get('remote')
         if prior is not None and (type(prior) is not type(remote) or prior != remote):
             return dict(result, status='remote_conflict')
-    return dict(result, status='candidate_only', candidate=dict(venue=venue, environment=scope[1],
-                account=scope[2], symbol=order['symbol'], oid=oid, remote=remote))
+    candidate = dict(venue=venue, environment=scope[1], account=scope[2],
+                     symbol=order['symbol'], oid=oid, remote=remote)
+    if observation is not None:
+        if asset == 'stock':
+            lots = equity._shares(row, 'filled_qty')
+        else:
+            lots, remainder = divmod(futures._amount(row, 'executedQty'), Futures.unit)
+            if remainder:
+                return dict(result, status='order_conflict', reason='fractional execution lot')
+        if lots > 0:
+            observation.update(candidate, created_ns=stamp, lots=int(lots))
+    return dict(result, status='candidate_only', candidate=candidate)

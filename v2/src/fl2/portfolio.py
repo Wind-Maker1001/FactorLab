@@ -2,6 +2,7 @@
 import json
 import sqlite3
 from contextlib import closing
+from functools import wraps
 from uuid import uuid4
 from decimal import Decimal as D
 from pathlib import Path
@@ -16,7 +17,23 @@ class ReportConflict(ValueError):
     """A delivered local Exchange report differs from its durable source."""
 
 
+def _recovery_turn(method):
+    # Nested cancellation and dispatch syncs share queries only for the same submission.
+    @wraps(method)
+    def run(self, *args, **kwargs):
+        if self._adapter is None or self._inspected is not None:
+            return method(self, *args, **kwargs)
+        self._inspected = {}
+        try:
+            return method(self, *args, **kwargs)
+        finally:
+            self._inspected = None
+    return run
+
+
 class Portfolio(Journal):
+    _inspected = None
+
     def __init__(self, directory, asset, cash=10000, *, adapter=None):
         self._adapter = adapter
         scope = None if adapter is None else dict(adapter.scope)
@@ -195,8 +212,16 @@ class Portfolio(Journal):
             raise ReportConflict(f'Exchange report tail {tail} behind cursor {self.account.remote_cursor}')
         return tail
 
+    @_recovery_turn
     def receive(self, venue, now=None, *, collect=False, direct=None, recover=None):
         if self._adapter is not None:
+            for oid, order in self.account.pending.items():
+                if order['status'] != 'UNKNOWN' or self._inspected.get(oid) == order['attempt']:
+                    continue
+                observation = self._adapter.inspect(oid, order)
+                self._inspected[oid] = order['attempt']
+                if observation is not None:
+                    self.append(observation)
             def validate(proven, on_duplicate):
                 verified = True
                 def checked():
@@ -249,6 +274,7 @@ class Portfolio(Journal):
         # Detect reports arriving during capture. Only the venue can make submission atomic.
         return self._sync(venue, now) and cut == self._adapter.cut(venue) and not self._unresolved()
 
+    @_recovery_turn
     def restart(self, venue, now, stop=None):
         if self.account.control != 'RUNNING':
             return False
@@ -291,6 +317,7 @@ class Portfolio(Journal):
             return self.account.pending if self.reconcile(now) else None
         return self.receive(self.venue, self._clock(now), direct=direct) is not None
 
+    @_recovery_turn
     def recover_cancel(self, oid, now):
         """Return only the cancellation query status, never dispatch a retry.
 
@@ -306,6 +333,7 @@ class Portfolio(Journal):
         self.receive(self.venue, self._clock(now))
         return result
 
+    @_recovery_turn
     def cancel(self, oid, now):
         if self.account.control == 'RUNNING' and self.venue.online:
             self._check_tail(self.venue)
@@ -320,6 +348,7 @@ class Portfolio(Journal):
                                          lambda direct=None: self._cancel_response(now, direct), self.db, order)
             self.reconcile(now)
 
+    @_recovery_turn
     def minute(self, now, ticks, targets, *, tif='GTC', end=None, send_before=None, states=None, actions=(), intents=None, cancels=None):
         if tif not in ('DAY', 'IOC', 'GTC') or tif == 'DAY' and (end is None or self.account.market != Alpaca):
             raise ValueError('DAY requires an equity session close')

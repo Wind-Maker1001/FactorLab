@@ -47,6 +47,8 @@ def _external_window(events, symbol, start_ms, end_ms):
         row = dict(symbol=symbol, id=income['id'], time_ms=income['time'], income=income['amount'])
         if event['kind'] == 'funding':
             row.update(kind='posting', debit=event['amount'])
+        elif 'partial_ranks' in event:
+            row.update(kind='unresolved', partial_ranks=event['partial_ranks'])
         elif 'fill_ranks' in event:
             row.update(kind='proof')
         else:

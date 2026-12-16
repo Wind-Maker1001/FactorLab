@@ -11,6 +11,31 @@ if __name__ == '__main__':
 from test_synthetic_orders import Host, setup
 
 
+def audit_unresolved(p, scope, payment, revisions, booked):
+    from funding_audit import inspect_portfolio
+    from funding_snapshot import funding_snapshot
+    from funding_window import capture
+
+    before = p.db.total_changes, p.venue.db.total_changes, p.account.cash, p.account.flows.copy()
+    direct = inspect_portfolio(p)
+    with funding_snapshot(p) as read:
+        assert read() == direct
+    detail, = direct['details']
+    assert detail['unresolved'] == len(revisions)
+    assert detail['raw'] == detail['receipts'] == detail['postings'] == int(booked)
+    assert direct['matched'] == booked
+    if not booked:
+        assert direct['differences'][0]['kind'] == 'no_independent_notice'
+    result = capture(p)(scope['account'], 'X', [], [], start_ms=payment['time'], end_ms=payment['time'],
+                        local_time_unit='s', trade_time_unit='ms', venue=scope['venue'],
+                        environment=scope['environment'])
+    rows = result['external_journal']
+    assert [row['partial_ranks'] for row in rows if row['kind'] == 'unresolved'] == revisions
+    assert len(result['local_cut']['notice_seqs']) == int(booked)
+    assert not result['interval_matched']
+    assert before == (p.db.total_changes, p.venue.db.total_changes, p.account.cash, p.account.flows)
+
+
 def run(root, mode, phase):
     double = mode in ('double', 'zero', 'rounded')
     rows = []
@@ -154,6 +179,19 @@ def run(root, mode, phase):
             pay.append(payment(61, 1))
             ranks.update({'9001': 1, '7': 3, '512': 4})
             cash = '9999.75'
+            if phase == 'late':
+                ranks.update({'9001': 4, '512': 1})
+                assert not p.resume(131)
+                ranks.update({'9001': 1, '512': 4})
+            assert not h.tick({'seed': 120, 'late': 180, 'audit': 240}[phase], ticks)
+            assert a.cash == D('9999.85') and not a.funding and list(accepted) == ['X-60']
+            assert [json.loads(b)['partial_ranks'] for b, in p.db.execute(
+                "select body from events where json_extract(body,'$.partial_ranks') is not null"
+            )] == [ranks]
+            audit_unresolved(p, w.scope, pay[0], [ranks], False)
+            if phase != 'audit':
+                os._exit(71 if phase == 'seed' else 72)
+            return
         if phase == 'seed':
             assert h.tick(120, ticks)
         else:
@@ -169,11 +207,6 @@ def run(root, mode, phase):
         if phase == 'seed':
             assert p.resume(130)
             os._exit(71)
-        if mode == 'swap' and phase == 'late':
-            ranks.update({'9001': 4, '512': 1})
-            assert not p.resume(131)
-            ranks.update({'9001': 1, '512': 4})
-            assert p.resume(131)
         if double:
             for i in (1, 2):
                 fid = 's' + str(i)
@@ -182,10 +215,12 @@ def run(root, mode, phase):
                 cash = str(D(cash) - D('.05'))
                 if phase == str(i):
                     assert not p.resume(131 + i)
+                    ranks[fid] = 2 + i
+                    assert not p.resume(131 + i)
                     ranks[fid] = 1
                     assert not p.resume(131 + i)
                     ranks[fid] = 2 + i
-                    assert p.resume(131 + i) and a.cash == D(cash)
+                    assert not p.resume(131 + i) and a.cash == D(cash)
                     p.checkpoint()
                     os._exit(72)
                 ranks[fid] = 2 + i
@@ -196,24 +231,22 @@ def run(root, mode, phase):
                 ranks[fid] = 7
                 assert not p.resume(141)
                 ranks[fid] = saved
-            assert p.resume(142) and a.cash == D(cash)
+            assert not p.resume(142) and a.cash == D(cash)
             history = [
                 json.loads(b)
                 for b, in p.db.execute(
-                    "select body from events where json_extract(body,'$.fill_ranks') is not null order by seq"
+                    "select body from events where json_extract(body,'$.fill_ranks') is not null "
+                    "or json_extract(body,'$.partial_ranks') is not null order by seq"
                 )
             ]
-            assert [e['kind'] for e in history] == ['funding', 'funding_notice', 'funding_notice']
-            assert [len(e['fill_ranks']) for e in history] == [0, 1, 2]
-            assert all(
-                e['positions'] == {'A': '2', 'B': '2'} and e['allocations'] == history[0]['allocations']
-                for e in history
-            )
-            assert (
-                h.tick(180, ticks)
-                and not h.tick(180, ticks)
-                and list(accepted) == ['X-60', 'X-120', 'X-180']
-            )
+            booked, *notices = history
+            assert booked['kind'] == 'funding' and booked['fill_ranks'] == {}
+            assert booked['positions'] == {'A': '2', 'B': '2'}
+            assert a.funding == -D(fee['amount'])
+            assert all(e['kind'] == 'funding_notice' and 'allocations' not in e for e in notices)
+            assert [e['partial_ranks'] for e in notices] == [{'s1': 3}, {'s1': 3, 's2': 4}]
+            audit_unresolved(p, w.scope, fee, [{'s1': 3}, {'s1': 3, 's2': 4}], True)
+            assert not h.tick(180, ticks) and list(accepted) == ['X-60', 'X-120']
             return
         stamp = {'same': 130, 'earlier': 129, 'before': 130}.get(mode, 131)
         f = fill(120, '3', -1, stamp)
@@ -242,7 +275,7 @@ def run(root, mode, phase):
             assert p.reconcile(142)
             assert not p.resume(143)
             assert p.recover_fills('X-120', 144) == 'recovered'
-            assert p.resume(145) == (mode not in ('before', 'earlier'))
+            assert p.resume(145) == (mode not in ('same', 'before', 'earlier'))
             os._exit(72)
         rows.append(f)
         if mode != 'income_first':
@@ -251,13 +284,13 @@ def run(root, mode, phase):
         if mode == 'before':
             assert not p.resume(146)
             ranks['3'] = 3
-        ok = mode != 'earlier'
+        ok = stamp > 130
         assert p.resume(147) == ok
         assert h.tick(180, ticks) == ok and not h.tick(180, ticks)
         assert list(accepted) == ['X-60', 'X-120'] + (['X-180'] if ok else [])
         if ok:
             assert a.cash == D(cash)
-        assert a.funding == D('.30' if not ok else '.60' if mode == 'swap' else '.50')
+        assert a.funding == D('.30' if not ok else '.50')
 
 
 class IncomeExtension(TestCase):

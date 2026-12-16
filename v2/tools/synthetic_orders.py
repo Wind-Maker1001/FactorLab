@@ -104,6 +104,9 @@ class SyntheticOrders:
         if history is not None and self._prefix(journal, {oid: history}, posted):
             self._remember(venue.db, journal, {oid: order}, {oid: history}, {oid}, posted,
                            self._pins(venue.db))
+            # Reconciliation can consume a concurrent push before the direct reply.
+            if type(row.get('cumulative')) is int and self._covers(history, row['cumulative']):
+                self._retain(venue.db, [dict(row, delivery=0, verified_cancel=True)])
         pending = refresh()
         if pending is None or generation != self.generation:
             return 'unavailable'
@@ -549,14 +552,28 @@ class SyntheticOrders:
                     attempt = pending.get(row['oid'], {}).get('attempt')
                     if row.get('kind') == 'terminal' and not self._final(row):
                         raise ValueError('unverified external terminal')
+                    if row['kind'] == 'terminal':
+                        self._terminal_identity(db, journal, row)
+                        for key, raw in disputes.get(row['oid'], ()):
+                            if key:
+                                continue
+                            original = json.loads(raw)
+                            if (original.get('verified_cancel') and row['oid'] in verified
+                                    and self._covers(histories[row['oid']], original['cumulative'])):
+                                self._match_terminal(original, row)
                     if direct:
                         self._record(venue, row, request, ('terminal',))
                     else:
-                        self._record(venue, row, attempt, delivery=row['delivery'])
+                        self._record(venue, row, attempt, delivery=row['delivery'], closed=row['oid'] not in pending)
                 if not validate(proven, on_duplicate) or not touched <= verified:
                     raise Unproven
-                if required:
-                    raise Replacement
+                # A repeated terminal emits a marker, not a second projection callback.
+                # Its identical original must already be proven in the validated prefix.
+                for delivery, originals in required.items():
+                    replacement = rows[delivery - after - 1]
+                    if (replacement['kind'] != 'terminal' or replacement['oid'] not in ended
+                            or any(x['kind'] != 'terminal' for x in originals)):
+                        raise Replacement
                 resolved = {}
                 for oid, evidence in disputes.items():
                     if oid not in verified or any(key > through and (key, raw) not in discharged for key, raw in evidence):
@@ -652,7 +669,9 @@ class SyntheticOrders:
             self.history_results[oid] = 'missing'
             capture = getattr(self._transport, 'admission_snapshot', None)
             request = dict(self.scope, oid=oid, symbol=account.pending[oid]['symbol'], challenge=challenge)
-        if capture is None or any(o['status'] not in ('READY', 'LIVE') for o in account.pending.values()):
+        if capture is None or any(o['status'] not in ('READY', 'LIVE')
+                                  or ('observed_lots' in o and o['filled'] < o['observed_lots'])
+                                  for o in account.pending.values()):
             return False
         try:
             image = capture(challenge) if oid is None else capture(dict(request))
@@ -734,7 +753,26 @@ class SyntheticOrders:
                 raise ValueError('invalid receipt')
             projected[oid] = (symbol, remote, row['accepted_at'])
 
-    def _record(self, venue, row, request, expected=None, delivery=None):
+    @staticmethod
+    def _match_terminal(original, row):
+        if any(type(original[k]) is not type(row[k]) or original[k] != row[k]
+               for k in ('ended_at', 'reason', 'cumulative')):
+            raise ValueError('conflicting cancellation terminal')
+
+    @staticmethod
+    def _terminal_identity(db, journal, row):
+        oid = row['oid']
+        if 'cancel_id' in row:
+            token = row['cancel_id']
+            attempt = journal.execute("SELECT json_extract(body,'$.cancel_id') FROM events "
+                                      "WHERE json_extract(body,'$.oid')=? AND json_extract(body,'$.kind')='cancel_attempt' "
+                                      "ORDER BY seq DESC LIMIT 1", (oid,)).fetchone()
+            if attempt != (token,) or db.execute(
+                    "SELECT 1 FROM reports WHERE json_extract(body,'$.oid')=? AND json_extract(body,'$.cancel_id')=? "
+                    "AND json_extract(body,'$.kind') IN ('cancel_rejected','cancel_not_accepted')", (oid, token)).fetchone():
+                raise ValueError('wrong cancellation attempt')
+
+    def _record(self, venue, row, request, expected=None, delivery=None, *, closed=False):
         self._receipt_identity(venue, row, request, expected)
         kind = row['kind']
         oid, symbol, remote = row['oid'], row['symbol'], row['remote']
@@ -751,6 +789,23 @@ class SyntheticOrders:
             raise ValueError('invalid receipt')
         event = dict(self.scope, kind=kind, oid=oid, symbol=symbol, remote=remote,
                      **{key: row[key] for key in fields[kind]})
+        if kind == 'terminal':
+            if 'cancel_id' in row:
+                event['cancel_id'] = row['cancel_id']
+            repeated = False
+            for raw, in venue.db.execute("SELECT body FROM reports WHERE json_extract(body,'$.oid')=? "
+                                         "AND json_extract(body,'$.kind')='terminal'", (oid,)):
+                original = json.loads(raw)
+                if type(event['cumulative']) is not int or original['cumulative'] != event['cumulative']:
+                    if closed:
+                        raise ValueError('conflicting closed order cumulative quantity')
+                    raise ValueError('conflicting final cumulative quantity')
+                self._match_terminal(original, event)
+                repeated = True
+            if repeated:
+                if delivery is not None:
+                    venue.report(kind='duplicate', delivery=delivery)
+                return
         if expected and 'cancel_id' in request:
             event.setdefault('cancel_id', request['cancel_id'])
         if kind == 'fill':
@@ -774,4 +829,8 @@ class SyntheticOrders:
             query = dict(self.scope, symbol=order['symbol'], oid=oid, outcome='failed')
         # The pre-dispatch timestamp bounds submission from below, not an ACK.
         issuance = dict(attempt, sent_ns=attempt['attempt_ns'])
-        self.results[oid] = inspect_unknown(self.asset, oid, order, query, issuance=issuance)
+        candidate = {}
+        self.results[oid] = inspect_unknown(self.asset, oid, order, query, issuance=issuance, observation=candidate)
+        if candidate and candidate not in order.get('observations', ()):
+            return dict(kind='order_observation', oid=oid, attempt=attempt, observed_ns=query['observed_ns'],
+                        candidate=candidate)

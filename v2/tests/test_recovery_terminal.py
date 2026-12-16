@@ -45,17 +45,21 @@ class RecoveryTerminal(TestCase):
                             w.history = [] if mode == 'closed' else w.history[:1]
                             capture = Mock(side_effect=query)
                             setattr(w, 'query_' + branch, capture)
+                            if mode == 'closed':
+                                with self.assertRaisesRegex(ValueError, 'conflicting cancellation terminal'):
+                                    p.recover_cancel(oid, 65)
+                                self.assertEqual(a.reserved, reserved)
+                                self.assertEqual(p.venue.report_tail, before)
+                                self.assertIn('cancel_id', a.pending[oid])
+                                continue
                             result = getattr(p, 'recover_' + branch)(oid, 65)
                             capture.assert_called_once()
-                            expected = {'missing':'unverified', 'provisional':'unverified', 'closed':'inactive',
+                            expected = {'missing':'unverified', 'provisional':'unverified',
                                         'late':'terminal', 'offline':'unavailable'}.get(mode, 'conflict')
                             self.assertEqual(result, expected)
-                            self.assertEqual(a.remote_cursor, before + int(mode in ('stale', 'closed', 'late')))
+                            self.assertEqual(a.remote_cursor, before + int(mode in ('stale', 'late')))
                             self.assertEqual(p.venue.report_tail, a.remote_cursor)
-                            if mode == 'closed':
-                                self.assertFalse(a.pending)
-                                self.assertEqual(a.reserved, 0)
-                            elif mode == 'late':
+                            if mode == 'late':
                                 self.assertEqual(a.pending[oid]['status'], 'AWAITING_FILLS')
                                 self.assertEqual(a.reserved, reserved)
                                 w.add(w.fill, w.fill)

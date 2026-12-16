@@ -45,11 +45,13 @@ def _external(portfolio, result):
             event = json.loads(body)
             income = event['income']
             key = income['symbol'], income['id']
-            group = groups.setdefault(key, dict(raw=[], receipts=[], proofs=[], postings=[]))
+            group = groups.setdefault(key, dict(raw=[], receipts=[], proofs=[], unresolved=[], postings=[]))
             if source:
                 group['raw'].append(dict(event, seq=seq))
             elif event['kind'] == 'funding':
                 group['postings'].append(event)
+            elif 'partial_ranks' in event:
+                group['unresolved'].append(event)
             elif 'fill_ranks' in event:
                 group['proofs'].append(event)
             else:

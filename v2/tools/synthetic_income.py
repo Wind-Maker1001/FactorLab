@@ -79,6 +79,7 @@ def reconcile(adapter, venue, account, journal, image, fills, wallet, post, gene
             fid not in fills or type(rank) is not int for fid, rank in ranks.items()
         ):
             return False
+        partial = {}
         booked = {}
         pinned = {}
         for (body,) in journal.execute(
@@ -89,7 +90,13 @@ def reconcile(adapter, venue, account, journal, image, fills, wallet, post, gene
             key = row['symbol'], row['id']
             if income.get(key) != row:
                 return False
+            if 'partial_ranks' in event:
+                partial[key] = event['partial_ranks']
+                if not partial[key].items() <= ranks.items():
+                    return False
             if 'fill_ranks' in event:
+                if not event['fill_ranks'].items() <= ranks.items():
+                    return False
                 pinned[key] = event
             if event['kind'] == 'funding':
                 booked[key] = event
@@ -126,6 +133,38 @@ def reconcile(adapter, venue, account, journal, image, fills, wallet, post, gene
         payments = defaultdict(list)
         for row in income.values():
             payments[row['symbol']].append(row)
+        # The funding source supplies both ranks and settlement terms. Per-order
+        # allocation_seq orders executions, but cannot place the payment among them.
+        updates = []
+        unresolved = False
+        payment_ranks = set()
+        for key, row in income.items():
+            tied = simultaneous.get((row['symbol'], row['time']))
+            if not tied:
+                continue
+            known = {fid: rank for fid, rank in tied.items() if rank is not None}
+            values = set(known.values())
+            rank = row.get('exchange_rank')
+            if len(values) != len(known) or rank in values:
+                return False
+            if rank is not None:
+                identity = row['symbol'], row['time'], rank
+                if identity in payment_ranks:
+                    return False
+                payment_ranks.add(identity)
+            last = {}
+            for fid, value in known.items():
+                oid = fills[fid]['oid']
+                if oid in last and value <= last[oid]:
+                    return False
+                last[oid] = value
+            unresolved = True
+            if partial.get(key) != known and (key not in pinned or pinned[key]['fill_ranks'] != known):
+                updates.append(dict(kind='funding_notice', symbol=row['symbol'], income=row, partial_ranks=known))
+        if unresolved:
+            if updates:
+                post(updates)
+            return False
         pending, notices = [], []
         for symbol, rows in payments.items():
             result = attribute(

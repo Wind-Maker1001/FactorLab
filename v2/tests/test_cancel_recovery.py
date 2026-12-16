@@ -21,6 +21,88 @@ def crash(root, asset, mode):
 
 
 class Recovery(TestCase):
+    def test_terminal_identity_and_race(self):
+        for asset in ('stock', 'perp'):
+            for stale in (True, False):
+                with self.subTest(asset=asset, stale=stale), TemporaryDirectory() as tmp:
+                    root = Path(tmp)
+                    h, ticks, w = session(root, asset)
+                    with h:
+                        h.tick(60, ticks)
+                        p = h.portfolio
+                        reserve = p.account.reserved
+                        attempts = []
+                        def cancel(request):
+                            attempts.append(request)
+                            if len(attempts) == 1:
+                                return dict(request, kind='cancel_rejected', rejected_at=61)
+                            end = dict(request, kind='terminal', reason='canceled', cumulative=0,
+                                       ended_at=62, authoritative=True, final_cumulative=True)
+                            w.history = []
+                            if stale:
+                                w.add(dict(end, cancel_id=attempts[0]['cancel_id']))
+                            else:
+                                w.add(dict(end, reason='expired'))
+                                return end
+                        w.cancel = cancel
+                        p.cancel(OID, 61)
+                        with self.assertRaises(ValueError):
+                            p.cancel(OID, 62)
+                        self.assertEqual(p.account.reserved, reserve)
+                        self.assertEqual(p._adapter.cut(p.venue)[1], 0)
+                    again, _, wire = session(root, asset)
+                    wire.history, wire.rows = [], w.rows
+                    with again:
+                        p = again.portfolio
+                        with self.assertRaises(ValueError):
+                            p.resume(63)
+                        self.assertEqual(p.account.pending[OID]['cancel_id'], attempts[1]['cancel_id'])
+                        self.assertEqual(p.account.reserved, reserve)
+                        self.assertEqual(p._adapter.cut(p.venue)[1], 0)
+
+    def test_terminal_delivery(self):
+        for asset in ('stock', 'perp'):
+            for explicit in (False, True):
+                with self.subTest(asset=asset, explicit=explicit), TemporaryDirectory() as tmp:
+                    root = Path(tmp)
+                    h, ticks, w = session(root, asset)
+                    with h:
+                        h.tick(60, ticks)
+                        p = h.portfolio
+                        attempts = []
+                        w.cancel = attempts.append
+                        p.cancel(OID, 61)
+                        w.history = []
+                        end = dict(w.end, cumulative=0, reason='canceled')
+                        if explicit:
+                            end.update(attempts[0])
+                        reserve, tail = p.account.reserved, p.venue.report_tail
+                        for change in (dict(reason='expired'), dict(ended_at=end['ended_at'] + 1)):
+                            w.rows.clear()
+                            w.add(end, dict(end, **change))
+                            with self.assertRaisesRegex(ValueError, 'conflicting cancellation terminal'):
+                                p.reconcile(65)
+                            self.assertEqual((p.venue.report_tail, p.account.reserved), (tail, reserve))
+                            self.assertEqual(p._adapter.cut(p.venue)[1], 0)
+                        w.rows.clear()
+                        w.add(end, end)
+                        p.reconcile(66)
+                        self.assertEqual(p.account.reserved, 0)
+                        self.assertEqual(p._adapter.cut(p.venue)[1], 2)
+                    again, _, wire = session(root, asset)
+                    with again:
+                        p = again.portfolio
+                        wire.history, wire.rows = [], w.rows.copy()
+                        wire.add(dict(end, reason='expired'))
+                        with self.assertRaises(ValueError):
+                            p.reconcile(67)
+                        self.assertEqual(p._adapter.cut(p.venue)[1], 2)
+                        wire.rows.pop()
+                        wire.add(end)
+                        p.reconcile(68)
+                        self.assertEqual(p._adapter.cut(p.venue)[1], 3)
+                        self.assertEqual([e['kind'] for e in p.venue.facts(tail)], ['terminal', 'duplicate', 'duplicate'])
+
     def test_recovery(self):
         for asset, unit in [('stock', Decimal('100.05')), ('perp', Decimal('33.39'))]:
             for rc, mode in enumerate(('before', 'after'), 71):

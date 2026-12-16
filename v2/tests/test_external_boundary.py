@@ -39,7 +39,9 @@ class ExternalBoundary(TestCase):
                     with self.assertRaises(TimeoutError):
                         p.minute(120, {'Y':ticks['Y'], 'Z':ticks['Y']}, {'Y':{'B':2}, 'Z':{'A':2}})
                     p.cancel('X-60', 120)
-                    w.send = w.cancel = w.query = self.fail
+                    w.send = w.cancel = self.fail
+                    w.query = Mock(wraps=w.query)
+                    cancel_id = p.account.pending['X-60']['cancel_id']
                     w.query_cancel = Mock(side_effect=TimeoutError)
                     w.history = [dict(w.fill, oid='Y-120', symbol='Y', fid='Y-f',
                                       remote='Y-r' if asset=='stock' else 18, executed_at=121)]
@@ -51,9 +53,12 @@ class ExternalBoundary(TestCase):
                     self.assertEqual(p.recover_cancel('X-60',122), 'unavailable')
                     self.assertEqual(p.account.reserved, reserve)
                     w.query_cancel.assert_not_called()
+                    w.query.assert_not_called()
                     p.venue.online = True
                     self.assertEqual(p.recover_cancel('X-60',123), 'unavailable')
+                    w.query.assert_called_once_with('Y', 'Y-120')
+                    w.query_cancel.assert_called_once()
                     self.assertEqual(p.account.position('Y'), 1)
                     self.assertEqual(p.account.reserved, reserve*5/6)
                     self.assertEqual(p.account.pending['Z-120']['status'], 'READY')
-                    self.assertIn('cancel_id', p.account.pending['X-60'])
+                    self.assertEqual(p.account.pending['X-60']['cancel_id'], cancel_id)

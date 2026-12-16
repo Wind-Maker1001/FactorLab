@@ -233,9 +233,6 @@ class Journal(ExitStack):
         sent = False
         adapter = getattr(self, '_adapter', None)
         if adapter is not None:
-            for oid, order in self.account.pending.items():
-                if order['status'] == 'UNKNOWN':
-                    adapter.inspect(oid, order)
             cut = adapter.cut(venue)
             if not self._admit_external(venue, now, cut):
                 return False

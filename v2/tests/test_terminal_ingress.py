@@ -93,6 +93,9 @@ class TerminalIngress(TestCase):
                     with self.assertRaisesRegex(ValueError, 'conflicting final'):
                         p.reconcile(63)
                     self.assertEqual(adapter.cut(p.venue)[1], 1)
+                    self.assertEqual((p.account.remote_cursor, p.venue.report_tail), (cursor, cursor+1))
+                    self.assertEqual(p.account.reserved, reserve)
+                    self.assertFalse(p.account.positions)
                 with Portfolio(root, asset, adapter=adapter) as p:
                     rows[-1] = dict(end('X', 2), delivery=6)
                     add(*([fill('Y')]*256), dict(fill('X'), allocation_seq=2, fid='late'), end('X', 2), end('Y', 1))
@@ -109,9 +112,14 @@ class TerminalIngress(TestCase):
                     self.assertEqual(adapter.cut(p.venue)[1], len(rows)-1)
                     rows.pop()
                     add(end('X', 2), end('Y', 1), end('Y', 1))
+                    before = p.account.remote_cursor
                     with patch.object(p, '_closed_quantities', wraps=p._closed_quantities) as read:
                         self.assertTrue(p.reconcile(66))
-                        self.assertEqual([c.args[0] for c in read.call_args_list], [{'X-60','Y-60'}]*2)
+                        read.assert_not_called()
+                    self.assertEqual([e['kind'] for e in p.venue.facts(before)], ['duplicate'] * 3)
+                    self.assertEqual((p.account.remote_cursor, adapter.cut(p.venue)[1]), (before+3, len(rows)))
+                    self.assertEqual(p.account.positions, {'X':{'A':2}, 'Y':{'B':1}})
+                    self.assertEqual(str(p.account.fees), '0.15')
                     cut = p.account.remote_cursor
                     def replay():
                         for i in range(1, 258):

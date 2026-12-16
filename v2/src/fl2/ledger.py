@@ -195,6 +195,8 @@ class Pool:
             a.pending[oid]['status'] = 'UNKNOWN'
             if 'attempt' in e:
                 a.pending[oid]['attempt'] = e['attempt']
+        elif kind == 'order_observation':
+            a.pending[oid].setdefault('observations', []).append(e['candidate'])
         elif kind == 'cancel_attempt':
             a.pending[oid].pop('cancel_requested', None)
             a.pending[oid]['cancel_id'] = e['cancel_id']
@@ -208,6 +210,12 @@ class Pool:
                 if 'accepted_at' not in order:
                     a.count += 1
                 order.update(remote=e.get('remote'), accepted_at=e.get('accepted_at'))
+                # Only independent acceptance can make an observation relevant.
+                # A bare acceptance timestamp cannot establish a different submission.
+                for candidate in order.pop('observations', ()):
+                    if (type(candidate['remote']) is type(order['remote'])
+                            and candidate['remote'] == order['remote']):
+                        order['observed_lots'] = max(order.get('observed_lots', 0), candidate['lots'])
                 if 'terminal' not in order:
                     order['status'] = 'LIVE'
         elif kind == 'terminal':
@@ -217,6 +225,8 @@ class Pool:
                 filled = order['filled']
                 if not _integer(cumulative) or not filled <= cumulative <= filled + abs(order['qty']):
                     raise ValueError('invalid terminal cumulative quantity')
+                if cumulative < order.get('observed_lots', 0):
+                    raise ValueError('terminal contradicts observed executions')
                 if cumulative < order.get('terminal', filled):
                     raise ValueError('terminal cumulative regression')
                 if filled == cumulative:
