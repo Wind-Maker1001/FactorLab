@@ -113,9 +113,50 @@ class Host:
             raise ValueError('reconciliation required before switch')
         if any(o['owners'].get(owner, 0) for o in p.account.pending.values()):
             raise ValueError(f'{owner}: pending order blocks switch')
+        if 'order_cut' in p.account.state[owner]:
+            binding['order_cut'] = p.account.state[owner]['order_cut']
         p.append(dict(kind='binding', time=now, states={owner: binding}))
         self._installed[owner] = version, function
         self._decide = instances(self._installed, self._unavailable)
+
+    def order_view(self, owner):
+        """Read this instance's independent orders without acknowledging changes.
+
+        Set callback.order_view = True to receive context['order_view'] and
+        acknowledge the Pool cut atomically with a successful decision.
+        qty is signed unposted quantity; missing_fills is an unsigned lot count.
+        """
+        p = self.portfolio
+        saved = p.account.state[owner].get('order_cut', {})
+        cursor = saved.get('cursor', 0)
+        known = saved.get('known', {}).copy()
+        changes, results = [], []
+        for cursor, body in p.db.execute('SELECT seq,body FROM events WHERE seq>? ORDER BY seq', (cursor,)):
+            event = json.loads(body)
+            kind = event['kind']
+            if kind == 'decision':
+                results.extend(dict(item, seq=cursor, time=event['time'])
+                               for item in event.get('order_results', {}).get(owner, ()))
+                for oid, order in event['orders'].items():
+                    if 'intent' in order and owner in order['owners']:
+                        known[oid] = (order['intent'], order['symbol'])
+                continue
+            oid = event.get('oid')
+            if oid not in known or kind not in ('fill', 'terminal', 'cancel_attempt', 'cancel_rejected', 'cancel_not_accepted'):
+                continue
+            key, symbol = known[oid]
+            fields = ('fid', 'qty', 'price', 'fee', 'executed_at', 'reason', 'cumulative', 'ended_at', 'cancel_id')
+            changes.append(dict(seq=cursor, oid=oid, key=key, symbol=symbol, kind=kind,
+                                **{k: event[k] for k in fields if k in event}))
+        pending = {}
+        for oid, order in p.account.pending.items():
+            if 'intent' not in order or owner not in order['owners']:
+                continue
+            pending[oid] = dict(key=order['intent'], symbol=order['symbol'], limit=order['limit'],
+                                qty=order['qty'], filled=order['filled'], status=order['status'],
+                                canceling='cancel_id' in order or 'cancel_requested' in order, terminal=order.get('terminal'),
+                                missing_fills=order.get('terminal', order['filled']) - order['filled'])
+        return _readonly(dict(cursor=cursor, pending=pending, changes=changes, results=results))
 
     def tick(self, now, ticks, *, due=None, forecast=None):
         """Consume one UTC-second slot; due selects instances, not market processing."""
@@ -142,15 +183,38 @@ class Host:
                   if (due is None or k in due) and not account.state[k].get('paused')}
         package = dict(instances={k: dict(version=b['version'], **b.get('inputs', {})) for k,b in active.items()},
                        market=_readonly(ticks), account=_readonly(account.snapshot()))
+        for owner, config in package['instances'].items():
+            if getattr(self._installed[owner][1], 'order_view', False):
+                config['order_view'] = self.order_view(owner)
         decisions, states = self._decide(account.asset, now, forecast, deepcopy(active), package)
         # instances returns fresh version/state pairs for successful callbacks.
         for owner, binding in active.items():
+            view = package['instances'][owner].get('order_view')
+            if view is not None and owner not in self.unavailable:
+                states[owner]['order_cut'] = dict(cursor=view['cursor'], known={
+                    oid: [o['key'], o['symbol']] for oid, o in view['pending'].items()})
+            elif 'order_cut' in binding:
+                states[owner]['order_cut'] = binding['order_cut']
             if 'inputs' in binding:
                 states[owner]['inputs'] = binding['inputs']
-        targets = {}
+        targets, intents, cancels = {}, {}, {}
         for owner, target in decisions.items():
+            if 'orders' in target or 'cancel_oids' in target:
+                if 'quantity' in target:
+                    raise ValueError('choose orders or target quantity')
+                intents[owner] = target.get('orders', ())
+                requested = target.get('cancel_oids', ())
+                if not isinstance(requested, (list, tuple)):
+                    raise ValueError('expected a sequence of order IDs')
+                for oid in requested:
+                    if not isinstance(oid, str) or not oid:
+                        raise ValueError('expected an order ID')
+                    if oid in cancels and cancels[oid] != owner:
+                        raise ValueError(f'{owner}: foreign cancellation')
+                    cancels[oid] = owner
+                continue
             symbol = target['symbol']
             if symbol not in ticks:
                 raise ValueError(f'{owner}: missing symbol quote')
             targets.setdefault(symbol, {})[owner] = target['quantity']
-        return p.minute(now, ticks, targets, states=states)
+        return p.minute(now, ticks, targets, states=states, intents=intents, cancels=cancels)

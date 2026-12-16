@@ -462,6 +462,154 @@ class IncomeSegments(unittest.TestCase):
                         [("5",), ("6",), ("7",)],
                     )
 
+    def test_usdm_windows(self):
+        width = 604800000
+        calls = []
+
+        class Source:
+            account_id = "other"
+
+            def verified_scope(self):
+                return dict(venue="usdm", environment="paper", account=self.account_id)
+
+            def readable(self, symbol):
+                return dict(
+                    self.verified_scope(),
+                    symbol=symbol,
+                    from_ms=T,
+                    through_ms=T + 100 * width,
+                )
+
+            def income_page(self, q):
+                return self.verified_scope(), request(q)
+
+        def request(q):
+            self.assertEqual((q["symbol"], q["incomeType"]), ("X", "FUNDING_FEE"))
+            calls.append((q["startTime"] - T, q["endTime"] - T))
+            if fail and q["startTime"] == T + width:
+                raise ConnectionError()
+            a = (q.get("page", 1) - 1) * q["limit"]
+            return [
+                dict(
+                    symbol="X",
+                    asset="USDT",
+                    incomeType="FUNDING_FEE",
+                    time=T + t,
+                    tranId=i,
+                    income="-.10",
+                )
+                for i, t in enumerate(times, 1)
+                if q["startTime"] <= T + t <= q["endTime"]
+            ][a : a + q["limit"]]
+
+        source = Source()
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _, _, w, ad, _ = setup(root, "perp", "ok")
+            with Portfolio(root, "perp", adapter=ad) as p:
+                s = Segments(p)
+
+                def take(end):
+                    s.capture_usdm(source, "X", T, T + end, limit=2)
+
+                fail = False
+                times = [5] * 99
+                with self.assertRaisesRegex(ValueError, "foreign USD-M"):
+                    take(9)
+                source.account_id = "acct"
+                with self.assertRaisesRegex(ValueError, "budget"):
+                    take(100 * width)
+                self.assertEqual(calls, [])
+                with self.assertRaisesRegex(ValueError, "page cap"):
+                    take(9)
+                self.assertEqual(len(calls), 50)
+                self.assertEqual(s.ranges("X"), [])
+                times = [width - 1, width]
+                fail = True
+                calls.clear()
+                with self.assertRaises(ConnectionError):
+                    take(width)
+                self.assertEqual(calls, [(0, width - 1), (width, width)])
+                self.assertEqual(s.ranges("X"), [(T, T + width - 1)])
+                fail = False
+                p.db.execute("BEGIN")
+                take(width)
+                self.assertTrue(p.db.in_transaction)
+                self.assertEqual(s.ranges("X"), [(T, T + width)])
+                p.db.rollback()
+                self.assertEqual(s.ranges("X"), [(T, T + width - 1)])
+                take(width)
+                self.assertEqual(s.ranges("X"), [(T, T + width)])
+                self.assertEqual(
+                    [
+                        json.loads(raw)["tranId"]
+                        for raw, in p.db.execute(
+                            "SELECT raw FROM income_originals ORDER BY ms"
+                        )
+                    ],
+                    [1, 2],
+                )
+                w.query_funding = None
+                self.assertFalse(p.resume(60))
+
+    def test_usdm_serving_scope(self):
+        for mode in ("range", "page", "switch", "reconnect"):
+            with self.subTest(mode=mode), TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                _, _, _, ad, _ = setup(root, "perp", "ok")
+
+                class Source:
+                    scope = dict(venue="usdm", environment="paper", account="acct")
+                    calls = 0
+
+                    def verified_scope(self):
+                        return self.scope.copy()
+
+                    def readable(self, symbol):
+                        bounds = dict(
+                            self.scope,
+                            symbol=symbol,
+                            from_ms=T,
+                            through_ms=T + 604800000,
+                        )
+                        if self.calls and mode == "range":
+                            bounds["account"] = "other"
+                        return bounds
+
+                    def income_page(self, q):
+                        self.calls += 1
+                        serving = self.scope.copy()
+                        if self.calls == 2:
+                            if mode == "page":
+                                serving["account"] = "other"
+                            if mode == "switch":
+                                self.scope["environment"] = "other"
+                            if mode == "reconnect":
+                                self.scope = serving.copy()
+                        return serving, []
+
+                source = Source()
+                with Portfolio(root, "perp", adapter=ad) as p:
+                    s = Segments(p)
+
+                    def take():
+                        s.capture_usdm(source, "X", T, T + 604800000)
+
+                    if mode == "reconnect":
+                        take()
+                    else:
+                        with self.assertRaises(ValueError):
+                            take()
+                    self.assertEqual(source.calls, 1 if mode == "range" else 2)
+                    self.assertEqual(
+                        s.ranges("X"),
+                        (
+                            []
+                            if mode == "range"
+                            else [(T, T + 604800000 - int(mode != "reconnect"))]
+                        ),
+                    )
+
     def test_standalone_commit(self):
         with TemporaryDirectory() as tmp:
             child = subprocess.run(

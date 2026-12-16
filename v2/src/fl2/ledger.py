@@ -128,20 +128,45 @@ class Pool:
             return None
         demand = {k: abs(v) for k, v in delta.items() if v * sign > 0}
         price = self.marks[symbol].quantize(self.market.tick)
+        return self._priced(symbol, demand, sign, price, available, tif, end, send_before)[0]
+
+    def validate_intent(self, qty, limit):
+        if not _integer(qty) or not qty:
+            raise ValueError('expected nonzero signed lots')
+        price = valid_price(limit, self.market.tick, 'limit')
+        if price != price.quantize(self.market.tick):
+            raise ValueError('off-tick limit')
+        return price.quantize(self.market.tick)
+
+    def independent(self, owner, symbol, qty, price, available, tif, end, deadline, staged):
+        related = [o for o in (*self.pending.values(), *staged) if o['symbol'] == symbol]
+        if any(o['qty'] * qty < 0 and (price - D(o['limit'])) * qty >= 0 for o in related):
+            return None, 'crossing'
+        held = self.positions.get(symbol, {}).get(owner, 0)
+        if qty < 0 and held + qty < sum(o['owners'].get(owner, 0) for o in related if o['qty'] < 0):
+            return None, 'sellable'
+        return self._priced(symbol, {owner: abs(qty)}, 1 if qty > 0 else -1,
+                            price, available, tif, end, deadline, exact=True)
+
+    def _priced(self, symbol, demand, sign, price, available, tif, end, send_before, *, exact=False):
         notional = self.market.unit * price
         fee = (notional * RATE).quantize(D('.01'), rounding=ROUND_CEILING)
         reserve = fee
         qty = sum(demand.values())
         if sign > 0:
             reserve += (notional / self.market.leverage).quantize(D('.01'), rounding=ROUND_CEILING)
-            qty = min(qty, int(available / reserve))
+            affordable = int(available / reserve)
+            if not exact:
+                qty = min(qty, affordable)
             if qty * notional < self.market.minimum:
-                return None
+                return None, 'minimum'
+            if qty > affordable:
+                return None, 'funds'
         if qty <= 0:
-            return None
+            return None, 'funds'
         return dict(symbol=symbol, owners=split(qty, demand), qty=sign * qty, filled=0, limit=str(price),
                     reserve=str(reserve), reduce_only=sign < 0 and self.market.leverage > 1,
-                    send_before=send_before, tif=tif, end=end, status='READY')
+                    send_before=send_before, tif=tif, end=end, status='READY'), None
 
 
     def apply(self, e):
@@ -162,6 +187,8 @@ class Pool:
         elif kind == 'decision':
             a.decision_time = e['time']
             a.state.update(e.get('states', {}))
+            for key, owner in e.get('cancels', {}).items():
+                a.pending[key]['cancel_requested'] = owner
             for key, order in e['orders'].items():
                 a.pending[key] = dict(order, owners=order['owners'].copy())
         elif kind == 'sending':
@@ -169,6 +196,7 @@ class Pool:
             if 'attempt' in e:
                 a.pending[oid]['attempt'] = e['attempt']
         elif kind == 'cancel_attempt':
+            a.pending[oid].pop('cancel_requested', None)
             a.pending[oid]['cancel_id'] = e['cancel_id']
         elif kind in ('cancel_rejected', 'cancel_not_accepted'):
             order = a.pending.get(oid)

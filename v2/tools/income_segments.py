@@ -44,26 +44,70 @@ class Segments:
             "SELECT lo,hi FROM income_segments WHERE symbol=? ORDER BY lo", (symbol,)
         ).fetchall()
 
+    def capture_usdm(self, source, symbol, start, end, *, limit=1000):
+        """Source verifies its current principal and binds each read to the serving account.
+
+        readable(symbol) returns scoped inclusive bounds; income_page(params) returns
+        (serving scope, raw list). Neither scope is inferred from the destination.
+        Windows commit independently unless the caller owns a transaction.
+        """
+
+        def checked(scope):
+            if scope != self.scope:
+                raise ValueError("foreign USD-M source")
+
+        def readable():
+            checked(source.verified_scope())
+            bounds = source.readable(symbol)
+            checked(source.verified_scope())
+            return bounds
+
+        def fetch(_, params):
+            checked(source.verified_scope())
+            identity, rows = source.income_page(params)
+            checked(identity)
+            checked(source.verified_scope())
+            if not isinstance(rows, list):
+                raise ValueError("invalid income response")
+            return [dict(identity, **row) for row in rows]
+
+        width = 7 * 24 * 60 * 60 * 1000
+        lo, hi = self._bounds(symbol, start, end, readable)
+        if hi - lo >= 100 * width:
+            raise ValueError("income window budget exceeded")
+        for left in range(lo, hi + 1, width):
+            right = min(left + width - 1, hi)
+            if left != lo and self._bounds(symbol, left, right, readable) != (
+                left,
+                right,
+            ):
+                raise ValueError("readable window changed")
+            self._capture(symbol, left, right, readable, fetch, limit, 50)
+
+    def _bounds(self, symbol, start, end, readable):
+        labels = dict(self.scope, symbol=symbol)
+        scope = readable()
+        if not scope or not labels.items() <= scope.items():
+            raise ValueError("unknown or foreign retention scope")
+        floor, ceiling = scope["from_ms"], scope["through_ms"]
+        if any(type(n) is not int or n < 0 for n in (start, end, floor, ceiling)):
+            raise ValueError("invalid UTC milliseconds")
+        lo, hi = max(start, floor), min(end, ceiling)
+        if lo > hi:
+            raise ValueError("outside retained history")
+        return lo, hi
+
     def capture(
         self, symbol, start, end, readable, fetch, *, limit=1000, max_pages=1000
     ):
         """Read trusted bounds on demand. fetch(labels, params) returns one raw list, never an aggregate."""
+        lo, hi = self._bounds(symbol, start, end, readable)
+        self._capture(symbol, lo, hi, readable, fetch, limit, max_pages)
+
+    def _capture(self, symbol, lo, hi, readable, fetch, limit, max_pages):
         labels = dict(self.scope, symbol=symbol)
-
-        def bounds():
-            scope = readable()
-            if not scope or not labels.items() <= scope.items():
-                raise ValueError("unknown or foreign retention scope")
-            floor, ceiling = scope["from_ms"], scope["through_ms"]
-            if any(type(n) is not int or n < 0 for n in (start, end, floor, ceiling)):
-                raise ValueError("invalid UTC milliseconds")
-            return max(start, floor), min(end, ceiling)
-
         if type(limit) is not int or not 1 <= limit <= 1000:
             raise ValueError("invalid page capacity")
-        lo, hi = bounds()
-        if lo > hi:
-            raise ValueError("outside retained history")
         originals = {}
 
         def pages():
@@ -81,7 +125,7 @@ class Segments:
                 rows = fetch(labels.copy(), params)
                 if not isinstance(rows, list) or len(rows) > limit:
                     raise ValueError("missing or invalid income page")
-                floor, ceiling = bounds()
+                floor, ceiling = self._bounds(symbol, lo, hi, readable)
                 if floor > lo or ceiling < hi:
                     raise ValueError("readable window changed")
                 previous = cursor

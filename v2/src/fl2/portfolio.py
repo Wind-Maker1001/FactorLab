@@ -252,6 +252,13 @@ class Portfolio(Journal):
     def restart(self, venue, now, stop=None):
         if self.account.control != 'RUNNING':
             return False
+        for oid, order in tuple(self.account.pending.items()):
+            if 'cancel_requested' in order and order['status'] == 'LIVE':
+                if not self.reconcile(now):
+                    return False
+                current = self.account.pending.get(oid)
+                if current and current['status'] == 'LIVE' and 'cancel_requested' in current:
+                    self.cancel(oid, now)
         return super().restart(venue, self._clock(now), stop)
 
     def reconcile(self, now):
@@ -313,7 +320,7 @@ class Portfolio(Journal):
                                          lambda direct=None: self._cancel_response(now, direct), self.db, order)
             self.reconcile(now)
 
-    def minute(self, now, ticks, targets, *, tif='GTC', end=None, send_before=None, states=None, actions=()):
+    def minute(self, now, ticks, targets, *, tif='GTC', end=None, send_before=None, states=None, actions=(), intents=None, cancels=None):
         if tif not in ('DAY', 'IOC', 'GTC') or tif == 'DAY' and (end is None or self.account.market != Alpaca):
             raise ValueError('DAY requires an equity session close')
         if self.account.control != 'RUNNING':
@@ -340,11 +347,19 @@ class Portfolio(Journal):
             if not isinstance(states, dict) or not all(isinstance(k, str) for k in states):
                 raise ValueError('expected states keyed by instance')
             states = json.loads(json.dumps(states, allow_nan=False))
+        if intents or any('intent' in o for o in self.account.pending.values()):
+            independent = {item['symbol'] for items in (intents or {}).values() for item in items}
+            aggregate = set(targets)
+            for order in self.account.pending.values():
+                (independent if 'intent' in order else aggregate).add(order['symbol'])
+            if independent & aggregate:
+                raise ValueError('cannot mix targets and independent orders on the same symbol')
         for quantities in targets.values():
             self.account.validate_targets(quantities)
         deadline = now + 60 if send_before is None else send_before
-        orders = {}
-        if now < deadline and (end is None or now < end):
+        orders, results = {}, {}
+        expired = now >= deadline or (end is not None and now >= end)
+        if not expired:
             available = self.account.available
             for symbol in sorted(targets):
                 if symbol not in tradable:
@@ -354,7 +369,46 @@ class Portfolio(Journal):
                     oid = f'{symbol}-{now}'
                     orders[oid] = order
                     available -= abs(order['qty']) * D(order['reserve'])
+        active = {(owner, o['intent']): oid for oid, o in self.account.pending.items()
+                  if 'intent' in o for owner in o['owners']}
+        for owner in sorted(intents or {}):
+            for index, item in enumerate(intents[owner]):
+                symbol, key = item['symbol'], item['key']
+                if not isinstance(key, str) or not key or symbol not in ticks:
+                    raise ValueError('invalid order key or missing symbol quote')
+                price = self.account.validate_intent(item['qty'], item['limit'])
+                result = dict(index=index, key=key, symbol=symbol, status='not_admitted')
+                results.setdefault(owner, []).append(result)
+                if expired:
+                    result['reason'] = 'expired'
+                elif (owner, key) in active:
+                    result.update(reason='active_key', existing_oid=active[owner, key])
+                elif symbol not in tradable:
+                    result['reason'] = 'not_tradable'
+                else:
+                    order, reason = self.account.independent(owner, symbol, item['qty'], price,
+                                                             available, tif, end, deadline, orders.values())
+                    if not order:
+                        result['reason'] = reason
+                        continue
+                    oid = f'{symbol}-{now}-{len(orders)}'
+                    order['intent'] = key
+                    orders[oid] = order
+                    active[owner, key] = oid
+                    available -= self.account.reservation(order)
+                    result.update(status='accepted', oid=oid)
         event = dict(kind='decision', time=now, orders=orders)
+        if results:
+            event['order_results'] = results
+        if cancels:
+            event['cancels'] = {}
+            for oid, owner in cancels.items():
+                order = self.account.pending.get(oid)
+                if order is None:
+                    continue
+                if 'intent' not in order or set(order['owners']) != {owner}:
+                    raise ValueError(f'{owner}: foreign cancellation')
+                event['cancels'][oid] = owner
         clipped = {symbol: {owner: q for owner, q in lots.items() if q < 0}
                    for symbol, lots in targets.items() if any(q < 0 for q in lots.values())}
         if clipped:
@@ -362,7 +416,7 @@ class Portfolio(Journal):
         if states:
             event['states'] = states
         self.append(event)
-        if orders:
+        if orders or event.get('cancels'):
             sent = self.resume(now)
             if self._adapter is not None:
                 return sent
