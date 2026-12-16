@@ -19,6 +19,8 @@ def _difference(local, official):
 def _postings(events, symbol, scale, start, end):
     pool = Pool('perp', 0)
     for event in events:
+        if event['kind'] == 'opening' and 'adapter_scope' in event:
+            raise ValueError('report sequence replay requires an internal journal')
         if event['kind'] == 'binding':
             continue
         if event['kind'] != 'funding' or event['symbol'] != symbol or not start <= event['time']*scale <= end:
@@ -30,6 +32,32 @@ def _postings(events, symbol, scale, start, end):
         shares = {k: _difference(v, before.get(k, 0)) for k, v in pool.flows.items()
                   if v != before.get(k, 0)}
         yield event['seq'], (event['time']*scale, _difference(pool.cash, cash), shares)
+
+
+def _external_window(events, symbol, start_ms, end_ms):
+    # The correspondence export links official payments to report sequences.
+    # External cash postings have no such sequence, even after a late notice.
+    rows = []
+    for event in events:
+        if event['kind'] not in ('funding', 'funding_notice'):
+            continue
+        income = event['income']
+        if income['symbol'] != symbol or not start_ms <= income['time'] <= end_ms:
+            continue
+        row = dict(symbol=symbol, id=income['id'], time_ms=income['time'], income=income['amount'])
+        if event['kind'] == 'funding':
+            row.update(kind='posting', debit=event['amount'])
+        elif 'fill_ranks' in event:
+            row.update(kind='proof')
+        else:
+            row.update(kind='notice', seq=event['seq'], delivery=event['delivery'])
+        rows.append(row)
+    notices = {r['id'] for r in rows if r['kind'] == 'notice'}
+    postings = {r['id'] for r in rows if r['kind'] == 'posting'}
+    return dict(postings_without_notice=sorted(postings - notices),
+                notices_without_posting=sorted(notices - postings),
+                ready=False, reason='external postings have no report sequence links',
+                rows={}, external_journal=rows, interval_complete=False, interval_matched=False)
 
 
 def compare(account, symbol, events, orders, payments, *, links, start_ms, end_ms,
@@ -47,6 +75,8 @@ def compare(account, symbol, events, orders, payments, *, links, start_ms, end_m
         fill_end_ms = end_ms
     if type(fill_end_ms) is not int or fill_end_ms < end_ms:
         raise ValueError('fill coverage ends before payment window')
+    if events and 'adapter_scope' in events[0]:
+        return _external_window(events, symbol, start_ms, end_ms)
     data = prepare(account, symbol, events, orders, start_ms=start_ms, end_ms=fill_end_ms,
                    lot_size=Futures.unit, fee_asset='USDT', local_time_unit=local_time_unit,
                    trade_time_unit=trade_time_unit, complete_from_flat=complete_from_flat)
@@ -116,6 +146,8 @@ def _window_scope(expected, coverage, journal, pages, evidence, events):
     for row in evidence:
         check(row, 'link')
     for event in events:
+        if 'adapter_scope' in event:
+            _labels(event['adapter_scope'], expected, 'opening')
         # A Pool journal can contain multiple instruments in the same account.
         _labels(event, expected, 'event')
         if event['kind'] == 'decision':
@@ -149,11 +181,16 @@ def compare_pages(account, symbol, events, orders, pages, *, start_ms, end_ms,
     except _ScopeError as exc:
         return dict(ready=False, scope='conflict', reason=str(exc), rows={},
                     interval_complete=False, interval_matched=False)
-    if reason:
+    external = events and 'adapter_scope' in events[0]
+    if reason and not external:
         return dict(ready=False, scope='unverified', reason=reason, rows={},
                     interval_complete=False, interval_matched=False)
     batch = convert(account, symbol, pages, start_ms=start_ms, end_ms=end_ms, coverage=coverage)
     source = batch['coverage']
+    if external:
+        # Official export membership does not link tranId to an adapter income ID.
+        return dict(_external_window(events, symbol, start_ms, end_ms), scope='unverified',
+                    income_coverage=source)
     records, conflicts = {}, set()
     for record in evidence:
         key = 'funding:FUNDING_FEE:' + _id(record['tranId'])

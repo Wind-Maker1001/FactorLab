@@ -34,6 +34,84 @@ def _detail(fact):
         return dict(symbol=fact[0], time=fact[1], amount=_money(fact[2]))
 
 
+def _external(portfolio, result):
+    # Exchange notices are independent of the journal, not a lifetime income proof.
+    groups = {}
+    for db, query, source in (
+        (portfolio.venue.db, "SELECT seq,body FROM reports WHERE json_extract(body,'$.kind')='funding_notice' ORDER BY seq", True),
+        (portfolio.db, "SELECT NULL,body FROM events WHERE json_extract(body,'$.kind') IN ('funding_notice','funding') ORDER BY seq", False),
+    ):
+        for seq, body in db.execute(query):
+            event = json.loads(body)
+            income = event['income']
+            key = income['symbol'], income['id']
+            group = groups.setdefault(key, dict(raw=[], receipts=[], proofs=[], postings=[]))
+            if source:
+                group['raw'].append(dict(event, seq=seq))
+            elif event['kind'] == 'funding':
+                group['postings'].append(event)
+            elif 'fill_ranks' in event:
+                group['proofs'].append(event)
+            else:
+                group['receipts'].append(event)
+
+    details = []
+    differences = []
+    local = venue = 0
+    for (symbol, identity), group in sorted(groups.items()):
+        raw, postings = group['raw'], group['postings']
+        events = [e for batch in group.values() for e in batch]
+        income = events[0]['income']
+        debit = -_units(income['amount'])
+        booked = sum(_units(e['amount']) for e in postings)
+        local += booked
+        if raw:
+            venue += debit
+        item = dict(symbol=symbol, id=identity, **{k: len(v) for k, v in group.items()},
+                    local_amount=_exact(booked), venue_amount=_exact(debit) if raw else None)
+        details.append(item)
+        if any(e['income'] != income for e in events) or any(
+            e['symbol'] != symbol or _units(e['amount']) != debit
+            for e in postings + group['proofs']
+        ):
+            kind = 'conflict'
+        elif len(postings) > 1:
+            kind = 'duplicate_posting'
+        elif not raw:
+            kind = 'no_independent_notice'
+        elif not postings:
+            kind = 'missing_local'
+        elif [e['seq'] for e in group['receipts']] != [e['seq'] for e in raw]:
+            kind = 'notice_sequence_mismatch'
+        elif [e['delivery'] for e in group['receipts']] != [e['delivery'] for e in raw]:
+            kind = 'notice_delivery_mismatch'
+        else:
+            continue
+        differences.append(dict(item, kind=kind))
+    result.update(scope='external funding notices vs postings only', details=details,
+                  local_count=sum(d['postings'] for d in details),
+                  venue_count=sum(bool(d['raw']) for d in details),
+                  local_amount=_exact(local), venue_amount=_exact(venue),
+                  delta=_exact(local - venue), differences=differences)
+    if not details:
+        return dict(result, reason='no funding evidence')
+    if not result['venue_count']:
+        return dict(result, reason='no independent funding notices')
+    return dict(result, matched=not differences)
+
+
+def _units(amount):
+    units = Fraction(amount) * 100_000_000
+    if units.denominator != 1:
+        raise ValueError('expected exact USD-M funding units')
+    return units.numerator
+
+
+def _exact(units):
+    whole, part = divmod(abs(units), 100_000_000)
+    return f"{'-' if units < 0 else ''}{whole}.{part:08d}"
+
+
 def inspect_portfolio(portfolio):
     """Compare raw reports and journal entries on the same single-writer Exchange.
 
@@ -47,6 +125,9 @@ def inspect_portfolio(portfolio):
                   venue_time=venue.time, local_cursor=pool.remote_cursor, report_tail=venue.report_tail)
     if pool.time < 0 or pool.time != result['venue_time'] or pool.remote_cursor != result['report_tail']:
         return dict(result, reason='incomparable observation cut')
+    opening, = portfolio.db.execute('SELECT body FROM events ORDER BY seq LIMIT 1').fetchone()
+    if 'adapter_scope' in json.loads(opening):
+        return _external(portfolio, result)
     # Use the stored source, not the transport being audited. Both streams are
     # already ordered by journal insertion, including across checkpoints.
     source = _receipts(venue.db.execute(

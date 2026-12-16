@@ -61,5 +61,10 @@ def _compare(last, cursor, events, scope, account, symbol, orders, pages, **opti
                 if row['link'] == 'verified':
                     row['link'] = 'unverified'
                 row['owners_matched'] = None
-    return dict(result, capture_attribution=attribution, local_cut=dict(event_seq=last, remote_cursor=cursor,
-                funding_seqs=[e['seq'] for e in events if e['kind']=='funding' and e['symbol']==symbol]))
+    cut = dict(event_seq=last, remote_cursor=cursor)
+    if events and 'adapter_scope' in events[0]:
+        cut['notice_seqs'] = [e['seq'] for e in events if e['kind'] == 'funding_notice'
+                              and 'delivery' in e and e['income']['symbol'] == symbol]
+    else:
+        cut['funding_seqs'] = [e['seq'] for e in events if e['kind'] == 'funding' and e['symbol'] == symbol]
+    return dict(result, capture_attribution=attribution, local_cut=cut)
