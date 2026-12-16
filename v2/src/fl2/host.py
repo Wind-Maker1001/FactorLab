@@ -1,8 +1,15 @@
 """Offline, single-writer, version-bound strategy instances on a Portfolio."""
+from contextlib import closing, contextmanager
 from copy import deepcopy
+from decimal import Decimal
 import json
+from pathlib import Path
+import sqlite3
 
 from fl2.amounts import ledger_context
+from fl2.execution import _load_journal
+from fl2.ledger import Pool
+
 from fl2.portfolio import Portfolio
 from fl2.simulation import instances, _readonly
 
@@ -12,13 +19,94 @@ class _BoundPortfolio(Portfolio):
         return max(super()._clock(now), getattr(self.account, 'binding_time', -1))
 
     def apply(self, event):
-        if event['kind'] == 'binding':
-            # Pool attributes travel through the existing journal checkpoint.
-            # A switch constrains future slots but consumes no decision slot.
-            self.account.binding_time = event.get('time', -1)
-            self.account.state.update(event['states'])
-        else:
-            super().apply(event)
+        _apply(self.account, event)
+
+
+def _apply(account, event):
+    if event['kind'] == 'binding':
+        # A switch constrains future slots but consumes no decision slot.
+        account.binding_time = event.get('time', -1)
+        account.state.update(event['states'])
+    else:
+        account.apply(event)
+
+
+@contextmanager
+def _journal_cut(output, asset):
+    if asset not in ('stock', 'perp'):
+        raise ValueError('expected stock or perp')
+    path = Path(output).absolute() / f'{asset}-pool.sqlite'
+    if not path.is_file():
+        raise ValueError('missing Host journal')
+    with ledger_context(), closing(sqlite3.connect(path.as_uri() + '?mode=ro', uri=True)) as db:
+        db.execute('BEGIN')
+        first = db.execute('SELECT body FROM events ORDER BY seq LIMIT 1').fetchone()
+        if not first or (opening := json.loads(first[0])).get('asset') != asset or opening.get('kind') != 'opening':
+            raise ValueError('wrong Host journal')
+        account = Pool(asset, opening['cash'])
+        _load_journal(db, account, lambda event: _apply(account, event))
+        if account.simulation_id != opening.get('simulation_id') or not hasattr(account, 'binding_time'):
+            raise ValueError('expected bound Host journal')
+        seq, = db.execute('SELECT max(seq) FROM events').fetchone()
+        yield db, opening, account, seq
+
+
+def retirement_preview(output, asset, simulation_id, decision_time, oids):
+    """One simulated Host decision, including every original child, at one journal cut."""
+    if not oids or any(not isinstance(oid, str) or not oid for oid in oids) or len(set(oids)) != len(oids):
+        raise ValueError('expected distinct original child IDs')
+    with _journal_cut(output, asset) as (db, opening, account, seq):
+        if 'adapter_scope' in opening or not simulation_id or simulation_id != account.simulation_id:
+            raise ValueError('expected matching local simulation')
+        decision = db.execute("SELECT seq, body FROM events WHERE json_extract(body,'$.kind')='decision' "
+                              "AND json_extract(body,'$.time')=?", (decision_time,)).fetchone()
+        if not decision or (orders := json.loads(decision[1])['orders']).keys() != set(oids):
+            raise ValueError('decision and complete original child set required')
+        # A sending record precedes transport. Neither timeout nor cancellation negates it.
+        attempted = set()
+        retired = set()
+        for oid, kind, reason in db.execute(
+                "SELECT json_extract(body,'$.oid'), json_extract(body,'$.kind'), json_extract(body,'$.reason') "
+                "FROM events WHERE seq>? AND json_extract(body,'$.kind') IN ('sending','terminal','cancel_attempt')",
+                (decision[0],)):
+            if oid in orders:
+                if kind == 'terminal' and reason == 'unsent':
+                    retired.add(oid)
+                else:
+                    attempted.add(oid)
+        children = {}
+        for oid, original in orders.items():
+            pending = account.pending.get(oid)
+            state = pending['status'] if pending else 'CLOSED'
+            evidence = 'NOT_PROVEN_UNSENT'
+            if oid not in attempted:
+                if state == 'READY' and 'cancel_requested' not in pending and 'cancel_id' not in pending:
+                    evidence = 'CONFIRMED_UNSENT'
+                elif not pending and oid in retired:
+                    evidence = 'LOCALLY_RETIRED'
+            children[oid] = dict(owners=original['owners'], status=state, evidence=evidence)
+        return dict(simulation_id=simulation_id, asset=asset, seq=seq, decision_time=decision_time,
+                    decision_seq=decision[0], children=children,
+                    ready=all(c['evidence'] != 'NOT_PROVEN_UNSENT' for c in children.values()))
+
+
+def status(output, asset):
+    """Read one committed Host journal cut, not a venue reconciliation or permission to trade."""
+    with _journal_cut(output, asset) as (_, _, account, seq):
+        return _status(account, seq, asset)
+
+
+def _status(account, seq, asset):
+    instances = {k: dict(version=v['version'], paused=v.get('paused', False)) for k, v in account.state.items()}
+    pending = {oid: dict(symbol=o['symbol'], status=o['status'], qty=o['qty'], filled=o['filled'],
+                         owners=o['owners'], reserved=str(account.reservation(o)),
+                         canceling='cancel_id' in o or 'cancel_requested' in o, terminal=o.get('terminal'))
+               for oid, o in account.pending.items()}
+    return dict(source='host_journal', simulation_id=account.simulation_id, asset=asset,
+                seq=seq, remote_cursor=account.remote_cursor,
+                unsettled=str(sum((Decimal(amount) for _, amount in account.unsettled), Decimal(0))),
+                mark_time=account.time, decision_time=account.decision_time, control=account.control,
+                control_time=account.control_time, instances=instances, pending=pending, account=account.snapshot())
 
 
 _NAMES = {'model', 'sample', 'unit', 'horizon', 'measure', 'quantity'}

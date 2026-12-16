@@ -81,6 +81,9 @@ class Pool:
 
     @ledger_context()
     def post(self, event):
+        self._post(event)
+
+    def _post(self, event):
         symbol, qty = event['symbol'], event['qty']
         oid = event['oid']
         order = self.pending.get(oid)
@@ -179,6 +182,9 @@ class Pool:
 
     @ledger_context()
     def apply(self, e):
+        self._apply(e)
+
+    def _apply(self, e):
         a = self
         kind = e['kind']
         oid = e.get('oid')
@@ -248,7 +254,7 @@ class Pool:
                 else:
                     order.update(terminal=cumulative, status='AWAITING_FILLS')
         elif kind == 'fill':
-            a.post(e)
+            a._post(e)
         elif kind == 'action':
             state = e['state']
             a.actions[state['terms']['id']] = state
@@ -327,6 +333,9 @@ class Account:
     @property
     @ledger_context()
     def nav(self):
+        return self._nav()
+
+    def _nav(self):
         return self.initial + sum(self.flows.values()) + self.position * self.price
 
     @property
@@ -337,8 +346,10 @@ class Account:
     @property
     @ledger_context()
     def available(self):
-        equity = self.nav if self.asset == 'perp' else self.cash
-        return equity - self.margin - self.reserved
+        return self._available(self._nav() if self.asset == 'perp' else self.cash, self.margin, self.reserved)
+
+    def _available(self, equity, margin, reserved):
+        return equity - margin - reserved
 
     @property
     def count(self):
@@ -359,7 +370,7 @@ class Account:
     @ledger_context()
     def fill(self, oid, fid, qty, price, fee):
         if fid not in self.seen:
-            self.pool.post(dict(oid=oid, symbol=self.asset, qty=qty, price=price, fee=fee))
+            self.pool._post(dict(oid=oid, symbol=self.asset, qty=qty, price=price, fee=fee))
             self.seen.add(fid)
 
     def cancel(self, oid):
@@ -370,13 +381,13 @@ class Account:
         self._mark(price, time, funding)
 
     def _mark(self, price, time, funding=0, preposted=0):
-        self.pool.apply(dict(kind='mark', symbol=self.asset, time=time, price=str(price)))
+        self.pool._apply(dict(kind='mark', symbol=self.asset, time=time, price=str(price)))
         if funding and self.asset == 'perp':
             position = self.position - preposted
             if not position:
                 return
             charge = money(position * self.price * D(str(funding)))
-            self.pool.apply(dict(kind='funding', symbol=self.asset, amount=str(charge)))
+            self.pool._apply(dict(kind='funding', symbol=self.asset, amount=str(charge)))
 
     @ledger_context()
     def apply(self, event):
@@ -395,16 +406,19 @@ class Account:
                 event = dict(event, kind='terminal', cumulative=self.pending.get(event['oid'], {}).get('filled', 0))
             elif kind == 'fill':
                 event = dict(event, symbol=self.asset)
-            self.pool.apply(event)
+            self.pool._apply(event)
 
     @ledger_context()
     def snapshot(self):
-        result = {k: str(getattr(self, k)) for k in
-                  ('cash', 'nav', 'margin', 'reserved', 'available', 'fees', 'funding', 'position')}
+        nav, margin, reserved = self._nav(), self.margin, self.reserved
+        available = self._available(nav if self.asset == 'perp' else self.cash, margin, reserved)
+        result = dict(cash=str(self.cash), nav=str(nav), margin=str(margin), reserved=str(reserved),
+                      available=str(available), fees=str(self.fees), funding=str(self.funding),
+                      position=str(self.position))
         result.update(orders=self.count, positions=self.positions.copy(),
                       pnl={k: str(v + self.positions[k] * self.price) for k, v in self.flows.items()},
                       risk='UNKNOWN' if any(o['status'] in ('UNKNOWN', 'AWAITING_FILLS') for o in self.pending.values())
-                      else 'DEFICIT' if self.available < 0 else 'OK')
+                      else 'DEFICIT' if available < 0 else 'OK')
         return result
 
 

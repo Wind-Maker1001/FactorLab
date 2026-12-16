@@ -85,6 +85,26 @@ class DispatchControl(TestCase):
                          [('already_committed', EPOCH), (status, EPOCH), (status, EPOCH)])
         self.assertEqual([r['consistent']['stock'] for r in rows if r['kind']=='recovery'], [True]*3)
 
+    def test_halted_recovery_sample(self):
+        tick = Host.tick
+        def interrupt(host, now, ticks):
+            p = host.portfolio
+            if p.account.asset == 'stock' and now == EPOCH + 60:
+                p.venue.trade(now, ticks)
+                p.halt(now)
+                raise InterruptedError
+            return tick(host, now, ticks)
+        with patch.object(Host, 'tick', interrupt), self.assertRaises(InterruptedError):
+            self.simulate(cadence=3)
+        rows = self.simulate(True, cadence=3)
+        samples = [r['markets']['stock'] for r in rows if r['kind'] == 'sample']
+        self.assertEqual([r['count'] for r in rows if r['kind'] == 'recovery'], [3])
+        self.assertEqual([s['nav'] for s in samples], ['10000', '10000', '9999.85'])
+        for sample in samples[1:]:
+            self.assertEqual(sample['status'], 'halted')
+            self.assertEqual(sample['decision_time'], EPOCH)
+            self.assertEqual(sample['steps'], {'A': 1, 'B': 1})
+
     def test_lost_ack_is_not_replay(self):
         send = Exchange.send
         def lost(venue, *args):

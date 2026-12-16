@@ -108,9 +108,9 @@ def decide(asset, time, forecast, state, package):
     return targets, updated
 
 
-fixed_budget.release = 'factorlab-policies-v2:2.61.0/budget'
-volatility_target.release = 'factorlab-policies-v2:2.61.0/volatility'
-decide.release = 'factorlab-policies-v2:2.61.0/paired'
+fixed_budget.release = 'factorlab-policies-v2:2.62.0/budget'
+volatility_target.release = 'factorlab-policies-v2:2.62.0/volatility'
+decide.release = 'factorlab-policies-v2:2.62.0/paired'
 fixed_budget.parameters = ('period', 'fixed')
 volatility_target.parameters = ('risk', 'cap', 'years')
 volatility_target.validate_forecast = validate

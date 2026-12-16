@@ -67,6 +67,10 @@ class Venue:
             CREATE TABLE IF NOT EXISTS clock(time INTEGER);
             INSERT INTO clock SELECT -1 WHERE NOT EXISTS(SELECT 1 FROM clock);
         """)
+        if asset == 'perp':
+            self.db.execute('''CREATE TABLE IF NOT EXISTS funding_receipts(
+                time INTEGER PRIMARY KEY, position INTEGER, price TEXT, rate TEXT,
+                charge TEXT, cash_before TEXT, cash_after TEXT)''')
         self.online = True
 
     def _fact(self, event):
@@ -92,10 +96,17 @@ class Venue:
         position, value, cost = self.db.execute('SELECT position,cash,basis FROM balance').fetchone()
         basis = D(cost)
         cash = D(value)
-        if self.asset == 'perp':
-            cash -= money(position * D(str(tick['price'])) * D(str(tick.get('funding', 0))))
         with self.db:
             self.db.execute('UPDATE clock SET time=?', (tick['time'],))
+            if self.asset == 'perp':
+                rate = D(str(tick.get('funding', 0)))
+                price = D(str(tick['price']))
+                charge = money(position * price * rate)
+                cash -= charge
+                if position and rate:
+                    # Funding precedes all fills at this mark and does not advance the order cursor.
+                    self.db.execute('INSERT INTO funding_receipts VALUES(?,?,?,?,?,?,?)',
+                                    (tick['time'], position, str(price), str(rate), str(charge), value, str(cash)))
             for event in _match(orders, tick, volume):
                 oid, qty = event['oid'], event['qty']
                 order = orders[oid]

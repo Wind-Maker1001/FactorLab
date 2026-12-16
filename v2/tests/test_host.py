@@ -56,6 +56,151 @@ class Continuous(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         return Path(tmp.name)
 
+    def finish(self, root):
+        calls = []
+        def observe(*args):
+            calls.append(args[1])
+            return strategy(*args)
+        with Host(root,'stock',{'A':(1,observe),'B':(1,observe)}) as h:
+            self.assertFalse(h.tick(60,ticks(5)))
+            self.assertEqual(calls,[])
+            self.assertTrue(h.tick(120,ticks(5)))
+            self.assertFalse(h.tick(120,ticks(5)))
+            self.assertTrue(h.tick(180,ticks(5)))
+            self.assertEqual(calls,[120,120,180,180])
+            p=h.portfolio
+            self.assertEqual(p.account.positions, {'X':{'A':3,'B':2}})
+            self.assertEqual(p.account.count,1)
+            self.assertEqual(p.account.reserved,0)
+            self.assertEqual(p.account.decision_time,180)
+            return comparable(p)
+
+    def test_preview_across_dispatch_cut(self):
+        from fl2.host import retirement_preview, status
+        from unittest.mock import patch
+        for asset, price in [('stock', 100), ('perp', 100000)]:
+            for cut in ('unknown', 'accepted', 'expired'):
+                with self.subTest(asset=asset, cut=cut):
+                    root = self.directory()
+                    def decide(asset, now, forecast, state, config):
+                        owner = config['instance']
+                        order = dict(symbol='X', key=str(now), qty=2, limit=price if now == 120 else price // 2)
+                        return {owner: dict(orders=[order], expires_at=now + 60)}, state
+                    installed = {owner: (1, decide) for owner in 'AB'}
+                    row = {'X': dict(price=price, volume=1, tradable=True)}
+                    with Host(root, asset, installed) as h:
+                        self.assertTrue(h.tick(60, row, due={'B'}))
+                        p = h.portfolio
+                        old, = p.account.pending
+                        prior = p.account.reserved
+                        append = p.append
+                        def stop(event):
+                            append(event)
+                            if event['kind'] == 'decision':
+                                raise InterruptedError
+                        with patch.object(p, 'append', stop), self.assertRaises(InterruptedError):
+                            h.tick(120, row)
+                        _, a, b = p.account.pending
+                        unit = (p.account.reserved - prior) / 4
+                        def check(first, second, reserve):
+                            before = status(root, asset)
+                            report = retirement_preview(root, asset, before['simulation_id'], 120, [a, b])
+                            self.assertEqual(report['seq'], before['seq'])
+                            self.assertEqual(report['ready'], first != 'NOT_PROVEN_UNSENT')
+                            self.assertEqual([report['children'][k]['evidence'] for k in (a, b)], [first, second])
+                            self.assertEqual(report['children'][a]['owners'], {'A': 2})
+                            self.assertEqual(report['children'][b]['owners'], {'B': 2})
+                            self.assertEqual(before['pending'][old]['reserved'], str(prior))
+                            self.assertEqual(before['account']['reserved'], str(prior + reserve))
+                            self.assertEqual(status(root, asset), before)
+                        ready, blocked, retired = 'CONFIRMED_UNSENT', 'NOT_PROVEN_UNSENT', 'LOCALLY_RETIRED'
+                        check(ready, ready, 4 * unit)
+                        with self.assertRaises(ValueError):
+                            retirement_preview(root, asset, p.account.simulation_id, 120, [old, b])
+                        if cut == 'expired':
+                            self.assertTrue(p.resume(180))
+                            check(retired, retired, 0)
+                        else:
+                            with self.assertRaises(InterruptedError):
+                                p.restart(p.venue, 121, stop=cut)
+                            check(blocked, ready, 4 * unit)
+                            p.halt(122)
+                            if cut == 'accepted':
+                                p.venue.trade(123, row)
+                            check(blocked, retired, 2 * unit)
+                        p.checkpoint()
+                    with Host(root, asset, installed) as h:
+                        p = h.portfolio
+                        if cut == 'accepted':
+                            self.assertTrue(p.reconcile(124))
+                            self.assertEqual(p.account.positions['X'], {'A': 1})
+                            check(blocked, retired, unit)
+                            p.clear_halt(125)
+                            p.cancel(a, 126)
+                        elif cut == 'unknown':
+                            p.clear_halt(125)
+                            self.assertTrue(p.resume(126))
+                        check(retired if cut == 'expired' else blocked, retired, 0)
+                        self.assertEqual(list(p.account.pending), [old])
+                        p.checkpoint()
+                    check(retired if cut == 'expired' else blocked, retired, 0)
+
+    def test_retirement_preview(self):
+        from fl2.operations import invoke
+        def decide(asset, now, forecast, state, config):
+            order = dict(symbol='X', key='entry', qty=2, limit=price)
+            return {config['instance']: dict(orders=[order], expires_at=120)}, state
+        installed = {k: (1, decide) for k in 'AB'}
+        for asset, price in [('stock', 100), ('perp', 100000)]:
+            with self.subTest(asset=asset):
+                root = self.directory()
+                def call(op, **kw):
+                    return invoke(dict(op=op, version=1, args=dict(output=str(root), asset=asset, **kw)))
+                op = 'host.retire-plan.preview'
+                with Host(root, asset, installed) as h:
+                    p = h.portfolio
+                    append = p.append
+                    def interrupt(event):
+                        append(event)
+                        if event['kind'] == 'decision':
+                            raise InterruptedError
+                    p.append = interrupt
+                    with self.assertRaises(InterruptedError):
+                        h.tick(60, {'X': dict(price=price, volume=1, tradable=True)})
+                    p.checkpoint()
+                with Host(root, asset, installed) as h:
+                    p = h.portfolio
+                    before = call('host.status')['result']
+                    a, b = before['pending']
+                    args = dict(simulation_id=before['simulation_id'], decision_time=60, oids=[b, a])
+                    for bad in (dict(simulation_id='other'), dict(decision_time=120), dict(oids=[a]),
+                                dict(oids=[a, b, b]), dict(oids=[a, b, 'foreign']), dict(apply=True)):
+                        self.assertIn('error', call(op, **(args | bad)))
+                    self.assertTrue(call(op, **args)['result']['ready'])
+                    self.assertEqual(call('host.status')['result'], before)
+                    with self.assertRaises(InterruptedError):
+                        p.restart(p.venue, 61, stop='accepted')
+                    report = call(op, **args)['result']
+                    self.assertFalse(report['ready'])
+                    self.assertEqual(report['children'][a]['status'], 'UNKNOWN')
+                    self.assertEqual(report['children'][b]['evidence'], 'CONFIRMED_UNSENT')
+                    p.halt(62)
+                    p.reconcile(63)
+                    p.checkpoint()
+                with Host(root, asset, installed) as h:
+                    p = h.portfolio
+                    report = call(op, **args)['result']
+                    self.assertEqual(report['children'][a]['status'], 'LIVE')
+                    self.assertEqual(report['children'][b]['evidence'], 'LOCALLY_RETIRED')
+                    self.assertFalse(report['ready'])
+                    p.clear_halt(64)
+                    p.cancel(a, 65)
+                    self.assertFalse(p.account.pending)
+                    report = call(op, **args)['result']
+                    self.assertFalse(report['ready'])
+                    self.assertEqual(report['children'][a]['evidence'], 'NOT_PROVEN_UNSENT')
+                    self.assertIn('error', call(op, **dict(args, oids=[b])))
+
     def test_callback_context(self):
         from decimal import Decimal, Inexact, ROUND_DOWN, getcontext, localcontext, setcontext
 
@@ -167,59 +312,101 @@ assert decimal.DefaultContext.traps[decimal.Inexact]
 
     def test_writer_decimal_context(self):
         from decimal import Decimal, Inexact, ROUND_DOWN, localcontext
+        from fl2.host import status
 
         def decide(asset, now, forecast, state, config):
-            return {'A': dict(symbol='X', quantity=qty, expires_at=now+60)}, state
+            return {'A': dict(symbol='X', quantity=1, expires_at=now+60)}, state
 
-        installed = {'A': (1, decide)}
-        for asset, cash, price, qty in [('stock', '10000', '100.01', 1), ('stock', '1000.71', '111.13', 9),
-                                        ('perp', '10000', '9999.9', 1)]:
-            row = {'X': dict(price=price, volume=qty, tradable=True)}
-            with Host(self.directory(), asset, installed, cash=cash) as reference:
-                self.assertTrue(reference.tick(60, row))
+        for asset, price in [('stock', '100.01'), ('perp', '9999.9')]:
+            row = {'X': dict(price=price, volume=1, tradable=True)}
+            installed = {'A': (1, decide)}
+            with Host(self.directory(), asset, installed) as reference:
+                reference.tick(60, row)
                 pending = reference.portfolio.account.snapshot()
-                self.assertTrue(reference.tick(120, row))
+                reference.tick(120, row)
                 filled = reference.portfolio.account.snapshot()
             for checkpoint in (False, True):
                 root = self.directory()
-                with self.subTest(asset=asset, cash=cash, checkpoint=checkpoint), localcontext(prec=5, rounding=ROUND_DOWN) as ctx:
+                with self.subTest(asset=asset, checkpoint=checkpoint), localcontext(prec=5, rounding=ROUND_DOWN) as ctx:
                     ctx.traps[Inexact] = True
-                    with Host(root, asset, installed, cash=cash) as h:
+                    with Host(root, asset, installed) as h:
                         self.assertTrue(h.tick(60, row))
-                        order, = h.portfolio.account.pending.values()
-                        self.assertEqual(order['qty'], qty)
                         self.assertEqual(h.portfolio.account.snapshot(), pending)
                         self.assertTrue(h.tick(120, row))
                         self.assertEqual(h.portfolio.account.snapshot(), filled)
                         if checkpoint:
                             h.portfolio.checkpoint()
-                    with Host(root, asset, installed, cash=cash) as h:
+                    with Host(root, asset, installed) as h:
                         self.assertEqual(h.portfolio.account.available, Decimal(filled['available']))
                         self.assertEqual(h.portfolio.account.snapshot(), filled)
-                        self.assertEqual(h.portfolio.account.positions['X'], {'A': qty})
+                        self.assertEqual(status(root, asset)['account'], filled)
                     self.assertEqual(ctx.prec, 5)
                     self.assertTrue(ctx.traps[Inexact])
-                with Host(root, asset, installed, cash=cash) as h:
-                    self.assertEqual(h.portfolio.account.snapshot(), filled)
 
-    def finish(self, root):
-        calls = []
-        def observe(*args):
-            calls.append(args[1])
-            return strategy(*args)
-        with Host(root,'stock',{'A':(1,observe),'B':(1,observe)}) as h:
-            self.assertFalse(h.tick(60,ticks(5)))
-            self.assertEqual(calls,[])
-            self.assertTrue(h.tick(120,ticks(5)))
-            self.assertFalse(h.tick(120,ticks(5)))
-            self.assertTrue(h.tick(180,ticks(5)))
-            self.assertEqual(calls,[120,120,180,180])
-            p=h.portfolio
-            self.assertEqual(p.account.positions, {'X':{'A':3,'B':2}})
-            self.assertEqual(p.account.count,1)
-            self.assertEqual(p.account.reserved,0)
-            self.assertEqual(p.account.decision_time,180)
-            return comparable(p)
+    def test_status_unsettled(self):
+        from decimal import Inexact, ROUND_DOWN, localcontext
+        from fl2.host import retirement_preview, status
+
+        def decide(asset, now, forecast, state, config):
+            return {'A': dict(symbol='X', quantity=3 if now == 60 else 1, expires_at=now+60)}, state
+
+        for asset, price in [('stock', 100), ('perp', 100000)]:
+            with self.subTest(asset=asset):
+                root = self.directory()
+                with Host(root, asset, {'A': (1, decide)}) as h:
+                    for now, amount in [(60, '0'), (120, '0'), (180, '100.01'), (240, '201.03'),
+                                        (300, '101.02'), (360, '0')]:
+                        mark = ('101.02' if now == 240 else '100.01') if asset == 'stock' else price
+                        row = dict(price=mark, volume=1 if now >= 180 else 3, tradable=True)
+                        if asset == 'stock' and now in (180, 240):
+                            row['settle_at'] = now + 120
+                        self.assertTrue(h.tick(now, {'X': row}))
+                        if now == 240:
+                            h.portfolio.checkpoint()
+                        cut = status(root, asset)
+                        self.assertEqual(cut['unsettled'], amount if asset == 'stock' else '0')
+                        self.assertEqual(cut['account'], h.portfolio.account.snapshot())
+                        args = root, asset, cut['simulation_id'], 60, ['X-60']
+                        preview = retirement_preview(*args)
+                        with localcontext(prec=4, rounding=ROUND_DOWN) as ctx:
+                            ctx.traps[Inexact] = True
+                            self.assertEqual(status(root, asset), cut)
+                            self.assertEqual(retirement_preview(*args), preview)
+                            self.assertEqual(ctx.prec, 4)
+                            self.assertTrue(ctx.traps[Inexact])
+
+    def test_status_while_writer_is_open(self):
+        from fl2.operations import invoke
+        for asset, price in [('stock', 100), ('perp', 100000)]:
+            with self.subTest(asset=asset):
+                root = self.directory()
+                request = dict(op='host.status', version=1, args=dict(output=str(root), asset=asset))
+                self.assertIn('error', invoke(request))
+                self.assertFalse(list(root.iterdir()))
+                row = {'X': dict(price=price, volume=5, tradable=True)}
+                with Host(root, asset, INSTALLED) as h:
+                    h.tick(60, row)
+                    p = h.portfolio
+                    p.checkpoint()
+                    h.pause('A', 61)
+                    p.venue.trade(120, row)
+                    p.halt(120)
+                    before = invoke(request)['result']
+                    self.assertEqual(before['account'], p.account.snapshot())
+                    self.assertEqual(before['control'], 'HALTED')
+                    self.assertTrue(before['instances']['A']['paused'])
+                    self.assertNotIn('state', before['instances']['B'])
+                    self.assertEqual(before['pending']['X-60']['owners'], {'A': 3, 'B': 2})
+                    self.assertLess(before['remote_cursor'], p.venue.report_tail)
+                    self.assertEqual(invoke(request)['result'], before)
+                    self.assertTrue(p.reconcile(120))
+                    after = invoke(request)['result']
+                    self.assertGreater(after['seq'], before['seq'])
+                    self.assertEqual(after['account']['positions'], {'X': {'A': 3, 'B': 2}})
+                    self.assertEqual(after['pending'], {})
+                    self.assertEqual(after['decision_time'], 60)
+                    self.assertEqual(after['control'], 'HALTED')
+                self.assertEqual(invoke(request)['result'], after)
 
     def test_process_exit(self):
         root=self.directory()

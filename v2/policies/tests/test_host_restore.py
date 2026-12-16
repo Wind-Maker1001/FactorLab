@@ -49,6 +49,50 @@ class HostRestore(IsolatedAsyncioTestCase):
                                   restart=restart, backup=backup, origin_utc=1000 if backup else None,
                                   clock=lambda: clock[0], until=until)
 
+    async def test_pause_across_version_rollback(self):
+        from fl2.host import retirement_preview, status
+
+        root = self.root / 'switch'
+        with self.assertRaises(InterruptedError):
+            await self.observe(root, stop=2)
+        now = soak.EPOCH + 121
+        installed = {k: (1, soak.strategy) for k in 'AB'}
+        for asset in soak.ASSETS:
+            def read(version):
+                cut = status(root, asset)
+                self.assertEqual(cut['instances']['A'], dict(version=version, paused=True))
+                plan = retirement_preview(root, asset, cut['simulation_id'], soak.EPOCH, ids)
+                self.assertEqual(plan['seq'], cut['seq'])
+                self.assertFalse(plan['ready'])
+                self.assertEqual(status(root, asset), cut)
+                return plan['children']
+
+            with soak.Host(root, asset, installed) as h:
+                p = h.portfolio
+                first, = p.db.execute("SELECT body FROM events WHERE json_extract(body,'$.kind')='decision' ORDER BY seq LIMIT 1").fetchone()
+                ids = list(json.loads(first)['orders'])
+                saved = p.account.state['A']['state']
+                with self.assertRaisesRegex(ValueError, 'resume before switching'):
+                    h.switch('A', 2, soak.strategy, now, state={})
+                original = read(1)
+                h.resume('A', now)
+                h.switch('A', 2, soak.strategy, now, state={})
+                h.pause('A', now)
+                p.checkpoint()
+            with soak.Host(root, asset, dict(installed, A=(2, soak.strategy))) as h:
+                with self.assertRaisesRegex(ValueError, 'resume before switching'):
+                    h.switch('A', 1, soak.strategy, now, state=saved)
+                self.assertEqual(read(2), original)
+                h.resume('A', now)
+                h.switch('A', 1, soak.strategy, now, state=saved)
+                h.pause('A', now)
+                self.assertEqual(read(1), original)
+        await self.observe(root, restart=True, elapsed=4)
+        for asset in soak.ASSETS:
+            self.assertNotIn((asset, 4, 'A'), self.calls)
+            self.assertIn((asset, 4, 'B'), self.calls)
+            self.assertEqual(status(root, asset)['instances']['A'], dict(version=1, paused=True))
+
     async def test_repeated_backup_keeps_initial_clock(self):
         source, middle, final = (self.root / n for n in ('source', 'middle', 'final'))
         with self.assertRaises(InterruptedError):

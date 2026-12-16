@@ -44,7 +44,14 @@ class AcceptedMinimum(TestCase):
                 with self.subTest(asset=asset, block=block), TemporaryDirectory() as tmp:
                     self.exercise(Path(tmp), asset, race=(True, 86460), block=block)
 
-    def exercise(self, root, asset, candidate=0, confirmed=0, bare_first=False, late=None, race=None, block=None):
+    def test_rejected_cancel_after_timeout(self):
+        for asset in ('stock', 'perp'):
+            for reject_first in (False, True):
+                with self.subTest(asset=asset, reject_first=reject_first), TemporaryDirectory() as tmp:
+                    self.exercise(Path(tmp), asset, race=(False, 180), reject_first=reject_first)
+
+    def exercise(self, root, asset, candidate=0, confirmed=0, bare_first=False, late=None, race=None, block=None,
+                 reject_first=None):
         size = 3 if candidate else 2
         _, ticks, w, adapter, _ = setup(root, asset, 'failed')
         stock = asset == 'stock'
@@ -55,6 +62,8 @@ class AcceptedMinimum(TestCase):
 
         def decide(m, t, f, state, context):
             calls.append(t)
+            if reject_first is not None and t in (240, 300):
+                return {context['instance']: dict(cancel_oids=[a], expires_at=t + 60)}, state
             if race and t == 120:
                 owner = context['instance']
                 action = dict(cancel_oids=[sent[0]['oid']]) if owner == 'A' else dict(
@@ -152,6 +161,62 @@ class AcceptedMinimum(TestCase):
             end = dict(request, kind='terminal', reason='canceled', authoritative=True,
                        final_cumulative=True, ended_at=122, cumulative=1)
             fill(b, 'sibling')
+            if reject_first is not None:
+                rejected = dict(request, kind='cancel_rejected', rejected_at=122)
+                if reject_first:
+                    push(rejected)
+                else:
+                    fill(a, 'target')
+                with host() as h:
+                    p = h.portfolio
+                    p.reconcile(123)
+                    self.assertEqual('cancel_id' in p.account.pending[a], not reject_first)
+                    self.assertEqual(p.account.reserved, reserve * (5 if reject_first else 4) / 2)
+                    p.checkpoint()
+                if reject_first:
+                    fill(a, 'target')
+                else:
+                    push(rejected)
+                with host() as h:
+                    p = h.portfolio
+                    self.assertTrue(p.resume(at))
+                    self.assertNotIn(ready, p.account.pending)
+                    self.assertEqual(p.account.reserved, reserve)
+                    with self.assertRaisesRegex(ValueError, 'B: foreign cancellation'):
+                        h.tick(240, ticks, due={'B'})
+                    self.assertEqual(attempts, [request])
+                    with self.assertRaises(TimeoutError):
+                        h.tick(300, ticks, due={'A'})
+                    _, retry = attempts
+                    self.assertNotEqual(retry['cancel_id'], request['cancel_id'])
+                    p.checkpoint()
+                push(rejected)
+                fill(b, 'sibling-final')
+                push(dict(w.scope, **accepted[b], kind='terminal', oid=b, reason='filled',
+                          authoritative=True, final_cumulative=True, cumulative=2, ended_at=301))
+                del live[b]
+                with host() as h:
+                    p = h.portfolio
+                    self.assertFalse(p.resume(302))
+                    self.assertEqual(p.account.pending[a]['cancel_id'], retry['cancel_id'])
+                    self.assertEqual(p.account.pending[a]['owners'], {'A': 1})
+                    self.assertEqual(p.account.reserved, reserve / 2)
+                    self.assertEqual(p.account.positions['X'], {'A': 1, 'B': 2})
+                    p.checkpoint()
+                push(dict(end, cancel_id=retry['cancel_id'], ended_at=303))
+                del live[a]
+                with host() as h:
+                    self.assertTrue(h.portfolio.resume(304))
+                    self.assertEqual(h.portfolio.account.reserved, 0)
+                    self.assertEqual([s['oid'] for s in sent], [a, b])
+                    self.assertEqual(attempts, [request, retry])
+                    for owner, oid in [('A', a), ('B', b)]:
+                        changes = h.order_view(owner)['changes']
+                        self.assertEqual({e['oid'] for e in changes}, {oid} if owner == 'A' else {oid, ready})
+                        self.assertEqual([e['reason'] for e in changes if e['oid'] == ready],
+                                         [] if owner == 'A' else ['unsent'])
+                        self.assertEqual(sum(e['kind'] == 'cancel_attempt' for e in changes), 2 if owner == 'A' else 0)
+                return
             if terminal_first:
                 push(end)
             fill(a, 'target')

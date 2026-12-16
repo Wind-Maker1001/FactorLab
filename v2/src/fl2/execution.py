@@ -49,6 +49,43 @@ def _same_fill(first, event):
     return all(Decimal(str(first[key])) == Decimal(str(event[key])) for key in ('price', 'fee'))
 
 
+def _load_journal(db, account, apply):
+    offset = 0
+    saved = db.execute('SELECT seq, body FROM checkpoint').fetchone()
+    if saved:
+        seq, raw = saved
+        data = json.loads(raw)
+        if data['asset'] != account.asset:
+            raise ValueError('wrong account')
+        # Pre-attribution pool snapshots omit all owner flows before seq.
+        if 'flows' in data and (data['asset'] != 'stock' or 'actions' in data):
+            _restore_pool(account.pool, data)
+            offset = seq
+    cursor = db.execute('SELECT body FROM events WHERE seq>? ORDER BY seq', (offset,))
+    while page := cursor.fetchmany(512):
+        for raw, in page:
+            apply(json.loads(raw))
+
+
+def _restore_pool(a, data):
+    if 'basis' in data:
+        data['cost'] = {a.asset: data.pop('basis')}
+        data['marks'] = {a.asset: data.pop('price')}
+        data['positions'] = {a.asset: data['positions']}
+        for order in data['pending'].values():
+            order.update(symbol=a.asset, filled=0)
+            if 'expires_at' in order:
+                order['send_before'] = order.pop('expires_at')
+    for key, value in vars(a).items():
+        if isinstance(value, Decimal) and key in data:
+            data[key] = Decimal(data[key])
+    for name in ('cost', 'marks', 'flows'):
+        data[name] = {k: Decimal(v) for k, v in data.get(name, {}).items()}
+    vars(a).update(data)
+    # Older checkpoints retained late sale receipts until the next mark.
+    a.unsettled = [v for v in a.unsettled if v[0] > a.time]
+
+
 class Journal(ExitStack):
     def __init__(self, path, account, *, before_open=None):
         super().__init__()
@@ -72,21 +109,7 @@ class Journal(ExitStack):
                 CREATE TABLE IF NOT EXISTS checkpoint(id INTEGER PRIMARY KEY, seq INTEGER, body TEXT);
             """)
             self.account = account
-            offset = 0
-            saved = self.db.execute('SELECT seq, body FROM checkpoint').fetchone()
-            if saved:
-                seq, raw = saved
-                data = json.loads(raw)
-                if data['asset'] != self.account.asset:
-                    raise ValueError('wrong account')
-                # Pre-attribution pool snapshots omit all owner flows before seq.
-                if 'flows' in data and (data['asset'] != 'stock' or 'actions' in data):
-                    self.restore(data)
-                    offset = seq
-            cursor = self.db.execute('SELECT body FROM events WHERE seq>? ORDER BY seq', (offset,))
-            while page := cursor.fetchmany(512):
-                for raw, in page:
-                    self.apply(json.loads(raw))
+            _load_journal(self.db, account, self.apply)
         except BaseException:
             self.close()
             raise
@@ -178,23 +201,7 @@ class Journal(ExitStack):
         return json.dumps(vars(self.account.pool), default=str)
 
     def restore(self, data):
-        a = self.account.pool
-        if 'basis' in data:
-            data['cost'] = {a.asset: data.pop('basis')}
-            data['marks'] = {a.asset: data.pop('price')}
-            data['positions'] = {a.asset: data['positions']}
-            for order in data['pending'].values():
-                order.update(symbol=a.asset, filled=0)
-                if 'expires_at' in order:
-                    order['send_before'] = order.pop('expires_at')
-        for key, value in vars(a).items():
-            if isinstance(value, Decimal) and key in data:
-                data[key] = Decimal(data[key])
-        for name in ('cost', 'marks', 'flows'):
-            data[name] = {k: Decimal(v) for k, v in data.get(name, {}).items()}
-        vars(a).update(data)
-        # Older checkpoints retained late sale receipts until the next mark.
-        a.unsettled = [v for v in a.unsettled if v[0] > a.time]
+        _restore_pool(self.account.pool, data)
 
     def _reports(self, venue):
         return venue.facts(self.account.remote_cursor)

@@ -10,6 +10,16 @@ def recover(output):
     return recover(output)
 
 
+def host_status(**args):
+    from .host import status
+    return status(**args)
+
+
+def preview_retirement(**args):
+    from .host import retirement_preview
+    return retirement_preview(**args)
+
+
 def export_slice(**args):
     from .history import export
     return export(**args)
@@ -35,6 +45,9 @@ OPERATIONS = {
     'market.import': (import_slice, dict(root='', source='', version='', assets=[], months=[]),
                       'Normalize local monthly partitions'),
     'execution.recover': (recover, {}, 'Reconcile offline account facts and reservations'),
+    'host.status': (host_status, {'asset': ''}, 'Read committed Host journal only; no venue reconciliation'),
+    'host.retire-plan.preview': (preview_retirement, dict(asset='', simulation_id='', decision_time=-1, oids=[]),
+                                 'Preview every child of one local simulation decision; no changes'),
 }
 
 

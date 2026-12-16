@@ -260,6 +260,8 @@ async def run(root, slots, interval=60., recover_every=60, stock_every=2, pause_
             nonlocal count, previous, backup_bytes
             count += 1
             index = (event['time']-EPOCH)//60
+            if count % recover_every == 0:
+                verify(index)
             markets = {}
             for asset, status in event['markets'].items():
                 account = hosts[asset].portfolio.account
@@ -297,8 +299,6 @@ async def run(root, slots, interval=60., recover_every=60, stock_every=2, pause_
                 else:
                     result = dict(status='uncommitted', seconds=0)
                 extra['backup'] = result
-            if count % recover_every == 0:
-                verify(index)
             emit(kind='sample',index=index,time=event['time'],utc=time.time(),markets=markets,
                  seconds=clock()-before,lateness=event['lag'],missed=index-previous-1,**extra)
             previous = index
