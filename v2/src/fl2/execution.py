@@ -70,10 +70,10 @@ def _load_journal(db, account, apply):
         # Pre-attribution pool snapshots omit all owner flows before seq.
         # A prior flat residual can already be embedded in a reopened position.
         if 'flows' in data and (data['asset'] != 'stock' or 'actions' in data):
-            if _compatible_close(account, data, seq):
+            if data.get('exact_flow_seq') == seq and _compatible_close(account, data, seq):
                 _restore_pool(account.pool, data)
             else:
-                # Rebuild the basis, not the checkpoint's claim about delivered reports.
+                # Rebuild basis and owner flows, not the checkpoint's claim about delivered reports.
                 _replay_events(db.execute('SELECT body FROM events WHERE seq<=? ORDER BY seq', (seq,)), apply)
                 if account.remote_cursor > data['remote_cursor']:
                     raise ReportConflict('Pool receipts exceed restored cursor')
@@ -91,6 +91,7 @@ def _replay_events(cursor, apply):
 
 def _restore_pool(a, data):
     data.pop('exact_close_seq', None)
+    data.pop('exact_flow_seq', None)
     if 'basis' in data:
         data['cost'] = {a.asset: data.pop('basis')}
         data['marks'] = {a.asset: data.pop('price')}
@@ -222,17 +223,21 @@ class Journal(ExitStack):
 
     def dump(self):
         pool = self.account.pool
-        data = vars(pool)
+        seq = self._event_seq()
+        data = dict(vars(pool), exact_flow_seq=seq)
         if pool.asset == 'perp' and pool.market.unit != 1:
-            data = dict(data, exact_close_seq=self._event_seq())
+            data['exact_close_seq'] = seq
         return json.dumps(data, default=str)
 
     def _event_seq(self):
         return self.db.execute('SELECT coalesce(max(seq),0) FROM events').fetchone()[0]
 
     def restore(self, data):
-        if not _compatible_close(self.account, data, self._event_seq()):
+        seq = self._event_seq()
+        if not _compatible_close(self.account, data, seq):
             raise ValueError('incompatible close basis; reopen from journal')
+        if data.get('exact_flow_seq') != seq:
+            raise ValueError('incompatible owner flows; reopen from journal')
         _restore_pool(self.account.pool, data)
 
     def _reports(self, venue):

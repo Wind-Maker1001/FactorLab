@@ -4,7 +4,7 @@ from decimal import Decimal as D, ROUND_CEILING
 from .alpaca import Alpaca
 from .decisions import _integer, unsupported
 from .quotes import number, price as valid_price, settlement
-from .amounts import CENT, RATE, ledger_context, money, split
+from .amounts import CENT, RATE, ledger_context, money, split, split_amount
 from .usdm import Futures, WholeContracts
 
 
@@ -97,15 +97,15 @@ class Pool:
         elif 'terminal' in order and order['filled'] + abs(qty) > order['terminal']:
             raise ValueError('fill exceeds terminal cumulative quantity')
         valid_price(event['price'], self.market.tick)
-        number(event['fee'], 'fee')
+        fee = number(event['fee'], 'fee')
         settlement(event.get('settle_at'))
         owners = self.positions.setdefault(symbol, {})
         allocation = split(qty, order['owners'] if oid is not None else owners)
         self.market.post(self, symbol, qty, D(event['price']), event)
-        charges = split(int(D(event['fee']) / CENT), {k: abs(q) for k, q in allocation.items()})
+        charges = split_amount(fee, {k: abs(q) for k, q in allocation.items()})
         for key, amount in allocation.items():
             self.flows[key] = (self.flows.get(key, D(0)) - amount * D(event['price']) * self.market.unit
-                               - charges.get(key, 0) * CENT)
+                               - charges.get(key, 0))
             owners[key] = owners.get(key, 0) + amount
             if order:
                 order['owners'][key] -= abs(amount)
@@ -272,10 +272,11 @@ class Pool:
                 a.legacy_dividends[e['symbol']] = True
             before = a.cash
             a.market.activity(a, e)
-            cents = int((a.cash - before) / CENT)
-            if cents:
-                for owner, share in split(cents, a.positions[e['symbol']]).items():
-                    a.flows[owner] = a.flows.get(owner, D(0)) + share * CENT
+            change = a.cash - before
+            # A legacy cash adjustment without holdings has no owner evidence.
+            if change and (abs(change) >= CENT or a.position(e['symbol'])):
+                for owner, share in split_amount(change, a.positions[e['symbol']]).items():
+                    a.flows[owner] = a.flows.get(owner, D(0)) + share
         if 'seq' in e:
             a.remote_cursor = e['seq']
 

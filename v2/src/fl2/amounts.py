@@ -33,6 +33,20 @@ def split(total, weights):
             for k, (q, _) in shares.items() if q or k in winners}
 
 
+def split_amount(value, weights):
+    """Keep cent Hamilton ties; refine only as far as the amount requires."""
+    if not value:
+        return {}
+    sign, digits, exponent = value.as_tuple()
+    end = len(digits)
+    while exponent < -2 and not digits[end - 1]:
+        end -= 1
+        exponent += 1
+    unit = min(-2, exponent)
+    total = int(D((sign, digits[:end], exponent - unit)))
+    return {k: D(share).scaleb(unit) for k, share in split(total, weights).items()}
+
+
 @ledger_context()
 def settle(position, basis, qty, price):
     if qty > 0:
