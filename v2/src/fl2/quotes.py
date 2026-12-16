@@ -1,7 +1,7 @@
 """Input contract for the stock and perpetual simulators, in whole lots."""
 from decimal import Decimal, DecimalException, InvalidOperation
 
-from .amounts import money
+from .amounts import ledger_context, money
 
 
 def number(value, field):
@@ -21,6 +21,7 @@ def lots(value, field='volume'):
     return int(n)
 
 
+@ledger_context()
 def price(value, tick, field='price'):
     n = number(value, field)
     try:

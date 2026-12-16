@@ -7,10 +7,11 @@ from tempfile import gettempdir, mkdtemp
 from .publication import identity
 from itertools import islice
 import sqlite3
-from contextlib import ExitStack
+from contextlib import ExitStack, closing
 from decimal import Decimal
 from pathlib import Path
 
+from .amounts import ledger_context
 from .ledger import Account
 from .simulation import decision, report, simulate, stream
 from .quotes import quote
@@ -192,6 +193,8 @@ class Journal(ExitStack):
         for name in ('cost', 'marks', 'flows'):
             data[name] = {k: Decimal(v) for k, v in data.get(name, {}).items()}
         vars(a).update(data)
+        # Older checkpoints retained late sale receipts until the next mark.
+        a.unsettled = [v for v in a.unsettled if v[0] > a.time]
 
     def _reports(self, venue):
         return venue.facts(self.account.remote_cursor)
@@ -292,9 +295,65 @@ class Journal(ExitStack):
         return adapter is None or not self._unresolved()
 
 
+def _fill_time(event):
+    # Legacy offline Venue identifies each fill by <order id>:<market timestamp>.
+    if 'executed_at' in event:
+        return event['executed_at']
+    prefix, _, stamp = event['fid'].rpartition(':')
+    if prefix == event['oid'] and stamp.isdecimal():
+        return int(stamp)
+    return -1
+
+
 class Book(Journal):
     def __init__(self, path, asset):
-        super().__init__(path, Account(asset))
+        def check_type():
+            journal = Path(path).absolute()
+            if not journal.is_file():
+                return
+            # Under the journal writer lock, a clean main file needs no WAL side files.
+            uri = journal.as_uri() + '?mode=ro'
+            if not any(Path(str(journal) + suffix).exists() for suffix in ('-wal', '-journal')):
+                uri += '&immutable=1'
+            with closing(sqlite3.connect(uri, uri=True)) as db:
+                if db.execute("SELECT 1 FROM sqlite_schema WHERE name='events'").fetchone():
+                    first = db.execute('SELECT body FROM events ORDER BY seq LIMIT 1').fetchone()
+                    if first and json.loads(first[0])['kind'] == 'opening':
+                        raise ValueError('expected Book journal, got Portfolio')
+
+        super().__init__(path, Account(asset), before_open=check_type)
+
+    def _preposted(self):
+        # Explicit recovery can post fills before the corresponding marks arrive.
+        for raw, in self.db.execute('SELECT body FROM events ORDER BY seq DESC'):
+            event = json.loads(raw)
+            if event['kind'] == 'mark':
+                yield from event.get('ahead', ())
+                break
+            if event['kind'] == 'fill':
+                yield _fill_time(event), event['qty']
+
+    def _market_batch(self, venue, tick, remote_time):
+        now = tick['time']
+        mark = dict(kind='mark', price=tick['price'], time=now, funding=tick.get('funding', 0))
+        if remote_time <= self.account.time:
+            return [mark, *self.facts(venue)]
+        ahead = [(t, q) for t, q in self._preposted() if t >= now]
+        if ahead:
+            mark['preposted'] = sum(q for _, q in ahead)
+            mark['ahead'] = [(t, q) for t, q in ahead if t > now]
+        batch = []
+        split = None
+        for event in self.facts(venue):
+            if event['kind'] == 'fill':
+                stamp = _fill_time(event)
+                if stamp > now:
+                    break
+                if stamp == now and split is None:
+                    split = len(batch)
+            batch.append(event)
+        batch.insert(len(batch) if split is None else split, mark)
+        return batch
 
     def trace(self):
         projection = Account(self.account.asset)
@@ -318,6 +377,8 @@ class Book(Journal):
         return self.receive(venue, collect=True)
 
     def resume(self, venue, now, stop=None):
+        if now < self.account.time or now < venue.db.execute('SELECT time FROM clock').fetchone()[0]:
+            return False
         return self.restart(venue, now, stop)
 
 
@@ -326,13 +387,26 @@ def execute(book, venue, events, package, decide):
     for tick, forecast in events:
         now = tick['time']
         if now <= account.time:
+            # A committed decision may still await its first dispatch or acknowledgement.
+            if now == account.time and any(o['status'] in ('READY', 'UNKNOWN') for o in account.pending.values()):
+                book.resume(venue, now)
             continue
-        quote(tick)
-        if any(o['status'] != 'LIVE' for o in account.pending.values()):
+        with ledger_context():
+            quote(tick)
+        remote_time = venue.db.execute('SELECT time FROM clock').fetchone()[0]
+        if remote_time < now and any(o['status'] != 'LIVE' for o in account.pending.values()):
             book.resume(venue, now)
+        if remote_time == now:
+            # Expire before planning, but dispatch only after the mark and its fills commit.
+            for oid, pending in list(account.pending.items()):
+                if pending['status'] == 'READY':
+                    book._expire_unsent(oid, pending, now)
         venue.trade(tick)
-        batch = [dict(kind='mark', price=tick['price'], time=now, funding=tick.get('funding', 0)),
-                 *book.facts(venue)]
+        batch = book._market_batch(venue, tick, remote_time)
+        if remote_time > now:
+            # Replay accounting only; no order can be sent into a past market cut.
+            book.append_many(batch)
+            continue
         preview = deepcopy(account)
         for event in batch:
             preview.apply(event)
@@ -340,7 +414,7 @@ def execute(book, venue, events, package, decide):
         targets, state, order = decision(preview, tick, forecast, package, decide)
         batch.append(dict(kind='decision', state=state, order=order, targets=targets))
         book.append_many(batch, preview=preview)
-        if order:
+        if order or (remote_time == now and any(o['status'] == 'READY' for o in account.pending.values())):
             book.resume(venue, now)
         position, cash, basis = venue.db.execute('SELECT position,cash,basis FROM balance').fetchone()
         count = venue.db.execute('SELECT count(*) FROM orders').fetchone()[0]

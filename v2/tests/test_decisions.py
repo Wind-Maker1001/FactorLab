@@ -28,6 +28,38 @@ class Decisions(TestCase):
                  for t, v in [(60, 2), (120, 2), (180, 0), (240, 3)]]
         (self.root / 'minutes.json').write_text(json.dumps(ticks))
 
+    def test_book_decimal_context(self):
+        from decimal import Inexact, ROUND_DOWN, getcontext, localcontext
+        from fl2.simulation import simulate
+
+        def decide(asset, now, forecast, state, config):
+            return {'A': dict(weight='0.02', expires_at=now + 60)}, state
+
+        events = [(dict(price='100.01', volume=5, time=t, tradable=True), None) for t in (60, 120)]
+        for asset, cash in [('stock', '9899.84'), ('perp', '9999.95')]:
+            expected = list(simulate(events, asset, {}, decide))
+            self.assertEqual(expected[-1]['cash'], cash)
+            for checkpoint in (False, True):
+                path = self.root / f'{asset}-{checkpoint}.sqlite'
+                with self.subTest(asset=asset, checkpoint=checkpoint), localcontext(prec=5, rounding=ROUND_DOWN) as ctx:
+                    ctx.traps[Inexact] = True
+                    with Book(path, asset) as book:
+                        venue = Venue(path.with_suffix('.venue'), asset)
+                        book.callback(venue.db.close)
+                        for trace in (simulate(events, asset, {}, decide), execute(book, venue, events, {}, decide)):
+                            for actual, reference in zip(trace, expected, strict=True):
+                                self.assertIs(getcontext(), ctx)
+                                self.assertEqual(actual, reference)
+                        self.assertEqual(Decimal(venue.db.execute('SELECT cash FROM balance').fetchone()[0]), Decimal(cash))
+                        if checkpoint:
+                            book.checkpoint()
+                    with Book(path, asset) as book:
+                        self.assertEqual(list(book.trace()), expected)
+                        self.assertEqual(book.account.available, Decimal(expected[-1]['available']))
+                        self.assertEqual(book.account.cash, Decimal(cash))
+                with Book(path, asset) as book:
+                    self.assertEqual(book.account.cash, Decimal(cash))
+
     def bind(self, kind, callback):
         spec = dict(version=1, output=kind, output_version=1)
         package = dict(assets=dict(stock=dict(instances=dict(one=spec))))

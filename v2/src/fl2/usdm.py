@@ -2,7 +2,7 @@
 import json
 from decimal import Decimal as D
 
-from .amounts import money, settle
+from .amounts import ledger_context, money, settle
 
 
 class Futures:
@@ -21,6 +21,7 @@ class Futures:
                 qty TEXT, price TEXT, time INTEGER, PRIMARY KEY(symbol,id));
         ''')
 
+    @ledger_context()
     def submit(self, oid, o, now):
         if o['tif'] not in ('GTC', 'IOC') or D(o['limit']) % self.tick:
             raise ValueError('USD-M order terms')
@@ -64,6 +65,7 @@ class Futures:
         return [dict(id=i, orderId=o, qty=q, price=p, time=t) for i, o, q, p, t in rows]
 
     @classmethod
+    @ledger_context()
     def post(cls, account, symbol, qty, price, event):
         account.cost[symbol], realized = settle(account.position(symbol), account.cost.get(symbol, D(0)),
                                                qty, cls.unit * price)
@@ -71,6 +73,7 @@ class Futures:
         account.realized += realized
 
     @classmethod
+    @ledger_context()
     def balances(cls, account):
         notional = sum((account.position(s) * p * cls.unit for s, p in account.marks.items()), D(0))
         equity = account.cash + notional - sum(account.cost.values())
@@ -78,6 +81,7 @@ class Futures:
         return equity, margin, equity - margin
 
     @staticmethod
+    @ledger_context()
     def activity(account, event):
         if event['kind'] != 'funding':
             raise ValueError(event['kind'])

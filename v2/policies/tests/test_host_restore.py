@@ -115,6 +115,76 @@ class HostRestore(IsolatedAsyncioTestCase):
                 for asset in soak.ASSETS:
                     self.assertEqual(self.decisions(path, asset), list(range(5)))
 
+    async def test_only_release_own_pause(self):
+        installed = {k: (1, soak.strategy) for k in 'AB'}
+        for mode in ('scheduled', 'manual', 'legacy'):
+            with self.subTest(mode=mode):
+                source, snap, target = (self.root / (mode + n) for n in ('src', 'snap', 'out'))
+                with self.assertRaises(InterruptedError):
+                    await self.observe(source, stop=2)
+                with soak.Host(source, 'stock', installed) as h:
+                    p = h.portfolio
+                    self.assertTrue(p.account.state['A']['paused'])
+                    if mode == 'manual':
+                        h.pause('A', soak.EPOCH + 121)
+                    elif mode == 'legacy':
+                        p.account.state['A'].pop('pause_schedule')
+                    p.checkpoint()
+                with self.assertRaises(InterruptedError):
+                    await self.observe(source, restart=True, stop=3, elapsed=3)
+                self.assertNotIn(('stock', 3, 'A'), self.calls)
+                backup_observation(source, snap)
+                for path, options in [(source, dict(restart=True)), (target, dict(backup=snap))]:
+                    await self.observe(path, elapsed=4, **options)
+                    self.assertEqual(('stock', 4, 'A') in self.calls, mode == 'scheduled')
+                    self.assertIn(('perp', 4, 'A'), self.calls)
+                    self.assertIn(('stock', 4, 'B'), self.calls)
+                    with soak.Host(path, 'stock', installed) as h:
+                        binding = h.portfolio.account.state['A']
+                        self.assertEqual(binding.get('paused', False), mode != 'scheduled')
+                        self.assertNotIn('pause_schedule', binding)
+
+    async def test_skewed_halt_and_paused_sibling(self):
+        installed = {k: (1, soak.strategy) for k in 'AB'}
+        for control in ('stop', 'halt'):
+            with self.subTest(control=control):
+                source, snap, target = (self.root / (control + n) for n in ('src', 'snap', 'out'))
+                with self.assertRaises(InterruptedError):
+                    await self.observe(source, stop=0)
+                with soak.Host(source, 'stock', installed) as h:
+                    p = h.portfolio
+                    h.pause('A', soak.EPOCH + 1)
+                    p.venue.trade(soak.EPOCH + 60, {'X': dict(price=100, volume=3, tradable=True)})
+                    getattr(p, control)(soak.EPOCH + 60)
+                with soak.Host(source, 'perp', installed) as h:
+                    h.pause('A', soak.EPOCH + 1)
+                points = backup_observation(source, snap)
+                self.assertGreater(points['stock']['clock'], points['perp']['clock'])
+                self.assertLess(points['stock']['cursor'], points['stock']['tail'])
+                with self.assertRaises(InterruptedError):
+                    await self.observe(target, backup=snap, elapsed=1, stop=1)
+                self.assertEqual(self.calls, [('perp', 1, 'B')])
+                sample = json.loads((target / 'samples.jsonl').read_text().splitlines()[-1])
+                stock, perp = (sample['markets'][a] for a in ('stock', 'perp'))
+                self.assertEqual(stock['status'], 'halted' if control == 'halt' else 'stopped')
+                self.assertEqual(stock['steps'], {'A': 1, 'B': 1})
+                self.assertEqual(perp['steps'], {'A': 1, 'B': 2})
+                self.assertTrue(stock['paused'] and perp['paused'])
+                with soak.Host(target, 'stock', installed) as h:
+                    p = h.portfolio
+                    self.assertEqual(p.account.control, 'HALTED' if control == 'halt' else 'STOPPED')
+                    self.assertTrue(p.account.state['A']['paused'])
+                    self.assertEqual(p.account.decision_time, soak.EPOCH)
+                    self.assertEqual(p.account.remote_cursor, points['stock']['cursor'])
+                    self.assertTrue(p.reconcile(soak.EPOCH + 60))
+                    self.assertEqual(p.account.positions['X'], {'A': 2, 'B': 1})
+                    self.assertEqual(p.account.reserved, 0)
+                    self.assertEqual(p.account.count, 1)
+                with soak.Host(target, 'perp', installed) as h:
+                    self.assertTrue(h.portfolio.account.state['A']['paused'])
+                    self.assertEqual(h.portfolio.account.positions['X'], {'A': 2, 'B': 1})
+                    self.assertEqual(h.portfolio.account.count, 1)
+
     async def test_partial_commit_and_expiry(self):
         source = self.root / 'partial'
         tick = soak.Host.tick

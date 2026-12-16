@@ -7,6 +7,7 @@ from collections import defaultdict
 from decimal import Decimal as D, ROUND_HALF_UP, ROUND_CEILING
 from pathlib import Path
 
+from fl2.amounts import ledger_context
 from fl2.portfolio import Portfolio
 from fl2policies import decide, rules
 
@@ -116,7 +117,8 @@ def run(root, asset, seed):
                                 funding='.001' if now % 600 == 0 else '0')
                 forecast = dict(asset=asset, unit='pct^2', horizon='1-session', model='garch11', observed_at=now-1, published_at=now,
                                 expires_at=now+60, variance=rng.choice([1, 3, 5, 9, 15]))
-                weights, state[s] = decide(asset, now, forecast, state.get(s, {}), rules('garch11'))
+                with ledger_context():
+                    weights, state[s] = decide(asset, now, forecast, state.get(s, {}), rules('garch11'))
                 targets[s] = {f'{k}-{s}': int(32 * D(str(t['weight']))) for k, t in weights.items()}
             p.minute(now, ticks, targets)
             if now % 240 == 0 and p.account.pending:

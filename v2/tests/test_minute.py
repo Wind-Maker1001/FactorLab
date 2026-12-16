@@ -122,6 +122,76 @@ class MinuteTest(TestCase):
                         p.resume(120)
                     self.assertEqual((p.account.remote_cursor, p.account.reserved), (cursor, D('500.25')))
 
+    def test_overnight_sale_delivery(self):
+        for reverse in (False, True):
+            with self.subTest(reverse=reverse), TemporaryDirectory() as root:
+                with Portfolio(root, 'stock') as p:
+                    p.minute(86100, ticks(), {'A': {'one': 2, 'two': 2}})
+                    intents = {k: [dict(symbol='A', key='sell', qty=-2, limit=100)] for k in ('one', 'two')}
+                    p.minute(86200, ticks(), {}, intents=intents)
+                    p.minute(86460, ticks(volume=0), {})
+                    sales = list(zip(p.venue.protocol.live(), [(86340, 86400), (86420, 86520)]))
+                    if reverse:
+                        sales.reverse()
+                    for (oid, remote, order), (at, due) in sales:
+                        with p.venue.db:
+                            p.venue.match(oid, remote, order, at, dict(price=100, volume=1, settle_at=due), 1)
+                            p.venue.cancel(oid, 86460)
+                        self.assertTrue(p.reconcile(86460))
+                        p.checkpoint()
+                with Portfolio(root, 'stock') as p:
+                    self.assertEqual(p.account.positions['A'], {'one': 1, 'two': 1})
+                    self.assertEqual([cut for cut, _ in p.account.unsettled], [86520])
+                    self.assertEqual(p.account.available, D('9699.70'))
+                    self.synced(p, 2)
+                    p.minute(86520, ticks(volume=0), {})
+                    self.assertEqual(p.account.available, D('9799.70'))
+                    self.assertFalse(p.account.unsettled)
+
+    def test_late_sale_checkpoint(self):
+        for checkpoint in (False, True):
+            with self.subTest(checkpoint=checkpoint), TemporaryDirectory() as root:
+                with Portfolio(root, 'stock') as p:
+                    for now, target in [(60, 3), (120, 0), (180, 0), (240, 0)]:
+                        p.minute(now, ticks(volume=3 if now <= 120 else 1,
+                                            settle_at=180 if now == 240 else 300), {'A': {'one': target}})
+                    if checkpoint:
+                        # Reproduce the pre-upgrade checkpoint after a late sale.
+                        p.account.unsettled.append((180, '100.00'))
+                        p.checkpoint()
+                with Portfolio(root, 'stock') as p:
+                    self.assertEqual(p.account.available, D('9799.70'))
+                    self.assertEqual([cut for cut, _ in p.account.unsettled], [300])
+                    self.assertEqual(p.account.reserved, D('0.05'))
+                    p.checkpoint()
+                with Portfolio(root, 'stock') as p:
+                    p.minute(300, ticks(volume=0), {})
+                    self.assertEqual(p.account.available, D('9899.70'))
+                    self.assertFalse(p.account.unsettled)
+                    self.assertEqual(p.account.positions['A'], {'one': 1})
+
+    def test_shared_ioc_arrival(self):
+        for asset, price in [('stock', 100), ('perp', 100000)]:
+            for first, now in [(price, 60), (price // 2, 60), (price, 61)]:
+                with self.subTest(asset=asset, first=first, now=now), TemporaryDirectory() as root:
+                    intents = {owner: [dict(symbol='A', key='entry', qty=qty, limit=limit)]
+                               for owner, qty, limit in [('one', 1, first), ('two', 4, price)]}
+                    row = ticks(price=price, arrival=dict(price=price, volume=3))
+                    with Portfolio(root, asset) as p:
+                        send = p.venue.send
+                        def interrupt(*args):
+                            send(*args)
+                            raise InterruptedError
+                        with patch.object(p.venue, 'send', interrupt), self.assertRaises(InterruptedError):
+                            p.minute(60, row, {}, intents=intents, tif='IOC')
+                    with Portfolio(root, asset) as p:
+                        p.resume(now)
+                        bought = int(first == price)
+                        second = 3 - bought if now == 60 else 0
+                        self.synced(p, bought + second)
+                        self.assertEqual(p.account.positions['A'], {k: v for k, v in
+                                         [('one', bought), ('two', second)] if v})
+
     def test_ioc(self):
         row = ticks(arrival=dict(price=100, volume=3))
         for mode in ('online', 'restart', 'accepted', 'later', 'missing'):

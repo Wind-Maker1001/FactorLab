@@ -31,7 +31,20 @@ class AcceptedMinimum(TestCase):
                 with self.subTest(asset=asset, late=late), TemporaryDirectory() as tmp:
                     self.exercise(Path(tmp), asset, candidate=1, late=late)
 
-    def exercise(self, root, asset, candidate=0, confirmed=0, bare_first=False, late=None):
+    def test_sibling_dispatch_after_cancel_timeout(self):
+        for asset in ('stock', 'perp'):
+            for terminal_first in (True, False):
+                for at in (125, 179, 180):
+                    with self.subTest(asset=asset, terminal_first=terminal_first, at=at), TemporaryDirectory() as tmp:
+                        self.exercise(Path(tmp), asset, race=(terminal_first, at))
+
+    def test_overnight_control_and_attribution(self):
+        for asset in ('stock', 'perp'):
+            for block in ('stop', 'halt', 'pause'):
+                with self.subTest(asset=asset, block=block), TemporaryDirectory() as tmp:
+                    self.exercise(Path(tmp), asset, race=(True, 86460), block=block)
+
+    def exercise(self, root, asset, candidate=0, confirmed=0, bare_first=False, late=None, race=None, block=None):
         size = 3 if candidate else 2
         _, ticks, w, adapter, _ = setup(root, asset, 'failed')
         stock = asset == 'stock'
@@ -42,6 +55,11 @@ class AcceptedMinimum(TestCase):
 
         def decide(m, t, f, state, context):
             calls.append(t)
+            if race and t == 120:
+                owner = context['instance']
+                action = dict(cancel_oids=[sent[0]['oid']]) if owner == 'A' else dict(
+                    orders=[dict(symbol='X', key='next', qty=size, limit=int(price))])
+                return {owner: dict(action, expires_at=180)}, state
             if t != 60:
                 return {}, state
             k = context['instance']
@@ -108,6 +126,113 @@ class AcceptedMinimum(TestCase):
         w.query_fills = lambda req: [dict(req, authoritative=True, complete=True, page=1, pages=1,
             fills=[dict(w.scope, **fact, kind='fill', fid=fid) for fid, fact in fills.items()
                    if fact['oid'] == req['oid']])]
+        if race:
+            terminal_first, at = race
+            attempts = []
+            def cancel(req):
+                attempts.append(req)
+                raise TimeoutError
+            w.cancel = cancel
+            with host() as h:
+                self.assertTrue(h.tick(60, ticks))
+                a, b = (item['oid'] for item in sent)
+                with self.assertRaises(TimeoutError):
+                    h.tick(120, ticks)
+                p = h.portfolio
+                ready, = set(p.account.pending) - {a, b}
+                self.assertEqual(p.account.reserved, reserve * 3)
+                if block:
+                    h.pause('A', 121)
+                    (p.halt if block == 'pause' else getattr(p, block))(122)
+                    self.assertNotIn(ready, p.account.pending)
+                    self.assertEqual(p.account.reserved, reserve * 2)
+                    calls.clear()
+                p.checkpoint()
+            request, = attempts
+            end = dict(request, kind='terminal', reason='canceled', authoritative=True,
+                       final_cumulative=True, ended_at=122, cumulative=1)
+            fill(b, 'sibling')
+            if terminal_first:
+                push(end)
+            fill(a, 'target')
+            delayed = rows.pop()
+            if block:
+                fills['target']['fee'] = delayed['fee'] = '0.03'
+                fills['sibling']['fee'] = rows[0]['fee'] = '0.07'
+                with host() as h:
+                    p = h.portfolio
+                    self.assertFalse(h.tick(at, ticks))
+                    self.assertFalse(p.resume(at))
+                    p.reconcile(at)
+                    self.assertEqual(p.account.pending[a]['status'], 'AWAITING_FILLS')
+                    self.assertEqual(p.account.positions['X'], {'B': 1})
+                    self.assertEqual(p.account.reserved, reserve * 3 / 2)
+                    self.assertFalse(calls)
+                    if block == 'pause':
+                        p.clear_halt(at)
+                    p.checkpoint()
+                rows.append(delayed)
+                push(end)
+                push(delayed)
+                del live[a]
+                with host() as h:
+                    p = h.portfolio
+                    self.assertTrue(p.reconcile(at + 1))
+                    self.assertEqual(p.account.positions['X'], {'A': 1, 'B': 1})
+                    self.assertEqual(p.account.flows, {'A': Decimal('-100.03'), 'B': Decimal('-100.07')})
+                    self.assertEqual(p.account.reserved, reserve / 2)
+                    self.assertEqual(p.account.pending[b]['owners'], {'B': 1})
+                    if block != 'pause':
+                        self.assertFalse(h.tick(at + 60, ticks))
+                        self.assertFalse(calls)
+                        getattr(p, 'clear_' + block)(at + 60)
+                    p.checkpoint()
+                with host() as h:
+                    self.assertTrue(h.tick(at + 60, ticks))
+                    self.assertEqual(calls, [at + 60])
+                    self.assertTrue(h.portfolio.account.state['A']['paused'])
+                    for owner, fid in [('A', 'target'), ('B', 'sibling')]:
+                        events = h.order_view(owner)['changes']
+                        self.assertEqual([e['fid'] for e in events if e['kind'] == 'fill'], [fid])
+                    self.assertEqual([s['oid'] for s in sent], [a, b])
+                    self.assertEqual(attempts, [request])
+                return
+            if not terminal_first:
+                rows.append(delayed)
+            with host() as h:
+                p = h.portfolio
+                self.assertFalse(p.resume(123))
+                self.assertEqual(p.account.pending[ready]['status'], 'READY')
+                self.assertEqual(len(sent), 2)
+                self.assertEqual(p.account.positions['X'].get('B'), 1)
+                p.checkpoint()
+            if terminal_first:
+                rows.append(delayed)
+            push(end)
+            del live[a]
+            with host() as h:
+                p = h.portfolio
+                if at == 179:
+                    def lose_ack(attempt):
+                        push(send(attempt))
+                        raise TimeoutError
+                    w.send = lose_ack
+                    with self.assertRaises(TimeoutError):
+                        p.resume(at)
+                    self.assertEqual(p.account.pending[ready]['status'], 'UNKNOWN')
+                else:
+                    self.assertTrue(p.resume(at))
+                self.assertEqual(p.account.positions['X'], {'A': 1, 'B': 1})
+                self.assertNotIn(a, p.account.pending)
+                self.assertEqual(p.account.reserved, reserve / 2 + (reserve if at < 180 else 0))
+                p.checkpoint()
+            with host() as h:
+                self.assertTrue(h.portfolio.resume(181))
+                if at < 180:
+                    self.assertEqual(h.portfolio.account.pending[ready]['status'], 'LIVE')
+                self.assertEqual([s['oid'] for s in sent], [a, b] + ([ready] if at < 180 else []))
+                self.assertEqual(attempts, [request])
+            return
         if late:
             with host() as h, self.assertRaises(TimeoutError):
                 h.tick(60, ticks)

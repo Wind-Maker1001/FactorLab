@@ -4,7 +4,7 @@ from decimal import Decimal as D, ROUND_CEILING
 from .alpaca import Alpaca
 from .decisions import _integer, unsupported
 from .quotes import number, price as valid_price, settlement
-from .amounts import CENT, RATE, money, split
+from .amounts import CENT, RATE, ledger_context, money, split
 from .usdm import Futures, WholeContracts
 
 
@@ -52,20 +52,25 @@ class Pool:
         return self
 
     @property
+    @ledger_context()
     def reserved(self):
         return sum((self.reservation(o) for o in self.pending.values()), D(0))
 
+    @ledger_context()
     def reservation(self, order):
         return abs(order['qty']) * D(order['reserve'])
 
     @property
+    @ledger_context()
     def available(self):
         return self.market.balances(self)[2] - self.reserved
 
     @property
+    @ledger_context()
     def receivable(self):
         return sum((D(v) for a in self.actions.values() for v in a.get('due', {}).values()), D(0))
 
+    @ledger_context()
     def snapshot(self):
         nav, margin, usable = self.market.balances(self)
         reserved = self.reserved
@@ -74,6 +79,7 @@ class Pool:
                     realized=str(self.realized), orders=self.count,
                     positions={k: v.copy() for k, v in self.positions.items()})
 
+    @ledger_context()
     def post(self, event):
         symbol, qty = event['symbol'], event['qty']
         oid = event['oid']
@@ -116,6 +122,7 @@ class Pool:
             if not _integer(qty):
                 raise ValueError(f'{owner}: expected integer quantity')
 
+    @ledger_context()
     def plan(self, symbol, targets, available, tif, end, send_before):
         self.validate_targets(targets)
         orders = [o for o in self.pending.values() if o['symbol'] == symbol]
@@ -138,6 +145,7 @@ class Pool:
             raise ValueError('off-tick limit')
         return price.quantize(self.market.tick)
 
+    @ledger_context()
     def independent(self, owner, symbol, qty, price, available, tif, end, deadline, staged):
         related = [o for o in (*self.pending.values(), *staged) if o['symbol'] == symbol]
         if any(o['qty'] * qty < 0 and (price - D(o['limit'])) * qty >= 0 for o in related):
@@ -169,6 +177,7 @@ class Pool:
                     send_before=send_before, tif=tif, end=end, status='READY'), None
 
 
+    @ledger_context()
     def apply(self, e):
         a = self
         kind = e['kind']
@@ -270,6 +279,7 @@ class SinglePool(Pool):
     def market(self):
         return WholeContracts if self.asset == 'perp' else Alpaca
 
+    @ledger_context()
     def reservation(self, order):
         # These orders round margin once per outstanding order rather than per lot.
         return (money(max(order['qty'], 0) * D(order['limit']) / self.market.leverage)
@@ -315,14 +325,17 @@ class Account:
         return self.pool.position(self.asset)
 
     @property
+    @ledger_context()
     def nav(self):
         return self.initial + sum(self.flows.values()) + self.position * self.price
 
     @property
+    @ledger_context()
     def margin(self):
         return self.market.balances(self.pool)[1]
 
     @property
+    @ledger_context()
     def available(self):
         equity = self.nav if self.asset == 'perp' else self.cash
         return equity - self.margin - self.reserved
@@ -343,6 +356,7 @@ class Account:
                      send_before=expires_at if send_before is None else send_before, tif=tif)
         self.pool.apply(dict(kind='decision', time=self.time, orders={oid: order}))
 
+    @ledger_context()
     def fill(self, oid, fid, qty, price, fee):
         if fid not in self.seen:
             self.pool.post(dict(oid=oid, symbol=self.asset, qty=qty, price=price, fee=fee))
@@ -351,12 +365,20 @@ class Account:
     def cancel(self, oid):
         self.apply(dict(kind='cancel', oid=oid))
 
+    @ledger_context()
     def mark(self, price, time, funding=0):
+        self._mark(price, time, funding)
+
+    def _mark(self, price, time, funding=0, preposted=0):
         self.pool.apply(dict(kind='mark', symbol=self.asset, time=time, price=str(price)))
-        if funding and self.asset == 'perp' and self.position:
-            charge = money(self.position * self.price * D(str(funding)))
+        if funding and self.asset == 'perp':
+            position = self.position - preposted
+            if not position:
+                return
+            charge = money(position * self.price * D(str(funding)))
             self.pool.apply(dict(kind='funding', symbol=self.asset, amount=str(charge)))
 
+    @ledger_context()
     def apply(self, event):
         kind = event['kind']
         if kind == 'decision':
@@ -367,7 +389,7 @@ class Account:
                     order = dict(order, owners={'risk': abs(order['qty'])})
                 self.order(**order)
         elif kind == 'mark':
-            self.mark(event['price'], event['time'], event.get('funding', 0))
+            self._mark(event['price'], event['time'], event.get('funding', 0), event.get('preposted', 0))
         else:
             if kind == 'cancel':
                 event = dict(event, kind='terminal', cumulative=self.pending.get(event['oid'], {}).get('filled', 0))
@@ -375,6 +397,7 @@ class Account:
                 event = dict(event, symbol=self.asset)
             self.pool.apply(event)
 
+    @ledger_context()
     def snapshot(self):
         result = {k: str(getattr(self, k)) for k in
                   ('cash', 'nav', 'margin', 'reserved', 'available', 'fees', 'funding', 'position')}
@@ -385,6 +408,7 @@ class Account:
         return result
 
 
+@ledger_context()
 def plan(account, targets):
     if not targets or account.price <= 0 or any(
             o['status'] in ('UNKNOWN', 'AWAITING_FILLS') for o in account.pending.values()):

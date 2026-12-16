@@ -3,7 +3,7 @@ from decimal import Decimal as D
 from fractions import Fraction
 import json
 
-from .amounts import money
+from .amounts import ledger_context, money
 from .quotes import number, lots
 
 
@@ -153,6 +153,7 @@ def _conversions(journal, ticks, splits, changes):
     return result
 
 
+@ledger_context()
 def prepare(journal, ticks, now, rows):
     pool = journal.account
     existing = pool.actions

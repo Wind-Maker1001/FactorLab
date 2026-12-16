@@ -40,6 +40,38 @@ class OrderResults(TestCase):
                     self.assertEqual(sell['status'], 'accepted')
                     self.assertEqual(excess['reason'], 'sellable')
 
+    def test_partial_sale_at_settlement_cut(self):
+        for settle_at in (180, 240):
+            with self.subTest(settle_at=settle_at), TemporaryDirectory() as tmp:
+                def decide(asset, now, forecast, state, context):
+                    owner = context['instance']
+                    if now == 180:
+                        plan = dict(cancel_oids=[oid]) if owner == 'A' else dict(orders=[item('buy', 99, 99)])
+                    else:
+                        plan = dict(orders=[item('buy', 2, 100) if now == 60 else item('sell', -2, 100)])
+                    return {owner: dict(plan, expires_at=now + 60)}, state
+
+                instances = {k: (1, decide) for k in 'AB'}
+                with Host(Path(tmp), 'stock', instances) as h:
+                    for now in (60, 120):
+                        self.assertTrue(h.tick(now, quote(100), due={'A'}))
+                    oid, = h.portfolio.account.pending
+                    h.portfolio.checkpoint()
+                with Host(Path(tmp), 'stock', instances) as h:
+                    p = h.portfolio
+                    row = quote(100)
+                    row['X'].update(volume=1, settle_at=settle_at)
+                    self.assertTrue(h.tick(180, row))
+                    result, = h.order_view('B')['results']
+                    self.assertEqual(result.get('reason'), None if settle_at == 180 else 'funds')
+                    self.assertNotIn(oid, p.account.pending)
+                with Host(Path(tmp), 'stock', instances) as h:
+                    p = h.portfolio
+                    self.assertEqual(p.account.positions['X'], {'A': 1})
+                    self.assertEqual(bool(p.account.unsettled), settle_at == 240)
+                    self.assertEqual([o['owners'] for o in p.account.pending.values()],
+                                     [{'B': 99}] if settle_at == 180 else [])
+
     def test_cutoffs_and_shortcuts(self):
         for asset, price in [('stock', 100), ('perp', 100000)]:
             with self.subTest(asset=asset), TemporaryDirectory() as tmp:

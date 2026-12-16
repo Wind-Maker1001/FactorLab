@@ -3,7 +3,7 @@ import json
 from decimal import Decimal as D
 from uuid import uuid4
 
-from .amounts import money, settle
+from .amounts import ledger_context, money, settle
 
 
 class Alpaca:
@@ -21,6 +21,7 @@ class Alpaca:
             CREATE TABLE IF NOT EXISTS activities(id TEXT UNIQUE, body TEXT);
         ''')
 
+    @ledger_context()
     def submit(self, oid, o, now):
         if o['tif'] not in ('DAY', 'GTC', 'IOC') or D(o['limit']) % self.tick:
             raise ValueError('equity order terms')
@@ -59,20 +60,23 @@ class Alpaca:
         return [dict(id=key, **json.loads(body)) for key, body in rows]
 
     @staticmethod
+    @ledger_context()
     def post(account, symbol, qty, price, event):
         amount = qty * price
         account.cost[symbol], _ = settle(account.position(symbol), account.cost.get(symbol, D(0)), qty, price)
         account.cash -= amount
-        if qty < 0 and event.get('settle_at'):
+        if qty < 0 and event.get('settle_at') is not None and event['settle_at'] > account.time:
             account.unsettled.append((event['settle_at'], str(-amount)))
 
     @staticmethod
+    @ledger_context()
     def balances(account):
         equity = sum(account.position(s) * p for s, p in account.marks.items())
         locked = sum(D(amount) for _, amount in account.unsettled)
         return account.cash + equity + account.receivable, D(0), account.cash - locked
 
     @staticmethod
+    @ledger_context()
     def activity(account, event):
         if event['kind'] != 'dividend':
             raise ValueError(event['kind'])

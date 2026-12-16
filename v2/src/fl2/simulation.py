@@ -6,6 +6,7 @@ from copy import deepcopy
 from types import MappingProxyType
 from .publication import select, windows
 
+from .amounts import ledger_context
 from .ledger import Account, plan
 from .decisions import unsupported
 from .quotes import quote
@@ -39,6 +40,11 @@ def _minutes(rows, asset):
         yield revisions[max(revisions)]
 
 
+def _call(function, *args):
+    with ledger_context():
+        return function(*args)
+
+
 def instances(selected, unavailable):
     """Bind installed (version, function) pairs by stable instance, not import path."""
     selected = dict(selected)
@@ -49,27 +55,26 @@ def instances(selected, unavailable):
             saved = state.get(owner, {})
             version = config['version']
             if owner not in selected:
-                unavailable(owner, 'missing')
+                _call(unavailable, owner, 'missing')
                 continue
             installed, function = selected[owner]
             if type(installed) is not int or installed != version or saved.get('version', version) != version:
-                unavailable(owner, 'incompatible version')
+                _call(unavailable, owner, 'incompatible version')
                 continue
             required = config.get('requires_forecast') or 'model_version' in config
             if required:
                 current, error = select(forecast, asset, time, config)
                 if not error and (validator := getattr(function, 'validate_forecast', None)):
                     try:
-                        validator(asset, current)
+                        _call(validator, asset, current)
                     except ValueError as exc:
                         error = str(exc)
                 if error:
-                    unavailable(owner, f'{error} at {time}')
+                    _call(unavailable, owner, f'{error} at {time}')
                     continue
             private = saved['state'] if saved else _mutable(config.get('initial', {}))
-            result, private = function(asset, time, _readonly(current) if required else None, private,
-                                       MappingProxyType(dict(config, instance=owner, market=package['market'],
-                                                             account=package['account'])))
+            context = MappingProxyType(dict(config, instance=owner, market=package['market'], account=package['account']))
+            result, private = _call(function, asset, time, _readonly(current) if required else None, private, context)
             if result.keys() - {owner}:
                 raise ValueError(f'{owner}: foreign target')
             if owner in result and time < result[owner]['expires_at']:
@@ -140,6 +145,7 @@ def _parameter(value, key):
     return value
 
 
+@ledger_context()
 def decision(account, tick, forecast, package, decide):
     if not tick['tradable']:
         return {}, account.state, None
@@ -152,7 +158,7 @@ def decision(account, tick, forecast, package, decide):
     if not hasattr(decide, 'components'):
         row, _ = select(forecast, account.asset, now, config)
         current = _readonly(row)
-    targets, state = decide(account.asset, now, current, deepcopy(account.state), config)
+    targets, state = _call(decide, account.asset, now, current, deepcopy(account.state), config)
     targets = {k: v for k, v in targets.items() if now < v['expires_at']}
     executable = {}
     for owner, target in targets.items():
@@ -178,11 +184,12 @@ def decision(account, tick, forecast, package, decide):
 def simulate(events, asset, package, decide):
     account = Account(asset)
     for tick, forecast in events:
-        quote(tick)
-        account.mark(tick['price'], tick['time'], tick.get('funding', 0))
-        fills = list(match(account.pending, tick))
-        for fill in fills:
-            account.fill(**{k: v for k, v in fill.items() if k != 'kind'})
+        with ledger_context():
+            quote(tick)
+            account.mark(tick['price'], tick['time'], tick.get('funding', 0))
+            fills = list(match(account.pending, tick))
+            for fill in fills:
+                account.fill(**{k: v for k, v in fill.items() if k != 'kind'})
         targets, account.state, order = decision(account, tick, forecast, package, decide)
         if order:
             account.order(**order)

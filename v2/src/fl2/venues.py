@@ -4,7 +4,7 @@ import sqlite3
 from decimal import Decimal as D, getcontext, localcontext
 
 from .quotes import quote
-from .amounts import RATE, money, settle
+from .amounts import RATE, ledger_context, money, settle
 
 
 LEGACY_MATCH_VERSION = 'offline-slippage-v0'
@@ -15,7 +15,14 @@ def match(open_orders, tick, *, version=LEGACY_MATCH_VERSION):
     """Replay unversioned orders with the original decimal-context pricing."""
     if version not in (LEGACY_MATCH_VERSION, EXACT_MATCH_VERSION):
         raise ValueError('unknown match version')
-    yield from _match(open_orders, tick, quote(tick), version)
+    with ledger_context():
+        fills = _match(open_orders, tick, quote(tick), version)
+    while True:
+        with ledger_context():
+            fill = next(fills, None)
+        if fill is None:
+            return
+        yield fill
 
 
 _BUY = D('1.001')
@@ -75,6 +82,7 @@ class Venue:
             self.db.execute('UPDATE orders SET body=NULL WHERE id=?', (oid,))
             self._fact(dict(kind='cancel', oid=oid))
 
+    @ledger_context()
     def trade(self, tick):
         if self.db.execute('SELECT time FROM clock').fetchone()[0] >= tick['time']:
             return

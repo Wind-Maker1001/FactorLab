@@ -17,6 +17,54 @@ def policy(asset, now, forecast, state, config):
 
 
 class Quotes(TestCase):
+    def test_decimal_boundaries(self):
+        from decimal import Decimal, ROUND_DOWN, localcontext
+        from fl2.amounts import money, settle
+        from fl2.ledger import Account, Pool
+
+        with localcontext(prec=5, rounding=ROUND_DOWN):
+            self.assertEqual(money(Decimal('1234.561')), Decimal('1234.56'))
+            basis, _ = settle(9, Decimal('1000.71'), -1, Decimal('111.13'))
+            self.assertEqual(basis, Decimal('889.52'))
+            self.assertEqual(Pool('stock', 10000).reservation(dict(qty=9, reserve='111.19')), Decimal('1000.71'))
+            account = Account('stock')
+            account.mark('100.01', 60)
+            account.order('a', 1, '100.01')
+            account.fill('a', 'fid', 1, '100.01', '0.05')
+            self.assertEqual(account.cash, Decimal('9899.94'))
+
+    def test_match_resume_context(self):
+        from decimal import getcontext, localcontext, ROUND_DOWN
+
+        orders = {owner: dict(qty=1, limit='110') for owner in 'AB'}
+        fills = match(orders, tick(price='105.00', time=60, volume=2))
+        for owner, precision in [('A', 5), ('B', 4)]:
+            with localcontext(prec=precision, rounding=ROUND_DOWN) as outer:
+                fill = next(fills)
+                self.assertIs(getcontext(), outer)
+                self.assertEqual((fill['oid'], fill['price'], fill['fee']), (owner, '105.11', '0.05'))
+        fills.close()
+
+    def test_controlled_exchange_context(self):
+        from decimal import Decimal, ROUND_DOWN, localcontext
+        from fl2.host import Host
+
+        def decide(asset, now, forecast, state, config):
+            return {'A': dict(symbol='X', quantity=1, expires_at=now+60)}, state
+
+        for control in ('stop', 'halt'):
+            with TemporaryDirectory() as tmp, Host(Path(tmp), 'perp', {'A': (1, decide)}) as h:
+                p = h.portfolio
+                quotes = {'X': tick(price='100000')}
+                self.assertTrue(h.tick(60, quotes))
+                getattr(p, control)(61)
+                with localcontext(prec=5, rounding=ROUND_DOWN):
+                    p.venue.trade(120, quotes)
+                    self.assertTrue(p.reconcile(120))
+                    self.assertEqual(p.account.cash, Decimal('9999.95'))
+                    self.assertEqual(p.account.control, 'STOPPED' if control == 'stop' else 'HALTED')
+                    self.assertFalse(p.resume(120))
+
     def test_slippage_half_cent(self):
         prices = ['100004.'+'9'*23, '100005', '100005.'+'0'*22+'1']
         for side, below, rounded in [(1,'100105.00','100105.01'), (-1,'99904.99','99905.00')]:

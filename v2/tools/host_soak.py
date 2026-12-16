@@ -246,9 +246,12 @@ async def run(root, slots, interval=60., recover_every=60, stock_every=2, pause_
             index = (stamp-EPOCH)//60
             account = host.portfolio.account
             if stamp > account.decision_time:
-                paused = pause_at <= index < resume_at
-                if paused != account.state['A'].get('paused',False):
-                    (host.pause if paused else host.resume)('A',stamp)
+                binding = account.state['A']
+                schedule = ['host_soak', EPOCH + pause_at * 60, EPOCH + resume_at * 60]
+                if pause_at <= index < resume_at and not binding.get('paused'):
+                    host._set_paused('A', stamp, True, schedule=schedule)
+                elif index >= resume_at and binding.get('pause_schedule') == schedule:
+                    host.resume('A', stamp)
             return {'X':dict(price=config['prices'][asset],volume=config['volume'],tradable=True)}
 
         previous = offset-1

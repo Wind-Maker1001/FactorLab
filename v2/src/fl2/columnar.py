@@ -5,11 +5,18 @@ from pathlib import Path
 from contextlib import contextmanager
 from shutil import rmtree
 
+from .partitions import _verified_bytes
 from .updates import _encode, _manifest, _put, _table, _writer
 
 
 def _partition(root, digest, columns=None):
-    return _table(root / 'objects' / (digest + '.parquet'), digest, columns)
+    path = root / 'objects' / (digest + '.parquet')
+    if columns is not None:
+        return _table(path, digest, columns)
+    from io import BytesIO
+    import pyarrow.parquet as pq
+    with pq.ParquetFile(BytesIO(_verified_bytes(path, digest))) as file:
+        return file.read()
 
 
 def read(root, source, version, start, end, columns=None):

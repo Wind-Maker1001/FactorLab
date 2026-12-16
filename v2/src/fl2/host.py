@@ -2,6 +2,7 @@
 from copy import deepcopy
 import json
 
+from fl2.amounts import ledger_context
 from fl2.portfolio import Portfolio
 from fl2.simulation import instances, _readonly
 
@@ -87,13 +88,17 @@ class Host:
     def resume(self, owner, now):
         self._set_paused(owner, now, False)
 
-    def _set_paused(self, owner, now, paused):
+    def _set_paused(self, owner, now, paused, *, schedule=None):
         p = self.portfolio
         if owner not in self._installed or type(now) is not int or now < p._clock(now):
             raise ValueError('existing instance and nondecreasing integer control time required')
         binding = p.account.state[owner].copy()
+        # A new pause, even while paused, supersedes the prior scheduled release.
+        binding.pop('pause_schedule', None)
         if paused:
             binding['paused'] = True
+            if schedule is not None:
+                binding['pause_schedule'] = schedule
         else:
             binding.pop('paused', None)
         p.append(dict(kind='binding', time=now, states={owner: binding}))
@@ -158,6 +163,7 @@ class Host:
                                 missing_fills=order.get('terminal', order['filled']) - order['filled'])
         return _readonly(dict(cursor=cursor, pending=pending, changes=changes, results=results))
 
+    @ledger_context()
     def tick(self, now, ticks, *, due=None, forecast=None):
         """Consume one UTC-second slot; due selects instances, not market processing."""
         self.unavailable.clear()

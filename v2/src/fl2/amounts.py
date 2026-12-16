@@ -1,10 +1,24 @@
-from decimal import Decimal, ROUND_HALF_UP
+from contextlib import contextmanager
+from decimal import (Context, Decimal, DivisionByZero, InvalidOperation, Overflow,
+                     ROUND_HALF_EVEN, ROUND_HALF_UP, localcontext)
 
 D = Decimal
 CENT = D('0.01')
 RATE = D('0.0005')
 
 
+_LEDGER = Context(prec=28, rounding=ROUND_HALF_EVEN, Emin=-999999, Emax=999999,
+                  capitals=1, clamp=0, flags=[], traps=[InvalidOperation, DivisionByZero, Overflow])
+
+
+@contextmanager
+def ledger_context():
+    # localcontext copies the template, including fresh flags and traps, for every invocation.
+    with localcontext(_LEDGER):
+        yield
+
+
+@ledger_context()
 def money(value):
     return value.quantize(CENT, rounding=ROUND_HALF_UP)
 
@@ -19,6 +33,7 @@ def split(total, weights):
             for k, (q, _) in shares.items() if q or k in winners}
 
 
+@ledger_context()
 def settle(position, basis, qty, price):
     if qty > 0:
         return basis + qty * price, D(0)

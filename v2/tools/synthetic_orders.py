@@ -764,18 +764,20 @@ class SyntheticOrders:
         minimum = {}
         ranks = {}
         for raw, in journal.execute("SELECT body FROM events WHERE json_extract(body,'$.kind') IN ('accept','fill') ORDER BY seq"):
-            event = self._decoded_events.get(raw)
-            if event is None:
+            accepted = self._decoded_events.get(raw)
+            if accepted is None:
                 event = json.loads(raw)
-                # Keep a bounded prefix: a full scan would evict every entry in an LRU.
-                if len(self._decoded_events) < 256:
-                    self._decoded_events[raw] = event
-            if event['kind'] == 'accept':
-                if 'submission' in event:
-                    oid = event['oid']
-                    minimum[oid] = max(minimum.get(oid, 0), _accepted_lots(event['submission']))
-                identity = {k: event[k] for k in ('symbol', 'remote')}
-                if accepts.setdefault(event['oid'], identity) != identity:
+                if event['kind'] == 'accept':
+                    accepted = (event['oid'], event['symbol'], event['remote'],
+                                _accepted_lots(event['submission']) if 'submission' in event else None)
+                    if len(self._decoded_events) < 1024:
+                        self._decoded_events[raw] = accepted
+            if accepted is not None:
+                oid, symbol, remote, lots = accepted
+                if lots is not None:
+                    minimum[oid] = max(minimum.get(oid, 0), lots)
+                identity = {'symbol': symbol, 'remote': remote}
+                if accepts.setdefault(oid, identity) != identity:
                     return False
                 continue
             oid = event['oid']

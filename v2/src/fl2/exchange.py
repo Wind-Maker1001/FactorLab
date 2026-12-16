@@ -4,7 +4,7 @@ import sqlite3
 from decimal import Decimal as D
 
 from .quotes import lots, quote
-from .amounts import RATE, money
+from .amounts import ledger_context, RATE, money
 
 
 class Exchange:
@@ -44,6 +44,7 @@ class Exchange:
     def report(self, **event):
         self.db.execute('INSERT INTO reports(body) VALUES(?)', (json.dumps(event),))
 
+    @ledger_context()
     def send(self, oid, order, now):
         with self.db:
             remote = self.protocol.submit(oid, order, now)
@@ -57,9 +58,12 @@ class Exchange:
                 o = order.copy()
                 if row and now == self.time:
                     arrival = json.loads(row[0])
-                    self.db.execute('UPDATE tradable SET arrival=NULL WHERE symbol=?', (symbol,))
                     volume = quote(arrival, self.protocol.tick, arrival=True)
-                    self._match(oid, remote, o, now, arrival, volume)
+                    matched = self._match(oid, remote, o, now, arrival, volume)
+                    if matched:
+                        arrival['volume'] = volume - matched
+                        remaining = json.dumps(arrival) if arrival['volume'] else None
+                        self.db.execute('UPDATE tradable SET arrival=? WHERE symbol=?', (remaining, symbol))
                 if o['qty']:
                     self.terminal(oid, remote, o, now, 'expired')
 
@@ -82,6 +86,7 @@ class Exchange:
         row = self.db.execute('SELECT lots FROM positions WHERE symbol=?', (symbol,)).fetchone()
         return row[0] if row else 0
 
+    @ledger_context()
     def fill(self, oid, remote, symbol, qty, price, now, settle_at=None):
         fid = self.protocol.execution(remote, symbol, qty, price, now)
         self.db.execute('INSERT INTO positions VALUES(?,?) ON CONFLICT(symbol) DO UPDATE SET lots=lots+excluded.lots',
@@ -96,6 +101,7 @@ class Exchange:
     def quotes(self, now, ticks):
         return self._advance(now, ticks, (), match=False)
 
+    @ledger_context()
     def _advance(self, now, ticks, actions, *, match):
         volume = {}
         for symbol, row in ticks.items():
@@ -150,6 +156,7 @@ class Exchange:
 
         return tradable
 
+    @ledger_context()
     def match(self, oid, remote, o, now, tick, volume):
         available = min(lots(volume), quote(tick, self.protocol.tick, arrival=True))
         return self._match(oid, remote, o, now, tick, available)

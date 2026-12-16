@@ -8,6 +8,7 @@ from decimal import Decimal as D
 from pathlib import Path
 
 from .alpaca import Alpaca
+from .amounts import ledger_context
 from .exchange import Exchange
 from .execution import Journal, _same_fill
 from .ledger import Pool
@@ -20,6 +21,7 @@ class ReportConflict(ValueError):
 def _recovery_turn(method):
     # Nested cancellation and dispatch syncs share queries only for the same submission.
     @wraps(method)
+    @ledger_context()
     def run(self, *args, **kwargs):
         if self._adapter is None or self._inspected is not None:
             return method(self, *args, **kwargs)
@@ -34,6 +36,7 @@ def _recovery_turn(method):
 class Portfolio(Journal):
     _inspected = None
 
+    @ledger_context()
     def __init__(self, directory, asset, cash=10000, *, adapter=None):
         self._adapter = adapter
         scope = None if adapter is None else dict(adapter.scope)
