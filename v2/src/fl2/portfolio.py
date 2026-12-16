@@ -68,6 +68,28 @@ class Portfolio(Journal):
                     CREATE INDEX IF NOT EXISTS closed_oid ON events(json_extract(body,'$.oid'))
                     WHERE json_extract(body,'$.kind') IN ('fill','terminal')
                 """)
+                self.db.execute("""
+                    CREATE INDEX IF NOT EXISTS proof_seq ON events(seq)
+                    WHERE json_extract(body,'$.kind') IN ('accept','fill')
+                """)
+                if asset == 'perp':
+                    self.db.execute("""
+                        CREATE INDEX IF NOT EXISTS income_seq ON events(seq)
+                        WHERE json_extract(body,'$.kind') IN ('funding_notice','funding')
+                    """)
+                    # A nonempty JSON object necessarily has a member separator.
+                    self.db.execute("""
+                        CREATE INDEX IF NOT EXISTS orders_seq ON events(seq)
+                        WHERE json_extract(body,'$.kind')='decision'
+                          AND instr(json_extract(body,'$.orders'), ':') > 0
+                    """)
+                    self.db.execute("""
+                        CREATE INDEX IF NOT EXISTS scope_seq ON events(seq)
+                        WHERE json_type(body,'$.adapter_scope') IS NOT NULL
+                           OR json_type(body,'$.venue') IS NOT NULL
+                           OR json_type(body,'$.environment') IS NOT NULL
+                           OR json_type(body,'$.account') IS NOT NULL
+                    """)
             self.venue = Exchange(market, protocol)
             self.callback(self.venue.db.close)
             if not existing:
@@ -129,6 +151,13 @@ class Portfolio(Journal):
                                                 "AND json_extract(body,'$.fid')=? AND seq<?", (fill['fid'], row[0])).fetchone()
                         if first and _same_fill(json.loads(first[0]), fill):
                             continue
+                # Exact extension proves equality after replacing the two local fields.
+                # Other encodings and non-reflexive NaN values need the semantic comparison.
+                received = event.get('received_at')
+                if (original and original[0] == expected and type(received) is int
+                        and isinstance(raw := original[1], str) and raw.endswith('}') and 'NaN' not in raw
+                        and row[1] == raw[:-1] + f', "seq": {expected}, "received_at": {received}}}'):
+                    continue
                 self._checked_report(original, expected, event)
             if next(receipts, None) is not None:
                 raise ReportConflict('Pool receipts exceed restored cursor')

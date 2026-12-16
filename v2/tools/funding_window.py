@@ -10,6 +10,27 @@ from funding_compare import compare_pages
 from funding_snapshot import _reader
 
 
+def _capture_events(db):
+    first = db.execute('SELECT seq, body FROM events ORDER BY seq LIMIT 1').fetchone()
+    if not first or 'adapter_scope' not in json.loads(first[1]):
+        return tuple(json.loads(body) for body, in db.execute('SELECT body FROM events ORDER BY seq'))
+    # Keep scope witnesses in insertion order, including labels on decision orders.
+    # A nonempty orders object necessarily contains a member separator.
+    rows = db.execute("""
+        SELECT body FROM events WHERE seq IN (
+            SELECT seq FROM events WHERE json_extract(body,'$.kind') IN ('funding_notice','funding')
+            UNION ALL SELECT seq FROM events WHERE json_extract(body,'$.kind')='decision'
+                AND instr(json_extract(body,'$.orders'), ':') > 0
+            UNION ALL SELECT seq FROM events WHERE json_type(body,'$.adapter_scope') IS NOT NULL
+               OR json_type(body,'$.venue') IS NOT NULL
+               OR json_type(body,'$.environment') IS NOT NULL
+               OR json_type(body,'$.account') IS NOT NULL
+        )
+        ORDER BY seq
+    """)
+    return tuple(json.loads(body) for body, in rows)
+
+
 def capture(portfolio, *, attribution=None):
     """Call on the Host writer thread between slots. Return a reusable comparison
     callable; no WAL transaction survives capture. External and journal coverage
@@ -31,7 +52,7 @@ def capture(portfolio, *, attribution=None):
                 FROM events WHERE json_extract(body,'$.seq') IS NOT NULL
                 ORDER BY seq DESC LIMIT 1),0) FROM events
         """).fetchone()
-        events = tuple(json.loads(body) for body, in db.execute('SELECT body FROM events ORDER BY seq'))
+        events = _capture_events(db)
         scope = _scope(proof)
         if scope:
             path = db.execute('PRAGMA database_list').fetchone()[2]

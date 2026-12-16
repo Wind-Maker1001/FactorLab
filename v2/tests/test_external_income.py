@@ -248,3 +248,28 @@ class ExternalIncome(TestCase):
 
 if __name__ == '__main__':
     exercise(Path(sys.argv[1]), False, 'crash')
+
+
+class IncomeHistory(TestCase):
+    def test_sparse_orders_and_notices(self):
+        with TemporaryDirectory() as tmp:
+            h, _, _ = session(Path(tmp), 'perp')
+            with h:
+                db = h.portfolio.db
+                db.execute('PRAGMA reverse_unordered_selects=ON')
+                db.execute('BEGIN')
+                try:
+                    rows = ['{"kind":"decision","orders":{  },"other":"a:b"}',
+                            '{"orders":{"": {"owners":{"A":1,"B":2}}},"kind":"decision"}',
+                            '{"kind":"funding_notice"}', '{"kind":"funding"}']
+                    db.executemany('INSERT INTO events(body) VALUES (?)', [(r,) for r in rows])
+                    orders = db.execute('SELECT body FROM events INDEXED BY orders_seq '
+                                        "WHERE json_extract(body,'$.kind')='decision' "
+                                        "AND instr(json_extract(body,'$.orders'), ':') > 0 ORDER BY seq")
+                    self.assertEqual(list(orders), [(rows[1],)])
+                    income = db.execute('SELECT body FROM events INDEXED BY income_seq '
+                                        "WHERE json_extract(body,'$.kind') IN ('funding_notice','funding') "
+                                        'ORDER BY seq')
+                    self.assertEqual(list(income), [(rows[2],), (rows[3],)])
+                finally:
+                    db.rollback()

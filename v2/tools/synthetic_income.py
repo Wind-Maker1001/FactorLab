@@ -100,7 +100,8 @@ def reconcile(adapter, venue, account, journal, image, fills, wallet, post, gene
         # Replay the same Hamilton split over the original, then remaining, claims.
         remaining = {}
         for (body,) in journal.execute(
-            "SELECT body FROM events WHERE json_extract(body,'$.kind')='decision'"
+            "SELECT body FROM events WHERE json_extract(body,'$.kind')='decision' "
+            "AND instr(json_extract(body,'$.orders'), ':') > 0 ORDER BY seq"
         ):
             for oid, order in json.loads(body)['orders'].items():
                 remaining[oid] = order['owners']

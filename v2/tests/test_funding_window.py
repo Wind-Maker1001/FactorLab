@@ -37,6 +37,115 @@ journal={k:v for k,v in cov.items() if k!='tran_ids'}
 journal['seqs']=[9,14]
 
 class Window(TestCase):
+    def test_external_window_upgrade(self):
+        from test_synthetic_orders import setup
+
+        def indexes(db):
+            return dict(db.execute("SELECT name,sql FROM sqlite_master WHERE type='index'"))
+
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            strategies, _, _, adapter, _ = setup(root, 'stock', 'ok')
+            with Host(root, 'stock', strategies, adapter=adapter) as h:
+                self.assertNotIn('scope_seq', indexes(h.portfolio.db))
+            strategies, _, _, adapter, _ = setup(root, 'perp', 'ok')
+            with Host(root, 'perp', strategies, adapter=adapter) as h:
+                db = h.portfolio.db
+                definitions = indexes(db)
+                db.execute('DROP INDEX scope_seq')
+                version = db.execute('PRAGMA schema_version').fetchone()
+                before = window.capture(h.portfolio)
+                self.assertEqual(db.execute('PRAGMA schema_version').fetchone(), version)
+            for _ in range(2):
+                with Host(root, 'perp', strategies, adapter=adapter) as h:
+                    db = h.portfolio.db
+                    self.assertEqual(indexes(db), definitions)
+                    self.assertEqual(db.execute('PRAGMA schema_version').fetchone()[0], version[0] + 1)
+                    self.assertEqual(window.capture(h.portfolio).args, before.args)
+
+        with TemporaryDirectory() as tmp, host(Path(tmp)) as h:
+            self.assertNotIn('scope_seq', indexes(h.portfolio.db))
+
+        with closing(sqlite3.connect(':memory:')) as db:
+            db.execute('CREATE TABLE events(seq INTEGER PRIMARY KEY, body TEXT)')
+            db.execute('PRAGMA reverse_unordered_selects=ON')
+            labels = dict(venue='usdm', environment='paper', account='demo')
+            income = dict(symbol='X', id='first', time=100, amount='-.1')
+            events = [dict(kind='opening', adapter_scope=labels),
+                      dict(kind='funding_notice', income=income, delivery=1, seq=1, **labels),
+                      dict(kind='decision', orders={'': dict(account='foreign')}, **labels),
+                      dict(kind='funding', symbol='X', amount='.1', income=income, **labels),
+                      dict(kind='fill', venue=None)]
+            db.executemany('INSERT INTO events(body) VALUES (?)', [(json.dumps(e),) for e in events])
+            for index in (None, 'income_seq', 'orders_seq', 'scope_seq'):
+                if index:
+                    db.execute(definitions[index])
+                captured = window._capture_events(db)
+                self.assertEqual(captured, tuple(events))
+                result = window._compare(
+                    5, 1, captured, None, 'demo', 'X', [], [], start_ms=0,
+                    end_ms=100, local_time_unit='s', trade_time_unit='ms', venue='usdm', environment='paper')
+                self.assertEqual(result['reason'], 'foreign decision order account')
+
+    def test_external_scope_and_frozen_cut(self):
+        from types import SimpleNamespace
+
+        labels = dict(venue='usdm', environment='paper', account='demo')
+        with TemporaryDirectory() as tmp, closing(sqlite3.connect(Path(tmp) / 'pool.sqlite')) as db:
+            db.execute('CREATE TABLE events(seq INTEGER PRIMARY KEY, body TEXT)')
+            portfolio = SimpleNamespace(db=db, account=SimpleNamespace(asset='perp'))
+            stat = (Path(tmp) / 'pool.sqlite').stat()
+            events = []
+
+            def append(event):
+                with db:
+                    db.execute('INSERT INTO events(body) VALUES (?)', (json.dumps(event),))
+                events.append(event)
+
+            def query(cut, symbol, account='demo'):
+                return cut(account, symbol, [], [], venue='usdm', environment='paper',
+                           start_ms=0, end_ms=1000, local_time_unit='s', trade_time_unit='ms')
+
+            append(dict(kind='opening', adapter_scope=labels))
+            append(dict(kind='decision', orders={}))
+            append(dict(kind='fill', symbol='Y', seq=1, fid='other'))
+            proof = dict(labels, database=(stat.st_dev, stat.st_ino), event_seq=3, remote_cursor=1)
+            original = window.capture(portfolio, attribution=proof)
+            initial = query(original, 'X')
+            self.assertEqual(initial['capture_attribution'], 'verified')
+            self.assertEqual(initial['local_cut'], dict(event_seq=3, remote_cursor=1, notice_seqs=[]))
+            self.assertEqual(query(original, 'X', 'other')['scope'], 'conflict')
+            income = dict(symbol='Y', id='late', time=1000, amount='-.10')
+            append(dict(kind='funding_notice', income=income, delivery=1, seq=2))
+            append(dict(kind='funding_notice', income=income, fill_ranks={}))
+            append(dict(kind='funding', symbol='Y', income=income, amount='.10'))
+            with self.assertRaisesRegex(ValueError, 'attribution cut conflict'):
+                window.capture(portfolio, attribution=proof)
+            proof.update(event_seq=6, remote_cursor=2)
+            latest = window.capture(portfolio, attribution=proof)
+            self.assertEqual(query(original, 'X'), initial)
+            self.assertFalse(query(original, 'Y')['external_journal'])
+            self.assertEqual([r['kind'] for r in query(latest, 'Y')['external_journal']],
+                             ['notice', 'proof', 'posting'])
+            self.assertEqual(query(latest, 'Y')['local_cut']['notice_seqs'], [2])
+            for event in (dict(kind='fill', symbol='Y', account=None),
+                          dict(kind='mark', venue='other'),
+                          dict(kind='decision', orders={'': dict(environment='live')}),
+                          dict(kind='binding', adapter_scope=dict(account='other'))):
+                with self.subTest(event=event):
+                    append(event)
+                    cut = window.capture(portfolio)
+                    for symbol in ('X', 'Y'):
+                        result = query(cut, symbol)
+                        self.assertEqual(result['scope'], 'conflict')
+                        expected = window._compare(7, 2, tuple(events), None, 'demo', symbol, [], [],
+                                                   venue='usdm', environment='paper', start_ms=0,
+                                                   end_ms=1000, local_time_unit='s', trade_time_unit='ms')
+                        self.assertEqual(result, expected)
+                    with db:
+                        db.execute('DELETE FROM events WHERE seq=7')
+                    events.pop()
+
     def test_restored_writer(self):
         with TemporaryDirectory() as tmp:
             root=Path(tmp);path=root/'source';path.mkdir();snap=root/'snapshot';dst=root/'restored'
