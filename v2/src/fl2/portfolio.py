@@ -10,12 +10,8 @@ from pathlib import Path
 from .alpaca import Alpaca
 from .amounts import ledger_context
 from .exchange import Exchange
-from .execution import Journal, _same_fill
+from .execution import Journal, ReportConflict, _same_fill
 from .ledger import Pool
-
-
-class ReportConflict(ValueError):
-    """A delivered local Exchange report differs from its durable source."""
 
 
 def _recovery_turn(method):

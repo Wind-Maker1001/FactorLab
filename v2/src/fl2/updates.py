@@ -352,6 +352,19 @@ def _writer(root):
         yield root
 
 
+def _store_responses(root, batches, pages, snapshot):
+    objects = {root / 'objects' / (page['binding']['raw_sha256'] + '.response'): batch['response']
+               for batch, page in zip(batches, pages) if 'response' in batch}
+    if snapshot:
+        objects[root / 'objects' / (sha256(snapshot[2].encode()).hexdigest() + '.response')] = snapshot[2]
+    for path, response in objects.items():
+        content = response if isinstance(response,bytes) else response.encode()
+        if not path.exists():
+            _put(path, content)
+        elif path.read_bytes() != content:
+            raise ValueError('response digest mismatch')
+
+
 def _publish(root, source, parent, batches, snapshot=None):
     pointer = root / 'current.json'
     current = json.loads(pointer.read_bytes()) if pointer.exists() else None
@@ -359,6 +372,7 @@ def _publish(root, source, parent, batches, snapshot=None):
                      if isinstance(b.get('response'),bytes) else b for b in batches]
     request = sha256(_encode([source, parent, request_pages] + ([snapshot] if snapshot else []))).hexdigest()
     if current and current['request'] == request:
+        _store_responses(root, batches, current['receipt']['pages'], snapshot)
         return current['receipt']
     if parent != (current and current['receipt']['version']):
         raise ValueError('stale parent')
@@ -450,9 +464,6 @@ def _publish(root, source, parent, batches, snapshot=None):
             raise ValueError('incomplete settlement')
     pages = [{k: b[k] for k in ('asset', 'stream', 'start', 'end', 'received_at', 'next_request') if k in b} for b in batches]
     new_bindings = set()
-    objects = {}
-    if snapshot:
-        objects[root / 'objects' / (binding['raw_sha256'] + '.response')] = snapshot[2]
     known = set(data.get('response_ids', []))
     for batch, receipt_page in zip(batches, pages):
         if 'response' not in batch:
@@ -468,8 +479,6 @@ def _publish(root, source, parent, batches, snapshot=None):
         if identity not in known:
             new_bindings.add(identity)
             known.add(identity)
-            path = root / 'objects' / (binding['raw_sha256'] + '.response')
-            objects[path] = response
     if new_bindings:
         data['response_ids'] = sorted(known)
     data['assets'] = sorted(assets)
@@ -494,6 +503,7 @@ def _publish(root, source, parent, batches, snapshot=None):
         facts = _rows(root, data['parts'][part]) if part in data['parts'] else []
         reads += int(part in data['parts'])
         data['gaps'][part] = sorted(set(slots).difference(r['time'] for r in facts if r['field'] == 'open_interest'))
+    _store_responses(root, batches, pages, snapshot)
     version = parent
     if changed or calendar_changed or new_bindings or (snapshot and new_snapshot) or before != _encode(data['coverage']):
         for name, inherited in data['parts'].items():
@@ -501,12 +511,6 @@ def _publish(root, source, parent, batches, snapshot=None):
                 path = root / 'objects' / (inherited['sha256'] + '.parquet')
                 if not path.is_file():
                     raise FileNotFoundError(path)
-        for path, response in objects.items():
-            content = response if isinstance(response,bytes) else response.encode()
-            if not path.exists():
-                _put(path, content)
-            elif path.read_bytes() != content:
-                raise ValueError('response digest mismatch')
         data['parent'] = parent
         data['receipts'] = pages
         raw = _encode(data)

@@ -49,6 +49,16 @@ def _same_fill(first, event):
     return all(Decimal(str(first[key])) == Decimal(str(event[key])) for key in ('price', 'fee'))
 
 
+class ReportConflict(ValueError):
+    """A delivered local Exchange report differs from its durable source."""
+
+
+def _compatible_close(account, data, seq):
+    # Old writers preserve unknown snapshot fields even after posting new fills.
+    return (account.asset != 'perp' or account.market.unit == 1
+            or data.get('exact_close_seq') == seq)
+
+
 def _load_journal(db, account, apply):
     offset = 0
     saved = db.execute('SELECT seq, body FROM checkpoint').fetchone()
@@ -58,16 +68,29 @@ def _load_journal(db, account, apply):
         if data['asset'] != account.asset:
             raise ValueError('wrong account')
         # Pre-attribution pool snapshots omit all owner flows before seq.
+        # A prior flat residual can already be embedded in a reopened position.
         if 'flows' in data and (data['asset'] != 'stock' or 'actions' in data):
-            _restore_pool(account.pool, data)
+            if _compatible_close(account, data, seq):
+                _restore_pool(account.pool, data)
+            else:
+                # Rebuild the basis, not the checkpoint's claim about delivered reports.
+                _replay_events(db.execute('SELECT body FROM events WHERE seq<=? ORDER BY seq', (seq,)), apply)
+                if account.remote_cursor > data['remote_cursor']:
+                    raise ReportConflict('Pool receipts exceed restored cursor')
+                if account.remote_cursor < data['remote_cursor']:
+                    raise ReportConflict(f'missing Pool receipt {account.remote_cursor + 1}')
             offset = seq
-    cursor = db.execute('SELECT body FROM events WHERE seq>? ORDER BY seq', (offset,))
+    _replay_events(db.execute('SELECT body FROM events WHERE seq>? ORDER BY seq', (offset,)), apply)
+
+
+def _replay_events(cursor, apply):
     while page := cursor.fetchmany(512):
         for raw, in page:
             apply(json.loads(raw))
 
 
 def _restore_pool(a, data):
+    data.pop('exact_close_seq', None)
     if 'basis' in data:
         data['cost'] = {a.asset: data.pop('basis')}
         data['marks'] = {a.asset: data.pop('price')}
@@ -198,9 +221,18 @@ class Journal(ExitStack):
         self.account.apply(event)
 
     def dump(self):
-        return json.dumps(vars(self.account.pool), default=str)
+        pool = self.account.pool
+        data = vars(pool)
+        if pool.asset == 'perp' and pool.market.unit != 1:
+            data = dict(data, exact_close_seq=self._event_seq())
+        return json.dumps(data, default=str)
+
+    def _event_seq(self):
+        return self.db.execute('SELECT coalesce(max(seq),0) FROM events').fetchone()[0]
 
     def restore(self, data):
+        if not _compatible_close(self.account, data, self._event_seq()):
+            raise ValueError('incompatible close basis; reopen from journal')
         _restore_pool(self.account.pool, data)
 
     def _reports(self, venue):

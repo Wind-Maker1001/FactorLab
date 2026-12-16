@@ -23,6 +23,25 @@ def rewrite(raw, asset, qty):
 
 
 class Overlap(unittest.TestCase):
+    def test_refresh_restores_bound_archive(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            raw = daily(LAST)
+            def refresh(clock):
+                return backfill(root,asset=ASSET,start=LAST,end='1970-02-02',cutoff=32*DAY,
+                                transport=lambda *_:(200,raw),clock=lambda:clock,overlap=True)['version']
+            version = refresh(33*DAY)
+            obj = root/'objects'/(sha256(raw).hexdigest()+'.response')
+            for clock in (34*DAY,34*DAY):
+                obj.unlink()
+                self.assertEqual(refresh(clock),version)
+                self.assertEqual(len(updates.verify_responses(root,'usdm',version)),1)
+            obj.write_bytes(b'damaged')
+            pointer = (root/'current.json').read_bytes()
+            with self.assertRaisesRegex(ValueError,'response digest mismatch'):
+                refresh(35*DAY)
+            self.assertEqual((root/'current.json').read_bytes(),pointer)
+
     def test_complete_day_refresh(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)

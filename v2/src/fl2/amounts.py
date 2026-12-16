@@ -37,5 +37,5 @@ def split(total, weights):
 def settle(position, basis, qty, price):
     if qty > 0:
         return basis + qty * price, D(0)
-    released = money(basis * -qty / position)
+    released = basis if qty == -position else money(basis * -qty / position)
     return basis - released, -qty * price - released
