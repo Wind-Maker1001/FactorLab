@@ -10,7 +10,7 @@ from fl2.host import Host
 
 sys.path.insert(0, str(Path(__file__).parents[2] / 'tools'))
 try:
-    from host_soak import run
+    from host_soak import EPOCH, run
     from offline_dispatch import dispatch
     from soak_summary import summarize
 finally:
@@ -59,11 +59,31 @@ class Gap(TestCase):
             self.assertEqual(result['pending_report_gaps'],['perp'])
             self.assertEqual(result['recovery_incomplete']['perp'],4)
             self.assertFalse((self.root/'summary.json').exists())
-            self.assertIsNone(self.drive(True)['recovery_consistent'])
-        final = self.drive(True)
+            markets = result['markets']
+            stock = markets['stock']['last_obligations']
+            perp = markets['perp']['last_obligations']
+            last = EPOCH + 7 * 60
+            self.assertEqual((stock['time'], perp['time'], perp['status']), (last, last, 'report_gap'))
+            self.assertEqual((perp['cursor'], perp['tail'], perp['reserved']), (3, 10, '100.17'))
+            self.assertEqual(perp['pending'], {f'X-{EPOCH}': dict(status='LIVE', reserved='100.17', canceling=False)})
+            expected = {asset: dict(m, last_obligations=dict(m['last_obligations'], time=None, status='recovery'))
+                        for asset, m in markets.items()}
+            self.assertEqual(perp['status'], 'report_gap')
+            self.assertEqual(markets['perp']['report_gaps'], 7)
+            with patch('host_soak.time.time', return_value=1900000000.25):
+                blocked = self.drive(True)
+            for market in expected.values():
+                market['last_obligations']['observed_utc'] = 1900000000.25
+            self.assertIsNone(blocked['recovery_consistent'])
+            self.assertEqual(blocked['markets'], expected)
+        with patch('host_soak.time.time', return_value=1900000001.5):
+            final = self.drive(True)
+        for market in expected.values():
+            market['last_obligations']['observed_utc'] = 1900000001.5
         self.assertTrue(final['recovery_consistent'])
         self.assertEqual(final['status'],'complete')
-        self.assertEqual(final['markets'],result['markets'])
+        expected['perp']['last_obligations'].update(cursor=10, mark_time=last, reserved='0', pending={})
+        self.assertEqual(final['markets'], expected)
         self.assertEqual(final['executed'],8)
         self.assertEqual(final['pending_report_gaps'],[])
         self.assertEqual(final,summarize(self.root))

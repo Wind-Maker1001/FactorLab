@@ -10,6 +10,8 @@ Scheduled-to-completion seconds = logged `lateness + seconds` for each executed 
 
 `recoveries` counts recorded checks, including a failed check written before its sample. `recovery_failures` counts discrepancies per market. `recovery_consistent` is null without checks, false on any observed discrepancy and true only for matching observed checks. A true value in a fragment does not establish final recovery.
 
+For Host runs, `history_identity[market].status = consistent` means the logged simulation IDs agree. `history_prefix[market] = recorded` means the observations carry journal prefixes, not that this reader compared them with a database. Missing evidence leaves the corresponding field `unverified`. Even with `recovery_consistent = true`, these fields do not establish that a restored snapshot includes the latest controls from the source run.
+
 ## Workload 2 resource segments
 
 With `resource_every` enabled, `summarize` adds `resource_segments` after checking the Host result against `summary.json`. Each segment reports changes from first to last complete record, sampled RSS maximum and process lifetime peak RSS separately. Average CPU is the process CPU delta divided by elapsed time (100% = one core, null for zero duration). Missing files, incomplete tails and missing end records yield fragments. Resource coverage is checked against dispatch and recovery indices; repeated samples cannot replace missing slots. For storage-aware segments, `before_recovery_records` is separate from `records`, `observed_peak_bytes` reports sampled maxima by component, and `after_close` includes the final resource log line for complete segments. Do not join restarted segments into an uninterrupted observation.

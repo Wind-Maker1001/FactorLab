@@ -8,6 +8,28 @@ from fl2.columnar import publish, read
 
 @unittest.skipUnless(find_spec('pyarrow'), 'requires PyArrow')
 class Columnar(unittest.TestCase):
+    def test_schema_units(self):
+        import pyarrow as pa
+        import pyarrow.parquet as pq
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp)/'daily.parquet'
+            def put(parent, unit, price, note, time=1):
+                metadata = {'producer':note}
+                if unit is not None:
+                    metadata['unit:price'] = unit
+                pq.write_table(pa.table({'time':[time],'price':[price]},metadata=metadata),path)
+                return publish(root,'daily',parent,path,keys=['time'],width=10,acquired_at=1)
+            for i,(old,new) in enumerate([(None,'CNY'),('CNY',None),('CNY','fen')]):
+                root = Path(tmp)/str(i)
+                version = put(None,old,2,'a')
+                for price,time in [(2,1),(200,1),(200,11)]:
+                    with self.assertRaisesRegex(ValueError,'changed columnar units'):
+                        put(version,new,price,'b',time)
+                self.assertEqual(put(version,old,2,'b'),version)
+                revised = put(version,old,3,'b')
+                self.assertEqual(next(read(root,'daily',revised,1,2))['price'][0].as_py(),3)
+                self.assertEqual(next(read(root,'daily',version,1,2))['price'][0].as_py(),2)
+
     def test_overlap(self):
         import pyarrow as pa
         import pyarrow.parquet as pq

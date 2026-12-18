@@ -32,6 +32,43 @@ def _pending(root, version, asset, days):
     return pending
 
 
+def audit_receipts(root, version, *, asset, day, cutoff, reports=(), root_id=None):
+    """Local receipt evidence only. A 404 is a scheduler observation, not an archived page."""
+    if type(cutoff) is not int:
+        raise ValueError('UTC-ms cutoff required')
+    start = (date.fromisoformat(day)-date(1970,1,1)).days*DAY
+    chain = [] if version is None else updates.verify_responses(Path(root),'usdm',version)
+    versions = {None, *(edition['version'] for edition in chain)}
+    pages = []
+    for edition in reversed(chain):
+        for page in edition['pages']:
+            if (page['verified'] and page['binding'].get('format')==FORMAT
+                    and page['asset']==asset and page['stream']=='open_interest'
+                    and page['start']==start and page['received_at']<=cutoff):
+                pages.append(dict(version=edition['version'],received_at=page['received_at'],
+                                  raw_sha256=page['binding']['raw_sha256']))
+    missing = set()
+    for report in reports:
+        for outcome in report['outcomes']:
+            if not root_id or outcome.get('root_id')!=root_id:
+                continue
+            task = outcome['task']
+            if (task['stream']!='open_interest' or task['asset']!=asset
+                    or outcome['version'] not in versions):
+                continue
+            for item in outcome.get('days',()):
+                if (item['day']==day and item['status']=='missing_archive'
+                        and item['received_at']<=cutoff):
+                    missing.add(item['received_at'])
+    if pages:
+        first = min(p['received_at'] for p in pages)
+        status = 'backfilled' if missing and min(missing)<first else 'received'
+    else:
+        status = 'missing_archive' if missing else 'no_evidence'
+    return dict(asset=asset,day=day,version=version,cutoff=cutoff,status=status,
+                pages=pages,missing_archive_at=sorted(missing))
+
+
 def backfill(root, *, asset, start, end, cutoff, transport, clock, overlap=False, _progress=None):
     """ISO dates [start,end), UTC-ms cutoff. transport('GET', url) -> (status, bytes)."""
     if type(overlap) is not bool:
@@ -55,7 +92,7 @@ def backfill(root, *, asset, start, end, cutoff, transport, clock, overlap=False
         day = (epoch+timedelta(days=n)).isoformat()
         url = f'https://data.binance.vision/data/futures/um/daily/metrics/{asset}/{asset}-metrics-{day}.zip'
         if _progress is not None:
-            _progress['version'] = version
+            _progress.update(version=version,days=results)
         status,body = transport('GET',url)
         received = clock()
         if status==404:

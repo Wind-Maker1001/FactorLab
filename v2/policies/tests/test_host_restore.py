@@ -58,9 +58,12 @@ class HostRestore(IsolatedAsyncioTestCase):
         now = soak.EPOCH + 121
         installed = {k: (1, soak.strategy) for k in 'AB'}
         for asset in soak.ASSETS:
-            def read(version):
+            def read(version, *, schedule):
                 cut = status(root, asset)
-                self.assertEqual(cut['instances']['A'], dict(version=version, paused=True))
+                expected = dict(version=version, paused=True)
+                if schedule is not None:
+                    expected['pause_schedule'] = schedule
+                self.assertEqual(cut['instances']['A'], expected)
                 plan = retirement_preview(root, asset, cut['simulation_id'], soak.EPOCH, ids)
                 self.assertEqual(plan['seq'], cut['seq'])
                 self.assertFalse(plan['ready'])
@@ -74,7 +77,7 @@ class HostRestore(IsolatedAsyncioTestCase):
                 saved = p.account.state['A']['state']
                 with self.assertRaisesRegex(ValueError, 'resume before switching'):
                     h.switch('A', 2, soak.strategy, now, state={})
-                original = read(1)
+                original = read(1, schedule=['host_soak', soak.EPOCH + 120, soak.EPOCH + 240])
                 h.resume('A', now)
                 h.switch('A', 2, soak.strategy, now, state={})
                 h.pause('A', now)
@@ -82,11 +85,11 @@ class HostRestore(IsolatedAsyncioTestCase):
             with soak.Host(root, asset, dict(installed, A=(2, soak.strategy))) as h:
                 with self.assertRaisesRegex(ValueError, 'resume before switching'):
                     h.switch('A', 1, soak.strategy, now, state=saved)
-                self.assertEqual(read(2), original)
+                self.assertEqual(read(2, schedule=None), original)
                 h.resume('A', now)
                 h.switch('A', 1, soak.strategy, now, state=saved)
                 h.pause('A', now)
-                self.assertEqual(read(1), original)
+                self.assertEqual(read(1, schedule=None), original)
         await self.observe(root, restart=True, elapsed=4)
         for asset in soak.ASSETS:
             self.assertNotIn((asset, 4, 'A'), self.calls)
@@ -159,6 +162,102 @@ class HostRestore(IsolatedAsyncioTestCase):
                 for asset in soak.ASSETS:
                     self.assertEqual(self.decisions(path, asset), list(range(5)))
 
+    async def test_local_gap_and_verification_only_restart(self):
+        from fl2.exchange import Exchange
+        from fl2.portfolio import Portfolio
+        from soak_summary import summarize
+        send = Exchange.send
+        reconcile = Portfolio.reconcile
+
+        def lost(venue, *args):
+            send(venue, *args)
+            raise TimeoutError
+
+        def interrupted(portfolio, now):
+            if portfolio.account.control == 'HALTED':
+                raise InterruptedError
+            return reconcile(portfolio, now)
+
+        async def stopped(hosts, **kwargs):
+            observe = kwargs['observe']
+
+            def sample(event, before):
+                if event['time'] == soak.EPOCH:
+                    hosts['stock'].portfolio.stop(event['time'])
+                    hosts['perp'].portfolio.halt(event['time'])
+                observe(event, before)
+
+            return await dispatch(hosts, **dict(kwargs, observe=sample))
+
+        clock = [0]
+
+        async def until(deadline):
+            clock[0] = deadline
+
+        root = self.root / 'split'
+        with patch.object(Exchange, 'send', lost), patch.object(Portfolio, 'reconcile', interrupted), \
+                patch.object(soak, 'dispatch', stopped):
+            with self.assertRaises(InterruptedError):
+                await soak.run(root, 2, interval=1, stock_every=1, clock=lambda: clock[0], until=until)
+        fragment = summarize(root)
+        self.assertEqual(fragment['status'], 'fragment')
+        self.assertIsNone(fragment['recovery_consistent'])
+        self.assertCountEqual(fragment['pending_report_gaps'], soak.ASSETS)
+        with patch.object(soak.time, 'time', return_value=1900000000.25):
+            result = await soak.run(root, 2, interval=1, stock_every=1, restart=True)
+        self.assertTrue(result['recovery_consistent'])
+        self.assertFalse(result.get('pending_report_gaps'))
+        for market in result['markets'].values():
+            self.assertEqual(market['report_gaps'], 2)
+            last = market['last_obligations']
+            self.assertIsNone(last['time'])
+            self.assertEqual(last['observed_utc'], 1900000000.25)
+            self.assertEqual(last['cursor'], last['tail'])
+            self.assertEqual(last['pending'][f'X-{soak.EPOCH}']['status'], 'LIVE')
+        (root / 'summary.json').unlink()
+        log = root / 'samples.jsonl'
+        rows = [json.loads(line) for line in log.read_text().splitlines()]
+        del rows[-1]['observed_utc']
+        log.write_text(''.join(json.dumps(row) + '\n' for row in rows))
+        for market in summarize(root)['markets'].values():
+            self.assertNotIn('observed_utc', market['last_obligations'])
+
+    async def test_local_unknown_at_final_recovery(self):
+        from fl2.exchange import Exchange
+        from soak_summary import summarize
+
+        async def interrupted(hosts, **kwargs):
+            observe = kwargs['observe']
+
+            def sample(event, before):
+                hosts['stock'].portfolio.stop(event['time'])
+                observe(event, before)
+
+            return await dispatch(hosts, **dict(kwargs, observe=sample))
+
+        async def until(deadline):
+            pass
+
+        root = self.root / 'unknown'
+        with patch.object(soak, 'dispatch', interrupted), patch.object(Exchange, 'send', side_effect=TimeoutError):
+            result = await soak.run(root, 1, clock=lambda: 0, until=until)
+        self.assertTrue(result['recovery_consistent'])
+        self.assertEqual(result, summarize(root))
+        oid = f'X-{soak.EPOCH}'
+        sample = next(json.loads(line) for line in (root / 'samples.jsonl').read_text().splitlines()
+                      if json.loads(line)['kind'] == 'sample')
+        for asset, market in result['markets'].items():
+            self.assertEqual(market['unknown_committed'], 1)
+            self.assertEqual(sample['markets'][asset]['account']['obligations']['pending'][oid]['status'], 'UNKNOWN')
+            last = market['last_obligations']
+            self.assertEqual((last['status'], last['time']), ('recovery', soak.EPOCH))
+            self.assertEqual(last['cursor'], last['tail'])
+            if asset == 'stock':
+                self.assertEqual((last['control'], last['pending'][oid]['status'], last['reserved']),
+                                 ('STOPPED', 'UNKNOWN', '300.15'))
+            else:
+                self.assertEqual((last['control'], last['pending'], last['reserved']), ('RUNNING', {}, '0'))
+
     async def test_only_release_own_pause(self):
         installed = {k: (1, soak.strategy) for k in 'AB'}
         for mode in ('scheduled', 'manual', 'legacy'):
@@ -174,6 +273,14 @@ class HostRestore(IsolatedAsyncioTestCase):
                     elif mode == 'legacy':
                         p.account.state['A'].pop('pause_schedule')
                     p.checkpoint()
+                from fl2.operations import invoke
+                for asset in soak.ASSETS:
+                    cut = invoke(dict(op='host.status', version=1, args=dict(output=str(source), asset=asset)))['result']
+                    expected = dict(version=1, paused=True)
+                    if asset == 'perp' or mode == 'scheduled':
+                        expected['pause_schedule'] = ['host_soak', soak.EPOCH + 120, soak.EPOCH + 240]
+                    self.assertEqual(cut['instances']['A'], expected)
+                    self.assertNotIn('pause_schedule', cut['instances']['B'])
                 with self.assertRaises(InterruptedError):
                     await self.observe(source, restart=True, stop=3, elapsed=3)
                 self.assertNotIn(('stock', 3, 'A'), self.calls)

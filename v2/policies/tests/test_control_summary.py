@@ -35,6 +35,41 @@ class ControlSummary(TestCase):
                   seconds=.2, lateness=.1)
         self.last = i
 
+    def test_dispatch_evidence(self):
+        self.sample(0, 'decided', 'stopped')
+        for index, status, progress in [(1, 'decided', 'partial'), (2, 'unknown', 'unconfirmed'),
+                                        (3, 'decided', 'no_orders'), (4, 'decided', 'unsent')]:
+            stamp = 100 + 60*index
+            detail = dict(committed=True, progress=progress, cursor=3, tail=3)
+            markets = dict(perp=dict(status=status, decision_time=stamp, paused=False, dispatch=detail))
+            if not index % 2:
+                markets['stock'] = dict(status='stopped', decision_time=-1, paused=False)
+            self.emit(kind='sample', index=index, time=stamp, missed=0, markets=markets, seconds=.2, lateness=.1)
+        self.last = 4
+        self.sample(5, 'no_decision')
+        self.emit(kind='recovery', count=6, consistent=dict(stock=True, perp=True))
+        report = _host_summary(self.root, self.env, True)
+        m = report['markets']['perp']
+        self.assertEqual((m['actual'], m['unknown_committed'], m['missed']), (5, 1, 3))
+        self.assertEqual(m['dispatch'], dict(partial=1, unconfirmed=1, no_orders=1, unsent=1))
+        self.assertEqual(m['missed_by_reason'], dict(no_decision=1, schedule_skipped=2))
+        (self.root/'summary.json').write_text(json.dumps(report))
+        self.assertEqual(summarize(self.root), report)
+
+    def test_cross_slot_obligations_and_old_samples(self):
+        self.sample(0, 'unknown_committed', 'stopped')
+        held = dict(reserved='66.78', pending={'X-60': dict(status='UNKNOWN', reserved='66.78', canceling=False)})
+        detail = dict(committed=False, obligations=held, cursor=4, tail=4)
+        self.emit(kind='sample', index=1, time=160, missed=0, seconds=.2, lateness=.1,
+                  markets=dict(perp=dict(status='no_decision', decision_time=100, paused=True, dispatch=detail)))
+        self.last = 1
+        report = _host_summary(self.root, self.env, False)
+        market = report['markets']['perp']
+        self.assertEqual(market['actual'], 1)
+        self.assertEqual(market['last_obligations'], dict(held, time=160, cursor=4, tail=4))
+        self.sample(2, 'decided', 'stopped')
+        self.assertNotIn('last_obligations', _host_summary(self.root, self.env, False)['markets']['perp'])
+
     def test_reasons(self):
         self.sample(0,'unknown_committed','stopped')
         self.sample(1,'unknown')

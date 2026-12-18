@@ -1,4 +1,8 @@
 """One ordered USD-M collection pass; restart from the published store."""
+import json
+from hashlib import sha256
+from pathlib import Path
+from fl2 import updates
 from datetime import date, timedelta
 
 from collect_round import collect_round
@@ -29,9 +33,16 @@ def _scope(result, task, cutoff):
         result['status'] = 'complete_window'
 
 
-def run_round(root, *, tasks, cutoff, transport, clock):
+def retained_rounds(root):
+    """Read complete scheduler outcomes independently of published fact editions."""
+    for path in (Path(root)/'rounds').glob('*.json'):
+        yield json.loads(updates._verified_bytes(path,path.stem))
+
+
+def run_round(root, *, tasks, cutoff, transport, clock, root_id=None):
     """Each task specifies stream, asset, start, end and the stream's explicit overlap policy.
 
+    Supplying the stable SupplyCatalog root_id retains the complete result under rounds/.
     Bars also require onboard. Vision dates are ISO; other times are UTC ms.
     Each version is the task's last published page or its starting edition, not a later store head.
     Task status describes collection scope only, not research usability or trading eligibility.
@@ -39,6 +50,8 @@ def run_round(root, *, tasks, cutoff, transport, clock):
     Only 418/429 outcomes expose retry_after when supplied, verbatim and unscheduled.
     Re-submit the same tasks for recovery, not a cursor inferred from the last HTTP call.
     """
+    if root_id is not None and (not isinstance(root_id,str) or not root_id.strip()):
+        raise ValueError('expected nonempty root ID')
     if type(cutoff) is not int or not isinstance(tasks,list) or not tasks:
         raise ValueError('ordered tasks and UTC-ms cutoff required')
     for task in tasks:
@@ -83,8 +96,16 @@ def run_round(root, *, tasks, cutoff, transport, clock):
         result.update(index=index,task=task.copy(),requests=requests-before)
         if retry_after is not None:
             result['retry_after'] = retry_after
+        if root_id is not None:
+            result['root_id'] = root_id
         outcomes.append(result)
         if result['status']=='rate_limited':
             break
-    return dict(cutoff=cutoff,version=outcomes[-1]['version'],requests=requests,outcomes=outcomes,
+    result = dict(cutoff=cutoff,version=outcomes[-1]['version'],requests=requests,outcomes=outcomes,
                 unattempted=tasks[len(outcomes):])
+    if root_id is not None:
+        directory = Path(root)/'rounds'
+        directory.mkdir(parents=True,exist_ok=True)
+        content = updates._encode(result)
+        updates._put(directory/(sha256(content).hexdigest()+'.json'),content)
+    return result

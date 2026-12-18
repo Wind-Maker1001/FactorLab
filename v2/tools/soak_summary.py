@@ -169,8 +169,14 @@ def summarize(root, *, cursors=None):
             if coverage and coverage.rows is not None:
                 coverage.rows.close()
         if complete and (saved := json.loads(final.read_text(encoding='utf8'))) != result:
-            # Only an exact reconstruction of the pre-control schema is compatible.
-            if saved != _host_summary(root, env, True, legacy=True):
+            def historical(report):
+                if 'history_prefix' not in saved and all(v == 'unverified' for v in report['history_prefix'].values()):
+                    report = {k:v for k,v in report.items() if k != 'history_prefix'}
+                if 'history_identity' not in saved and not any(
+                        'simulation_id' in item for item in report['history_identity'].values()):
+                    return {k:v for k,v in report.items() if k != 'history_identity'}
+                return report
+            if saved != historical(result) and saved != historical(_host_summary(root, env, True, legacy=True)):
                 raise ValueError('completion summary contradicts Host evidence')
         if coverage:
             result['resource_segments'] = coverage.results
@@ -249,6 +255,18 @@ def summarize(root, *, cursors=None):
                 recovery_consistent=not any(failures.values()) if checks else None)
 
 
+def _last_obligations(market, detail, stamp, status, identity):
+    if detail is None or 'obligations' not in detail:
+        market.pop('last_obligations', None)
+        return
+    last = market['last_obligations'] = dict(detail['obligations'], time=stamp,
+                                              cursor=detail['cursor'], tail=detail['tail'])
+    if identity:
+        last['simulation_id'] = identity
+    if 'observation' in detail:
+        last.update(detail['observation'], status=status, control=detail['control'])
+
+
 def _host_summary(root, env, complete, *, legacy=False, coverage=None, cursors=None):
     slots = env['slots']
     base = env.get('observation_start', 0)
@@ -264,6 +282,17 @@ def _host_summary(root, env, complete, *, legacy=False, coverage=None, cursors=N
     tail, segments = [], []
     truncated = False
     verified = None
+    prefix_seen = set()
+    prefix_missing = set()
+    identities = {}
+    unbound = set()
+
+    def bind(asset, identity):
+        if not identity:
+            unbound.add(asset)
+        elif identities.setdefault(asset, identity) != identity:
+            raise ValueError(f'{asset} simulation identity mismatch')
+
     latest = dict.fromkeys(MARKETS, -1)
     pending = dict.fromkeys(MARKETS, 0)
     reasons = {asset: {} for asset in MARKETS}
@@ -277,6 +306,11 @@ def _host_summary(root, env, complete, *, legacy=False, coverage=None, cursors=N
                 truncated = True
                 break
             row = json.loads(line)
+            prefix_seen.update(row.get('prefixes', {}))
+            prefix_missing.update(a for a in MARKETS if a not in row.get('prefixes', {}))
+            if row['kind'] in ('start', 'recovery'):
+                for asset in MARKETS:
+                    bind(asset, row.get('simulation_ids', {}).get(asset))
             if row['kind'] == 'start':
                 if row['offset'] != last+1:
                     raise ValueError('inconsistent Host restart offset')
@@ -303,6 +337,11 @@ def _host_summary(root, env, complete, *, legacy=False, coverage=None, cursors=N
                     coverage.recovery(verified, n)
                 outstanding = row.get('report_gaps', [])
                 for asset in MARKETS:
+                    if 'accounts' in row:
+                        _last_obligations(markets[asset], row['accounts'].get(asset), row['observation_time'],
+                                          'recovery', row.get('simulation_ids', {}).get(asset))
+                        if 'observed_utc' in row and 'last_obligations' in markets[asset]:
+                            markets[asset]['last_obligations']['observed_utc'] = row['observed_utc']
                     if asset in outstanding and row['consistent'][asset] is None:
                         incomplete[asset] += 1
                     else:
@@ -331,6 +370,7 @@ def _host_summary(root, env, complete, *, legacy=False, coverage=None, cursors=N
                     raise ValueError('dispatch before recovered cursor')
                 pending[asset] = 0
             for asset, info in row['markets'].items():
+                bind(asset, info.get('simulation_id'))
                 check_cursor(asset, info['decision_time'])
                 status = info['status']
                 if legacy and status in ('stopped', 'halted'):
@@ -351,12 +391,26 @@ def _host_summary(root, env, complete, *, legacy=False, coverage=None, cursors=N
                     m['unknown_committed'] = m.get('unknown_committed', 0) + 1
                     decided = True
                 replayed |= status == 'already_committed'
+                detail = info.get('dispatch')
+                if detail is not None:
+                    bind(asset, detail.get('simulation_id'))
+                if detail is not None:
+                    _last_obligations(m, detail, row['time'], status, detail.get('simulation_id'))
+                else:
+                    _last_obligations(m, info.get('account'), row['time'], status, info.get('simulation_id'))
                 if latest[asset] == index:
                     if status != 'already_committed':
                         if legacy or status == 'decided' or info['decision_time'] != row['time']:
                             raise ValueError('recovered decision was dispatched again')
                         replayed = True
                     continue
+                if detail is not None and detail['committed']:
+                    if info['decision_time'] != row['time']:
+                        raise ValueError('missing durable Host decision')
+                    decided = True
+                    counts = m.setdefault('dispatch', {})
+                    progress = detail['progress']
+                    counts[progress] = counts.get(progress, 0) + 1
                 if not legacy and not decided:
                     if status in ('stopped', 'halted'):
                         m[status] = m.get(status, 0) + 1
@@ -400,6 +454,14 @@ def _host_summary(root, env, complete, *, legacy=False, coverage=None, cursors=N
                 overruns=overruns,recoveries=checks,recovery_failures=failures,
                 recovery_consistent=not any(failures.values()) if checks else None,
                 timed_samples=timed, scheduled_to_completion_p99_seconds=_p99(tail, timed))
+    result['history_prefix'] = {a: 'recorded' if a in prefix_seen and a not in prefix_missing else 'unverified'
+                                for a in MARKETS}
+    result['history_identity'] = {}
+    for asset in MARKETS:
+        identity = dict(status='unverified' if asset in unbound or asset not in identities else 'consistent')
+        if asset in identities:
+            identity['simulation_id'] = identities[asset]
+        result['history_identity'][asset] = identity
     if any('backup_every' in segment for segment in segments):
         result['backups'] = backups
     if 'observation_start' in env:

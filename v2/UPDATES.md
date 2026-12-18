@@ -18,7 +18,11 @@ receipt = update(**args)
 snapshot = read('store', 'usdm', receipt['version'], ['BTCUSDT'], ['2026-10'])
 ```
 
-Equivalent CLI: `fl2 market.update '{"request":"update.json","output":"receipt"}'`. Retry the exact request after a lost receipt. For a new batch set `parent` to the last published digest. Counts refer to field facts including hourly session labels. Use a fresh output directory. Copy `editions/` and `objects/` together for pinned reads.
+Equivalent CLI: `fl2 market.update '{"request":"update.json","output":"receipt"}'`. Retry the exact request after a lost receipt. For a new batch set `parent` to the last published digest. Counts refer to field facts including hourly session labels. Use a fresh output directory.
+
+For pinned fact reads, copy `editions/` and `objects/` together. `import_slice` and `history.export` produce a snapshot and a query result respectively, not a store backup.
+
+To migrate the whole store, move the directory intact. To restore USD-M scheduler audits with a pinned copy, also copy `rounds/` and register the destination under the original logical `root_id` and pinned version. `market_round.run_round` retains reports when given that ID. Without retained reports, verified pages still establish receipt, but cannot establish an earlier 404 or distinguish a backfill from a first receipt.
 
 Ranges are half-open UTC milliseconds keyed by opening or settlement time. Hourly pages need aligned `open_time`, inclusive `close_time`, open/high/low/close/volume/quote_volume. Incomplete sorted pages return `next_request` for the rest of the range. Pass decimal strings to preserve source digits. Only report `available_at` and `disclosed_at` with source evidence. Supply increasing integer `revision` for ordered corrections. Same-revision disagreements remain query conflicts; different settlement types at one time are rejected. No online transport is required.
 

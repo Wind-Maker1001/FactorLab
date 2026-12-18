@@ -81,6 +81,12 @@ def buy(root, cp):
     missing = sealed_trace(root, 'perp', ['absent'])
     assert missing['orders']['absent'] == {'status': 'insufficient', 'reason': 'missing decision'}
     with sqlite3.connect(path) as db:
+        db.execute("UPDATE events SET body=json_remove(body,'$.orders.X-60.reserve') WHERE seq=4")
+    db.close()
+    incomplete = sealed_trace(root, 'perp', [oid])['orders'][oid]
+    assert incomplete['reserve_per_lot'] is None and incomplete['reserved_by_owner'] is None
+    with sqlite3.connect(path) as db:
+        db.execute("UPDATE events SET body=json_set(body,'$.orders.X-60.reserve','3.35') WHERE seq=4")
         db.execute("DELETE FROM events WHERE json_extract(body,'$.fid')='2'")
     db.close()
     gap = sealed_trace(root, 'perp', [oid, 'other', 'peer'])

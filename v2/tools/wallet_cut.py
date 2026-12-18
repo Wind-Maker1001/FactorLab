@@ -18,7 +18,7 @@ import tempfile
 
 from fl2.amounts import ledger_context
 from fl2.execution import _load_journal
-from fl2.host import _apply
+from fl2.host import _apply, _status
 from fl2.ledger import Pool
 from fl2.portfolio import Portfolio
 from funding_attribution import attribute
@@ -102,7 +102,7 @@ def _events(db, image, pool):
     return fills, booked, notices
 
 
-def _funding(db, opening, pool, seq, scope, image, proof):
+def _funding(db, opening, pool, seq, scope, image, proof, requested):
     fills, booked, notices = _events(db, image, pool)
     income = _index(proof['payments'], scope)
     if income != _index(image['funding_income'], scope):
@@ -118,10 +118,10 @@ def _funding(db, opening, pool, seq, scope, image, proof):
         ):
             raise ValueError('inconsistent historical funding evidence')
     ids = {f['oid'] for f in fills.values()} | set(pool.pending)
-    orders = replay(db, opening, pool, seq, 'perp', ids)
+    orders = replay(db, opening, pool, seq, 'perp', ids | requested)
     by_symbol = defaultdict(list)
-    for order in orders.values():
-        for detail in order['fills']:
+    for oid in ids:
+        for detail in orders[oid]['fills']:
             fid = detail['fid']
             f = fills[fid]
             for owner, qty in detail['allocation'].items():
@@ -199,11 +199,12 @@ def _funding(db, opening, pool, seq, scope, image, proof):
                     time=row['time'],
                     amount=row['amount'],
                     status=status,
+                    settlement_positions=positions,
                     expected_allocations=allocation,
                     recorded_allocations=booked.get(key, {}).get('allocations'),
                 )
             )
-    return details, unposted
+    return details, unposted, orders
 
 
 def _observations(out, balances, scope, cut, through, wallet, nav, available):
@@ -237,7 +238,69 @@ def _observations(out, balances, scope, cut, through, wallet, nav, available):
         )
 
 
-def _audit(db, market, capture, challenge, funding_challenge, out):
+def _pending_cut(db, opening, pool, seq, scope, image, proof, requested):
+    traced = replay(db, opening, pool, seq, 'perp', set(pool.pending) | requested)
+    orders = {oid: traced[oid].copy() for oid in pool.pending}
+    for row in orders.values():
+        row['terminal_reports'] = [r for r in row.pop('disposition_reports') if r['kind'] == 'terminal']
+        row['missing_execution_lots'] = row.pop('awaiting_execution_lots', None)
+    income = _index(proof['payments'], scope)
+    if income != _index(image['funding_income'], scope):
+        raise ValueError('income coverage mismatch')
+    notices = []
+    postings = {}
+    for n, body in db.execute(
+        "SELECT seq,body FROM events WHERE json_extract(body,'$.kind') "
+        "IN ('funding_notice','funding') ORDER BY seq"
+    ):
+        event = json.loads(body)
+        payment = event['income']
+        key = payment['symbol'], payment['id']
+        if income.get(key) != payment:
+            raise ValueError('inconsistent historical funding evidence')
+        if event['kind'] == 'funding_notice':
+            notices.append(dict(journal_seq=n, delivery=event.get('delivery'), income=payment))
+        else:
+            if key in postings:
+                raise ValueError('repeated funding posting')
+            postings[key] = n
+    for notice in notices:
+        payment = notice['income']
+        notice['posting_seq'] = postings.get((payment['symbol'], payment['id']))
+    return dict(status='insufficient', scope=scope, orders=orders, funding_notices=notices), traced
+
+
+def _outstanding(db, market, pool):
+    # SyntheticOrders.receive creates its delivery schema lazily, before reading the feed.
+    schema = {
+        name
+        for name, in market.execute(
+            "SELECT name FROM sqlite_master WHERE name IN "
+            "('outstanding_fills','feed_cut','accepted','terminal_oid','non_acceptance',"
+            "'disputed','rejection_cut','collisions','outstanding')"
+        )
+    }
+    if 'outstanding_fills' in schema:
+        return bool(market.execute('SELECT 1 FROM outstanding_fills LIMIT 1').fetchone())
+    if (
+        schema
+        or pool.remote_cursor
+        or pool.pending
+        or db.execute(
+            "SELECT 1 FROM events WHERE seq>1 AND json_extract(body,'$.kind') "
+            "NOT IN ('binding','account_control') LIMIT 1"
+        ).fetchone()
+    ):
+        raise ValueError('missing outstanding fill history')
+    return False
+
+
+def _owner_reserves(pending, orders):
+    for oid, item in pending.items():
+        item['reserved_by_owner'] = orders[oid].get('reserved_by_owner')
+
+
+def _audit(db, market, capture, challenge, funding_challenge, out, requested):
     opening = json.loads(db.execute('SELECT body FROM events ORDER BY seq LIMIT 1').fetchone()[0])
     scope = opening['adapter_scope']
     if (
@@ -257,17 +320,23 @@ def _audit(db, market, capture, challenge, funding_challenge, out):
     ):
         raise ValueError('unpaired simulation')
     Portfolio._check_prefix(_Receipts(db), market, pool.remote_cursor)
-    if market.execute('SELECT count(*),coalesce(max(seq),0) FROM reports').fetchone() != (
-        pool.remote_cursor,
-        pool.remote_cursor,
-    ):
-        raise ValueError('undelivered reports')
-    through = SyntheticOrders._through(market)
+    count, first, tail = market.execute(
+        'SELECT count(*),min(seq),coalesce(max(seq),0) FROM reports'
+    ).fetchone()
+    if count != tail or (count and first != 1) or tail < pool.remote_cursor:
+        raise ValueError('incomplete report history')
     nav, margin, _ = pool.market.balances(pool)
+    available = pool.available
+    by_status = dict.fromkeys(('READY', 'UNKNOWN', 'LIVE', 'AWAITING_FILLS'), D(0))
+    pending = {}
+    for oid, order in pool.pending.items():
+        status = order['status']
+        held = pool.reservation(order)
+        by_status[status] += held
+        pending[oid] = dict(status=status, reserved=str(held))
     out.update(
         simulation_id=pool.simulation_id,
         seq=seq,
-        through=through,
         cursor=pool.remote_cursor,
         local=dict(
             wallet=str(pool.cash),
@@ -276,20 +345,39 @@ def _audit(db, market, capture, challenge, funding_challenge, out):
             margin=str(margin),
             funding_charge=str(pool.funding),
             reserved=str(pool.reserved),
-            available=str(pool.available),
+            available=str(available),
+            coverage=dict(
+                status='shortfall' if available < 0 else 'covered',
+                shortfall=str(-available if available < 0 else D(0)),
+                reserved_by_status={key: str(value) for key, value in by_status.items()},
+            ),
         ),
     )
-    if (
-        any(
-            o['status'] not in ('READY', 'LIVE')
-            or 'cancel_id' in o
-            or 'cancel_requested' in o
-            or o.get('observed_lots', 0) > o['filled']
-            for o in pool.pending.values()
-        )
-        or market.execute('SELECT 1 FROM outstanding_fills LIMIT 1').fetchone()
-    ):
-        raise ValueError('unresolved orders')
+    out.update(control=pool.control, control_time=pool.control_time)
+    if hasattr(pool, 'binding_time'):
+        instances = _status(pool, seq, 'perp')['instances']
+        for owner, instance in instances.items():
+            binding = pool.state[owner]
+            if instance['paused'] and 'pause_schedule' in binding:
+                instance['pause_schedule'] = binding['pause_schedule']
+        out['instances'] = instances
+    if tail > pool.remote_cursor:
+        out['local'].update(scope=scope, pending=pending)
+        out['reports'] = dict(status='behind', cursor=pool.remote_cursor, tail=tail)
+        # The market suffix is not a source of local execution or release evidence.
+        if any(_scope(capture[k]) != _scope(scope) for k in ('image', 'proof') if k in capture):
+            raise ValueError('unbound account evidence')
+        ids = set(pool.pending) | requested
+        if ids:
+            orders = replay(db, opening, pool, seq, 'perp', ids)
+            for row in orders.values():
+                if row['status'] != 'insufficient':
+                    row['missing_execution_lots'] = row.pop('awaiting_execution_lots', None)
+            _owner_reserves(pending, orders)
+            out['local']['orders'] = orders
+        raise ValueError('undelivered reports')
+    through = SyntheticOrders._through(market)
+    out['through'] = through
     image, proof = capture['image'], capture['proof']
     cut = image['account_cut']
     if not isinstance(cut, str) or not cut.strip():
@@ -308,7 +396,27 @@ def _audit(db, market, capture, challenge, funding_challenge, out):
         raise ValueError('invalid wallet basis or funding source')
     wallet = _amount(image['cash'])
     out['account_cut'] = cut
-    details, net = _funding(db, opening, pool, seq, scope, image, proof)
+    out['local']['pending'] = pending
+    outstanding = _outstanding(db, market, pool)
+    if (
+        any(
+            o['status'] not in ('READY', 'LIVE')
+            or 'cancel_id' in o
+            or 'cancel_requested' in o
+            or o.get('observed_lots', 0) > o['filled']
+            for o in pool.pending.values()
+        )
+        or outstanding
+    ):
+        out['pending_cut'], orders = _pending_cut(db, opening, pool, seq, scope, image, proof, requested)
+        _owner_reserves(pending, orders)
+        if requested:
+            out['requested_orders'] = {oid: orders[oid] for oid in sorted(requested)}
+        raise ValueError('unresolved orders')
+    details, net, orders = _funding(db, opening, pool, seq, scope, image, proof, requested)
+    _owner_reserves(pending, orders)
+    if requested:
+        out['requested_orders'] = {oid: orders[oid] for oid in sorted(requested)}
     delta = wallet - pool.cash - net
     state = (
         'difference'
@@ -326,7 +434,8 @@ def _audit(db, market, capture, challenge, funding_challenge, out):
 
 
 @ledger_context()
-def compare(directory, capture, *, challenge, funding_challenge):
+def compare(directory, capture, *, challenge, funding_challenge, order_ids=()):
+    requested = set(order_ids)
     out = {
         k: dict(status='insufficient')
         for k in ('wallet', 'funding', 'equity', 'unrealized', 'exchange_available')
@@ -345,7 +454,7 @@ def compare(directory, capture, *, challenge, funding_challenge):
             with reader('perp-pool.sqlite') as db, reader('perp-market.sqlite') as market:
                 db.execute('BEGIN')
                 market.execute('BEGIN')
-                _audit(db, market, capture, challenge, funding_challenge, out)
+                _audit(db, market, capture, challenge, funding_challenge, out, requested)
     except (
         OSError,
         sqlite3.Error,
@@ -366,6 +475,9 @@ if __name__ == '__main__':
     parser.add_argument('capture', type=Path)
     parser.add_argument('challenge')
     parser.add_argument('funding_challenge')
+    parser.add_argument(
+        '--order', action='append', default=[], help='Trace a local order at this cut (repeatable)'
+    )
     args = parser.parse_args()
     print(
         json.dumps(
@@ -374,6 +486,7 @@ if __name__ == '__main__':
                 json.loads(args.capture.read_text(encoding='utf-8')),
                 challenge=args.challenge,
                 funding_challenge=args.funding_challenge,
+                order_ids=args.order,
             ),
             sort_keys=True,
         )

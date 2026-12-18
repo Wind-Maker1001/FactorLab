@@ -12,7 +12,7 @@ from decimal import Decimal
 from pathlib import Path
 
 from .amounts import ledger_context
-from .ledger import Account
+from .ledger import Account, terminal_evidence
 from .simulation import decision, report, simulate, stream
 from .quotes import quote
 from .venues import Venue
@@ -71,7 +71,7 @@ def _load_journal(db, account, apply):
         # A prior flat residual can already be embedded in a reopened position.
         if 'flows' in data and (data['asset'] != 'stock' or 'actions' in data):
             if data.get('exact_flow_seq') == seq and _compatible_close(account, data, seq):
-                _restore_pool(account.pool, data)
+                _restore_pool(account.pool, data, db, seq)
             else:
                 # Rebuild basis and owner flows, not the checkpoint's claim about delivered reports.
                 _replay_events(db.execute('SELECT body FROM events WHERE seq<=? ORDER BY seq', (seq,)), apply)
@@ -89,7 +89,21 @@ def _replay_events(cursor, apply):
             apply(json.loads(raw))
 
 
-def _restore_pool(a, data):
+def _restore_pool(a, data, db, seq):
+    # Older writers can carry unknown fields through a later terminal update.
+    if data.pop('terminal_evidence_seq', None) != seq:
+        waiting = {oid: order for oid, order in data['pending'].items() if order['status'] == 'AWAITING_FILLS'}
+        for order in waiting.values():
+            order['terminal_evidence'] = {}
+        if waiting:
+            for body, in db.execute("SELECT body FROM events WHERE seq<=? AND json_extract(body,'$.kind')='terminal' "
+                                    "ORDER BY seq DESC", (seq,)):
+                event = json.loads(body)
+                order = waiting.pop(event['oid'], None)
+                if order is not None and event['cumulative'] == order.get('terminal'):
+                    order['terminal_evidence'] = terminal_evidence(event)
+                if not waiting:
+                    break
     data.pop('exact_close_seq', None)
     data.pop('exact_flow_seq', None)
     if 'basis' in data:
@@ -225,6 +239,8 @@ class Journal(ExitStack):
         pool = self.account.pool
         seq = self._event_seq()
         data = dict(vars(pool), exact_flow_seq=seq)
+        if any('terminal_evidence' in order for order in pool.pending.values()):
+            data['terminal_evidence_seq'] = seq
         if pool.asset == 'perp' and pool.market.unit != 1:
             data['exact_close_seq'] = seq
         return json.dumps(data, default=str)
@@ -238,7 +254,7 @@ class Journal(ExitStack):
             raise ValueError('incompatible close basis; reopen from journal')
         if data.get('exact_flow_seq') != seq:
             raise ValueError('incompatible owner flows; reopen from journal')
-        _restore_pool(self.account.pool, data)
+        _restore_pool(self.account.pool, data, self.db, seq)
 
     def _reports(self, venue):
         return venue.facts(self.account.remote_cursor)
@@ -315,6 +331,10 @@ class Journal(ExitStack):
             if adapter is not None:
                 if not self._sync(venue, now) or not self._admit_external(venue, now, cut, oid):
                     return False
+            # A held opening is still READY. Keep recovery and later reductions runnable.
+            if not self.account.pool.dispatchable(order):
+                continue
+            if adapter is not None:
                 attempt = adapter.attempt(oid, order)
                 current = adapter.deadline_time(self._clock(now), attempt)
                 if self._expire_unsent(oid, order, current):

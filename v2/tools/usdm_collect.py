@@ -57,6 +57,16 @@ class SupplyCatalog:
             raise ValueError('expected pinned version')
         self.roots[root_id] = Path(path).resolve(), version
 
+    def audit_receipts(self, root_id, *, asset, day, cutoff, reports=None):
+        """Use the same logical registration ID across collection and relocation."""
+        from vision_backfill import audit_receipts
+        root,version = self.roots[root_id]
+        if reports is None:
+            from market_round import retained_rounds
+            reports = retained_rounds(root)
+        return audit_receipts(root,version,root_id=root_id,asset=asset,day=day,
+                              cutoff=cutoff,reports=reports)
+
     def query(self, *, asset=None, stream=None):
         """Read manifests only. An offline root is not an empty inventory."""
         assets, unavailable = [], []
@@ -223,6 +233,11 @@ def main():
     replay.add_argument('pages',type=Path)
     receipt = commands.add_parser('receipt',help='read the pinned edition and verify recorded responses')
     receipt.add_argument('root_id')
+    audit = commands.add_parser('audit-receipts',help='read retained Vision receipts at a UTC-ms cutoff')
+    audit.add_argument('root_id')
+    audit.add_argument('asset')
+    audit.add_argument('day')
+    audit.add_argument('cutoff',type=int)
     args = parser.parse_args()
     catalog = SupplyCatalog()
     for row in json.loads(args.registrations.read_bytes()):
@@ -232,6 +247,8 @@ def main():
         if args.check_access:
             for record in result['assets']:
                 record['accessibility'] = catalog.check_access(record)
+    elif args.command == 'audit-receipts':
+        result = catalog.audit_receipts(args.root_id,asset=args.asset,day=args.day,cutoff=args.cutoff)
     elif args.command == 'plan':
         _,version = catalog.roots[args.root_id]
         record = dict(root_id=args.root_id,source='usdm',version=version,asset=args.asset,stream=STREAM)

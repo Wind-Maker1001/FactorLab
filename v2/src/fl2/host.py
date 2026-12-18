@@ -93,14 +93,24 @@ def retirement_preview(output, asset, simulation_id, decision_time, oids):
 def status(output, asset):
     """Read one committed Host journal cut, not a venue reconciliation or permission to trade."""
     with _journal_cut(output, asset) as (_, _, account, seq):
-        return _status(account, seq, asset)
+        result = _status(account, seq, asset)
+        for oid, row in result['pending'].items():
+            if row['status'] == 'AWAITING_FILLS':
+                row.update(account.pending[oid]['terminal_evidence'])
+                if row['terminal'] is not None:
+                    row['missing_fills'] = row['terminal'] - row['filled']
+        return result
 
 
 def _status(account, seq, asset):
     instances = {k: dict(version=v['version'], paused=v.get('paused', False)) for k, v in account.state.items()}
+    for owner, binding in account.state.items():
+        if 'pause_schedule' in binding:
+            instances[owner]['pause_schedule'] = binding['pause_schedule']
     pending = {oid: dict(symbol=o['symbol'], status=o['status'], qty=o['qty'], filled=o['filled'],
                          owners=o['owners'], reserved=str(account.reservation(o)),
-                         canceling='cancel_id' in o or 'cancel_requested' in o, terminal=o.get('terminal'))
+                         canceling='cancel_id' in o or 'cancel_requested' in o, terminal=o.get('terminal'),
+                         **{key: o[key] for key in ('send_before', 'tif', 'end') if key in o})
                for oid, o in account.pending.items()}
     return dict(source='host_journal', simulation_id=account.simulation_id, asset=asset,
                 seq=seq, remote_cursor=account.remote_cursor,

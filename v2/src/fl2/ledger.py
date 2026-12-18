@@ -18,6 +18,10 @@ def _deltas(held, targets, orders):
     return remaining
 
 
+def terminal_evidence(event):
+    return {k: event[k] for k in ('reason', 'ended_at', 'received_at') if k in event}
+
+
 class Pool:
     control = 'RUNNING'
     control_time = -1
@@ -119,6 +123,23 @@ class Pool:
         self.cash -= D(event['fee'])
         self.fees += D(event['fee'])
 
+    def dispatchable(self, order):
+        symbol = order['symbol']
+        if order['qty'] > 0:
+            if self.available < 0:
+                return False
+            return not any(o['symbol'] == symbol and o['qty'] < 0 and D(o['limit']) <= D(order['limit'])
+                           for o in self.pending.values())
+        # Pending buys cannot cover a reduction. Every outstanding sale may still fill.
+        if not order['qty'] or sum(order['owners'].values()) != -order['qty']:
+            return False
+        remaining = self.positions.get(symbol, {}).copy()
+        for o in self.pending.values():
+            if o['symbol'] == symbol and o['qty'] < 0:
+                for owner, lots in o['owners'].items():
+                    remaining[owner] = remaining.get(owner, 0) - lots
+        return all(lots >= 0 for lots in remaining.values())
+
     @staticmethod
     def validate_targets(targets):
         for owner, qty in targets.items():
@@ -128,7 +149,8 @@ class Pool:
     @ledger_context()
     def plan(self, symbol, targets, available, tif, end, send_before):
         self.validate_targets(targets)
-        orders = [o for o in self.pending.values() if o['symbol'] == symbol]
+        orders = [o for o in self.pending.values() if o['symbol'] == symbol
+                  and not (available < 0 and o['status'] == 'READY' and o['qty'] > 0)]
         if any(o['status'] != 'LIVE' for o in orders):
             return None
         held = self.positions.get(symbol, {})
@@ -151,7 +173,8 @@ class Pool:
     @ledger_context()
     def independent(self, owner, symbol, qty, price, available, tif, end, deadline, staged):
         related = [o for o in (*self.pending.values(), *staged) if o['symbol'] == symbol]
-        if any(o['qty'] * qty < 0 and (price - D(o['limit'])) * qty >= 0 for o in related):
+        if any(o['qty'] * qty < 0 and (price - D(o['limit'])) * qty >= 0
+               and not (available < 0 and qty < 0 and o['status'] == 'READY') for o in related):
             return None, 'crossing'
         held = self.positions.get(symbol, {}).get(owner, 0)
         if qty < 0 and held + qty < sum(o['owners'].get(owner, 0) for o in related if o['qty'] < 0):
@@ -252,7 +275,7 @@ class Pool:
                 if filled == cumulative:
                     del a.pending[oid]
                 else:
-                    order.update(terminal=cumulative, status='AWAITING_FILLS')
+                    order.update(terminal=cumulative, status='AWAITING_FILLS', terminal_evidence=terminal_evidence(e))
         elif kind == 'fill':
             a._post(e)
         elif kind == 'action':
@@ -434,10 +457,13 @@ def plan(account, targets):
             raise ValueError(f'{owner}: {error}')
         desired[owner] = (target['quantity'] if target.get('kind') == 'position' else
                           int(account.nav * D(str(target['weight'])) / account.price))
-    delta = _deltas(account.positions, desired, account.pending.values())
+    orders = list(account.pending.values())
+    if account.available < 0:
+        orders = [o for o in orders if not (o['status'] == 'READY' and o['qty'] > 0)]
+    delta = _deltas(account.positions, desired, orders)
     # Do not cross policies internally: sell settled inventory before competing buys.
     sign = -1 if any(v < 0 for v in delta.values()) else 1
-    if any(o['qty'] * sign < 0 for o in account.pending.values()):
+    if any(o['qty'] * sign < 0 for o in orders):
         return None
     demand = {k: abs(v) for k, v in delta.items() if v * sign > 0}
     price = money(account.price * (1 + sign * D('0.002')))

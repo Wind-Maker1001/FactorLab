@@ -48,6 +48,7 @@ def replay(db, opening, loaded, seq, asset, ids):
                     raise ValueError('invalid original allocation')
                 rows[key] = dict(
                     decision_seq=n,
+                    reserve_per_lot=order.get('reserve'),
                     symbol=order['symbol'],
                     side='BUY' if order['qty'] > 0 else 'SELL',
                     original=original,
@@ -110,6 +111,11 @@ def replay(db, opening, loaded, seq, asset, ids):
             outstanding=remaining,
             released=released,
             order_reserved=str(pool.reservation(pending)) if pending else '0',
+        )
+        unit = row['reserve_per_lot']
+        row['reserved_by_owner'] = (
+            {owner: str(Decimal(unit) * remaining[owner]) for owner in row['original']}
+            if unit is not None else None
         )
         if pending and 'terminal' in pending:
             row['awaiting_execution_lots'] = pending['terminal'] - pending['filled']

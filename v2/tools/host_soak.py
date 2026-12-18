@@ -1,7 +1,8 @@
 """Workload 2: scheduled Host instances on two synthetic Portfolio accounts."""
 import argparse
 import asyncio
-from contextlib import ExitStack
+from contextlib import ExitStack, closing
+from hashlib import sha256
 import json
 import math
 import os
@@ -12,9 +13,55 @@ import sys
 import time
 
 from fl2.host import Host
-from offline_dispatch import dispatch
+from offline_dispatch import account_observation, dispatch
 from offline_soak import ASSETS, EPOCH, _version, execution
 from soak_summary import summarize, _host_summary
+
+
+class _Prefix:
+    def __init__(self):
+        self.seq = 0
+        self.digest = sha256()
+
+    def advance(self, db, through=None):
+        query = 'SELECT seq,body FROM events WHERE seq>?'
+        args = (self.seq,)
+        if through is not None:
+            query += ' AND seq<=?'
+            args += (through,)
+        for seq, body in db.execute(query + ' ORDER BY seq', args):
+            if seq != self.seq + 1:
+                raise ValueError('Host journal gap')
+            data = body.encode('utf8')
+            self.digest.update(len(data).to_bytes(8, 'big'))
+            self.digest.update(data)
+            self.seq = seq
+        return dict(seq=self.seq, sha256=self.digest.hexdigest())
+
+
+def _verify_history(root, prefixes):
+    # Check both markets before opening a writer or creating observation artifacts.
+    with ExitStack() as stack:
+        dbs = {}
+        identities = {}
+        for asset in ASSETS:
+            uri = (root / f'{asset}-pool.sqlite').absolute().as_uri() + '?mode=ro'
+            db = stack.enter_context(closing(sqlite3.connect(uri, uri=True)))
+            db.execute('BEGIN')
+            dbs[asset] = db
+            identities[asset] = json.loads(db.execute('SELECT body FROM events ORDER BY seq LIMIT 1').fetchone()[0]).get('simulation_id')
+        with (root/'samples.jsonl').open(encoding='utf8') as stream:
+            for line in stream:
+                if not line.endswith('\n'):
+                    raise ValueError('resolve incomplete record or recovery discrepancy before restart')
+                row = json.loads(line)
+                for asset, identity in row.get('simulation_ids', {}).items():
+                    if identity and identity != identities[asset]:
+                        raise ValueError(f'{asset} simulation identity mismatch')
+                for asset, point in row.get('prefixes', {}).items():
+                    if prefixes[asset].advance(dbs[asset], point['seq']) != point:
+                        reason = ' (observation ahead of durable journal)' if prefixes[asset].seq < point['seq'] else ''
+                        raise ValueError(f'{asset} observed journal prefix mismatch{reason}')
 
 
 def strategy(asset, now, forecast, state, config):
@@ -142,6 +189,9 @@ async def run(root, slots, interval=60., recover_every=60, stock_every=2, pause_
     else:
         root.mkdir(parents=True)
         metadata.write_text(json.dumps(config,indent=2),encoding='utf8')
+    prefixes = {asset: _Prefix() for asset in ASSETS}
+    if restart:
+        _verify_history(root, prefixes)
     if backup_every:
         from simulation_backup import backup_open_observation, verify_open_observation
         snapshots.mkdir(exist_ok=True)
@@ -172,10 +222,15 @@ async def run(root, slots, interval=60., recover_every=60, stock_every=2, pause_
             hosts[a] = open_host(a)
             host_stack.callback(lambda asset=a: hosts[asset].close())
         cursors = {a:h.portfolio.account.decision_time for a,h in hosts.items()}
+        simulation_ids = {a:h.portfolio.account.simulation_id for a,h in hosts.items()}
         for a, stamp in config.get('restored_decisions', {}).items():
             if stamp > cursors[a]:
                 raise ValueError(f'{a} restored baseline ahead of durable decision')
         prior = summarize(root, cursors=cursors) if restart else None
+        if prior:
+            for asset, identity in prior['history_identity'].items():
+                if identity.get('simulation_id') not in (None, simulation_ids[asset]):
+                    raise ValueError(f'{asset} simulation identity mismatch')
         if prior and (prior['truncated'] or prior['recovery_consistent'] is False):
             raise ValueError('resolve incomplete record or recovery discrepancy before restart')
         offset = slots-prior['unobserved'] if prior else config.get('observation_start', 0)
@@ -183,6 +238,7 @@ async def run(root, slots, interval=60., recover_every=60, stock_every=2, pause_
         log = stack.enter_context((root/'samples.jsonl').open('a' if restart or backup is not None else 'x',encoding='utf8',buffering=1))
 
         def emit(**record):
+            record['prefixes'] = {a:prefixes[a].advance(h.portfolio.db) for a,h in hosts.items()}
             print(json.dumps(record,allow_nan=False),file=log)
 
         # Save each market's commit before a later tick can replace its cursor.
@@ -195,7 +251,7 @@ async def run(root, slots, interval=60., recover_every=60, stock_every=2, pause_
                                         paused=account.state['A'].get('paused',False),
                                         steps={k:v['state'].get('step',0) for k,v in account.state.items()})
         first = max([offset]+[(v['time']-EPOCH)//60 for v in committed.values()])
-        emit(kind='start',offset=offset,first=first,committed=committed,
+        emit(kind='start',offset=offset,first=first,committed=committed,simulation_ids=simulation_ids,
              utc=time.time(),python=sys.version,platform=platform.platform(),
              executable=sys.executable,sqlite=sqlite3.sqlite_version,restart=restart,
              **({'backup_every': backup_every} if backup_every else {}))
@@ -237,6 +293,10 @@ async def run(root, slots, interval=60., recover_every=60, stock_every=2, pause_
                 if consistent[asset]:
                     p.checkpoint()
             emit(kind='recovery',count=count,seconds=clock()-begin,consistent=consistent,
+                 accounts={a: account_observation(h.portfolio) for a, h in hosts.items()},
+                 observation_time=EPOCH + index * 60 if index is not None else None,
+                 **({'observed_utc': time.time()} if index is None else {}),
+                 simulation_ids={a:h.portfolio.account.simulation_id for a,h in hosts.items()},
                  **({'report_gaps': pending} if pending else {}))
             if False in consistent.values():
                 raise ValueError('host recovery mismatch')
@@ -267,9 +327,14 @@ async def run(root, slots, interval=60., recover_every=60, stock_every=2, pause_
                 account = hosts[asset].portfolio.account
                 if asset in committed and committed[asset]['time'] == event['time']:
                     status = 'already_committed'
-                markets[asset] = dict(status=status, paused=account.state['A'].get('paused',False),
+                markets[asset] = dict(status=status, simulation_id=account.simulation_id,
+                                      paused=account.state['A'].get('paused',False),
                                       nav=account.snapshot()['nav'],decision_time=account.decision_time,
                                       steps={k:v['state'].get('step',0) for k,v in account.state.items()})
+                if asset in event.get('dispatch', {}):
+                    markets[asset]['dispatch'] = event['dispatch'][asset]
+                else:
+                    markets[asset]['account'] = account_observation(hosts[asset].portfolio)
                 if asset in event.get('report_gaps', ()):
                     markets[asset]['report_gap'] = True
             extra = {}

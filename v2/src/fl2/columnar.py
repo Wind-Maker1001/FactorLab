@@ -103,6 +103,25 @@ def _scratch(root):
         rmtree(directory)
 
 
+def _units(schema):
+    """Schema-level unit:<column> declarations; field metadata is already in the schema hash."""
+    return {key.hex():value.hex() for key,value in (schema.metadata or {}).items()
+            if key.startswith(b'unit:')}
+
+
+def _check_units(root, data, units):
+    if 'units' in data:
+        if data['units'] != units:
+            raise ValueError('changed columnar units')
+        return
+    # Legacy editions did not bind schema metadata and can contain mixed partitions.
+    import pyarrow.parquet as pq
+    for digest in data['parts'].values():
+        schema = pq.read_schema(root / 'objects' / (digest + '.parquet'))
+        if _units(schema) != units:
+            raise ValueError('changed columnar units')
+
+
 def publish(root, source, parent, path, *, keys, width, acquired_at, limit=250000, expected_sha256=None):
     """Upsert a local file. First key is integer event time; width uses its units.
 
@@ -121,6 +140,7 @@ def publish(root, source, parent, path, *, keys, width, acquired_at, limit=25000
             raise ValueError('original digest mismatch')
         raw.seek(0)
         file = pq.ParquetFile(raw)
+        units = _units(file.schema_arrow)
         schema = file.schema_arrow.remove_metadata()
         if not pa.types.is_signed_integer(schema.field(keys[0]).type):
             raise ValueError('expected integer event time')
@@ -136,6 +156,9 @@ def publish(root, source, parent, path, *, keys, width, acquired_at, limit=25000
                 raise ValueError('stale import')
         elif parent is not None:
             raise ValueError('stale parent')
+        if current:
+            _check_units(root, data, units)
+        data['units'] = units
         changed = False
         for name in _stage(file, directory, keys, width, limit):
             previous = data['parts'].get(name)

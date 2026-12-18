@@ -28,6 +28,88 @@ class Round(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root=Path(tmp.name)
 
+    def test_vision_receipt_audit(self):
+        from vision_backfill import audit_receipts
+        t = 3*DAY
+        clocks = iter([t,t+10,t+50,t+60])
+        responses = iter([(200,daily(O['start'])),(404,b''),(200,daily('1970-01-02')),(404,b'')])
+        def collect(task):
+            return run_round(self.root,root_id='local',tasks=[task],cutoff=2*DAY,
+                             transport=lambda *_:next(responses),clock=lambda:next(clocks))
+        old,new = collect(O),collect(O)
+        refresh = collect(dict(O,overlap=True))
+        def audit(pin,offset,reports=(refresh,new,old,old)):
+            return audit_receipts(self.root,pin['version'],root_id='local',asset=ASSET,day='1970-01-02',
+                                  cutoff=t+offset,reports=reports)
+        self.assertEqual(audit(old,60)['missing_archive_at'],[t+10])
+        self.assertEqual(audit(old,60)['pages'],[])
+        self.assertEqual(audit(old,60,())['status'],'no_evidence')
+        self.assertEqual(audit(new,60,(refresh,))['status'],'received')
+        for off,status in [(9,'no_evidence'),(10,'missing_archive'),(49,'missing_archive'),
+                           (50,'backfilled'),(60,'backfilled')]:
+            result = audit(new,off)
+            self.assertEqual(result['status'],status)
+            self.assertEqual(len(result['pages']),int(off>=50))
+        self.assertEqual(result['pages'][0]['raw_sha256'],new['outcomes'][0]['days'][0]['raw_sha256'])
+
+    def test_catalog_receipt_ownership(self):
+        from shutil import copytree
+        from usdm_collect import SupplyCatalog
+        task = dict(O,end='1970-01-02')
+        def run(path,identity,job,response,t):
+            return run_round(path,root_id=identity,tasks=[job],cutoff=DAY,
+                             transport=lambda *_:response,clock=lambda:t)
+        local = self.root/'local'
+        absent = run(local,'local',task,(404,b''),2*DAY)
+        empty = run(self.root/'empty','empty',task,(404,b''),2*DAY)
+        parent = run(local,'local',dict(B,end=H),bar(0),3*DAY)
+        other = copytree(local,self.root/'other')
+        foreign = run(other,'other',task,(404,b''),4*DAY)
+        legacy = run(local,None,task,(404,b''),4*DAY)
+        success = run(local,'local',task,(200,daily(task['start'])),5*DAY)
+        moved = local.rename(self.root/'moved')
+        for pin,before,after in [(parent,'no_evidence','missing_archive'),
+                                 (success,'received','backfilled')]:
+            catalog = SupplyCatalog()
+            catalog.register('local',moved,version=pin['version'])
+            def audit(reports):
+                return catalog.audit_receipts('local',asset=ASSET,day=task['start'],
+                                              cutoff=5*DAY,reports=reports)
+            reports = [foreign,empty,legacy,success]
+            self.assertEqual(audit(reports)['status'],before)
+            result = audit([absent]+reports)
+            self.assertEqual(result['status'],after)
+            self.assertEqual(result['missing_archive_at'],[2*DAY])
+
+    def test_retained_rounds(self):
+        from market_round import retained_rounds
+        from usdm_collect import SupplyCatalog
+        task = dict(O,end='1970-01-04')
+        def run(send,t):
+            return run_round(self.root,root_id='local',tasks=[task],cutoff=3*DAY,
+                             transport=send,clock=lambda:t)
+        def first(_,url):
+            day = url[-14:-4]
+            if day=='1970-01-03':
+                raise ConnectionError()
+            return (404,b'') if day=='1970-01-02' else (200,daily(day))
+        old = run(first,4*DAY)
+        self.assertEqual(old['outcomes'][0]['status'],'interrupted')
+        new = run(lambda _,url:(200,daily(url[-14:-4])),5*DAY)
+        moved = self.root/'moved'
+        moved.mkdir()
+        for child in list(self.root.iterdir()):
+            if child!=moved:
+                child.rename(moved/child.name)
+        self.assertCountEqual(retained_rounds(moved),[old,new])
+        for report,status,without in [(old,'missing_archive','no_evidence'),(new,'backfilled','received')]:
+            catalog = SupplyCatalog()
+            catalog.register('local',moved,version=report['version'])
+            def audit(**kw):
+                return catalog.audit_receipts('local',asset=ASSET,day='1970-01-02',cutoff=5*DAY,**kw)['status']
+            self.assertEqual(audit(),status)
+            self.assertEqual(audit(reports=[]),without)
+
     def collect(self,tasks,*responses):
         seq=iter(responses)
         self.calls=[]
@@ -43,6 +125,18 @@ class Round(unittest.TestCase):
         self.assertEqual(r['requests'],len(responses))
         self.assertEqual(sum(o['requests'] for o in r['outcomes']),len(responses))
         return r
+
+    def test_vision_prefix_receipts(self):
+        first = self.collect([O],(404,b''),ConnectionError())['outcomes'][0]
+        self.assertEqual(first['days'],[dict(day='1970-01-01',status='missing_archive',received_at=3*DAY)])
+        stopped = self.collect([O],(200,daily('1970-01-01')),(429,b''))['outcomes'][0]
+        page, = stopped['days']
+        self.assertEqual((page['day'],page['status'],page['version']),('1970-01-01','complete',stopped['version']))
+        resumed = self.collect([O],(200,daily('1970-01-02')))
+        self.assertEqual(self.calls,[(ASSET,'1970-01-02')])
+        old, = updates.verify_responses(self.root,'usdm',page['version'])
+        self.assertEqual(page['raw_sha256'],old['pages'][0]['binding']['raw_sha256'])
+        self.assertEqual(resumed['outcomes'][0]['status'],'complete')
 
     def test_mixed_restarts(self):
         tasks=[B,F,O,B|dict(asset='TAILUSDT')]

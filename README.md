@@ -2,6 +2,29 @@
 
 ## 独立 V2 Python 包（`v2/`）
 
+V2 2.65.0 需要 Python 3.11 或更高版本。请使用独立虚拟环境。仓库根目录的 `pip install .` 用于一代，不适用于 V2 源码包。
+
+从源码安装时，将两个源码包分别解压到同级目录 `FactorLab` 和 `FactorLab-Research`，在这两个目录的父目录运行：
+
+```sh
+python -m pip install ./FactorLab/v2 ./FactorLab/v2/policies
+python -m pip install ./FactorLab-Research/v2 ./FactorLab-Research/v2/vol ./FactorLab-Research/v2/heston
+```
+
+也可在含 `wheels/` 的发行目录安装同版五个 wheel。仅运行交易端时只需第一条；第二条另需 NumPy、SciPy 和 QuantLib ≥1.35，离线安装前须备齐这些依赖。
+
+```sh
+python -m pip install --no-index --find-links=./wheels factorlab-v2==2.65.0 factorlab-policies-v2==2.65.0
+python -m pip install --no-index --find-links=./wheels factorlab-research-v2==2.65.0 factorlab-vol-v2==2.65.0 factorlab-heston-v2==2.65.0
+python -m pip check
+```
+
+核心、策略、科研、波动率和 Heston 的命令入口依次为 `fl2`、`fl2-policies`、`fl2r`、`fl2vol` 和 `fl2heston`。
+
+### 2.65.0 升级：首次发送前的资金与持仓检查
+
+每笔 READY 买单首次发送前都按最新账户状态复核。可用资金为负时暂缓发送，保留 READY 和预留，不因此阻断恢复或合规减仓。恰为零不触发这项限制；但同标的任一未决卖单限价低于或等于买入限价时，买单仍不得发送。减仓按实例核对实际持仓，扣除同标的全部未决卖量（含本单），不能用未成交买单抵补。UNKNOWN、LIVE 及未结成交义务仍须保留预留；资金变化不等于撤单或成交确认。详见[账户控制](v2/ACCOUNT_CONTROL.md)。
+
 `fl2.decisions.strategy('position', 'stock', now + 60, quantity=5, unit='share')` 表达目标持仓，不是再买五股。回调按实例返回 `{owner: decision}, next_state`；冻结实例声明 `output='position', output_version=1`。`json.dumps` 保存后用 `fl2.decisions.read(json.loads(text))` 重读。旧权重默认按账户净值换算；显式 `weight` 使用 `benchmark='account', basis='nav'`。目标经只做多裁剪、扣除持仓和同实例在途余量，再按资金与市场约束规划。回放的时间和实例键定位原决策，调整或拒绝不代表场所已受理，成交以回报为准。
 
 `risk`、`limits`、`linked`、`quote` 保留风险口径、逐笔委托和撤单引用、关联腿与残余敞口、双边报价及库存约束。单流规划器没有这些转换或撮合能力，记录拒绝而不拆单。多标的数量目标用 `Portfolio.minute` 按标的提供行情与实例目标，单流不混用市场、标的或事件类型。

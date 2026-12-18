@@ -375,6 +375,90 @@ assert decimal.DefaultContext.traps[decimal.Inexact]
                             self.assertEqual(ctx.prec, 4)
                             self.assertTrue(ctx.traps[Inexact])
 
+    def test_status_waiting_terminal(self):
+        from fl2.operations import invoke
+        root = self.directory()
+        request = dict(op='host.status', version=1, args=dict(output=str(root), asset='stock'))
+        quotes = {s: dict(price=100, volume=2, tradable=True) for s in 'XY'}
+        with Host(root, 'stock', INSTALLED) as h:
+            p = h.portfolio
+            p.minute(60, quotes, {s: {'A': 4} for s in quotes}, tif='DAY', end=180, send_before=90)
+            v = p.venue
+            v.trade(120, quotes)
+            v.cancel('X-60', 180)
+            v.cancel('Y-60', 179)
+            reports = [json.loads(body) for body, in v.db.execute(
+                'SELECT body FROM reports WHERE seq>? ORDER BY seq', (p.account.remote_cursor,))]
+            fills = [e for e in reports if e['kind'] == 'fill']
+            with v.db:
+                v.db.execute('DELETE FROM reports WHERE seq>?', (p.account.remote_cursor,))
+                for event in reports:
+                    if event['kind'] == 'fill':
+                        continue
+                    if event.get('oid') == 'Y-60':
+                        del event['reason'], event['ended_at']
+                    v.report(**event)
+            p.reconcile(190)
+            cut = invoke(request)['result']
+            x, y = (cut['pending'][s + '-60'] for s in 'XY')
+            self.assertEqual((x['reason'], x['ended_at'], x['received_at']), ('expired', 180, 190))
+            self.assertNotIn('reason', y)
+            self.assertNotIn('ended_at', y)
+            for row in (x, y):
+                self.assertEqual((row['status'], row['missing_fills'], row['reserved']),
+                                 ('AWAITING_FILLS', 2, '400.20'))
+            self.assertEqual(invoke(request)['result'], cut)
+            p.checkpoint()
+            saved = json.loads(p.dump())
+            self.assertEqual(saved['terminal_evidence_seq'], cut['seq'])
+            self.assertEqual(saved['pending']['Y-60']['terminal_evidence'], {'received_at': 190})
+            del saved['terminal_evidence_seq']
+            for order in saved['pending'].values():
+                del order['terminal_evidence']
+            with p.db:
+                p.db.execute('UPDATE checkpoint SET body=?', (json.dumps(saved),))
+        self.assertEqual(invoke(request)['result'], cut)
+        with Host(root, 'stock', INSTALLED) as h:
+            p = h.portfolio
+            p.checkpoint()
+            upgraded = json.loads(p.dump())
+            self.assertEqual(upgraded['pending']['X-60']['terminal_evidence']['reason'], 'expired')
+            self.assertEqual(upgraded['pending']['Y-60']['terminal_evidence'], {'received_at': 190})
+            upgraded['terminal_evidence_seq'] -= 1
+            upgraded['pending']['Y-60']['terminal_evidence'] = {'reason': 'expired'}
+            p.restore(upgraded)
+            self.assertEqual(p.account.pending['Y-60']['terminal_evidence'], {'received_at': 190})
+        with Host(root, 'stock', INSTALLED) as h:
+            self.assertEqual(invoke(request)['result'], cut)
+            p = h.portfolio
+            for fill in fills:
+                with p.venue.db:
+                    p.venue.report(**fill)
+                p.reconcile(200)
+                del cut['pending'][fill['oid']]
+                self.assertEqual(invoke(request)['result']['pending'], cut['pending'])
+            self.assertEqual(p.account.reserved, 0)
+
+    def test_status_order_terms(self):
+        from fl2.operations import invoke
+        for asset, price in [('stock', 100), ('perp', 100000)]:
+            with self.subTest(asset=asset):
+                root = self.directory()
+                request = dict(op='host.status', version=1, args=dict(output=str(root), asset=asset))
+                with Host(root, asset, INSTALLED) as h:
+                    h.tick(60, {'X': dict(price=price, volume=5, tradable=True)})
+                    p = h.portfolio
+                    p.stop(121)
+                    cut = invoke(request)['result']
+                    order = cut['pending']['X-60']
+                    self.assertEqual((order['send_before'], order['tif'], order['end']), (120, 'GTC', None))
+                    self.assertEqual(order['status'], 'LIVE')
+                    for key in ('end', 'send_before', 'tif'):
+                        del p.account.pending['X-60'][key]
+                        p.checkpoint()
+                        del order[key]
+                        self.assertEqual(invoke(request)['result'], cut)
+
     def test_status_while_writer_is_open(self):
         from fl2.operations import invoke
         for asset, price in [('stock', 100), ('perp', 100000)]:
