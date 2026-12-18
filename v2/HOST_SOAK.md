@@ -46,3 +46,5 @@ To restore a trusted observation snapshot, use `--backup ROOT/backups/INDEX` wit
 A restored Host uses the controls at the snapshot point. Later account stops or halts and instance pauses are absent. A pre-stop `RUNNING` snapshot can therefore dispatch simulated orders again, even with the same simulation ID, decision time and report cursor.
 
 `--restart` instead checks each market against the identities and journal prefixes retained in the interrupted run before opening a writer. It rejects a shorter or divergent observed history but allows an unobserved suffix. Missing legacy evidence cannot establish continuity.
+
+Keep the original journals and `samples.jsonl` together for in-place restart. A missing log prevents restart. An empty log can result from interruption before the first record and provides no history check. An older log covers only the prefixes it recorded. Rolling back both log and journals can therefore let a previously retired READY order send in the simulation. Use `--backup` for a separate historical run; neither mode authorizes external trading.

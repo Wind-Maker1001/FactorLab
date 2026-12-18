@@ -403,7 +403,9 @@ if __name__ == '__main__':
     parser.add_argument('--resource-every',type=int,default=0)
     parser.add_argument('--backup-every',type=int,default=0,
                         help='save to ROOT/backups/<slot index> every N observed slots (0 disables)')
-    parser.add_argument('--backup',type=Path)
+    parser.add_argument('--backup',type=Path,
+                        help='start a separate local simulation in a new root using snapshot-time controls')
     parser.add_argument('--origin-utc',type=float,help='optional assertion against backup slot-zero UTC seconds')
-    parser.add_argument('--restart',action='store_true')
+    parser.add_argument('--restart',action='store_true',
+                        help='resume an interrupted run in place; only retained history can be checked')
     print(json.dumps(asyncio.run(run(**vars(parser.parse_args())))))

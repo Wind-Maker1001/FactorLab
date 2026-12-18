@@ -2,7 +2,7 @@
 
 ## 独立 V2 Python 包（`v2/`）
 
-V2 2.65.0 需要 Python 3.11 或更高版本。请使用独立虚拟环境。仓库根目录的 `pip install .` 用于一代，不适用于 V2 源码包。
+V2 2.66.0 需要 Python 3.11 或更高版本。请使用独立虚拟环境。仓库根目录的 `pip install .` 用于一代，不适用于 V2 源码包。
 
 从源码安装时，将两个源码包分别解压到同级目录 `FactorLab` 和 `FactorLab-Research`，在这两个目录的父目录运行：
 
@@ -14,8 +14,8 @@ python -m pip install ./FactorLab-Research/v2 ./FactorLab-Research/v2/vol ./Fact
 也可在含 `wheels/` 的发行目录安装同版五个 wheel。仅运行交易端时只需第一条；第二条另需 NumPy、SciPy 和 QuantLib ≥1.35，离线安装前须备齐这些依赖。
 
 ```sh
-python -m pip install --no-index --find-links=./wheels factorlab-v2==2.65.0 factorlab-policies-v2==2.65.0
-python -m pip install --no-index --find-links=./wheels factorlab-research-v2==2.65.0 factorlab-vol-v2==2.65.0 factorlab-heston-v2==2.65.0
+python -m pip install --no-index --find-links=./wheels factorlab-v2==2.66.0 factorlab-policies-v2==2.66.0
+python -m pip install --no-index --find-links=./wheels factorlab-research-v2==2.66.0 factorlab-vol-v2==2.66.0 factorlab-heston-v2==2.66.0
 python -m pip check
 ```
 
